@@ -352,8 +352,9 @@ $CARGO_CMD clippy --all-targets --all-features -- -D warnings
 # исходники генераторов: печать идёт из десятков мест, включая шаблоны строк, и
 # греп по `src/` пропустил бы половину. Тест идёт первым и
 # мутирует не файл, а компилятор - обёрткой, дописывающей строку в вывод.
-"$(dirname "$0")/test-check-generated-comments.sh"
-"$(dirname "$0")/check-generated-comments.py"
+$CARGO_CMD build --all-features --bin taktc --bin takt-sim --bin takt-lsp
+TAKTC="${TAKTC:-$PRECHECK_TARGET_DIR/debug/taktc}" "$(dirname "$0")/test-check-generated-comments.sh"
+TAKTC="${TAKTC:-$PRECHECK_TARGET_DIR/debug/taktc}" "$(dirname "$0")/check-generated-comments.py"
 
 # Артефакты сборки в репозитории. Повод: принесла в корень
 # три `.rlib` - вывод ручных проб `rustc` без `--out-dir`, замеченный только
@@ -421,14 +422,6 @@ $CARGO_CMD test --all-features
 # Корень репозитория = каталог этого скрипта /..
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-
-# Одна команда и один набор фич: два вызова с разными наборами
-# с разными наборами - `--bin taktc` без фич и `--bin takt-lsp` с `lsp`, - а
-# выше уже отработал `cargo test --all-features`. Каждая смена набора заставляет
-# cargo компилировать `takt-lang` заново вместе с порождённым парсером; наборы
-# фич проекта аддитивны (`ast-serde`, `lsp`), поэтому единый `--all-features`
-# переиспользует уже собранное.
-$CARGO_CMD build --all-features --bin taktc --bin takt-sim --bin takt-lsp
 
 # Библиотека эталона без графики. Растеризатора и файловой системы
 # нет у потребителя в браузере, поэтому визуализация выключаема - а выключаемая

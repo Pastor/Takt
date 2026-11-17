@@ -115,7 +115,7 @@ fi
 echo "  OK: D3 восстановление без копии отказывает"
 
 # -- D4: политика пропуска ----------------------------------------------------
-if TAKT_WEB_TEST_DB= "$ROOT/scripts/test-dump-web.sh" 2>&1 | grep -q "пропуск"; then
+if TAKT_WEB_TEST_DB= PRECHECK_STRICT=0 "$ROOT/scripts/test-dump-web.sh" 2>&1 | grep -q "пропуск"; then
   echo "  OK: D4 без базы — мягкий пропуск"
 else
   echo "  ПРОВАЛ: D4 без базы пропуск не назван"
