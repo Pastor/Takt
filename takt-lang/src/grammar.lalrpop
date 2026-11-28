@@ -580,7 +580,15 @@ Expression: Expression = {
 //
 // Правая часть - `Expression`, а не `StatementExpr`: цепочка `a := b := c`
 // есть присваивание внутри значения и потому незаконна.
+// Заголовок for сохраняет прежние выражения и :=. В частности, x<-y
+// остаётся сравнением x < -y: портовые команды здесь не распознаются.
 StatementExpr: Expression = {
+    <a:@L> <l:Chain13<Precedence1Full>> ":=" <r:Expression> <b:@R> => Expression::Assign(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    Expression,
+}
+
+// Стрелки добавляются только к отдельной команде тела, не к заголовку for.
+CommandExpr: Expression = {
     <a:@L> <l:Chain13<Precedence1Full>> ":=" <r:Expression> <b:@R> => Expression::Assign(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     <a:@L> <l:Chain13<Precedence1Full>> "->" <r:Expression> <b:@R> => Expression::PortRead(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     <e:Expression> =>? super::parser::port_write_statement(input, e).map_err(|error| ParseError::User { error }),
@@ -626,7 +634,7 @@ CallArg: Expression = {
 // равенство, а в выражении - присваивание.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Присваивания здесь нет: оно живёт в `StatementExpr` и `CallArg` - трёх позициях
+// Присваивания здесь нет: оно живёт в `CommandExpr`, `StatementExpr` и `CallArg` - трёх позициях
 // языка, где запись законна. Стой `:=` на этом уровне, он разбирался бы везде, где
 // допустимо выражение, и форму `seen := (value := 3) + 1;` отвергала бы лишь
 // семантика (`SE-095`).
@@ -887,11 +895,11 @@ ClosedStatement: Statement = {
         Statement::Loop(Location::source(file_no, l, r), Some(e), Box::new(b), LoopKeyword::While)
     },
     // С1 (вариант A): for без скобок вокруг заголовка; тело - обязательный блок в {}.
-    <l:@L> "for" <b:SimpleStatement?> ";" <c:Expression?> ";" <n:StatementExpr?> <block:BlockStatement> <r:@R> => {
+    <l:@L> "for" <b:SimpleStatement<StatementExpr>?> ";" <c:Expression?> ";" <n:StatementExpr?> <block:BlockStatement> <r:@R> => {
         Statement::For(Location::source(file_no, l, r), b.map(Box::new), c.map(Box::new), n.map(Box::new), Some(Box::new(block)))
     },
     // С1 (вариант A): for без тела (пустой цикл с завершающей ';')
-    <l:@L> "for" <b:SimpleStatement?> ";" <c:Expression?> ";" <n:StatementExpr?> <r:@R> ";" => {
+    <l:@L> "for" <b:SimpleStatement<StatementExpr>?> ";" <c:Expression?> ";" <n:StatementExpr?> <r:@R> ";" => {
         Statement::For(Location::source(file_no, l, r), b.map(Box::new), c.map(Box::new), n.map(Box::new), None)
     }
 }
@@ -924,13 +932,13 @@ Statement: Statement = {
     },
 }
 
-SimpleStatement: Statement = {
+SimpleStatement<Expr>: Statement = {
     // С4: var/const внутри блока - LocalVariableDefine не включает ";",
     // который добавляет NonIfStatement через <SimpleStatement> ";".
     <l:@L> <v:LocalVariableDefine> <r:@R> => {
         Statement::Variable(Location::source(file_no, l, r), v, None)
     },
-    // Позиция оператора: здесь запись законна (`StatementExpr`).
+    // Позиция оператора: Expr выбирает прежний заголовок for либо команду тела.
     //
     // Оператором может быть только выражение с эффектом - присваивание либо вызов
     // функции. Прочее (`x + 1;`, `#0x100.4;`) отвергает разбор (`SY-007`), а не
@@ -941,7 +949,7 @@ SimpleStatement: Statement = {
     // грамматика принимает выражение, а форму проверяет действие. Отказ
     // остаётся **синтаксическим**: он приходит из парсера, с позицией, до
     // построения дерева.
-    <l:@L> <e:StatementExpr> <r:@R> =>? {
+    <l:@L> <e:Expr> <r:@R> =>? {
         if !expression_has_effect(&e) {
             return Err(ParseError::User {
                 error: LexicalError::StatementWithoutEffect(Location::source(file_no, l, r)),
@@ -972,7 +980,7 @@ NonIfStatement: Statement = {
     <f:InlineFormulaDefine> => {
         Statement::InlineFormula(f)
     },
-    <SimpleStatement> ";" => <>,
+    <SimpleStatement<CommandExpr>> ";" => <>,
     <l:@L> "continue" <r:@R> ";" => {
         Statement::Continue(Location::source(file_no, l, r))
     },

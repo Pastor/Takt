@@ -93,7 +93,8 @@ fn port_operators_are_commands_outside_for_headers() {
         "for led <- value; value < 1; value := value + 1 {}",
         "for led<-1; value < 1; value := value + 1 {}",
     ] {
-        let source = format!("in sensor:u8; out led:u8; var value:u8:=0; start S {{ always {{ {body} }} }}");
+        let source =
+            format!("in sensor:u8; out led:u8; var value:u8:=0; start S {{ always {{ {body} }} }}");
         assert!(parse(&source, 0).is_err(), "{body}");
     }
 }

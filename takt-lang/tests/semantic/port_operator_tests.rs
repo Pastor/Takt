@@ -74,8 +74,6 @@ fn port_operators_keep_rhs_precedence_and_unary_minus() {
         "led /* before */ <- /* after */ value;",
         "led // before\n <- value;",
         "led <- (value<-1);",
-        "for value := 0; value < 1; led <- value { value := value + 1; }",
-        "for sensor -> value; value < 1; value := value + 1 { led <- value; }",
     ] {
         assert!(errors(body).is_empty(), "{body}: {:?}", errors(body));
     }
@@ -286,8 +284,24 @@ fn port_operators_keep_legacy_for_header_comparisons() {
         let source = "var x: i64 := 0; var y: i64 := 1; start S { always { for ; x < 1; x<-y { x := x + 1; } } }";
         let spaced = source.replace("<-", "< -");
         let options = takt_lang::generator::GenerateOptions::default();
-        let old = compile_texts(target, &CompileInput::new("for.takt", &spaced, &[], &options)).unwrap();
-        let new = compile_texts(target, &CompileInput::new("for.takt", source, &[], &options)).unwrap();
-        assert_eq!(new.files, old.files, "{target:?}");
+        let old = compile_texts(
+            target,
+            &CompileInput::new("for.takt", &spaced, &[], &options),
+        );
+        let new = compile_texts(
+            target,
+            &CompileInput::new("for.takt", source, &[], &options),
+        );
+        match (old, new) {
+            (Ok(old), Ok(new)) => assert_eq!(new.files, old.files, "{target:?}"),
+            (Err(old), Err(new)) => {
+                // A comparison step is an existing, explicit synthesis boundary.
+                assert!(matches!(target, Target::Sv));
+                assert_eq!(old.code.as_deref(), Some("SV-002"));
+                assert_eq!(new.code, old.code);
+                assert_eq!(new.message, old.message);
+            }
+            (old, new) => panic!("{target:?}: {old:?} != {new:?}"),
+        }
     }
 }

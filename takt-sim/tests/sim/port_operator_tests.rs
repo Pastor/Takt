@@ -48,3 +48,13 @@ fn port_operators_evaluate_read_destination_index_once() {
     assert_eq!(trace(old), expected);
     assert_eq!(trace(&new), expected);
 }
+
+#[test]
+fn port_operators_in_for_body_keep_comparison_step_execution() {
+    let source = "in sensor:u8; out led:u8; var value:u8:=0; var calls:u8:=0; start S { always { for var x:u8:=0; x<1; x<-1 { calls:=calls+1; x:=x+1; sensor->value; led<-value; } } }";
+    let expected: Vec<_> = (1..=4)
+        .map(|tick| (Value::Number(tick), Value::Number(tick)))
+        .collect();
+    assert_eq!(trace(source), expected);
+    assert_eq!(trace(&source.replace("<-1", "< -1")), expected);
+}
