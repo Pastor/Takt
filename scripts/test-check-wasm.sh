@@ -226,7 +226,7 @@ fi
 # шаг словом, а под `PRECHECK_STRICT=1` - отказать. Чистить PATH нельзя -
 # вместе с `node` исчезают `bash` и `cargo`, и проверялась бы не политика, а
 # отсутствие оболочки.
-if out="$(TAKT_NODE="$WORK/нет-такого-node" bash "$ROOT/scripts/check-wasm.sh" 2>&1)"; then
+if out="$(PRECHECK_STRICT=0 TAKT_NODE="$WORK/нет-такого-node" bash "$ROOT/scripts/check-wasm.sh" 2>&1)"; then
   if grep -q "пропуск" <<< "$out"; then
     echo "  OK: W5 без node — мягкий пропуск"
   else

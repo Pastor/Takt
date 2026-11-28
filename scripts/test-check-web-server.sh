@@ -108,7 +108,7 @@ else
 fi
 
 # -- S4: политика внешнего инструмента ----------------------------------------
-if out="$(env -u TAKT_WEB_TEST_DB bash "$ROOT/scripts/check-web-server.sh" 2>&1)"; then
+if out="$(PRECHECK_STRICT=0 env -u TAKT_WEB_TEST_DB bash "$ROOT/scripts/check-web-server.sh" 2>&1)"; then
   if grep -q "пропуск" <<< "$out"; then
     echo "  OK: S4 без базы — мягкий пропуск"
   else
