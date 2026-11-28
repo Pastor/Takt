@@ -26,6 +26,7 @@ use crate::semantic::builtin::builtin_function;
 use crate::semantic::type_inference::ast_type_to_node;
 use crate::semantic::type_node::TypeNode;
 use crate::semantic::{ExpressionNode, ModelNode, StatementNode, VariableNode};
+mod port_operator;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -393,6 +394,12 @@ pub fn construct_expression(
         }
 
         // -- Прочие выражения --------------------------------------------------
+        ast::Expression::PortWrite(_, port, value) => {
+            port_operator::write(*port, *value, params, model)
+        }
+        ast::Expression::PortRead(_, port, target) => {
+            port_operator::read(*port, *target, params, model)
+        }
         ast::Expression::Assign(_, l, r) => {
             let (l, r) = resolve_bin(*l, *r, params.clone(), model)?;
             Ok(ExpressionNode::Assign(l, r))

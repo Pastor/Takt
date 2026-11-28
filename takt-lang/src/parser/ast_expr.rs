@@ -83,6 +83,10 @@ pub enum Expression {
     ConditionalOperator(Location, Box<Expression>, Box<Expression>, Box<Expression>),
     /// Присваивание: `левое = правое`.
     Assign(Location, Box<Expression>, Box<Expression>),
+    /// Output port write: `port <- value`.
+    PortWrite(Location, Box<Expression>, Box<Expression>),
+    /// Input port read: `port -> variable`.
+    PortRead(Location, Box<Expression>, Box<Expression>),
     /// Целочисленный литерал.
     Number(Location, i128),
     /// Литерал длительности: `(позиция, наносекунды, как записано)`.
@@ -156,6 +160,8 @@ macro_rules! expr_components {
             | NotEqual(_, left, right)
             | And(_, left, right)
             | Or(_, left, right)
+            | PortWrite(_, left, right)
+            | PortRead(_, left, right)
             | Assign(_, left, right) => (Some(left), Some(right)),
 
             // Листовые: (None, None)
@@ -315,7 +321,9 @@ impl Expression {
             Expression::And(loc, _, _) => *loc,
             Expression::Or(loc, _, _) => *loc,
             Expression::ConditionalOperator(loc, _, _, _) => *loc,
-            Expression::Assign(loc, _, _) => *loc,
+            Expression::Assign(loc, _, _)
+            | Expression::PortWrite(loc, _, _)
+            | Expression::PortRead(loc, _, _) => *loc,
             Expression::Number(loc, _) => *loc,
             Expression::Duration(loc, _, _) => *loc,
             Expression::Rational(loc, _, _) => *loc,

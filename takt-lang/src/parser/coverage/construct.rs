@@ -268,6 +268,8 @@ fn expression_kind(expression: &ast::Expression, out: &mut Vec<&'static str>) {
         E::And(..) => "Expression::And",
         E::Or(..) => "Expression::Or",
         E::ConditionalOperator(..) => "Expression::ConditionalOperator",
+        E::PortWrite(..) => "Expression::PortWrite",
+        E::PortRead(..) => "Expression::PortRead",
         E::Assign(..) => "Expression::Assign",
         E::Number(..) => "Expression::Number",
         E::Duration(..) => "Expression::Duration",

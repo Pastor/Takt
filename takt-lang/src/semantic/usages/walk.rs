@@ -446,6 +446,8 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
         | ast::Expression::NotEqual(_, lhs, rhs)
         | ast::Expression::And(_, lhs, rhs)
         | ast::Expression::Or(_, lhs, rhs)
+        | ast::Expression::PortWrite(_, lhs, rhs)
+        | ast::Expression::PortRead(_, lhs, rhs)
         | ast::Expression::Assign(_, lhs, rhs) => {
             walk_expression(lhs, scopes, table);
             walk_expression(rhs, scopes, table);

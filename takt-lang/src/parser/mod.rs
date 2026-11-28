@@ -3,6 +3,9 @@ pub mod ast;
 /// Узел АСД "условие перехода".
 pub mod ast_cond;
 pub mod ast_expr;
+/// Recognition of port write statements without changing value expressions.
+mod port_operator;
+pub(crate) use port_operator::port_write_statement;
 
 /// Покрытие конструкций языка примерами: счёт видов узлов АСД.
 pub mod coverage;
@@ -32,7 +35,9 @@ pub fn expression_has_effect(expr: &ast::Expression) -> bool {
     match expr {
         // Присваивание - запись; вызов - действие (в том числе именованный, которым
         // инстанцируется модель).
-        ast::Expression::Assign(..)
+        ast::Expression::PortWrite(..)
+        | ast::Expression::PortRead(..)
+        | ast::Expression::Assign(..)
         | ast::Expression::Function(..)
         | ast::Expression::NamedFunction(..)
         // Блок кода как выражение исполняется ради своих операторов.

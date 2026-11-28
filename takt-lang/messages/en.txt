@@ -1345,3 +1345,8 @@ se-133.multiple-writers = Variable '{name}' has multiple writers: {writers}. Onl
 se-133.writer = Writer instance: {writer}
 context.model-construction = model construction
 cli.sim.arg.allow-multiple-writers = Allow multiple writers of a shared variable with warning SE-133
+
+sy-009.port-operator-chain = Chained port operations are forbidden: each arrow is a separate statement; parenthesize a less-than comparison with a negative value
+
+se-134.port-operator-port-required = The left operand of a port arrow must be a declared port or its field, element, or bit
+se-135.port-read-variable-required = The right operand of -> must be a writable variable place; ports, constants, and anonymous addresses are not allowed

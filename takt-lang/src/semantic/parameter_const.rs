@@ -320,7 +320,8 @@ fn scan_statement(stmt: &ast::Statement, scan: &mut Scan) {
 
 fn scan_expression(expr: &ast::Expression, scan: &mut Scan) {
     match expr {
-        ast::Expression::Assign(_, target, value) => {
+        ast::Expression::PortWrite(_, target, value)
+        | ast::Expression::Assign(_, target, value) => {
             if let Some(name) = assigned_name(target) {
                 scan.assigned.insert(name);
             } else {
@@ -330,6 +331,11 @@ fn scan_expression(expr: &ast::Expression, scan: &mut Scan) {
             }
             scan_expression(target, scan);
             scan_expression(value, scan);
+        }
+        ast::Expression::PortRead(_, source, target) => {
+            scan.complete = false;
+            scan_expression(source, scan);
+            scan_expression(target, scan);
         }
         ast::Expression::Function(_, _, args) => {
             for arg in args {
@@ -419,7 +425,9 @@ fn assigned_name(target: &ast::Expression) -> Option<String> {
         // Прочие формы целью присваивания быть не могут (проверяет семантика); "имени
         // нет" здесь означает "разобрать не сумели" - вызывающий отказывается от вывода
         // константности.
-        ast::Expression::Assign(_, _, _)
+        ast::Expression::PortWrite(_, _, _)
+        | ast::Expression::PortRead(_, _, _)
+        | ast::Expression::Assign(_, _, _)
         | ast::Expression::Function(_, _, _)
         | ast::Expression::CodeBlock(_, _, _)
         | ast::Expression::NamedFunction(_, _, _)

@@ -569,7 +569,8 @@ Expression: Expression = {
 // есть присваивание внутри значения и потому незаконна.
 StatementExpr: Expression = {
     <a:@L> <l:Chain13<Precedence1Full>> ":=" <r:Expression> <b:@R> => Expression::Assign(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    Expression,
+    <a:@L> <l:Chain13<Precedence1Full>> "->" <r:Expression> <b:@R> => Expression::PortRead(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <e:Expression> =>? super::parser::port_write_statement(input, e).map_err(|error| ParseError::User { error }),
 }
 
 // Аргумент вызова: обычное выражение либо именованный аргумент `имя := значение`.

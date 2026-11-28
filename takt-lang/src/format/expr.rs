@@ -95,6 +95,8 @@ pub(crate) fn expression(expr: &ast::Expression) -> Result<String, FormatError> 
         E::NotEqual(_, l, r) => binary(l, "!=", r)?,
         E::And(_, l, r) => binary(l, "&&", r)?,
         E::Or(_, l, r) => binary(l, "||", r)?,
+        E::PortWrite(_, l, r) => binary(l, "<-", r)?,
+        E::PortRead(_, l, r) => binary(l, "->", r)?,
         E::Assign(_, l, r) => binary(l, ":=", r)?,
         E::Cast(_, e, t) => format!("{} as {}", expression(e)?, ty(t)?),
 

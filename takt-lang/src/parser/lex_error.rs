@@ -65,6 +65,8 @@ pub enum LexicalError {
     /// Проверка стоит в **грамматике**, а не в семантике: этого требовал,
     /// и тот же приём уже применён к позиции присваивания.
     StatementWithoutEffect(Location),
+    /// Chained port operations are not values.
+    PortOperatorChain(Location),
 
     /// Единица времени стоит после формы, которая её не допускает.
     ///
@@ -99,6 +101,7 @@ impl std::fmt::Display for LexicalError {
             Self::TimeLiteralOutOfRange(_, text) => {
                 msg!(keys::LE_010_TIME_OUT_OF_RANGE, text = text)
             }
+            Self::PortOperatorChain(_) => msg!(keys::SY_009_PORT_OPERATOR_CHAIN),
             Self::StatementWithoutEffect(_) => msg!(keys::SY_007_STATEMENT_WITHOUT_EFFECT),
             Self::InvalidTimeLiteral(_, text) => {
                 msg!(keys::LE_011_INVALID_TIME_LITERAL, text = text)
@@ -125,6 +128,7 @@ impl LexicalError {
             LexicalError::NumberOutOfRange(loc, _) => *loc,
             LexicalError::TimeLiteralOutOfRange(loc, _) => *loc,
             LexicalError::InvalidTimeLiteral(loc, _) => *loc,
+            LexicalError::PortOperatorChain(loc) => *loc,
             LexicalError::StatementWithoutEffect(loc) => *loc,
         }
     }
@@ -144,6 +148,7 @@ impl LexicalError {
             LexicalError::TimeLiteralOutOfRange(_, _) => "LE-010",
             LexicalError::InvalidTimeLiteral(_, _) => "LE-011",
             // Коды `SY-`: это правила синтаксиса, а не лексики (см. заголовок).
+            LexicalError::PortOperatorChain(_) => "SY-009",
             LexicalError::StatementWithoutEffect(_) => "SY-007",
         }
     }

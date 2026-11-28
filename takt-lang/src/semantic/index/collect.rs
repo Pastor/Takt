@@ -872,6 +872,8 @@ pub(super) fn collect_ast_expression_entries(
         | ast::Expression::NotEqual(_, l, r)
         | ast::Expression::And(_, l, r)
         | ast::Expression::Or(_, l, r)
+        | ast::Expression::PortWrite(_, l, r)
+        | ast::Expression::PortRead(_, l, r)
         | ast::Expression::Assign(_, l, r) => {
             collect_ast_expression_entries(l, model, entries);
             collect_ast_expression_entries(r, model, entries);

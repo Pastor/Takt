@@ -129,6 +129,8 @@ fn callees_in_expression(expr: &ast::Expression, local: &BTreeSet<String>, out: 
         | ast::Expression::NotEqual(_, l, r)
         | ast::Expression::And(_, l, r)
         | ast::Expression::Or(_, l, r)
+        | ast::Expression::PortWrite(_, l, r)
+        | ast::Expression::PortRead(_, l, r)
         | ast::Expression::Assign(_, l, r) => {
             callees_in_expression(l, local, out);
             callees_in_expression(r, local, out);

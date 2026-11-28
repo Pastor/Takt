@@ -345,6 +345,8 @@ fn take_expression(expression: ast::Expression, out: &mut Vec<Owned>) {
         | E::NotEqual(_, left, right)
         | E::And(_, left, right)
         | E::Or(_, left, right)
+        | E::PortWrite(_, left, right)
+        | E::PortRead(_, left, right)
         | E::Assign(_, left, right) => {
             out.push(Owned::Expression(*left));
             out.push(Owned::Expression(*right));
