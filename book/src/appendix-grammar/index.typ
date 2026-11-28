@@ -233,13 +233,14 @@ ltl_primary = "true" | "false" | identifier | "(" ltl_expr ")" ;
 
 #quote(block: true)[
 #strong[Осторожно.] Присваивания в этой цепочке нет. `:=` — не
-операция выражения: он законен ровно в трёх позициях языка — оператор
-тела (`statement_expr`), шаг цикла `for` (там же) и именованный аргумент
-вызова (`call_arg`, форма `Model(kp := 0.25)`). Запись внутри значения
-— `seen := (value := 3) + 1;` — отвергается грамматикой (`SY-006`).
+операция выражения: он законен в отдельной команде тела
+(`command_expr`), инициализации и шаге цикла `for` (`statement_expr`),
+а также в именованном аргументе вызова (`call_arg`, форма
+`Model(kp := 0.25)`). Запись внутри значения — `seen := (value := 3) + 1;` — отвергается грамматикой (`SY-006`).
 ]
 ```ebnf
-statement_expr = chain13 ":=" expression
+statement_expr = chain13 ":=" expression | expression ;
+command_expr   = chain13 ":=" expression
                | port_place "<-" expression
                | port_place "->" variable_place
                | expression ;
@@ -248,7 +249,9 @@ call_arg       = chain13 ":=" expression | expression ;
 
 `port_place` — объявленный порт, его поле, элемент или бит;
 `variable_place` — место изменяемой переменной. Стрелки допустимы
-только как операции тела и шаги `for`; в `call_arg` их нет.
+только отдельными командами тела; в заголовке `for` и `call_arg` их нет.
+Инициализация и шаг `for` сохраняют прежние выражения и `:=`; слитное
+`x<-y` в шаге по-прежнему означает сравнение `x < -y`.
 Двунаправленный порт допускает обе стрелки. `<-` пишется слитно.
 В позиции значения эта последовательность сохраняет прежнее значение
 сравнения `<` с унарным `-`. Цепочки стрелочных операций запрещены;
@@ -298,7 +301,7 @@ statement
     | "if" expression block_statement "else" statement
     | "loop" block_statement | "loop" loop_cond block_statement
     | "while" loop_cond block_statement
-    | "for" [ simple_statement ] ";" [ expression ] ";" [ statement_expr ]
+    | "for" [ for_init ] ";" [ expression ] ";" [ statement_expr ]
       ( block_statement | ";" )
     | "match" loop_cond "{" { match_arm } "}"
     | block_statement
@@ -309,7 +312,8 @@ statement
     | "continue" ";" | "break" ";" | "return" [ expression ] ";" ;
 
 block_statement  = "{" { statement } "}" ;
-simple_statement = local_variable_define | statement_expr ;
+simple_statement = local_variable_define | command_expr ;
+for_init         = local_variable_define | statement_expr ;
 local_variable_define
     = "var"   identifier [ ":" type ] [ ":=" expression ]
     | "const" identifier [ ":" type ] ":=" expression ;
