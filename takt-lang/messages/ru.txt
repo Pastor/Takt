@@ -1347,3 +1347,6 @@ wasm.run-not-open = прогон {id} не открыт
 export.bad-view = вид '{value}': draft либо run
 export.bad-format = формат '{value}': svg, png, gif либо mp4
 export.bad-background = фон '{value}': fill либо none
+
+se-133.multiple-writers = Переменная '{name}' имеет нескольких писателей: {writers}. Допустим один экземпляр-писатель; --allow-multiple-writers понижает эту ошибку до предупреждения
+se-133.writer = Пишущий экземпляр: {writer}

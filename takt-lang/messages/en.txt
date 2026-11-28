@@ -1340,3 +1340,6 @@ wasm.run-not-open = run {id} is not open
 export.bad-view = view '{value}': draft or run
 export.bad-format = format '{value}': svg, png, gif or mp4
 export.bad-background = background '{value}': fill or none
+
+se-133.multiple-writers = Variable '{name}' has multiple writers: {writers}. Only one writer instance is allowed; --allow-multiple-writers downgrades this error to a warning
+se-133.writer = Writer instance: {writer}

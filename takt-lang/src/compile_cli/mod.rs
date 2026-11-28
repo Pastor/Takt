@@ -62,6 +62,8 @@ pub struct CompileOptions {
     /// Guard границ массива в порождённом коде, флаг `--bounds-check`. Умолчание -
     /// выключен.
     pub bounds_check: bool,
+    /// Понижать SE-133 до предупреждения, флаг `--allow-multiple-writers`.
+    pub allow_multiple_writers: bool,
     /// Символы платформы для выражений адреса: сырые аргументы `--define`. Разбор в
     /// среду - `takt_lang::parse_defines`.
     ///
@@ -159,6 +161,7 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
     let mut quiet = false;
     let mut guard_enable = true;
     let mut bounds_check = false;
+    let mut allow_multiple_writers = false;
     let mut address_map: Option<String> = None;
     let mut float_width = crate::FloatWidth::default();
     let mut float_as_q: Option<(u8, u8)> = None;
@@ -224,6 +227,9 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
             }
             // Guard границ массива: выключен по умолчанию - он стоит тактов и вентилей,
             // а включение изменило бы вывод корпуса.
+            "--allow-multiple-writers" => {
+                allow_multiple_writers = true;
+            }
             "--bounds-check" => {
                 bounds_check = true;
             }
@@ -334,6 +340,7 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
         quiet,
         guard_enable,
         bounds_check,
+        allow_multiple_writers,
         address_map,
         float_width,
         float_as_q,
@@ -456,6 +463,7 @@ pub fn generate_options(options: &CompileOptions) -> crate::GenerateOptions {
     // между стадиями 1 и 2 семантики.
     generate.specialize = options.parameters == ParametersMode::Specialize;
     generate.bounds_check = options.bounds_check;
+    generate.allow_multiple_writers = options.allow_multiple_writers;
     // Адаптер шины: применим только к цели `sv-mmio` - у прочих регистрового файла нет,
     // и попытка кончается `SV-019`, а не молчанием.
     generate.bus = options.bus;
@@ -653,14 +661,20 @@ pub fn run_compile(args: &[String]) -> i32 {
     // `compile_to_*` отдают одну ошибку - первую. Режим параметров передаётся и сюда:
     // `after PARAM` законен в `specialize` и отвергается в `assign` (`SE-088`), поэтому
     // проверка обязана идти в том же режиме, в каком пойдёт генерация.
-    let errors = crate::collect_compile_diagnostics(
+    let errors = crate::pipeline::collect_compile_diagnostics_with_options(
         &options.input_file,
         &source,
         &options.include_dirs,
-        options.parameters == ParametersMode::Specialize,
+        &generate_options(&options),
     );
-    if !errors.is_empty() {
-        for diag in &errors {
+    if errors
+        .iter()
+        .any(|d| d.level == crate::diagnostics::Level::Error)
+    {
+        for diag in errors
+            .iter()
+            .filter(|d| d.level == crate::diagnostics::Level::Error)
+        {
             print_compile_error(diag);
         }
         return 1;
@@ -676,15 +690,14 @@ pub fn run_compile(args: &[String]) -> i32 {
     // в `loc` есть, но до пользователя не доезжает. Создан выше - вместе с регистрацией
     // карты адресов.
     if let Some((ast, model)) = crate::parse(&source, 0).ok().and_then(|(ast, _)| {
-        crate::semantic::tree::construct_model_with_files(
+        crate::pipeline::construct_for_compile(
             &ast,
-            None,
             &options.include_dirs,
             &mut files,
-            false,
+            &generate_options(&options),
         )
         .ok()
-        .map(|m| (ast, m))
+        .map(|(m, _)| (ast, m))
     }) {
         let mut warnings = crate::semantic::warnings::collect_model_warnings(&ast, &model);
         if !consumes_addresses {

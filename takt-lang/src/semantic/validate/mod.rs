@@ -54,6 +54,7 @@ mod name_collisions;
 mod nondeterminism;
 mod port_init;
 mod ports;
+mod shared_writers;
 mod states;
 pub(crate) mod struct_cycle;
 mod structs;
@@ -132,6 +133,24 @@ pub fn validate_model(model: Rc<RefCell<ModelNode>>) -> Result<(), Diagnostic> {
 /// позиции в тексте - задача выдачи
 /// ([`diagnostics::normalize`](crate::diagnostics::normalize)).
 pub fn validate_model_all(model: Rc<RefCell<ModelNode>>) -> Vec<Diagnostic> {
+    validate_model_all_with_policy(model, false)
+}
+
+pub(crate) fn validate_model_all_with_policy(
+    model: Rc<RefCell<ModelNode>>,
+    allow_multiple_writers: bool,
+) -> Vec<Diagnostic> {
+    let mut found = validate_model_all_local(Rc::clone(&model));
+    found.extend(shared_writers::check(&model).into_iter().map(|mut d| {
+        if allow_multiple_writers {
+            d.level = crate::diagnostics::Level::Warning;
+        }
+        d
+    }));
+    found
+}
+
+fn validate_model_all_local(model: Rc<RefCell<ModelNode>>) -> Vec<Diagnostic> {
     let mut found = Vec::new();
 
     // Каждая проверка накапливает диагностики: с `Result<(), Diagnostic>` на модель
@@ -214,7 +233,7 @@ pub fn validate_model_all(model: Rc<RefCell<ModelNode>>) -> Vec<Diagnostic> {
     let nested: Vec<Rc<RefCell<ModelNode>>> =
         model.borrow().models.values().map(Rc::clone).collect();
     for nested_model in nested {
-        found.extend(validate_model_all(nested_model));
+        found.extend(validate_model_all_local(nested_model));
     }
     found
 }

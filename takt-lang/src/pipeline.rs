@@ -43,14 +43,7 @@ pub(crate) fn parse_and_construct(
         stamp_file(d, &files)
     })?;
 
-    let model = semantic::tree::construct_model_with_files(
-        &model_ast,
-        None,
-        search_paths,
-        &mut files,
-        options.specialize,
-    )
-    .map_err(|d| stamp_file(d, &files))?;
+    let (model, warnings) = construct_for_compile(&model_ast, search_paths, &mut files, options)?;
 
     // Библиотечный файл (без единого состояния) законен, но входом исполнения быть не
     // может. Проверка стоит здесь, а не в `validate_model_all`: позиция "вход" -
@@ -98,6 +91,7 @@ pub(crate) fn parse_and_construct(
     }
     Ok(Compilation {
         model,
+        warnings,
         files,
         comments: std::rc::Rc::new(crate::generator::comments::SourceComments::new(
             source,
@@ -108,6 +102,7 @@ pub(crate) fn parse_and_construct(
 
 /// Единица компиляции: построенная модель **и** реестр её файлов.
 pub(crate) struct Compilation {
+    warnings: Vec<Diagnostic>,
     /// Построенное семантическое дерево.
     pub(crate) model: std::rc::Rc<std::cell::RefCell<semantic::ModelNode>>,
     /// Реестр файлов компиляции: по нему разрешается путь диагностики.
@@ -161,8 +156,12 @@ impl Compilation {
         // нужны - иначе переносить нечего.
         let mut options = options.clone();
         options.comments = Some(self.comments.clone());
-        crate::generator::generate_texts(language, &self.model.borrow(), &options)
-            .map_err(|d| stamp_file(d, &self.files))
+        let mut output = crate::generator::generate_texts(language, &self.model.borrow(), &options)
+            .map_err(|d| stamp_file(d, &self.files))?;
+        output
+            .warnings
+            .extend(self.warnings.iter().cloned().map(|d| self.stamp(d)));
+        Ok(output)
     }
 }
 
@@ -204,6 +203,19 @@ pub fn collect_compile_diagnostics(
     search_paths: &[String],
     specialize: bool,
 ) -> Vec<Diagnostic> {
+    let mut options = crate::GenerateOptions::default();
+    options.specialize = specialize;
+    collect_compile_diagnostics_with_options(filename, source, search_paths, &options)
+}
+
+/// Диагностики компиляции с явной политикой SE-133 из опций генерации.
+/// Понижение не подавляет другие ошибки и не убирает предупреждение.
+pub fn collect_compile_diagnostics_with_options(
+    filename: &str,
+    source: &str,
+    search_paths: &[String],
+    options: &crate::GenerateOptions,
+) -> Vec<Diagnostic> {
     let mut files = diagnostics::FileTable::new(filename);
 
     let model_ast = match parse(source, 0) {
@@ -227,7 +239,7 @@ pub fn collect_compile_diagnostics(
         None,
         search_paths,
         &mut files,
-        specialize,
+        options.specialize,
     ) {
         Ok(model) => model,
         Err(ds) => {
@@ -236,9 +248,41 @@ pub fn collect_compile_diagnostics(
         }
     };
 
-    let found = semantic::validate::validate_model_all(model)
-        .into_iter()
-        .map(|d| stamp_file(d, &files))
-        .collect();
+    let found =
+        semantic::validate::validate_model_all_with_policy(model, options.allow_multiple_writers)
+            .into_iter()
+            .map(|d| stamp_file(d, &files))
+            .collect();
     diagnostics::normalize(found)
+}
+
+/// Строит и проверяет дерево с политикой компиляции, сохраняя предупреждения.
+pub(crate) fn construct_for_compile(
+    ast: &crate::parser::ast::Model,
+    search_paths: &[String],
+    files: &mut diagnostics::FileTable,
+    options: &crate::GenerateOptions,
+) -> Result<
+    (
+        std::rc::Rc<std::cell::RefCell<semantic::ModelNode>>,
+        Vec<Diagnostic>,
+    ),
+    Diagnostic,
+> {
+    let model =
+        semantic::stages::construct_stages(ast, None, search_paths, files, options.specialize)
+            .map_err(|ds| {
+                diagnostics::normalize(ds)
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| semantic::internal::no_diagnostic("построение дерева"))
+            })?;
+    let found = semantic::validate::validate_model_all_with_policy(
+        model.clone(),
+        options.allow_multiple_writers,
+    );
+    if let Some(d) = first_error(&found) {
+        return Err(stamp_file(d, files));
+    }
+    Ok((model, found))
 }

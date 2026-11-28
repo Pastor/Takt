@@ -163,6 +163,9 @@ pub struct GenerateOptions {
     /// Умолчание `false` - тоже: guard стоит тактов и вентилей, а включение изменило бы
     /// вывод всего корпуса.
     pub bounds_check: bool,
+    /// Понижать SE-133 (несколько писателей общей переменной) до предупреждения.
+    /// Проверка сохраняется; умолчание — ошибка.
+    pub allow_multiple_writers: bool,
     /// Для целей `c`/`rust`/`st`: реализовать `float` целочисленным Q-путём (embedded
     /// без FPU) вместо нативного. Действует только вместе с
     /// [`float_as_q`](Self::float_as_q); на `sv` не влияет (там `float` всегда `q`).
@@ -249,6 +252,7 @@ impl GenerateOptions {
             tick_hz: None,
             specialize: false,
             bounds_check: false,
+            allow_multiple_writers: false,
             bus: None,
             fsm: FsmForm::default(),
             inline: InlinePolicy::default(),
@@ -270,6 +274,7 @@ impl Default for GenerateOptions {
             tick_hz: None,
             specialize: false,
             bounds_check: false,
+            allow_multiple_writers: false,
             bus: None,
             fsm: FsmForm::default(),
             inline: InlinePolicy::default(),
