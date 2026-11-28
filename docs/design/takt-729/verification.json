@@ -1,0 +1,72 @@
+{
+  "task": "TAKT-729",
+  "source_branch": "codex/takt-729-signal-panel",
+  "base": "f506a6c6",
+  "bundle": "52499a95230d",
+  "client": {
+    "command": "CARGO_TARGET_DIR=/private/tmp/takt729-fixture-target PRECHECK_STRICT=1 ./scripts/check-web.sh",
+    "pass": 161,
+    "fail": 0,
+    "modules": 38,
+    "dictionaries": 2,
+    "files": 171,
+    "precompressed_files": 53
+  },
+  "wasm_fixture": {
+    "package": "0.63.0",
+    "language": "0.19.0",
+    "core_sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+    "export_sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+    "source": "/private/tmp/takt-verify-724/after/wasm/0.63.0",
+    "preflight": "node docs/design/takt-729/verify-fixture.mjs /private/tmp/takt-verify-724/after/wasm/0.63.0"
+  },
+  "browser": {
+    "harness": "web/tests/signal-panel-browser.mjs",
+    "result": "PASS",
+    "uses_wasm": false,
+    "sizes": {
+      "button": [
+        32,
+        32
+      ],
+      "svg": [
+        24,
+        24
+      ],
+      "columns": [
+        32,
+        32,
+        32
+      ],
+      "heights": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "default_height": 16
+    },
+    "viewports": [
+      1440,
+      375
+    ],
+    "canvas_heights": [
+      200,
+      100
+    ],
+    "console_errors": []
+  },
+  "checks": {
+    "design_rules": 564,
+    "design_selftests": "G0…G8, G7b, G7c",
+    "plugin_webview_files": 20,
+    "plugin_icons": 2,
+    "docs_style_selftests": 9,
+    "readme_assertions": 8,
+    "diff_check": "PASS",
+    "docs_style_files": 57,
+    "relative_links": 131,
+    "live_design_showcase": "PASS"
+  },
+  "boundary": "Component browser uses actual production modules with fixture shell/data, not full login flow; no stand/merge/push/deploy."
+}

@@ -264,7 +264,16 @@ const TABS = [
     // второй список разошёлся бы с ним молча.
     id: "panels",
     label: "scheme.settings.panels",
-    fields: PANELS.map((panel) => ({
+    fields: [{
+      id: "page:signalHeight",
+      label: "settings.signalHeight",
+      steps: [
+        { value: 8, label: "settings.signalHeight.8" },
+        { value: 16, label: "settings.signalHeight.16" },
+        { value: 24, label: "settings.signalHeight.24" },
+        { value: 32, label: "settings.signalHeight.32" },
+      ],
+    }, ...PANELS.map((panel) => ({
       id: `panel:${panel.id}`,
       label: panel.label,
       steps: [
@@ -272,7 +281,7 @@ const TABS = [
         { value: "wide", label: "scheme.when.wide" },
         { value: "hidden", label: "scheme.when.hidden" },
       ],
-    })),
+    }))],
   },
 ];
 

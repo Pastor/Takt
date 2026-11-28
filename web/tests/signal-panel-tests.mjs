@@ -1,6 +1,7 @@
 // Сигналы наблюдения не объединяются по имени и сравнивают соседние такты.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { signalHeight, UI_KEYS } from "../static/shell.js";
 import { signalRows } from "../static/signal-panel.js";
 
 test("signal delta distinguishes instances and large exact values", () => {
@@ -21,4 +22,11 @@ test("changed-first preserves both groups and original ordering on toggle off", 
 test("new/reset values have no stale changes, absent signals disappear", () => {
   assert.deepEqual(signalRows([{ id: "new", name: "x", value: "1" }], [{ id: "old", value: "0" }]).map((x) => x.changed), [false]);
   assert.deepEqual(signalRows([], [{ id: "old", value: "1" }]), []);
+});
+
+test("signal height validates saved choices and unavailable storage", () => {
+  const storage = value => ({ getItem: key => key === UI_KEYS.signalHeight ? value : null });
+  for (const height of [8, 16, 24, 32]) assert.equal(signalHeight(storage(String(height))), height);
+  for (const invalid of [null, "", "0", "12", "NaN", "Infinity", "16px"]) assert.equal(signalHeight(storage(invalid)), 16);
+  assert.equal(signalHeight({ getItem() { throw Error("blocked"); } }), 16);
 });

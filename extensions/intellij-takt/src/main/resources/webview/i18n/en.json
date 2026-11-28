@@ -452,8 +452,20 @@
   "signals.title": "Signals",
   "signals.sort": "Changed first",
   "signals.hide": "Hide signals",
-  "signals.variables": "Variables",
   "signals.empty": "Open a simulation to observe signals",
   "signals.inspect": "Hover or select a block for its name and value",
-  "signals.changed": "Changed: {signal}"
+  "signals.changed": "Changed: {signal}",
+  "signals.columns": "Signal columns",
+  "signals.allHidden": "All columns are hidden. Restore them with the buttons above.",
+  "settings.signalHeight": "Signal block height",
+  "settings.signalHeight.8": "8 px",
+  "settings.signalHeight.16": "16 px",
+  "settings.signalHeight.24": "24 px",
+  "settings.signalHeight.32": "32 px",
+  "signals.inputs.hide": "Hide inputs",
+  "signals.inputs.show": "Show inputs",
+  "signals.outputs.hide": "Hide outputs",
+  "signals.outputs.show": "Show outputs",
+  "signals.variables.hide": "Hide variables",
+  "signals.variables.show": "Show variables"
 }

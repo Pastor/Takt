@@ -452,8 +452,20 @@
   "signals.title": "Сигналы",
   "signals.sort": "Изменённые вверх",
   "signals.hide": "Скрыть сигналы",
-  "signals.variables": "Переменные",
   "signals.empty": "Откройте прогон для наблюдения",
   "signals.inspect": "Наведите или нажмите блок: имя и значение",
-  "signals.changed": "Изменён: {signal}"
+  "signals.changed": "Изменён: {signal}",
+  "signals.columns": "Столбцы сигналов",
+  "signals.allHidden": "Все столбцы скрыты. Верните их кнопками выше.",
+  "settings.signalHeight": "Высота блока сигналов",
+  "settings.signalHeight.8": "8 px",
+  "settings.signalHeight.16": "16 px",
+  "settings.signalHeight.24": "24 px",
+  "settings.signalHeight.32": "32 px",
+  "signals.inputs.hide": "Скрыть входы",
+  "signals.inputs.show": "Показать входы",
+  "signals.outputs.hide": "Скрыть выходы",
+  "signals.outputs.show": "Показать выходы",
+  "signals.variables.hide": "Скрыть переменные",
+  "signals.variables.show": "Показать переменные"
 }
