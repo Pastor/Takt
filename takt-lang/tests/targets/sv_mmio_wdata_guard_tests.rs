@@ -68,6 +68,19 @@ fn unused_wdata_bits_are_absorbed() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn input_register_is_declared_before_model_reads_it() {
+    let (dir, text) = generate("decl_order", NARROW_IN, "decl_order");
+    let declaration = text
+        .find("logic cmd;")
+        .expect("объявление входного регистра");
+    let read = text
+        .find("decl_order_seen_next = cmd;")
+        .expect("чтение входа моделью");
+    assert!(declaration < read, "регистр объявлен после чтения:\n{text}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Когда вход занимает всё слово, поглотителя нет.
 ///
 /// Контроль обязателен: поглотитель "на всякий случай" гасил бы и настоящую ошибку -
