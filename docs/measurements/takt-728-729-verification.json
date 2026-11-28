@@ -1,0 +1,913 @@
+{
+  "version": {
+    "bundle": "52499a95230d",
+    "takt_lang": "0.63.0",
+    "language": "0.19.0",
+    "wasm": "wasm/0.63.0/takt.wasm?6e71e3013292",
+    "export_wasm": "wasm/0.63.0/takt-export.wasm?4290365ef8f4",
+    "built_at": "2026-11-28T22:09:09Z",
+    "build": "2695",
+    "commit": "1f01366b1a2b",
+    "branch": "v2"
+  },
+  "http": [
+    {
+      "name": "core/none",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 3145253,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:23 GMT",
+        "content-type": "application/wasm",
+        "content-length": "3145253",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/br",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:23 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/browser",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:23 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/gzip",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 911633,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:24 GMT",
+        "content-type": "application/wasm",
+        "content-length": "911633",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:09:57 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 3145253,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:24 GMT",
+        "content-type": "application/wasm",
+        "content-length": "3145253",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/weighted",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 911633,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:24 GMT",
+        "content-type": "application/wasm",
+        "content-length": "911633",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:09:57 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/exclude-br",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 911633,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:25 GMT",
+        "content-type": "application/wasm",
+        "content-length": "911633",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:09:57 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/exclude-gzip",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:25 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/wildcard",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:25 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/exclude-both",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 3145253,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:25 GMT",
+        "content-type": "application/wasm",
+        "content-length": "3145253",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/prefer-identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 3145253,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:26 GMT",
+        "content-type": "application/wasm",
+        "content-length": "3145253",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/no-identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:26 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/all-zero",
+      "pass": true,
+      "status": 406
+    },
+    {
+      "name": "core/explicit-zero",
+      "pass": true,
+      "status": 406
+    },
+    {
+      "name": "core/duplicate",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 911633,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:27 GMT",
+        "content-type": "application/wasm",
+        "content-length": "911633",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:09:57 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/HEAD",
+      "pass": true,
+      "status": 200,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:27 GMT",
+        "content-type": "application/wasm",
+        "content-length": "677332",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/conditional",
+      "pass": true,
+      "status": 304,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:28 GMT",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "core/range",
+      "pass": true,
+      "status": 206,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:28 GMT",
+        "content-type": "application/wasm",
+        "content-length": "32",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "content-range": "bytes 0-31/677332",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/none",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 4924287,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:28 GMT",
+        "content-type": "application/wasm",
+        "content-length": "4924287",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/br",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:29 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/browser",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:29 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/gzip",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 1646616,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:29 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1646616",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:10:05 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 4924287,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:30 GMT",
+        "content-type": "application/wasm",
+        "content-length": "4924287",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/weighted",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 1646616,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:30 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1646616",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:10:05 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/exclude-br",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 1646616,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:30 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1646616",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:10:05 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/exclude-gzip",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:31 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/wildcard",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:31 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/exclude-both",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 4924287,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:31 GMT",
+        "content-type": "application/wasm",
+        "content-length": "4924287",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/prefer-identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "identity",
+      "encodedBytes": 4924287,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:32 GMT",
+        "content-type": "application/wasm",
+        "content-length": "4924287",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/no-identity",
+      "pass": true,
+      "status": 200,
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:32 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/all-zero",
+      "pass": true,
+      "status": 406
+    },
+    {
+      "name": "export/explicit-zero",
+      "pass": true,
+      "status": 406
+    },
+    {
+      "name": "export/duplicate",
+      "pass": true,
+      "status": 200,
+      "encoding": "gzip",
+      "encodedBytes": 1646616,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:33 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1646616",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Sat, 28 Nov 2026 22:10:05 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/HEAD",
+      "pass": true,
+      "status": 200,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:33 GMT",
+        "content-type": "application/wasm",
+        "content-length": "1217512",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/conditional",
+      "pass": true,
+      "status": 304,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:34 GMT",
+        "connection": "keep-alive",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "export/range",
+      "pass": true,
+      "status": 206,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:34 GMT",
+        "content-type": "application/wasm",
+        "content-length": "32",
+        "connection": "keep-alive",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "content-range": "bytes 0-31/1217512",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "health-unaffected",
+      "pass": true,
+      "status": 200,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:34 GMT",
+        "content-type": "application/json",
+        "content-length": "15",
+        "connection": "keep-alive",
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "name": "api-unaffected",
+      "pass": true,
+      "status": 401,
+      "headers": {
+        "date": "Sat, 28 Nov 2026 22:12:35 GMT",
+        "content-type": "application/json",
+        "content-length": "64",
+        "connection": "keep-alive",
+        "cache-control": "no-cache"
+      }
+    }
+  ],
+  "history": [
+    {
+      "path": "wasm/0.62.2/manifest.json",
+      "immutable": true,
+      "sha256": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946",
+      "size": 328
+    },
+    {
+      "path": "wasm/0.62.2/takt.wasm",
+      "immutable": true,
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75",
+      "size": 3723305
+    },
+    {
+      "path": "wasm/0.62.2/takt.wasm",
+      "encoding": "br",
+      "encodedBytes": 691421,
+      "decodedBytes": 3723305,
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75"
+    },
+    {
+      "path": "wasm/0.62.2/takt.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 943830,
+      "decodedBytes": 3723305,
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75"
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm",
+      "immutable": true,
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496",
+      "size": 5533386
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm",
+      "encoding": "br",
+      "encodedBytes": 1236410,
+      "decodedBytes": 5533386,
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496"
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 1682855,
+      "decodedBytes": 5533386,
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496"
+    },
+    {
+      "path": "wasm/0.62.3/manifest.json",
+      "immutable": true,
+      "sha256": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f",
+      "size": 328
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm",
+      "immutable": true,
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed",
+      "size": 3738297
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm",
+      "encoding": "br",
+      "encodedBytes": 694909,
+      "decodedBytes": 3738297,
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed"
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 946700,
+      "decodedBytes": 3738297,
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed"
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm",
+      "immutable": true,
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc",
+      "size": 5533613
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm",
+      "encoding": "br",
+      "encodedBytes": 1236699,
+      "decodedBytes": 5533613,
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc"
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 1683026,
+      "decodedBytes": 5533613,
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc"
+    },
+    {
+      "path": "wasm/0.62.4/manifest.json",
+      "immutable": true,
+      "sha256": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3",
+      "size": 328
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm",
+      "immutable": true,
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa",
+      "size": 3767298
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm",
+      "encoding": "br",
+      "encodedBytes": 700302,
+      "decodedBytes": 3767298,
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa"
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 953515,
+      "decodedBytes": 3767298,
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa"
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm",
+      "immutable": true,
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f",
+      "size": 5553306
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm",
+      "encoding": "br",
+      "encodedBytes": 1240051,
+      "decodedBytes": 5553306,
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f"
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 1688811,
+      "decodedBytes": 5553306,
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f"
+    },
+    {
+      "path": "wasm/0.63.0/manifest.json",
+      "immutable": true,
+      "sha256": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03",
+      "size": 328
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm",
+      "immutable": true,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "size": 3145253
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm",
+      "encoding": "br",
+      "encodedBytes": 677332,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4"
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 911633,
+      "decodedBytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4"
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm",
+      "immutable": true,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "size": 4924287
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm",
+      "encoding": "br",
+      "encodedBytes": 1217512,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6"
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm",
+      "encoding": "gzip",
+      "encodedBytes": 1646616,
+      "decodedBytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6"
+    }
+  ],
+  "client": {
+    "tests": 161,
+    "passed": 161,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "component": "PASS",
+    "anonymousStartup": {
+      "facts": {
+        "version": "0.19.0(2695)",
+        "auth": "out",
+        "title": "Takt",
+        "settings": "<button id=\"settings\" class=\"icon-btn\" type=\"button\" data-i18n-attr=\"data-tip:settings.title;aria-label:settings.title\" data-tip=\"Настройки\" aria-label=\"Настройки\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10.05 2.81 L13.95 2.81 L14.68 5.53 L17.12 4.12 L19.88 6.88 L18.47 9.32 L21.19 10.05 L21.19 13.95 L18.47 14.68 L19.88 17.12 L17.12 19.88 L14.68 18.47 L13.95 21.19 L10.05 21.19 L9.32 18.47 L6.88 19.88 L4.12 17.12 L5.53 14.68 L2.81 13.95 L2.81 10.05 L5.53 9.32 L4.12 6.88 L6.88 4.12 L9.32 5.53 Z\"></path><circle cx=\"12\" cy=\"12\" r=\"3.2\"></circle></svg></button>",
+        "signals": "<button id=\"signals\" class=\"icon-btn\" type=\"button\" aria-pressed=\"false\" data-i18n-attr=\"aria-label:signals.title;data-tip:signals.title\" aria-label=\"Сигналы\" data-tip=\"Сигналы\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 5h4v4H4zM4 11h4v4H4zM4 17h4v3H4zM10 5h4v4h-4zM10 11h4v4h-4zM16 5h4v4h-4zM16 11h4v4h-4zM16 17h4v3h-4z\"></path></svg></button>"
+      },
+      "requests": [
+        {
+          "url": "https://pastor.axatel.ru/takt/version.json",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "cache-control": "no-cache",
+            "content-length": "293",
+            "content-type": "application/json",
+            "date": "Sat, 28 Nov 2026 22:12:44 GMT",
+            "last-modified": "Sat, 28 Nov 2026 22:09:11 GMT",
+            "vary": "accept-encoding"
+          }
+        },
+        {
+          "url": "https://pastor.axatel.ru/takt/wasm/0.63.0/takt.wasm?6e71e3013292",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "cache-control": "public, max-age=31536000, immutable",
+            "content-encoding": "br",
+            "content-length": "677332",
+            "content-type": "application/wasm",
+            "date": "Sat, 28 Nov 2026 22:12:44 GMT",
+            "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+            "vary": "accept-encoding"
+          }
+        },
+        {
+          "url": "https://pastor.axatel.ru/takt/version.json",
+          "status": 200,
+          "headers": {
+            "accept-ranges": "bytes",
+            "cache-control": "no-cache",
+            "content-length": "293",
+            "content-type": "application/json",
+            "date": "Sat, 28 Nov 2026 22:12:45 GMT",
+            "last-modified": "Sat, 28 Nov 2026 22:09:11 GMT",
+            "vary": "accept-encoding"
+          }
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    }
+  },
+  "status": {
+    "TAKT-728": "test",
+    "TAKT-729": "test",
+    "TAKT-730": "test"
+  },
+  "boundary": "No authenticated UI. Public assets used by component browser with synthetic signals. Source fixtures supplied for complete client tests; HTML base path normalized in local test projection."
+}
