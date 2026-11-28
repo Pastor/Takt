@@ -1,3 +1,4 @@
+import { isolatedHeater, isolatedElevator } from "./single-writer-fixtures.mjs";
 // Паритет геометрии: холст страницы и чертёж считают один рисунок.
 //
 // Геометрия схемы живёт в двух языках: холст на JS (`scheme-geometry.js`) и
@@ -217,8 +218,8 @@ test("паритет: подсветка прогона у холста и че�
   const bridge = await loadBridge();
   const read = (url) => readFile(url, "utf8");
   const cases = [
-    { source: await read(new URL("elevator.takt", EXAMPLES)), files: {}, ticks: 40 },
-    { source: await read(new URL("pid_heater.takt", EXAMPLES)), files: { "pid_law.takt": await read(new URL("pid_law.takt", EXAMPLES)) }, ticks: 40 },
+    { source: isolatedElevator(await read(new URL("elevator.takt", EXAMPLES))), files: {}, ticks: 40 },
+    { source: isolatedHeater(await read(new URL("pid_heater.takt", EXAMPLES))), files: { "pid_law.takt": await read(new URL("pid_law.takt", EXAMPLES)) }, ticks: 40 },
     { source: await read(new URL("../../takt-scheme/tests/data/line.takt", import.meta.url)), files: {}, ticks: 30 },
   ];
   const problems = [];

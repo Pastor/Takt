@@ -47,6 +47,7 @@ import * as api from "../static/api.js";
 
 // Файл раскладки и граф модуля - своим набором.
 import "./layout-tests.mjs";
+import "./signal-panel-tests.mjs";
 import "./scheme-parity-tests.mjs";
 import "./scheme-style-tests.mjs";
 
@@ -588,7 +589,7 @@ const PAGE_SCRIPTS = [
   "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
   "draft.js", "editor.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
   "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js",
-  "scheme-host.js", "scheme-run.js", "sim-panel.js",
+  "scheme-host.js", "scheme-run.js", "sim-panel.js", "signal-panel.js",
   "scheme-settings.js",
   "flags.js", "json.js",
   "md.js", "offline.js", "share.js", "shell.js", "sw.js", "tip.js", "worker.js",
@@ -1920,11 +1921,13 @@ test("панели: видимость решает ступень, а не од
   assert.equal(panels.visible("wide", true), false, "широкий экран - не узкий");
 });
 
-test("панели: дома разведены по углам, и ни одна пара не делит угол", () => {
+test("панели: постоянные дома разведены, наблюдение открывается отдельно", () => {
   // Холст рядом с легендой узок: две панели, поселённые в один угол, накрывают
   // друг друга, и переставить их читатель уже не может.
-  const homes = panels.PANELS.map((panel) => panel.home).filter(Boolean);
+  const homes = panels.PANELS.filter((panel) => !panel.openable).map((panel) => panel.home).filter(Boolean);
   assert.deepEqual([...new Set(homes)], homes, "два дома совпали");
+  assert.equal(panels.panelOf("signals").openable, true);
+  assert.equal(panels.panelOf("io").openable, true);
   for (const home of homes) assert.ok(panels.DOCKS.includes(home), `место '${home}' не объявлено`);
 });
 

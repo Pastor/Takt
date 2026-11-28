@@ -65,7 +65,7 @@ self.onmessage = async (event) => {
  *
  * @returns {Promise<boolean>} сессия готова к тактам
  */
-async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps, lang, editScenario, recordId }) {
+async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps, lang, editScenario, recordId, signalEpoch }) {
   if (!bridge) bridge = await Bridge.load(wasmUrl);
   // Язык - не часть ключа сессии: модель от него не меняется, а каждый такт несёт
   // язык сам.
@@ -87,7 +87,7 @@ async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps,
   session = opened.id;
   sessionKey = key;
   done = 0;
-  post({ type: "opened", editScenario, recordId, tickHz, ports: opened.ports ?? [], values: opened.values ?? {} });
+  post({ type: "opened", signalEpoch, editScenario, recordId, tickHz, ports: opened.ports ?? [], values: opened.values ?? {}, signals: opened.signals ?? {} });
   if (opened.warnings?.length) post({ type: "warnings", items: opened.warnings });
   return true;
 }
@@ -115,6 +115,7 @@ function advance(count, message) {
   if (ticked.output?.length) post({ type: "output", lines: ticked.output });
   post({
     type: "lines",
+    signalEpoch: message.signalEpoch,
     lines: ticked.lines,
     states: ticked.states ?? [],
     next: ticked.next ?? [],
@@ -124,6 +125,7 @@ function advance(count, message) {
     recordId: message.recordId,
     editScenario: message.editScenario,
     values: ticked.values ?? {},
+    signals: ticked.signals ?? {}, previousSignals: ticked.previous_signals ?? {},
     done,
   });
   if (ticked.failure) {

@@ -382,6 +382,11 @@ impl SimulationRunner {
         crate::trace::port_values(&self.unit, &self.port_names)
     }
 
+    /// Снимок входов, выходов и переменных для панели наблюдения.
+    pub fn signal_values(&self) -> crate::signals::SignalValues {
+        crate::signals::values(&self.unit)
+    }
+
     /// Возвращает ссылку на Unit для чтения состояния после завершения симуляции.
     pub fn unit(&self) -> &Unit {
         &self.unit

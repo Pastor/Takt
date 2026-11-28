@@ -262,9 +262,27 @@
             <button id="simio" class="icon-btn" type="button" aria-pressed="false"
             data-i18n-attr="aria-label:simPanel.toggle;data-tip:simPanel.toggleHint"
             aria-label="Входы и выходы" data-tip="Входы и выходы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9"/><circle cx="16" cy="7" r="2.5"/><path d="M20 17h-9"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+            <button id="signals" class="icon-btn" type="button" aria-pressed="false"
+            data-i18n-attr="aria-label:signals.title;data-tip:signals.title" aria-label="Сигналы" data-tip="Сигналы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h4v4H4zM4 11h4v4H4zM4 17h4v3H4zM10 5h4v4h-4zM10 11h4v4h-4zM16 5h4v4h-4zM16 11h4v4h-4zM16 17h4v3h-4z"/></svg></button>
           </div>
           </div>
           <div class="tool-dock tool-dock-tr" data-dock="tr">
+          <div id="panel-signals" class="tool-panel signal-panel" data-tool="signals" hidden
+               data-i18n-attr="aria-label:signals.title" aria-label="Сигналы">
+            <div class="signal-toolbar">
+              <span class="tool-grip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5v11M14.5 6.5v11"/></svg></span>
+              <span data-i18n="signals.title">Сигналы</span>
+              <button id="signals-sort" type="button" aria-pressed="false" data-i18n="signals.sort">Изменённые вверх</button>
+              <button id="signals-close" class="icon-btn" type="button" data-i18n-attr="aria-label:signals.hide;data-tip:signals.hide" aria-label="Скрыть сигналы" data-tip="Скрыть сигналы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div id="signals-empty" class="sim-io-note" data-i18n="signals.empty">Откройте прогон для наблюдения</div>
+            <div class="signal-columns">
+              <section><h3 data-i18n="simPanel.inputs">Входы</h3><div id="signals-inputs" class="signal-list"></div></section>
+              <section><h3 data-i18n="simPanel.outputs">Выходы</h3><div id="signals-outputs" class="signal-list"></div></section>
+              <section><h3 data-i18n="signals.variables">Переменные</h3><div id="signals-variables" class="signal-list"></div></section>
+            </div>
+            <output id="signals-detail" class="signal-detail" aria-live="polite"></output>
+          </div>
           <!-- Входы и выходы прогона: поля строятся по портам, которые отдаёт модуль;
                панель открывает кнопка интерактивного режима. -->
           <div id="panel-io" class="tool-panel sim-io" data-tool="io" hidden

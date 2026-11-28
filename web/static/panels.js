@@ -44,6 +44,7 @@ export const PANELS = [
   { id: "sheet", home: "br", when: "wide", label: "scheme.panel.sheet" },
   // Входы и выходы прогона открывает кнопка интерактивного режима: ступень
   // видимости отвечает, можно ли её показывать, а кнопка - показывать ли сейчас.
+  { id: "signals", home: "tr", when: "always", label: "signals.title", openable: true },
   { id: "io", home: "tr", when: "always", label: "scheme.panel.io", openable: true },
   { id: "legend", home: null, when: "always", label: "scheme.panel.legend" },
   // Миникарта углов не занимает и панелью кнопок не является, но вопрос к ней

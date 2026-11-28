@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+import { isolatedHeater, isolatedElevator } from "./single-writer-fixtures.mjs";
 import { Bridge } from "../static/bridge.js";
 import * as layout from "../static/layout.js";
 import * as geo from "../static/scheme-geometry.js";
@@ -589,7 +590,7 @@ test("прогон: плашка композиции называет теку�
 test("прогон: два экземпляра Heater у pid_heater горят по очереди", async () => {
   const run = await import("../static/scheme-run.js");
   const bridge = await loadBridge();
-  const source = await readFile(new URL("../../examples/pid_heater.takt", import.meta.url), "utf8");
+  const source = isolatedHeater(await readFile(new URL("../../examples/pid_heater.takt", import.meta.url), "utf8"));
   const library = await readFile(new URL("../../examples/pid_law.takt", import.meta.url), "utf8");
   const graph = bridge.graph(source);
   assert.equal(graph.ok, true, JSON.stringify(graph));
@@ -1072,7 +1073,7 @@ test("граф: модуль отдаёт листы лифта, а страни
   assert.equal(new Set(Object.values(placed).map((p) => `${p.x}:${p.y}`)).size, 5);
 
   // Прогон отдаёт активные состояния списком на каждый такт, и все они - узлы графа.
-  const opened = bridge.simOpen(source, "", 0);
+  const opened = bridge.simOpen(isolatedElevator(source), "", 0);
   assert.equal(opened.ok, true, JSON.stringify(opened));
   const ticked = bridge.simTick(opened.id, 3);
   assert.equal(ticked.ok, true, JSON.stringify(ticked));

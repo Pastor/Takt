@@ -1,0 +1,24 @@
+// Сигналы наблюдения не объединяются по имени и сравнивают соседние такты.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { signalRows } from "../static/signal-panel.js";
+
+test("signal delta distinguishes instances and large exact values", () => {
+  const old = [{ id: "1:x", name: "Counter::x", value: "9007199254740992" }, { id: "2:x", name: "Counter::x", value: "0" }];
+  const current = [{ ...old[0], value: "9007199254740993" }, old[1]];
+  assert.deepEqual(signalRows(current, old).map((x) => x.changed), [true, false]);
+  assert.deepEqual(signalRows(current).map((x) => x.changed), [false, false]);
+});
+
+test("changed-first preserves both groups and original ordering on toggle off", () => {
+  const previous = ["a", "b", "c", "d"].map((id) => ({ id, name: id, value: "0" }));
+  const current = previous.map((x) => ({ ...x, value: ["b", "d"].includes(x.id) ? "1" : "0" }));
+  assert.deepEqual(signalRows(current, previous, true).map((x) => x.id), ["b", "d", "a", "c"]);
+  assert.deepEqual(signalRows(current, previous, false).map((x) => x.id), ["a", "b", "c", "d"]);
+  assert.deepEqual(current.map((x) => x.id), ["a", "b", "c", "d"]);
+});
+
+test("new/reset values have no stale changes, absent signals disappear", () => {
+  assert.deepEqual(signalRows([{ id: "new", name: "x", value: "1" }], [{ id: "old", value: "0" }]).map((x) => x.changed), [false]);
+  assert.deepEqual(signalRows([], [{ id: "old", value: "1" }]), []);
+});

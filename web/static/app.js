@@ -23,6 +23,7 @@ import * as flags from "./flags.js";
 import * as project from "./project.js";
 import * as layoutFile from "./layout.js";
 import { Scheme } from "./scheme.js";
+import { SignalPanel } from "./signal-panel.js";
 import { SimPanel } from "./sim-panel.js";
 import { NAME_CHARS } from "./file-kinds.js";
 import { ScenarioPanel } from "./scenario-panel.js";
@@ -277,6 +278,7 @@ export async function main() {
         view: dom["panel-view"],
         sheet: dom["panel-sheet"],
         io: dom["panel-io"],
+        signals: dom["panel-signals"],
         // Легенда углов холста не занимает, но вопрос к ней тот же - показывать
         // или нет, - и отвечать на него читатель ходит в то же окно.
         legend: dom.legend,
@@ -346,6 +348,22 @@ export async function main() {
       },
     },
   );
+  state.signalPanel = new SignalPanel({
+    root: dom["panel-signals"], area: dom.scheme,
+    inputs: dom["signals-inputs"], outputs: dom["signals-outputs"],
+    variables: dom["signals-variables"], sort: dom["signals-sort"],
+    detail: dom["signals-detail"], empty: dom["signals-empty"],
+  }, { t });
+  dom.signals.addEventListener("click", () => {
+    const open = dom.signals.getAttribute("aria-pressed") !== "true";
+    dom.signals.setAttribute("aria-pressed", String(open));
+    state.scheme.panels?.setOpen("signals", open);
+    if (open && !state.running && !state.scenarioPanel.open) worker().postMessage({ type: "open", ...session() });
+  });
+  dom["signals-close"].addEventListener("click", () => {
+    dom.signals.setAttribute("aria-pressed", "false");
+    state.scheme.panels?.setOpen("signals", false);
+  });
   dom.simio.addEventListener("click", toggleSimPanel);
   state.scenarioPanel = new ScenarioPanel(dom, {
     t,
@@ -774,6 +792,8 @@ function cache() {
     "sim-record", "sim-record-count", "sim-record-download", "sim-record-save",
     "crumbs", "scheme-up", "stage", "scheme", "sheet", "nav", "map",
     "panel-run", "panel-view", "panel-sheet", "settings",
+    "panel-signals", "signals", "signals-inputs", "signals-outputs", "signals-variables",
+    "signals-sort", "signals-detail", "signals-empty", "signals-close",
     "panel-io", "simio", "simio-in", "simio-out", "simio-empty", "simio-inputs", "simio-outputs",
     "scheme-empty", "legend", "zoom", "alerts",
     "scheme-modal", "scheme-tabs", "scheme-settings", "scheme-save", "scheme-cancel",
@@ -1129,6 +1149,7 @@ function onEdit() {
 
 function refresh() {
   const source = state.editor.value();
+  state.signalPanel?.invalidate(JSON.stringify([state.file, state.kind, source, projectFiles()]));
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.
@@ -1744,6 +1765,7 @@ function session() {
     stopRecording();
   }
   return {
+    signalEpoch: state.signalPanel?.epoch ?? 0,
     editScenario: editor?.open ? state.scenarioEpoch : null,
     recordId: take?.id ?? null,
     record: Boolean(state.recording?.active),
@@ -1924,6 +1946,7 @@ function resetRun() {
   stopRecording();
   state.scenarioPanel.reset();
   state.worker?.postMessage({ type: "reset" });
+  state.signalPanel?.invalidate();
   state.scheme?.setRunning([]);
 }
 
@@ -1947,6 +1970,7 @@ function onWorker(message) {
       dom.trace.replaceChildren();
       state.scheme.setRunning([]);
       state.simPanel.setPorts(message.ports, message.values, watchedNow());
+      state.signalPanel.receive(message, true);
       break;
     case "inputsSet":
       say(t("simPanel.set"), "ok");
@@ -1981,6 +2005,7 @@ function onWorker(message) {
         state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? []);
       }
       state.simPanel.setValues(message.values);
+      state.signalPanel.receive(message);
       break;
     case "warnings":
       // Код показывается отдельно от текста - как у предупреждений компиляции.

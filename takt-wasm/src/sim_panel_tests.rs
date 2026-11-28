@@ -220,3 +220,90 @@ fn recorded_ticks_keep_the_external_stub_beyond_the_scenario() {
     assert_eq!(json_of(recorded[1].as_str().unwrap())["extern"]["read"], 42);
     close(id);
 }
+
+#[test]
+fn signal_snapshots_separate_instances_and_shared_parents() {
+    let source = "var x: u8 := 9; model C { var x: u8 := 1; in a: bit; out b: bit; inout bus: u8; start S { always { x := x + 1; } ref S; } } start Main = C | C;";
+    let reply = json_of(&open(source, "", 0, 0, Default::default(), Some(10)));
+    assert_eq!(reply["ok"], true, "{reply}");
+    let variables = reply["signals"]["variables"].as_array().unwrap();
+    assert_eq!(
+        variables.len(),
+        3,
+        "общий родитель один, локальные ячейки раздельны: {reply}"
+    );
+    let ids: std::collections::BTreeSet<_> = variables
+        .iter()
+        .map(|v| v["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids.len(), 3);
+    assert_eq!(reply["signals"]["inputs"].as_array().unwrap().len(), 4);
+    assert_eq!(reply["signals"]["outputs"].as_array().unwrap().len(), 4);
+    let id = reply["id"].as_u64().unwrap() as u32;
+    let stepped = json_of(&tick(id, 1, false, None));
+    let after = stepped["signals"]["variables"].as_array().unwrap();
+    assert_eq!(
+        after.iter().map(|v| &v["id"]).collect::<Vec<_>>(),
+        variables.iter().map(|v| &v["id"]).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        after.iter().filter(|v| v["value"] == "2").count(),
+        2,
+        "{stepped}"
+    );
+    close(id);
+}
+
+#[test]
+fn signal_delta_uses_the_last_two_ticks_of_a_batch() {
+    let source = "var count: u64 := 9007199254740992; start S { always { if count = 9007199254740992 { count := count + 1; } } ref S; }";
+    let opened = json_of(&open(source, "", 0, 0, Default::default(), Some(10)));
+    assert_eq!(
+        opened["signals"]["variables"][0]["value"],
+        "9007199254740992"
+    );
+    let id = opened["id"].as_u64().unwrap() as u32;
+    let batch = json_of(&tick(id, 2, false, None));
+    assert_eq!(
+        batch["signals"]["variables"][0]["value"],
+        "9007199254740993"
+    );
+    assert_eq!(
+        batch["signals"], batch["previous_signals"],
+        "последний такт не менял ячейку: {batch}"
+    );
+    let empty = json_of(&tick(id, 0, false, None));
+    assert_eq!(empty["signals"], empty["previous_signals"]);
+    close(id);
+    let reset = json_of(&open(source, "", 0, 0, Default::default(), Some(10)));
+    assert_eq!(
+        reset["signals"]["variables"][0]["value"],
+        "9007199254740992"
+    );
+    close(reset["id"].as_u64().unwrap() as u32);
+}
+
+#[test]
+fn signal_ids_survive_switching_between_state_implementations() {
+    let source = "model C { var value: u8 := 0; start S { always { value := value + 1; } next Done; } state Done; } model Parent { start First = C | C { next Second; } state Second = C { next Finished; } state Finished; } start Main = Parent;";
+    let opened = json_of(&open(source, "", 0, 0, Default::default(), Some(20)));
+    assert_eq!(opened["ok"], true, "{opened}");
+    let original = opened["signals"]["variables"].as_array().unwrap();
+    assert_eq!(original.len(), 3, "неактивная реализация уже имеет ячейку");
+    let ids = original.iter().map(|v| v["id"].clone()).collect::<Vec<_>>();
+    let id = opened["id"].as_u64().unwrap() as u32;
+    for _ in 0..5 {
+        let step = json_of(&tick(id, 1, false, None));
+        assert_eq!(
+            step["signals"]["variables"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v["id"].clone())
+                .collect::<Vec<_>>(),
+            ids,
+            "{step}"
+        );
+    }
+    close(id);
+}

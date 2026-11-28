@@ -51,6 +51,14 @@ impl ExternStubs {
 }
 
 pub(crate) trait Context {
+    /// Наблюдение не меняет значения и не объединяет ячейки с одинаковым именем.
+    fn observe(
+        &self,
+        _seen: &mut std::collections::HashSet<usize>,
+        _out: &mut crate::signals::SignalValues,
+    ) {
+    }
+
     /// Возвращает клонированное значение переменной или `None`, если переменная не
     /// найдена.
     fn get_value(&self, name: &str) -> Option<Value>;

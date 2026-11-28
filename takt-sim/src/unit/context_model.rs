@@ -88,6 +88,50 @@ impl ModelNodeContext {
 }
 
 impl Context for ModelNodeContext {
+    fn observe(
+        &self,
+        seen: &mut std::collections::HashSet<usize>,
+        out: &mut crate::signals::SignalValues,
+    ) {
+        if let Some(parent) = &self.parent {
+            parent.borrow().observe(seen, out);
+        }
+        let identity = std::ptr::from_ref(self) as usize;
+        if !seen.insert(identity) {
+            return;
+        }
+        let context_id = seen.len();
+        let model = self.model.borrow();
+        for (name, variable) in &model.variables {
+            use takt_lang::parser::ast::PortDirection;
+            let direction = match variable {
+                VariableNode::Simple { .. } => None,
+                VariableNode::Port { direction, .. } => Some(direction),
+                _ => continue,
+            };
+            let Some(value) = self.get_value(name) else {
+                continue;
+            };
+            let signal = crate::signals::Signal {
+                id: format!("{context_id}:{name}"),
+                name: model.name.as_ref().map_or_else(
+                    || name.clone(),
+                    |owner| format!("{owner}[{context_id}]::{name}"),
+                ),
+                value: crate::trace::format_value(&value),
+            };
+            match direction {
+                None => out.variables.push(signal),
+                Some(PortDirection::In) => out.inputs.push(signal),
+                Some(PortDirection::Out) => out.outputs.push(signal),
+                Some(PortDirection::InOut) => {
+                    out.inputs.push(signal.clone());
+                    out.outputs.push(signal);
+                }
+            }
+        }
+    }
+
     /// Стенд свой, а при пустом - родительский: ветви композиции читают значения того
     /// же шага сценария, что и корень.
     fn extern_result(&self, name: &str, args: &[Value]) -> Option<Value> {

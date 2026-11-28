@@ -37,6 +37,7 @@ pub mod port_fields;
 pub mod port_names;
 mod predicate;
 pub mod runner;
+pub mod signals;
 pub mod state_io;
 /// Трасса прогона строками: шаг и сводка.
 pub mod trace;

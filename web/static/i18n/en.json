@@ -448,5 +448,12 @@
   "simPanel.tooWide": "{name}: the number is too large",
   "simPanel.notNumber": "{name}: a number is needed",
   "simPanel.notEditable": "{name}: not an input",
-  "simPanel.set": "input set from the next tick"
+  "simPanel.set": "input set from the next tick",
+  "signals.title": "Signals",
+  "signals.sort": "Changed first",
+  "signals.hide": "Hide signals",
+  "signals.variables": "Variables",
+  "signals.empty": "Open a simulation to observe signals",
+  "signals.inspect": "Hover or select a block for its name and value",
+  "signals.changed": "Changed: {signal}"
 }

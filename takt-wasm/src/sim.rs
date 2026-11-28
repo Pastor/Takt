@@ -109,6 +109,7 @@ pub fn open(
         /// Порты модели с родом поля: панель прогона строит по ним поля ввода и
         /// список наблюдения, не зная языка.
         ports: Vec<takt_sim::port_fields::PortField>,
+        signals: takt_sim::signals::SignalValues,
         /// Значения портов до первого такта.
         values: std::collections::BTreeMap<String, String>,
     }
@@ -181,12 +182,14 @@ pub fn open(
         id
     });
     let values = runner.port_values();
+    let signals = runner.signal_values();
     SESSIONS.with(|sessions| sessions.borrow_mut().insert(id, runner));
     reply::ok(Reply {
         id,
         warnings,
         ports,
         values,
+        signals,
     })
 }
 
@@ -225,6 +228,8 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
         failure: Option<String>,
         /// Значения портов после последнего такта порции.
         values: std::collections::BTreeMap<String, String>,
+        signals: takt_sim::signals::SignalValues,
+        previous_signals: takt_sim::signals::SignalValues,
     }
 
     SESSIONS.with(|sessions| {
@@ -247,12 +252,15 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
         let mut manual = Vec::new();
         let mut recorded = Vec::new();
         let mut failure = None;
+        let mut previous_signals = runner.signal_values();
         for _ in 0..budget {
+            let before = runner.signal_values();
             match runner.step() {
                 Ok(step) => {
                     warnings.extend(step.warnings.iter().map(RunWarningJson::from));
                     output.extend(step.output);
                     if let Some(line) = step.line {
+                        previous_signals = before;
                         lines.push(line);
                         states.push(step.states);
                         next.push(step.next);
@@ -281,6 +289,8 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                             recorded,
                             failure,
                             values: runner.port_values(),
+                            signals: runner.signal_values(),
+                            previous_signals,
                         });
                     }
                 }
@@ -308,6 +318,8 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
             recorded,
             failure,
             values: runner.port_values(),
+            signals: runner.signal_values(),
+            previous_signals,
         })
     })
 }
