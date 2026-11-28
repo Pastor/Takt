@@ -84,3 +84,5 @@ mod unused_formula_tests;
 mod unused_local_tests;
 mod validate_batch_tests;
 mod wider_integer_tests;
+
+mod single_writer_tests;
