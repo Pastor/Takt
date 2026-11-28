@@ -774,12 +774,18 @@
     <div class="pane-head"><span>Сигналы — одинаковые блоки и изменение за такт</span></div>
     <div class="case-body">
       <div class="tool-panel signal-panel" id="demo-signals">
-        <div class="signal-toolbar"><span>Сигналы</span><button type="button" aria-pressed="false">Изменённые вверх</button></div>
-        <div class="sim-io-note" hidden></div>
+        <div class="signal-toolbar"><span>Сигналы</span><button data-demo-sort class="icon-btn" type="button" aria-pressed="false" data-i18n-attr="aria-label:signals.sort;data-tip:signals.sort" aria-label="Изменённые вверх" data-tip="Изменённые вверх"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 8 3-3 3 3M6 5v14M12 6h9M12 12h6M12 18h3"/></svg></button></div>
+        <div class="sim-io-note demo-signals-empty" hidden></div>
+            <div class="signal-column-toggles" role="group" data-i18n-attr="aria-label:signals.columns" aria-label="Столбцы сигналов">
+              <button class="icon-btn" type="button" data-signal-column="inputs" data-i18n-attr="aria-label:signals.inputs.hide;data-tip:signals.inputs.hide" aria-controls="demo-signals-inputs" aria-pressed="true" aria-label="Входы" data-tip="Входы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg></button>
+              <button class="icon-btn" type="button" data-signal-column="outputs" data-i18n-attr="aria-label:signals.outputs.hide;data-tip:signals.outputs.hide" aria-controls="demo-signals-outputs" aria-pressed="true" aria-label="Выходы" data-tip="Выходы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg></button>
+              <button class="icon-btn" type="button" data-signal-column="variables" data-i18n-attr="aria-label:signals.variables.hide;data-tip:signals.variables.hide" aria-controls="demo-signals-variables" aria-pressed="true" aria-label="Переменные" data-tip="Переменные"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4H5v16h3M16 4h3v16h-3m-8-12 6 8m0-8-6 8"/></svg></button>
+            </div>
+            <p class="signal-all-hidden sim-io-note" hidden data-i18n="signals.allHidden">Все столбцы скрыты. Верните их кнопками выше.</p>
         <div class="signal-columns">
-          <section><h3>Входы</h3><div class="signal-list"></div></section>
-          <section><h3>Выходы</h3><div class="signal-list"></div></section>
-          <section><h3>Переменные</h3><div class="signal-list"></div></section>
+          <section><div id="demo-signals-inputs" class="signal-list"></div></section>
+          <section><div id="demo-signals-outputs" class="signal-list"></div></section>
+          <section><div id="demo-signals-variables" class="signal-list"></div></section>
         </div>
         <output class="signal-detail" aria-live="polite"></output>
       </div>
@@ -792,9 +798,12 @@
   // Витрина показывает живой контрол, а не его картинку: список надстраивается
   // тем же кодом, что на странице редактора.
   import { SignalPanel } from "../static/signal-panel.js";
+  import { t, use } from "../static/i18n.js";
+  const dictionary = await (await fetch("../static/i18n/ru.json")).json();
+  use("ru", dictionary, dictionary);
   const demo = document.getElementById("demo-signals");
   const groups = demo.querySelectorAll(".signal-list");
-  const signals = new SignalPanel({root: demo, inputs: groups[0], outputs: groups[1], variables: groups[2], sort: demo.querySelector("button"), empty: demo.querySelector(".sim-io-note"), detail: demo.querySelector("output")}, {t: (key, params) => params?.signal ?? "Наведите или нажмите блок: имя и значение"});
+  const signals = new SignalPanel({root: demo, inputs: groups[0], outputs: groups[1], variables: groups[2], sort: demo.querySelector("[data-demo-sort]"), empty: demo.querySelector(".demo-signals-empty"), detail: demo.querySelector("output")}, {t});
   const before = {inputs: [{id: "sensor", name: "sensor", value: "0"}], outputs: [{id: "lamp", name: "lamp", value: "0"}], variables: [{id: "count", name: "count", value: "2"}]};
   signals.setSnapshot({...before, outputs: [{id: "lamp", name: "lamp", value: "1"}]}, before);
   import { enhance } from "../static/pick.js";

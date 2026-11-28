@@ -115,6 +115,7 @@ const state = {
   // прошлой отрисовки хранится рядом - по нему видно, что в журнал добавить.
   diagLast: [],
   diagKeep: 500,
+  signalHeight: shell.SIGNAL_HEIGHT_DEFAULT,
   treeSide: "right",
   crumbsShown: true,
   // Тексты моделей открытого проекта: по ним модуль разрешает `import`.
@@ -174,6 +175,7 @@ export async function main() {
   showTreeSide(shell.treeSide(localStorage));
   showCrumbs(shell.setting(localStorage, shell.UI_KEYS.crumbs, "1") === "1");
   state.diagKeep = shell.diagKeep(localStorage);
+  state.signalHeight = shell.signalHeight(localStorage);
   // Размер экрана меняется - меняется и половина, которой ограничен минимум
   // структуры: мерка привязана к окну, а не снята однажды при загрузке.
   window.addEventListener("resize", () => {
@@ -316,6 +318,7 @@ export async function main() {
         wrap: state.wrap,
         treeSide: state.treeSide,
         diagKeep: state.diagKeep,
+        signalHeight: state.signalHeight,
         crumbs: state.crumbsShown,
       }),
       onPage: (key, value) => setPageSetting(key, value),
@@ -353,7 +356,7 @@ export async function main() {
     inputs: dom["signals-inputs"], outputs: dom["signals-outputs"],
     variables: dom["signals-variables"], sort: dom["signals-sort"],
     detail: dom["signals-detail"], empty: dom["signals-empty"],
-  }, { t });
+  }, { t, height: state.signalHeight, storage: localStorage });
   dom.signals.addEventListener("click", () => {
     const open = dom.signals.getAttribute("aria-pressed") !== "true";
     dom.signals.setAttribute("aria-pressed", String(open));
@@ -609,6 +612,7 @@ function redraw() {
   // журнала, а та случается раньше словаря - выбранная область зовёт сборку, и
   // сборка без моста отвечает пустым списком диагностик. Ранний выход написан
   // для перерисовок, которым нужен мост, и заглушка к ним не относится.
+  state.signalPanel?.render();
   const empty = dom.diagnostics?.querySelector(".row-none .row-text");
   if (empty) empty.textContent = t("diagnostics.none");
   // Зовётся и до того, как страница собрана: язык выбирается первым делом, раньше
@@ -734,6 +738,10 @@ function setPageSetting(key, value) {
     showCrumbs(value !== false);
   } else if (key === "treeSide") {
     showTreeSide(value);
+  } else if (key === "signalHeight") {
+    state.signalHeight = shell.normalizeSignalHeight(value);
+    shell.remember(localStorage, shell.UI_KEYS.signalHeight, state.signalHeight);
+    state.signalPanel?.setHeight(state.signalHeight);
   } else if (key === "diagKeep") {
     // Объём журнала приводится к границам тем же носителем, что читает его из
     // памяти: второе правило разошлось бы с первым молча.

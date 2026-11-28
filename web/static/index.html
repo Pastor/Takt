@@ -272,14 +272,20 @@
             <div class="signal-toolbar">
               <span class="tool-grip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5v11M14.5 6.5v11"/></svg></span>
               <span data-i18n="signals.title">Сигналы</span>
-              <button id="signals-sort" type="button" aria-pressed="false" data-i18n="signals.sort">Изменённые вверх</button>
+              <button id="signals-sort" class="icon-btn" type="button" aria-pressed="false" data-i18n-attr="aria-label:signals.sort;data-tip:signals.sort" aria-label="Изменённые вверх" data-tip="Изменённые вверх"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 8 3-3 3 3M6 5v14M12 6h9M12 12h6M12 18h3"/></svg></button>
               <button id="signals-close" class="icon-btn" type="button" data-i18n-attr="aria-label:signals.hide;data-tip:signals.hide" aria-label="Скрыть сигналы" data-tip="Скрыть сигналы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </div>
+            <div class="signal-column-toggles" role="group" data-i18n-attr="aria-label:signals.columns" aria-label="Столбцы сигналов">
+              <button class="icon-btn" type="button" data-signal-column="inputs" data-i18n-attr="aria-label:signals.inputs.hide;data-tip:signals.inputs.hide" aria-controls="signals-inputs" aria-pressed="true" aria-label="Входы" data-tip="Входы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/></svg></button>
+              <button class="icon-btn" type="button" data-signal-column="outputs" data-i18n-attr="aria-label:signals.outputs.hide;data-tip:signals.outputs.hide" aria-controls="signals-outputs" aria-pressed="true" aria-label="Выходы" data-tip="Выходы"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></svg></button>
+              <button class="icon-btn" type="button" data-signal-column="variables" data-i18n-attr="aria-label:signals.variables.hide;data-tip:signals.variables.hide" aria-controls="signals-variables" aria-pressed="true" aria-label="Переменные" data-tip="Переменные"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4H5v16h3M16 4h3v16h-3m-8-12 6 8m0-8-6 8"/></svg></button>
+            </div>
+            <p class="signal-all-hidden sim-io-note" hidden data-i18n="signals.allHidden">Все столбцы скрыты. Верните их кнопками выше.</p>
             <div id="signals-empty" class="sim-io-note" data-i18n="signals.empty">Откройте прогон для наблюдения</div>
             <div class="signal-columns">
-              <section><h3 data-i18n="simPanel.inputs">Входы</h3><div id="signals-inputs" class="signal-list"></div></section>
-              <section><h3 data-i18n="simPanel.outputs">Выходы</h3><div id="signals-outputs" class="signal-list"></div></section>
-              <section><h3 data-i18n="signals.variables">Переменные</h3><div id="signals-variables" class="signal-list"></div></section>
+              <section><div id="signals-inputs" class="signal-list"></div></section>
+              <section><div id="signals-outputs" class="signal-list"></div></section>
+              <section><div id="signals-variables" class="signal-list"></div></section>
             </div>
             <output id="signals-detail" class="signal-detail" aria-live="polite"></output>
           </div>

@@ -619,6 +619,9 @@ export const UI_KEYS = {
   treeSide: "takt.ui.treeSide",
   /** Сколько записей держит журнал диагностик до ротации. */
   diagKeep: "takt.ui.diagKeep",
+  /** Высота блока сигналов и видимость трёх столбцов, только для этого браузера. */
+  signalHeight: "takt.ui.signalHeight",
+  signalColumns: "takt.ui.signalColumns",
   /** Видны ли путь открытого файла и ревизия в шапке. */
   crumbs: "takt.ui.crumbs",
   /** Последний открытый проект: страница возвращается к нему при заходе. */
@@ -649,6 +652,20 @@ export function diagKeep(storage) {
   const raw = Number(setting(storage, UI_KEYS.diagKeep, String(DIAG_KEEP_DEFAULT)));
   if (!Number.isFinite(raw)) return DIAG_KEEP_DEFAULT;
   return Math.min(DIAG_KEEP_MAX, Math.max(DIAG_KEEP_MIN, Math.round(raw)));
+}
+
+/** Допустимые высоты блоков данных; кнопки управления остаются стандартными. */
+export const SIGNAL_HEIGHTS = [8, 16, 24, 32];
+export const SIGNAL_HEIGHT_DEFAULT = 16;
+
+export function normalizeSignalHeight(value) {
+  const height = Number(value);
+  return SIGNAL_HEIGHTS.includes(height) ? height : SIGNAL_HEIGHT_DEFAULT;
+}
+
+/** Незнакомая запись или недоступная память возвращают высоту по умолчанию. */
+export function signalHeight(storage) {
+  return normalizeSignalHeight(setting(storage, UI_KEYS.signalHeight, SIGNAL_HEIGHT_DEFAULT));
 }
 
 /** Читает сторону структуры проекта; незнакомая запись - умолчание. */
