@@ -146,10 +146,89 @@ grep -qE '^name: takt$' "$ROOT/web/deploy/docker-compose.yml" || {
   echo "  ПРОВАЛ: N8 у стека нет явного имени проекта"
   exit 1
 }
-grep -q -- '-p takt' "$ROOT/scripts/stand.sh" || {
-  echo "  ПРОВАЛ: N8 скрипт стенда не задаёт имя проекта"
-  exit 1
+# Исполняем копию штатного скрипта; локальные арбитры записывают аргументы
+# обеих веток Compose и не обращаются к Docker daemon.
+mkdir -p "$WORK/compose-tree/scripts" "$WORK/compose-tree/web/deploy" "$WORK/compose-bin"
+cp "$ROOT/scripts/stand.sh" "$WORK/compose-tree/scripts/stand.sh"
+cp "$ROOT/web/deploy/docker-compose.yml" "$WORK/compose-tree/web/deploy/"
+cat > "$WORK/compose-bin/docker" <<'DOCKER'
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import sys
+
+name = Path(sys.argv[0]).name
+args = sys.argv[1:]
+kind = os.environ["N8_COMPOSE_KIND"]
+if name == "docker" and args == ["compose", "version"]:
+    sys.exit(0 if kind == "plugin" else 1)
+if name == "docker":
+    if kind != "plugin" or args[:1] != ["compose"]:
+        sys.exit(1)
+elif kind != "legacy":
+    sys.exit(1)
+Path(os.environ["N8_ARGV"]).write_text(json.dumps([name, *args]), encoding="utf-8")
+DOCKER
+cp "$WORK/compose-bin/docker" "$WORK/compose-bin/docker-compose"
+chmod +x "$WORK/compose-bin/"{docker,docker-compose}
+
+check_project_args() {
+  local stand="$1" kind="$2" override="$3" expected="${3:-takt}"
+  local capture="$WORK/compose-argv.json"
+  rm -f "$capture"
+  (
+    if [[ -n "$override" ]]; then export COMPOSE_PROJECT_NAME="$override"
+    else unset COMPOSE_PROJECT_NAME
+    fi
+    unset DOCKER_CONTEXT
+    export DOCKER_HOST="unix://$WORK/no-docker-daemon.sock"
+    PATH="$WORK/compose-bin:$PATH" N8_COMPOSE_KIND="$kind" N8_ARGV="$capture" \
+      bash "$stand" down >/dev/null
+  ) || return 1
+  python3 - "$capture" "$kind" "$expected" <<'PYARGS'
+import json
+from pathlib import Path
+import sys
+
+argv = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+prefix = ["docker", "compose"] if sys.argv[2] == "plugin" else ["docker-compose"]
+assert argv[:len(prefix)] == prefix, argv
+args = argv[len(prefix):]
+projects = []
+for index, arg in enumerate(args):
+    if arg in ("-p", "--project-name"):
+        assert index + 1 < len(args), argv
+        projects.append(args[index + 1])
+    elif arg.startswith("--project-name="):
+        projects.append(arg.split("=", 1)[1])
+assert projects == [sys.argv[3]], argv
+assert args[-1] == "down", argv
+PYARGS
 }
+
+python3 - "$WORK/compose-tree/scripts/stand.sh" "$WORK/compose-tree/scripts/no-project.sh" <<'PYMUTANT'
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+needle = '-p "$PROJECT" '
+assert source.count(needle) == 2, "Не найдены обе ветки передачи имени проекта"
+Path(sys.argv[2]).write_text(source.replace(needle, ""), encoding="utf-8")
+PYMUTANT
+for kind in plugin legacy; do
+  for project in "" takt-isolated-test; do
+    check_project_args "$WORK/compose-tree/scripts/stand.sh" "$kind" "$project" || {
+      echo "  ПРОВАЛ: N8 имя проекта не передано в $kind (переопределение '$project')"
+      exit 1
+    }
+  done
+  if check_project_args "$WORK/compose-tree/scripts/no-project.sh" "$kind" "" >/dev/null 2>&1; then
+    echo "  ПРОВАЛ: N8 потеря имени проекта в $kind не поймана"
+    exit 1
+  fi
+done
+echo "  OK: N8 default и override переданы обеим веткам Compose; потеря имени поймана"
 if grep -qE '^\s+- "\$\{[A-Z_]*DB_PORT' "$ROOT/web/deploy/docker-compose.yml"; then
   echo "  ПРОВАЛ: N8 стек публикует порт базы — на стенде 5432 занят соседом"
   exit 1
