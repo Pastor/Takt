@@ -66,13 +66,13 @@ def merge(candidate, published, *, index_only):
                 "Поднимите версию takt-lang."
             )
 
-    # Сохраняем прежнюю опись (включая built_at) и предсжатые файлы.
+    # Прежние файлы и опись (включая built_at) имеют приоритет. Новые
+    # кодирования не удаляем: после объединения образ проверит и пересоздаст
+    # sidecar из сохранённых исходных файлов всех версий.
     if not index_only:
         for version in old_index["versions"]:
             destination = candidate / version
-            if destination.exists():
-                shutil.rmtree(destination)
-            shutil.copytree(published / version, destination)
+            shutil.copytree(published / version, destination, dirs_exist_ok=True)
     index["versions"] = sorted(
         set(index["versions"]) | set(old_index["versions"]),
         key=lambda version: tuple(map(int, version.split("."))),

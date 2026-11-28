@@ -137,9 +137,10 @@ up() (
 
   # Слой содержит только проверенный архив. Статика прежнего контейнера
   # остаётся в его образе до переключения.
-  printf 'FROM %s\nCOPY wasm/ /srv/takt/static/wasm/\n' "$raw_image" > "$work/Dockerfile"
+  cp "$DEPLOY/wasm.Dockerfile" "$work/Dockerfile"
+  cp "$ROOT/scripts/compress-wasm.sh" "$work/compress-wasm.sh"
   printf 'published\n' > "$work/.dockerignore"
-  docker build -t "$prepared_image" "$work"
+  docker build --build-arg "RAW_IMAGE=$raw_image" -t "$prepared_image" "$work"
   docker image tag "$prepared_image" "$release_image"
 
   if compose up -d --no-build && wait_for_release "$work/wasm/index.json"; then

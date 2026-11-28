@@ -1,0 +1,97 @@
+{
+  "immutable_files": 13,
+  "encodings_checked": 26,
+  "files": [
+    {
+      "file": "0.62.2/manifest.json",
+      "raw": 328,
+      "gzip": 240,
+      "br": 222,
+      "sha256": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946"
+    },
+    {
+      "file": "0.62.2/takt-export.wasm",
+      "raw": 5533386,
+      "gzip": 1681743,
+      "br": 1236410,
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496"
+    },
+    {
+      "file": "0.62.2/takt.wasm",
+      "raw": 3723305,
+      "gzip": 941888,
+      "br": 691421,
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75"
+    },
+    {
+      "file": "0.62.3/manifest.json",
+      "raw": 328,
+      "gzip": 240,
+      "br": 222,
+      "sha256": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f"
+    },
+    {
+      "file": "0.62.3/takt-export.wasm",
+      "raw": 5533613,
+      "gzip": 1681787,
+      "br": 1236699,
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc"
+    },
+    {
+      "file": "0.62.3/takt.wasm",
+      "raw": 3738297,
+      "gzip": 945041,
+      "br": 694909,
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed"
+    },
+    {
+      "file": "0.62.4/manifest.json",
+      "raw": 328,
+      "gzip": 239,
+      "br": 226,
+      "sha256": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3"
+    },
+    {
+      "file": "0.62.4/takt-export.wasm",
+      "raw": 5553306,
+      "gzip": 1687413,
+      "br": 1240051,
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f"
+    },
+    {
+      "file": "0.62.4/takt.wasm",
+      "raw": 3767298,
+      "gzip": 951638,
+      "br": 700302,
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa"
+    },
+    {
+      "file": "0.63.0/manifest.json",
+      "raw": 328,
+      "gzip": 238,
+      "br": 223,
+      "sha256": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03"
+    },
+    {
+      "file": "0.63.0/takt-export.wasm",
+      "raw": 4924287,
+      "gzip": 1644388,
+      "br": 1217512,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6"
+    },
+    {
+      "file": "0.63.0/takt.wasm",
+      "raw": 3145253,
+      "gzip": 911633,
+      "br": 677332,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4"
+    },
+    {
+      "file": "index.json",
+      "raw": 101,
+      "gzip": 80,
+      "br": 72,
+      "sha256": "224ec6d0cc894dd6f68fbb56b11b716239da009778195fe485684ca7cbad55b5"
+    }
+  ]
+}

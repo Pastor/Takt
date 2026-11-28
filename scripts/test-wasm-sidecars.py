@@ -51,5 +51,83 @@ class Sidecars(unittest.TestCase):
         self.assertEqual(sidecar.read_bytes(), expected)
 
 
+    def prepare(self):
+        merge_wasm.merge(self.candidate, self.published, index_only=False)
+        subprocess.run(["sh", str(ROOT / "scripts/compress-wasm.sh"), str(self.candidate)], check=True)
+
+    def immutable(self, root):
+        return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*")
+                if p.is_file() and p.name != "index.json" and p.suffix in (".wasm", ".json")}
+
+    def verify_encoded(self):
+        originals = [p for p in self.candidate.rglob("*") if p.suffix in (".wasm", ".json")]
+        self.assertEqual(len(originals), 7)
+        for original in originals:
+            with self.subTest(file=str(original)):
+                self.assertEqual(gzip.decompress(Path(str(original) + ".gz").read_bytes()), original.read_bytes())
+                decoded = subprocess.check_output(["brotli", "-d", "-c", str(original) + ".br"])
+                self.assertEqual(decoded, original.read_bytes())
+
+    def test_missing_and_corrupt_sidecars_rebuilt_for_all_versions(self):
+        before = self.immutable(self.published)
+        for root in (self.candidate, self.published):
+            for module in root.rglob("*.wasm"):
+                Path(str(module) + ".gz").write_bytes(b"corrupt gzip")
+                Path(str(module) + ".br").write_bytes(b"corrupt brotli")
+        # Старая версия приходит только из published, новая имеет другую дату.
+        manifest = self.candidate / "0.63.0/manifest.json"
+        manifest.write_text(manifest.read_text().replace("published", "candidate"))
+        self.prepare()
+        self.assertEqual(self.immutable(self.candidate), before)
+        self.verify_encoded()
+
+    def test_repeat_is_byte_identical(self):
+        self.prepare()
+        before = {str(p.relative_to(self.candidate)): p.read_bytes()
+                  for p in self.candidate.rglob("*") if p.is_file()}
+        self.prepare()
+        self.assertEqual({str(p.relative_to(self.candidate)): p.read_bytes()
+                          for p in self.candidate.rglob("*") if p.is_file()}, before)
+        self.verify_encoded()
+
+    def test_valid_manifest_cannot_replace_published_module(self):
+        module = self.candidate / "0.63.0/takt-export.wasm"
+        module.write_bytes(module.read_bytes() + b"different")
+        manifest = module.parent / "manifest.json"
+        doc = json.loads(manifest.read_text())
+        doc["export"].update(size=module.stat().st_size,
+                             sha256=hashlib.sha256(module.read_bytes()).hexdigest())
+        manifest.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(ValueError, "уже опубликован другой модуль"):
+            self.prepare()
+
+    def test_corrupt_published_payload_stops_before_compression(self):
+        (self.published / "0.62.4/takt.wasm").write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "SHA-256 или размер"):
+            self.prepare()
+
+    def test_compressor_failure_is_not_accepted(self):
+        import os
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        for name in ("gzip", "cmp", "find", "sh", "mktemp", "rm"):
+            (bin_dir / name).symlink_to(shutil.which(name))
+        (bin_dir / "brotli").write_text("#!/bin/sh\nexit 0\n")
+        (bin_dir / "brotli").chmod(0o755)
+        result = subprocess.run(["/bin/sh", str(ROOT / "scripts/compress-wasm.sh"), str(self.candidate)],
+                                env={**os.environ, "PATH": str(bin_dir)}, capture_output=True)
+        self.assertNotEqual(result.returncode, 0, "Пустой результат декодирования был принят")
+
+    def test_missing_compressor_stops_before_writing(self):
+        import os
+        bin_dir = self.root / "empty-bin"
+        bin_dir.mkdir()
+        result = subprocess.run(["/bin/sh", str(ROOT / "scripts/compress-wasm.sh"), str(self.candidate)],
+                                env={**os.environ, "PATH": str(bin_dir)}, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"brotli", result.stderr)
+        self.assertFalse(list(self.candidate.rglob("*.gz")))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -61,6 +61,20 @@ grep -q 'TAKT_BROTLI_REQUIRED=1 scripts/build-web.sh' "$ROOT/web/deploy/Dockerfi
 }
 rm -rf "$BROTLI_CHECK"
 echo "  OK: обязательное предсжатие отвергает отсутствие Brotli"
+# Стенд объединяет старые архивы после основной сборки. Кодирования нужны
+# также этому архиву: Brotli есть лишь в стадии подготовки, не на хосте.
+grep -q 'wasm.Dockerfile' "$ROOT/scripts/stand.sh"
+grep -q 'RAW_IMAGE=$raw_image' "$ROOT/scripts/stand.sh"
+grep -q 'RUN sh /compress-wasm.sh /wasm' "$ROOT/web/deploy/wasm.Dockerfile"
+grep -q 'COPY --from=compressed /wasm/ /srv/takt/static/wasm/' "$ROOT/web/deploy/wasm.Dockerfile"
+if command -v brotli >/dev/null 2>&1; then
+  python3 "$ROOT/scripts/test-wasm-sidecars.py"
+else
+  # Локально компрессор необязателен; строгий прогон обязан проверить его.
+  [[ "$STRICT" != "1" ]] || { echo "  ОШИБКА: brotli нужен для проверки архива WASM"; exit 1; }
+  echo "  пропуск: brotli не найден для проверки архива WASM"
+fi
+
 
 # -- E4 не требует сборки: проверяется текстом --------------------------------
 # Шаблона nginx здесь больше нет: он был вторым носителем правил прокси и

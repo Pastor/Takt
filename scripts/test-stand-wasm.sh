@@ -3,6 +3,7 @@
 # По умолчанию HTTP обслуживает nginx. TAKT_TEST_SERVER_IMAGE включает
 # проверку API на образе Takt с временной базой и синтетическим проектом.
 set -euo pipefail
+command -v brotli >/dev/null || { echo "Для проверки кодирований нужен brotli" >&2; exit 1; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ $# -eq 2 ]] || { echo "Использование: $0 OLD_DIST NEW_DIST" >&2; exit 2; }
@@ -22,9 +23,10 @@ export TAKT_WEB_BIND="127.0.0.1:${TAKT_TEST_PORT:-18730}"
 export TAKT_WEB_JWT_SECRET=temporary-test-secret-for-takt-wasm
 export POSTGRES_PASSWORD=temporary-test-password
 mkdir -p "$work/scripts" "$work/web/deploy"
-cp "$ROOT/scripts/"{stand.sh,merge-wasm.py} "$work/scripts/"
+cp "$ROOT/scripts/"{stand.sh,merge-wasm.py,compress-wasm.sh} "$work/scripts/"
 sed "s|image: postgres:18-alpine|image: $db_image|" "$ROOT/web/deploy/docker-compose.yml" \
   > "$work/web/deploy/docker-compose.yml"
+cp "$ROOT/web/deploy/wasm.Dockerfile" "$work/web/deploy/"
 compose() {
   docker compose -p "$COMPOSE_PROJECT_NAME" -f "$work/web/deploy/docker-compose.yml" "$@"
 }
@@ -77,6 +79,21 @@ assert_version() {
   done
 }
 
+assert_sidecars() {
+  local version="$1" module encoding
+  for module in takt.wasm takt-export.wasm manifest.json; do
+    for encoding in gz br; do
+      fetch "$version/$module.$encoding" > "$work/encoded"
+      if [[ "$encoding" == "gz" ]]; then
+        gzip -dc "$work/encoded" > "$work/decoded"
+      else
+        brotli -dc "$work/encoded" > "$work/decoded"
+      fi
+      fetch "$version/$module" | cmp "$work/decoded" -
+    done
+  done
+}
+
 # Первый контейнер создан обычным Compose, как в прежней выкатке.
 install_static "$old"
 TAKT_WEB_IMAGE="$legacy_image" compose up -d --build
@@ -105,6 +122,8 @@ install_static "$new"
 [[ "$(compose ps -q server)" != "$(cat "$work/legacy")" ]]
 assert_version 0.62.2 "$old"
 assert_version 0.62.3 "$new"
+assert_sidecars 0.62.2
+assert_sidecars 0.62.3
 fetch index.json > "$work/index"
 python3 - "$work/index" <<'PY'
 import json
@@ -147,6 +166,8 @@ fi
 fetch index.json | cmp "$work/index" -
 assert_version 0.62.2 "$old"
 assert_version 0.62.3 "$new"
+assert_sidecars 0.62.2
+assert_sidecars 0.62.3
 echo "OK: обе версии, описи и индекс пережили замену контейнера и повтор"
 
 # Конфликт с корректной описью должен выявляться по совпадению URL.
@@ -175,6 +196,8 @@ grep 'уже опубликован другой модуль' "$work/conflict.l
 fetch index.json | cmp "$work/index" -
 assert_version 0.62.2 "$old"
 assert_version 0.62.3 "$new"
+assert_sidecars 0.62.2
+assert_sidecars 0.62.3
 echo "OK: конфликт экспорта остановил переключение"
 
 # Смена контейнера проходит, но новый сервер выдаёт неверный индекс.
@@ -202,6 +225,8 @@ grep 'Прежний образ снова обслуживает запросы
 fetch index.json | cmp "$work/index" -
 assert_version 0.62.2 "$old"
 assert_version 0.62.3 "$new"
+assert_sidecars 0.62.2
+assert_sidecars 0.62.3
 echo "OK: после отказа новый контейнер заменён прежним образом"
 
 # После штатного down старый контейнер отсутствует, а архив остался в образе.
@@ -212,4 +237,6 @@ mv "$work/nginx.healthy" "$work/test-nginx.conf"
 fetch index.json | cmp "$work/index" -
 assert_version 0.62.2 "$old"
 assert_version 0.62.3 "$new"
+assert_sidecars 0.62.2
+assert_sidecars 0.62.3
 echo "OK: архив восстановлен из образа после down"
