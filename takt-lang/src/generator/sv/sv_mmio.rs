@@ -530,8 +530,27 @@ fn emit_wdata_guard(p: &mut Printer, mmio: &Mmio) {
     .nl();
 }
 
-/// Печатает регистровый файл: объявление входных регистров, их защёлкивание шиной и
-/// комбинационное чтение.
+/// Объявляет входные регистры до функций и логики автомата, читающих их.
+pub(crate) fn emit_input_registers(p: &mut Printer, mmio: &Mmio) {
+    let mut printed = false;
+    for port in mmio
+        .ports
+        .iter()
+        .filter(|port| matches!(port.direction, PortDirection::In))
+    {
+        let ty = sv_type(&port.ty, "").unwrap_or(SvType {
+            prefix: "logic".to_string(),
+            suffix: String::new(),
+        });
+        p.ident(&format!("{};", ty.declare(&port.name))).nl();
+        printed = true;
+    }
+    if printed {
+        p.nl();
+    }
+}
+
+/// Печатает защёлкивание входных регистров шиной и комбинационное чтение.
 ///
 /// Выходные адресованные порты - уже регистры автомата (объявлены и защёлкнуты
 /// `sv_fsm`), поэтому здесь только читаются мультиплексором `reg_rdata`.
@@ -547,19 +566,7 @@ pub(crate) fn emit_register_file(p: &mut Printer, mmio: &Mmio) {
         .filter(|p| matches!(p.direction, PortDirection::In))
         .collect();
 
-    // Объявление входных регистров: их пишет шина, а не автомат, поэтому у них нет
-    // комбинационной пары `_next` (автомат читает их как значение регистра, ровно как
-    // раньше читал входной порт модуля).
     if !inputs.is_empty() {
-        for port in &inputs {
-            let ty = sv_type(&port.ty, "").unwrap_or(SvType {
-                prefix: "logic".to_string(),
-                suffix: String::new(),
-            });
-            p.ident(&format!("{};", ty.declare(&port.name))).nl();
-        }
-        p.nl();
-
         // Защёлкивание входов шиной. Отдельный always_ff: каждый входной регистр имеет
         // ровно один драйвер (эту шину); регистры автомата - свой always_ff.
         p.ident("always_ff @(posedge clk) begin").nl();

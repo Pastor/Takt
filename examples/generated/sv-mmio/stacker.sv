@@ -101,6 +101,18 @@ module stacker (
     logic [7:0] cmd_target_stack;
     logic [7:0] cmd_target_stack_next;
 
+    logic [7:0] pos_row;
+    logic [7:0] pos_section;
+    logic [7:0] pos_stack;
+    logic sense_at_charge;
+    logic sense_battery_low;
+    logic sense_loaded;
+    logic [7:0] task_row_no;
+    logic [7:0] task_section_no;
+    logic [7:0] task_stack_no;
+    logic task_type;
+    logic task_valid;
+
     function automatic logic [7:0] travel_time(input logic [7:0] to_stack, input logic [7:0] to_row, input logic [7:0] to_section);
         logic [7:0] ds;
         logic [7:0] dr;
@@ -426,18 +438,6 @@ module stacker (
             cmd_target_stack <= cmd_target_stack_next;
         end
     end
-
-    logic [7:0] pos_row;
-    logic [7:0] pos_section;
-    logic [7:0] pos_stack;
-    logic sense_at_charge;
-    logic sense_battery_low;
-    logic sense_loaded;
-    logic [7:0] task_row_no;
-    logic [7:0] task_section_no;
-    logic [7:0] task_stack_no;
-    logic task_type;
-    logic task_valid;
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
