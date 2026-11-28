@@ -239,7 +239,7 @@ fi
 cp "$WORK/app.js.i18n.bak" "$TREE/web/static/app.js"
 
 # -- B5: политика внешнего инструмента ----------------------------------------
-if out="$(TAKT_NODE="$WORK/нет-такого-node" bash "$ROOT/scripts/check-web.sh" 2>&1)"; then
+if out="$(PRECHECK_STRICT=0 TAKT_NODE="$WORK/нет-такого-node" bash "$ROOT/scripts/check-web.sh" 2>&1)"; then
   if grep -q "пропуск" <<< "$out"; then
     echo "  OK: B5 без node — мягкий пропуск"
   else
