@@ -24,6 +24,7 @@
 
 import { readFile, writeFile, mkdtemp, readdir, rm } from "node:fs/promises";
 import { requireInput } from "./gatelib.mjs";
+import { singleWriterStacker } from "./wasm-trace-fixtures.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
@@ -202,17 +203,39 @@ function traceLines(stdout) {
 }
 
 /** Сверяет трассу одного сценария. */
-async function checkTrace(modelFile, scenarioFile, source) {
+async function checkTrace(modelFile, scenarioFile, source, workDir) {
   const scenario = await readFile(scenarioFile, "utf8");
   const steps = JSON.parse(scenario).length;
   const what = `прогон / ${basename(scenarioFile)}`;
 
   let expected;
   try {
-    const { stdout } = await run(taktSimPath, [modelFile, "-s", scenarioFile]);
-    expected = traceLines(stdout);
+    let traceFile = modelFile;
+    if (basename(modelFile) === "stacker.takt") {
+      // Исходный учебный пример намеренно многопишущий. Отдельный вход сохраняет
+      // его протокол с единственным писателем; обе стороны читают один текст.
+      const original = await run(taktSimPath, [modelFile, "--allow-multiple-writers", "-s", scenarioFile]);
+      source = singleWriterStacker(source);
+      traceFile = join(workDir, "stacker.takt");
+      await writeFile(traceFile, source);
+      const adapted = await run(taktSimPath, [traceFile, "-s", scenarioFile]);
+      // Сравнивается весь stdout, включая результат guard-проверок, а не только
+      // число шагов. Изменение учебного поведения нельзя принять за новый эталон.
+      if (original.stdout !== adapted.stdout) {
+        fail(what, "вход с единственным писателем изменил исходную трассу или результат проверок");
+        return;
+      }
+      expected = traceLines(adapted.stdout);
+    } else {
+      const { stdout } = await run(taktSimPath, [traceFile, "-s", scenarioFile]);
+      expected = traceLines(stdout);
+    }
   } catch (error) {
-    fail(what, `takt-sim отказал: ${(error.stderr ?? "").split("\n")[0]}`);
+    fail(what, `takt-sim отказал: ${(error.stderr ?? error.message ?? "").split("\n")[0]}`);
+    return;
+  }
+  if (expected.length !== steps || steps === 0) {
+    fail(what, `ожидалось ${steps} непустых шагов сценария, takt-sim напечатал ${expected.length}`);
     return;
   }
 
@@ -367,7 +390,7 @@ async function main() {
     }
     if (!modelFile) continue;
     const source = await readFile(modelFile, "utf8");
-    await checkTrace(modelFile, join("examples/simulations", name), source);
+    await checkTrace(modelFile, join("examples/simulations", name), source, workDir);
     traced += 1;
   }
 

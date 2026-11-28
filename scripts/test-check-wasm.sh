@@ -139,7 +139,8 @@ setup_tree() {  # $1 = корень
   printf '{"format": 5, "name": "p", "files": [{"name": "p.takt", "kind": "takt"}]}\n' \
     > "$1/takt-sim/tests/data/export/project/takt-project.json"
   printf 'start S;\n' > "$1/takt-sim/tests/data/export/project/p.takt"
-  cp "$ROOT/scripts/check-wasm-identity.mjs" "$ROOT/scripts/gatelib.mjs" "$1/scripts/"
+  cp "$ROOT/scripts/check-wasm-identity.mjs" "$ROOT/scripts/gatelib.mjs" \
+    "$ROOT/scripts/wasm-trace-fixtures.mjs" "$1/scripts/"
 }
 
 run_gate() {  # $1 = корень дерева, $2 = режим модуля

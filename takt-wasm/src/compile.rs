@@ -251,11 +251,22 @@ model A { start S { always { z_first := 1; a_second := 1; } } }\n\
 model B { start S { always { z_first := 2; a_second := 2; } } }\n\
 start Main = A | B;\n";
         for target in Target::ALL {
-            let reply = json(&compile(target.name(), "writers.takt", source, "", BTreeMap::new()));
+            let reply = json(&compile(
+                target.name(),
+                "writers.takt",
+                source,
+                "",
+                BTreeMap::new(),
+            ));
             assert_eq!(reply["ok"], false, "{target:?}: {reply}");
             assert_eq!(reply["error"]["code"], "SE-133", "{target:?}: {reply}");
             assert_eq!(reply["error"]["line"], 1, "{target:?}: {reply}");
-            assert!(reply["error"]["message"].as_str().unwrap().contains("z_first"));
+            assert!(
+                reply["error"]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("z_first")
+            );
         }
     }
 

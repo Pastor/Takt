@@ -43,21 +43,42 @@ fn model_policy_returns_normalized_errors_and_warnings() {
     let mut files = FileTable::new("writers.takt");
     let mut options = takt_lang::GenerateOptions::default();
     let expected = codes(MULTIPLE_CONFLICTS);
-    let error = takt_lang::pipeline::construct_model_with_options(
-        &ast, &[], &mut files, &options,
-    )
-    .unwrap_err();
+    let error = takt_lang::pipeline::construct_model_with_options(&ast, &[], &mut files, &options)
+        .unwrap_err();
     assert_eq!(error.loc, expected[0].loc);
     assert_eq!(error.file, expected[0].file);
     options.allow_multiple_writers = true;
-    let (_, warnings) = takt_lang::pipeline::construct_model_with_options(
-        &ast, &[], &mut files, &options,
-    )
-    .unwrap();
+    let (_, warnings) =
+        takt_lang::pipeline::construct_model_with_options(&ast, &[], &mut files, &options).unwrap();
     assert_eq!(warnings.len(), 2);
     assert!(warnings.iter().all(|d| d.level == Level::Warning));
     assert_eq!(warnings[0].loc, expected[0].loc);
     assert_eq!(warnings[1].loc, expected[1].loc);
+}
+
+#[test]
+fn first_writer_error_preserves_root_and_imported_file_order() {
+    use takt_lang::compile::{CompileInput, Target, compile_texts};
+    let directory = tempfile::tempdir().unwrap();
+    let library = directory.path().join("library.takt");
+    std::fs::write(&library, "var a_library: u8 := 0;\n").unwrap();
+    let source = "import \"library.takt\";\nvar z_root: u8 := 0;\n\
+model A { start S { always { z_root := 1; a_library := 1; } } }\n\
+model B { start S { always { z_root := 2; a_library := 2; } } }\n\
+start Main = A | B;\n";
+    let search = [directory.path().display().to_string()];
+    let expected = takt_lang::collect_compile_diagnostics("main.takt", source, &search, false);
+    assert_eq!(expected.len(), 2, "{expected:?}");
+    assert_eq!(expected[0].file.as_deref(), Some("main.takt"));
+    assert_eq!(expected[1].file.as_deref(), library.to_str());
+    let options = takt_lang::GenerateOptions::default();
+    let error = compile_texts(
+        Target::C,
+        &CompileInput::new("main.takt", source, &search, &options),
+    )
+    .unwrap_err();
+    assert_eq!(error.loc, expected[0].loc);
+    assert_eq!(error.file, expected[0].file);
 }
 
 #[test]
