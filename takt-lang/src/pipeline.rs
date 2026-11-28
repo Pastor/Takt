@@ -280,27 +280,27 @@ pub fn construct_model_with_options(
     let model =
         semantic::stages::construct_stages(ast, None, search_paths, files, options.specialize)
             .map_err(|ds| {
-                stamp_file(
-                    diagnostics::normalize(ds)
-                        .into_iter()
-                        .next()
-                        .unwrap_or_else(|| {
-                            semantic::internal::no_diagnostic(&crate::msg!(
-                                crate::diagnostics::lang::keys::CONTEXT_MODEL_CONSTRUCTION
-                            ))
-                        }),
-                    files,
-                )
+                let stamped = ds.into_iter().map(|d| stamp_file(d, files)).collect();
+                diagnostics::normalize(stamped)
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| {
+                        semantic::internal::no_diagnostic(&crate::msg!(
+                            crate::diagnostics::lang::keys::CONTEXT_MODEL_CONSTRUCTION
+                        ))
+                    })
             })?;
-    let found = semantic::validate::validate_model_all_with_policy(
-        model.clone(),
-        options.allow_multiple_writers,
+    let found = diagnostics::normalize(
+        semantic::validate::validate_model_all_with_policy(
+            model.clone(),
+            options.allow_multiple_writers,
+        )
+        .into_iter()
+        .map(|d| stamp_file(d, files))
+        .collect(),
     );
     if let Some(d) = first_error(&found) {
-        return Err(stamp_file(d, files));
+        return Err(d);
     }
-    Ok((
-        model,
-        found.into_iter().map(|d| stamp_file(d, files)).collect(),
-    ))
+    Ok((model, found))
 }
