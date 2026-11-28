@@ -56,7 +56,7 @@ LALRPOP иначе считает неизменный `.lalrpop` свежим �
 | Артефакт | До, байт | После, байт | После, КиБ |
 | --- | ---: | ---: | ---: |
 | Ядро | 3 954 892 | 3 144 296 | 3070 |
-| Экспорт | 5608 КиБ (округление гейта) | 4 932 825 | 4817 |
+| Экспорт | 5608 КиБ (округление проверки) | 4 932 825 | 4817 |
 
 Экономия ядра — 810 596 байт. SHA-256 результата:
 
@@ -87,8 +87,30 @@ targets 636 PASS. Лог `/private/tmp/takt-725-native.log`.
 граница; язык и портовые диагностики не меняются. Артефакт:
 `/private/tmp/takt725-review-med0sm6e/results.json`.
 
-## Оставшиеся проверки
+## Дополнительные проверки
 
-Повтор targets с реальными MatIEC/Verilator/Yosys, sim/WASM lib, lint и
-документальные ворота выполняются перед готовностью задачи. Полный precheck
-и выкатка относятся к отдельной сессии. Процент покрытия строк не измерялся.
+Повтор `--test targets` с реальными MatIEC/Verilator/Yosys:
+`PATH=/private/tmp/takt-deploy-tools/oss-cad-suite/bin:$PATH`,
+`IEC2C_PREFIX=/private/tmp/takt-deploy-tools/matiec` — 636 PASS (72,03 с).
+Лог `/private/tmp/takt-725-targets-real.log`.
+
+`cargo test -p takt-sim --all-features --test sim` — 217 PASS;
+`cargo test -p takt-wasm --lib` — 60 PASS. Логи:
+`/private/tmp/takt-725-sim.log`, `/private/tmp/takt-725-wasm-lib.log`.
+Все cargo-команды используют `CARGO_TARGET_DIR=/private/tmp/takt-725-target`.
+
+Независимый прогон координатора на `fc27ae5`:
+syntax/semantic/LSP 1440 PASS, sim 217 PASS, WASM 60 PASS.
+
+`cargo fmt --all -- --check`, проверки комментариев, каталогов сообщений,
+размеров модулей, исчерпывающих обходов и версии языка — exit 0.
+`cargo clippy -p takt-lang -p takt-sim -p takt-wasm --all-targets
+--all-features -- -D warnings` — exit 0, 14,74 с;
+лог `/private/tmp/takt-725-clippy.log`.
+
+## Границы
+
+Полный precheck и выкатка относятся к отдельной сессии. Стенд не менялся,
+merge/push/deploy не выполнялись. Процент покрытия строк не измерялся.
+IntelliJ-тесты не повторялись: генератор не затрагивает Kotlin-лексер,
+а известная ошибка Gradle `IBM_SEMERU` описана в отчёте TAKT-724.
