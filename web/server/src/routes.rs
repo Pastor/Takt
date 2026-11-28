@@ -24,7 +24,6 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
-use tower_http::services::ServeDir;
 
 use crate::auth::{self, Role, User};
 use crate::config::Config;
@@ -112,9 +111,8 @@ pub fn router(state: Arc<AppState>) -> Router {
     // Каталог сам `index.html` не подставляет
     // (`append_index_html_on_directories(false)`): корень - тоже страница, и ему, как и
     // `/p/<id>`, надо переписать корень адресов.
-    let statics = ServeDir::new(&state.config.static_dir)
-        .append_index_html_on_directories(false)
-        .fallback(page_service(state.clone()));
+    let statics =
+        crate::static_files::service(&state.config.static_dir, page_service(state.clone()));
 
     let app = Router::new()
         .route("/health", get(health))
@@ -435,7 +433,10 @@ pub fn is_page(path: &str) -> bool {
 async fn cache_headers(request: Request, next: Next) -> Response {
     let path = request.uri().path().to_string();
     let mut response = next.run(request).await;
-    let value = if is_fingerprinted(&path) {
+    let value = if response.status() == StatusCode::NOT_ACCEPTABLE {
+        // Отказ согласования зависит от запроса, а не от неизменности файла.
+        "no-store"
+    } else if is_fingerprinted(&path) {
         "public, max-age=31536000, immutable"
     } else {
         "no-cache"

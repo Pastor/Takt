@@ -29,4 +29,5 @@ pub mod retention;
 pub mod routes;
 pub mod run_settings;
 pub mod showcase;
+mod static_files;
 pub mod store;

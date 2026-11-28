@@ -11,6 +11,11 @@
 FROM rust:1.97-bookworm AS build
 WORKDIR /src
 
+# Предсжатые модули нужны браузеру; компрессор остаётся только в образе сборки.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends brotli \
+ && rm -rf /var/lib/apt/lists/*
+
 # Толчейн задаётся деревом (`rust-toolchain.toml`), а не строкой здесь: второй
 # носитель версии разошёлся бы с первым.
 COPY rust-toolchain.toml ./
