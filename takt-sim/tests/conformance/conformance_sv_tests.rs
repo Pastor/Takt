@@ -88,7 +88,7 @@ fn sim_value(unit: &Unit, name: &str) -> i128 {
 fn simulate_trace(fixture: &str, vars: &[&str]) -> Vec<Vec<i128>> {
     let source = std::fs::read_to_string(fixture).expect("фикстура читается");
     let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
-    let model = construct_model(&ast, None, &[]).expect("семантика");
+    let model = super::shared_writer_fixture::model(&ast, fixture);
     let mut unit = build_unit(model).expect("построение юнита");
     let mut trace = Vec::new();
     for _ in 0..TRACE_TICKS {
@@ -128,7 +128,7 @@ fn sv_trace(
         &source,
         dir.to_str().expect("путь в UTF-8"),
         &[],
-        &takt_lang::generator::GenerateOptions::default(),
+        &super::shared_writer_fixture::options(fixture),
     )
     .expect("порождение SystemVerilog");
 
@@ -446,7 +446,7 @@ fn c_root_trace(
         &source,
         dir.to_str().expect("путь в UTF-8"),
         &[],
-        &takt_lang::generator::GenerateOptions::default(),
+        &super::shared_writer_fixture::options(fixture),
     )
     .expect("порождение C");
     let prints = vars

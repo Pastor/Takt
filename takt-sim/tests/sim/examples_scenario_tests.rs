@@ -14,7 +14,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
-use takt_lang::semantic::tree::construct_model;
+use takt_lang::pipeline::construct_model_with_options;
 use takt_lang::semantic::{ModelNode, StateNode};
 use takt_sim::{TickResult, Unit, Value, build_unit};
 
@@ -215,7 +215,17 @@ fn model_at(path: &std::path::Path) -> Rc<RefCell<ModelNode>> {
         .parent()
         .map(|d| vec![d.to_string_lossy().into_owned()])
         .unwrap_or_default();
-    construct_model(&ast, None, &search).unwrap_or_else(|e| panic!("{name}: семантика: {e:?}"))
+    let mut options = takt_lang::GenerateOptions::default();
+    options.allow_multiple_writers = super::example_policy::allow_multiple_writers(path);
+    let mut files = takt_lang::diagnostics::FileTable::new(&path.to_string_lossy());
+    let (model, warnings) = construct_model_with_options(&ast, &search, &mut files, &options)
+        .unwrap_or_else(|e| panic!("{name}: семантика: {e:?}"));
+    assert!(
+        warnings
+            .iter()
+            .all(|d| d.code.as_deref() == Some("SE-133") && options.allow_multiple_writers)
+    );
+    model
 }
 
 /// Итог прогона примера - ровно то, что наблюдает пользователь через симулятор.

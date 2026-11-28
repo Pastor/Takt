@@ -207,7 +207,14 @@ fn runner_step_carries_instances_of_pid_heater() {
     let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
     // Пример подключает библиотеку из того же каталога.
     let search = vec![examples.to_string_lossy().into_owned()];
-    let model = construct_model(&ast, None, &search).expect("семантика");
+    let mut options = takt_lang::GenerateOptions::default();
+    options.allow_multiple_writers =
+        super::example_policy::allow_multiple_writers(&examples.join("pid_heater.takt"));
+    let mut files = takt_lang::diagnostics::FileTable::new("pid_heater.takt");
+    let (model, warnings) =
+        takt_lang::pipeline::construct_model_with_options(&ast, &search, &mut files, &options)
+            .expect("семантика");
+    assert!(warnings.iter().any(|d| d.code.as_deref() == Some("SE-133")));
     let unit = build_unit(model.clone()).expect("построение юнита");
     let names = PortNames::from_model(&model.borrow());
     let mut runner = SimulationRunner::new(unit, Vec::new(), Some(BUDGET * 2), names);

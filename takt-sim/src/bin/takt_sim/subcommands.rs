@@ -128,6 +128,10 @@ struct ExportArgs {
     #[arg(short = 'I', long = "include", value_name = "DIR", help = msg!(keys::CLI_EXPORT_ARG_INCLUDE))]
     include: Vec<PathBuf>,
 
+    // Понижать только SE-133 до предупреждения при экспорте прогона.
+    #[arg(long = "allow-multiple-writers", help = msg!(keys::CLI_SIM_ARG_ALLOW_MULTIPLE_WRITERS))]
+    allow_multiple_writers: bool,
+
     // Язык сообщений: `ru`, `en`, ...
     #[arg(
         long = "lang",
@@ -196,6 +200,7 @@ fn run_export(args: ExportArgs) -> Result<bool, String> {
         scenario,
         steps: args.steps,
         tick_ms: args.tick_ms,
+        allow_multiple_writers: args.allow_multiple_writers,
         search: args
             .include
             .iter()
@@ -215,6 +220,9 @@ fn run_export(args: ExportArgs) -> Result<bool, String> {
         let path = dir.join(&file.name);
         write(&path, &file.bytes)?;
         println!("{}", path.display());
+    }
+    for warning in &out.warnings {
+        eprintln!("{}", takt_lang::diagnostics::format_warning(warning));
     }
     for note in &out.notes {
         eprintln!("{note}");

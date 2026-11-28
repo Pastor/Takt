@@ -1,0 +1,4 @@
+var shared: u8 := 0;
+model A { start S { always { shared := 1; } } }
+model B { start S { always { shared := 2; } } }
+start Main = A | B;

@@ -27,7 +27,7 @@
 
 use std::path::Path;
 use std::process::Command;
-use takt_lang::semantic::tree::construct_model_with_files;
+use takt_lang::pipeline::construct_model_with_options;
 use takt_sim::{TickResult, Unit, build_unit};
 
 /// Два экземпляра одной модели с разными настройками.
@@ -71,8 +71,16 @@ fn cc_available() -> bool {
 fn unit_of(src: &str, specialize: bool) -> Unit {
     let (ast, _) = takt_lang::parse(src, 0).expect("разбор");
     let mut files = takt_lang::diagnostics::FileTable::default();
-    let model =
-        construct_model_with_files(&ast, None, &[], &mut files, specialize).expect("семантика");
+    let mut options = takt_lang::GenerateOptions::default();
+    options.specialize = specialize;
+    options.allow_multiple_writers = src == SHARED;
+    let (model, warnings) =
+        construct_model_with_options(&ast, &[], &mut files, &options).expect("семантика");
+    assert!(
+        warnings
+            .iter()
+            .all(|d| options.allow_multiple_writers && d.code.as_deref() == Some("SE-133"))
+    );
     build_unit(model).expect("построение юнита")
 }
 
@@ -310,6 +318,7 @@ fn specialized_constants_drive_generated_rust() {
 
     let mut options = takt_lang::generator::GenerateOptions::default();
     options.specialize = true;
+    options.allow_multiple_writers = true;
     takt_lang::compile_to_rust(
         "modes_shared",
         SHARED,
@@ -402,6 +411,7 @@ fn specialized_constants_drive_generated_sv() {
 
     let mut options = takt_lang::generator::GenerateOptions::default();
     options.specialize = true;
+    options.allow_multiple_writers = true;
     takt_lang::compile_to_sv(
         "modes_shared",
         SHARED,

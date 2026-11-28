@@ -7,7 +7,7 @@
 //! RTL. Здесь проверяются формы, до которых сверка с C не доходит: вложенность,
 //! отсутствие `next`, контрпримеры.
 
-use takt_lang::semantic::tree::construct_model;
+use takt_lang::pipeline::construct_model_with_options;
 use takt_sim::{TickResult, Unit, Value, build_unit};
 
 /// Тактов в трассе - с запасом над её длиной.
@@ -15,7 +15,13 @@ const BUDGET: usize = 8;
 
 fn unit_of(source: &str) -> Unit {
     let (ast, _) = takt_lang::parse(source, 0).expect("разбор");
-    let model = construct_model(&ast, None, &[]).expect("семантика");
+    // Синтетические модели намеренно пишут общую stage для наблюдения порядка.
+    let mut options = takt_lang::GenerateOptions::default();
+    options.allow_multiple_writers = true;
+    let mut files = takt_lang::diagnostics::FileTable::new("sequence.takt");
+    let (model, warnings) =
+        construct_model_with_options(&ast, &[], &mut files, &options).expect("семантика");
+    assert!(warnings.iter().all(|d| d.code.as_deref() == Some("SE-133")));
     build_unit(model).expect("построение юнита")
 }
 

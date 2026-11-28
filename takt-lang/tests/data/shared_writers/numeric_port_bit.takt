@@ -1,0 +1,2 @@
+out value: u8 at 0x10:1;
+start Run { always { value := 1; } }

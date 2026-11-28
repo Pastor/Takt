@@ -13,7 +13,7 @@ use clap::Parser;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use takt_lang::parse;
-use takt_lang::semantic::tree::construct_model_with_files;
+use takt_lang::pipeline::construct_model_with_options;
 use takt_sim::build_unit;
 use takt_sim::film::{Film, PAUSE_MS, ROOT_SHEET};
 use takt_sim::json_input::load_sim_steps;
@@ -69,6 +69,10 @@ struct Args {
         long_help = msg!(keys::CLI_SIM_ARG_BOUNDS_CHECK_LONG)
     )]
     bounds_check: bool,
+
+    // Явный учебный режим: SE-133 остаётся предупреждением, прогон продолжается.
+    #[arg(long = "allow-multiple-writers", help = msg!(keys::CLI_SIM_ARG_ALLOW_MULTIPLE_WRITERS))]
+    allow_multiple_writers: bool,
 
     // Каталог для GIF прогона: кадр на такт - схема корневого листа цветным видом и
     // строка трассы. Схема рисуется по файлу раскладки `<модель>.takt-ui` рядом с
@@ -226,8 +230,14 @@ fn run(args: Args) -> Result<RunResult, RunError> {
         .collect();
     // Позиция - в начале строки, как у `taktc` и `rustc`: так её видит редактор. Слова
     // "Семантическая ошибка" не дублируются - об этом говорит код (`SE-...`).
-    let model_rc = construct_model_with_files(&ast, None, &search_paths, &mut files, false)
-        .map_err(|d| format_diagnostic(&d, &files))?;
+    let mut options = takt_lang::GenerateOptions::default();
+    options.allow_multiple_writers = args.allow_multiple_writers;
+    let (model_rc, warnings) =
+        construct_model_with_options(&ast, &search_paths, &mut files, &options)
+            .map_err(|d| format_diagnostic(&d, &files))?;
+    for warning in &warnings {
+        eprintln!("{}", takt_lang::diagnostics::format_warning(warning));
+    }
 
     // Библиотечный файл (без единого состояния) исполнять нечем - `SE-102`. Проверка та
     // же, что у целей компиляции: правило одно, и разойтись двум ответам на один вход не

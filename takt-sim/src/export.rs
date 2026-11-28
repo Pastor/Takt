@@ -13,7 +13,7 @@
 use std::collections::BTreeSet;
 
 use takt_lang::diagnostics::{Diagnostic, FileTable};
-use takt_lang::semantic::tree::construct_model_with_files;
+use takt_lang::pipeline::construct_model_with_options;
 use takt_project::{Form, Kind, Project, stem_of};
 use takt_scheme::layout::Layout;
 use takt_scheme::raster::{self, Background};
@@ -96,6 +96,9 @@ pub struct Request {
     /// Каталоги поиска импортов одной модели (`-I`); у каталога и архива импорты
     /// разрешаются по составу проекта.
     pub search: Vec<String>,
+    /// Явный учебный режим: несколько писателей дают warning SE-133 вместо ошибки.
+    /// Применяется к экспорту прогона; чертёжный вид модель не исполняет.
+    pub allow_multiple_writers: bool,
 }
 
 /// Файл вывода.
@@ -111,6 +114,8 @@ pub struct Output {
 pub struct Export {
     pub files: Vec<Output>,
     pub notes: Vec<String>,
+    /// Предупреждения построения модели; не превращают успешный экспорт в отказ.
+    pub warnings: Vec<Diagnostic>,
 }
 
 /// Модель объёма: файл, его листы и раскладка.
@@ -178,7 +183,13 @@ fn part(
             }
         }
         let steps = if run_view {
-            Some(run(project, &model.file, request, &mut out.notes)?)
+            Some(run(
+                project,
+                &model.file,
+                request,
+                &mut out.notes,
+                &mut out.warnings,
+            )?)
         } else {
             None
         };
@@ -347,6 +358,7 @@ fn run(
     file: &str,
     request: &Request,
     notes: &mut Vec<String>,
+    warnings: &mut Vec<Diagnostic>,
 ) -> Result<Vec<crate::runner::Step>, String> {
     let source = project
         .file(file)
@@ -361,16 +373,19 @@ fn run(
     })?;
     // Импорты каталога и архива - по составу проекта, как у страницы; одна модель
     // читает соседей с диска, как прогон без подкоманды.
+    let mut options = takt_lang::GenerateOptions::default();
+    options.allow_multiple_writers = request.allow_multiple_writers;
     let built = if project.form == Form::Model {
         let mut search = vec![project.root.to_string_lossy().into_owned()];
         search.extend(request.search.iter().cloned());
-        construct_model_with_files(&ast, None, &search, &mut table, false)
+        construct_model_with_options(&ast, &search, &mut table, &options)
     } else {
         let _memory = takt_lang::semantic::import::memory::install(project.models());
         let search = takt_lang::compile::project_search_paths();
-        construct_model_with_files(&ast, None, &search, &mut table, false)
+        construct_model_with_options(&ast, &search, &mut table, &options)
     };
-    let model = built.map_err(|d| shown(&d, &table))?;
+    let (model, found) = built.map_err(|d| shown(&d, &table))?;
+    warnings.extend(found);
     if let Some(d) = takt_lang::pipeline::validate_entry_model(&model) {
         return Err(shown(&d, &table));
     }

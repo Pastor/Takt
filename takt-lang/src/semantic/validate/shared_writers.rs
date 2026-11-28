@@ -27,6 +27,7 @@ struct Access {
 struct Analysis {
     variables: BTreeMap<(String, String), Access>,
     active: HashSet<usize>,
+    instances: BTreeMap<String, Location>,
 }
 
 pub(super) fn check(root: &Model) -> Vec<Diagnostic> {
@@ -73,6 +74,7 @@ impl Analysis {
         if !self.active.insert(ptr) {
             return;
         }
+        self.instances.insert(path.clone(), site);
         let mut environment = parent.clone();
         environment.insert(ptr, path.clone());
         let mut functions = HashSet::new();
@@ -94,13 +96,7 @@ impl Analysis {
                 }
             }
             for reference in state.references() {
-                self.condition(
-                    &reference.cond,
-                    &path,
-                    &environment,
-                    reference.location,
-                    &mut functions,
-                );
+                self.condition(&reference.cond, &path, &environment, &mut functions);
             }
             if let StateNode::Implement { implements, .. } = state {
                 self.implementation(implements, &format!("{path}/{name}"), &environment);
@@ -166,8 +162,11 @@ impl Analysis {
     ) {
         match expr {
             ExpressionNode::Assign(left, _) => self.write(left, writer, environment, loc),
+            ExpressionNode::Condition(condition) => {
+                self.condition(&condition.borrow().value, writer, environment, functions);
+            }
             ExpressionNode::Function(function, _) => {
-                self.function(function, writer, environment, loc, functions)
+                self.function(function, writer, environment, functions)
             }
             ExpressionNode::CodeBlock(_, body) => {
                 self.statement(body, writer, environment, functions)
@@ -181,7 +180,6 @@ impl Analysis {
         function: &Rc<RefCell<FunctionDefinitionNode>>,
         writer: &str,
         environment: &Environment,
-        loc: Location,
         functions: &mut HashSet<String>,
     ) {
         if let FunctionDefinitionNode::Local {
@@ -190,13 +188,11 @@ impl Analysis {
             body,
             ..
         } = &*function.borrow()
+            && functions.insert(format!("{declaration:?}:{name}"))
         {
-            if functions.insert(format!("{declaration:?}:{name}")) {
-                // Тело функции принадлежит вызывающему экземпляру, даже когда
-                // функция объявлена в общем лексическом окружении.
-                let _ = loc;
-                self.statement(body, writer, environment, functions);
-            }
+            // Тело функции принадлежит вызывающему экземпляру, даже когда
+            // функция объявлена в общем лексическом окружении.
+            self.statement(body, writer, environment, functions);
         }
     }
 
@@ -214,7 +210,10 @@ impl Analysis {
             | ExpressionNode::ArraySlice(base, _, _) => self.write(base, writer, environment, loc),
             ExpressionNode::Variable(var) => {
                 let var = var.borrow();
-                if !matches!(&*var, VariableNode::Simple { .. }) {
+                if !matches!(
+                    &*var,
+                    VariableNode::Simple { .. } | VariableNode::Port { .. }
+                ) {
                     return;
                 }
                 let Some(owner) = var.upper() else {
@@ -236,7 +235,10 @@ impl Analysis {
                     .entry((instance.clone(), var.name().to_string()))
                     .or_default();
                 access.declaration = var.loc();
-                access.writers.entry(writer.into()).or_insert(loc);
+                access
+                    .writers
+                    .entry(writer.into())
+                    .or_insert(self.instances.get(writer).copied().unwrap_or(loc));
             }
             _ => {}
         }
@@ -247,14 +249,13 @@ impl Analysis {
         cond: &ConditionNode,
         writer: &str,
         environment: &Environment,
-        loc: Location,
         functions: &mut HashSet<String>,
     ) {
         match cond {
-            ConditionNode::Function(function, args, site) => {
-                self.function(function, writer, environment, *site, functions);
+            ConditionNode::Function(function, args, _) => {
+                self.function(function, writer, environment, functions);
                 for arg in args {
-                    self.condition(arg, writer, environment, loc, functions);
+                    self.condition(arg, writer, environment, functions);
                 }
             }
             ConditionNode::ArraySubscript(a, b)
@@ -268,13 +269,13 @@ impl Analysis {
             | ConditionNode::MoreEqual(a, b)
             | ConditionNode::Equal(a, b)
             | ConditionNode::NotEqual(a, b) => {
-                self.condition(a, writer, environment, loc, functions);
-                self.condition(b, writer, environment, loc, functions);
+                self.condition(a, writer, environment, functions);
+                self.condition(b, writer, environment, functions);
             }
             ConditionNode::Parenthesis(a)
             | ConditionNode::Not(a)
             | ConditionNode::BitAccess(a, _)
-            | ConditionNode::AfterExpr(a) => self.condition(a, writer, environment, loc, functions),
+            | ConditionNode::AfterExpr(a) => self.condition(a, writer, environment, functions),
             _ => {}
         }
     }

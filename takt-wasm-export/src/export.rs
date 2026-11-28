@@ -127,6 +127,7 @@ fn request_of(r: &ExportRequest) -> Result<Request, String> {
         steps: r.steps,
         tick_ms: r.tick_ms,
         search: Vec::new(),
+        allow_multiple_writers: false,
     })
 }
 

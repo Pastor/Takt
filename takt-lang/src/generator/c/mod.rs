@@ -729,17 +729,13 @@ model Robot {
 
     model Idle {
         start Start {
-                enter {
-                speed := 0;
-                active := false;
-                heading := North;
-            }
             ref End: active;
         }
         state End;
     }
 
     start Rest = Idle {
+        enter { speed := 0; active := false; heading := North; }
         next Moving;
     }
 

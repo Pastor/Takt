@@ -111,3 +111,5 @@ mod unused_param_targets_tests;
 mod verification_matrix_tests;
 mod wide_bit_vector_tests;
 mod wide_literal_tests;
+
+mod single_writer_cli_tests;

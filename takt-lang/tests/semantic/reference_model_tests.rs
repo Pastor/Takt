@@ -75,14 +75,19 @@ fn reference_model_compiles_and_translates_state_ref() {
         .join("takt_0075_reference");
     std::fs::create_dir_all(&dir).expect("каталог вывода");
 
-    compile_to_c(
+    // Повторные экземпляры Ping пишут общий порт: этот тест проверяет перевод,
+    // поэтому использует явный режим предупреждения и сохраняет его диагностику.
+    let mut options = GenerateOptions::default();
+    options.allow_multiple_writers = true;
+    let warnings = compile_to_c(
         "ThisIsMyModel",
         SYNTH_SRC,
         dir.to_str().expect("путь в UTF-8"),
         &[],
-        &GenerateOptions::default(),
+        &options,
     )
     .expect("порождение C");
+    assert!(warnings.iter().any(|d| d.code.as_deref() == Some("SE-133")));
 
     let source = std::fs::read_to_string(dir.join("this_is_my_model.c")).expect(".c порождён");
     // Строка захвачена из реального вывода, не угадана. `Ping` - сестра владельца

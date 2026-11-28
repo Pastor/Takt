@@ -43,7 +43,8 @@ pub(crate) fn parse_and_construct(
         stamp_file(d, &files)
     })?;
 
-    let (model, warnings) = construct_for_compile(&model_ast, search_paths, &mut files, options)?;
+    let (model, warnings) =
+        construct_model_with_options(&model_ast, search_paths, &mut files, options)?;
 
     // Библиотечный файл (без единого состояния) законен, но входом исполнения быть не
     // может. Проверка стоит здесь, а не в `validate_model_all`: позиция "вход" -
@@ -203,8 +204,10 @@ pub fn collect_compile_diagnostics(
     search_paths: &[String],
     specialize: bool,
 ) -> Vec<Diagnostic> {
-    let mut options = crate::GenerateOptions::default();
-    options.specialize = specialize;
+    let options = crate::GenerateOptions {
+        specialize,
+        ..Default::default()
+    };
     collect_compile_diagnostics_with_options(filename, source, search_paths, &options)
 }
 
@@ -256,8 +259,13 @@ pub fn collect_compile_diagnostics_with_options(
     diagnostics::normalize(found)
 }
 
-/// Строит и проверяет дерево с политикой компиляции, сохраняя предупреждения.
-pub(crate) fn construct_for_compile(
+/// Строит и проверяет дерево, возвращая модель и предупреждения с путями файлов.
+///
+/// Учитывает `specialize` и `allow_multiple_writers` из опций. Прочие поля
+/// относятся к генерации и здесь не применяются. Понижения генератора не выполняются:
+/// этот вход подходит также симулятору, который исполняет исходную семантику.
+/// По умолчанию SE-133 остаётся ошибкой; явное понижение не подавляет другие ошибки.
+pub fn construct_model_with_options(
     ast: &crate::parser::ast::Model,
     search_paths: &[String],
     files: &mut diagnostics::FileTable,
@@ -272,10 +280,17 @@ pub(crate) fn construct_for_compile(
     let model =
         semantic::stages::construct_stages(ast, None, search_paths, files, options.specialize)
             .map_err(|ds| {
-                diagnostics::normalize(ds)
-                    .into_iter()
-                    .next()
-                    .unwrap_or_else(|| semantic::internal::no_diagnostic("построение дерева"))
+                stamp_file(
+                    diagnostics::normalize(ds)
+                        .into_iter()
+                        .next()
+                        .unwrap_or_else(|| {
+                            semantic::internal::no_diagnostic(&crate::msg!(
+                                crate::diagnostics::lang::keys::CONTEXT_MODEL_CONSTRUCTION
+                            ))
+                        }),
+                    files,
+                )
             })?;
     let found = semantic::validate::validate_model_all_with_policy(
         model.clone(),
@@ -284,5 +299,8 @@ pub(crate) fn construct_for_compile(
     if let Some(d) = first_error(&found) {
         return Err(stamp_file(d, files));
     }
-    Ok((model, found))
+    Ok((
+        model,
+        found.into_iter().map(|d| stamp_file(d, files)).collect(),
+    ))
 }

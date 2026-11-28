@@ -1,0 +1,6 @@
+model Tuner {
+    parameter gain: u8 := 1;
+    var value: u8 := 0;
+    start Run { always { value := gain; } }
+}
+start Main = Tuner(gain := 1) | Tuner(gain := 2);

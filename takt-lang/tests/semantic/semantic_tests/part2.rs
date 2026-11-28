@@ -579,7 +579,7 @@ fn named_block_with_builtin_func_call_does_not_error() {
 /// `syntax_simple` регрессионный тест: сложный SRC со всеми конструкциями строится без
 /// паники (todo!() устранён).
 #[test]
-fn syntax_simple_does_not_panic() {
+fn syntax_simple_reports_multiple_writers_without_panic() {
     // Копия SRC из lib.rs - проверяем что construct_model успешен
     let src = r#"
 const MATRIX: u8 := { 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -614,7 +614,9 @@ always {
 }
 "#;
     let (ast, _) = parse(src, 0).expect("ошибка разбора");
-    construct_model(&ast, None, &[]).expect("construct_model не должен паниковать");
+    let error =
+        construct_model(&ast, None, &[]).expect_err("общий порт A имеет нескольких писателей");
+    assert_eq!(error.code.as_deref(), Some("SE-133"));
 }
 
 /// Файл named_blocks.takt строится без ошибок, named_blocks заполнены.

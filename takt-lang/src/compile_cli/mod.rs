@@ -690,7 +690,7 @@ pub fn run_compile(args: &[String]) -> i32 {
     // в `loc` есть, но до пользователя не доезжает. Создан выше - вместе с регистрацией
     // карты адресов.
     if let Some((ast, model)) = crate::parse(&source, 0).ok().and_then(|(ast, _)| {
-        crate::pipeline::construct_for_compile(
+        crate::pipeline::construct_model_with_options(
             &ast,
             &options.include_dirs,
             &mut files,

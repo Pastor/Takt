@@ -1,6 +1,7 @@
 //! Сверки эталона с целями - Одна тестовая цель на все conformance-наборы.
 
 // Общий помощник: текст вывода без комментариев.
+mod shared_writer_fixture;
 mod target_code;
 
 mod conformance_anon_tests;
