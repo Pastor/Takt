@@ -1,0 +1,216 @@
+{
+  "source": "1f01366b1a2bd90ef0d4be1084ca0d643a1bc432",
+  "build": "2695",
+  "package": "0.63.0",
+  "language": "0.19.0",
+  "bundle": "52499a95230d",
+  "image": "sha256:eaf01c0ed519884a829d5008af6f50dcb6758475e0a47372c4cf9e458acbdfe5",
+  "health": "healthy",
+  "backup": "/home/pastor/takt-backups/728-729-20261128T220522Z",
+  "precheck": {
+    "strict": 1,
+    "single_complete_exit": 0,
+    "source": "1f01366b1a2bd90ef0d4be1084ca0d643a1bc432",
+    "native_pass": 4328,
+    "native_ignored": 7,
+    "client_pass": 161,
+    "server_unit": 61,
+    "server_integration": 80,
+    "sidecar_tests": 7,
+    "wasm_identity": {
+      "compiles": 84,
+      "traces": 6,
+      "editor_inputs": 1032,
+      "exports": 6
+    }
+  },
+  "earlier_runs": [
+    {
+      "source": "fc5a38ca065ca8aa5e4b8e7cd0c8812f9843b4c3",
+      "exit": 101,
+      "cause": "Missing temporary HOME MatIEC links; two semantic tests ENOENT; environment corrected without code changes"
+    },
+    {
+      "source": "fc5a38ca065ca8aa5e4b8e7cd0c8812f9843b4c3",
+      "single_complete_exit": 0
+    }
+  ],
+  "published_identity": {
+    "exit": 0,
+    "compiles": 84,
+    "traces": 6,
+    "editor_inputs": 1032,
+    "exports": 6
+  },
+  "public_compression": [
+    {
+      "module": "takt.wasm",
+      "accept": "br",
+      "status": 200,
+      "encoding": "br",
+      "bytes": 677332,
+      "decoded_bytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "vary": "accept-encoding",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/wasm"
+    },
+    {
+      "module": "takt.wasm",
+      "accept": "gzip, deflate, br, zstd",
+      "status": 200,
+      "encoding": "br",
+      "bytes": 677332,
+      "decoded_bytes": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "vary": "accept-encoding",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/wasm"
+    },
+    {
+      "module": "takt-export.wasm",
+      "accept": "br",
+      "status": 200,
+      "encoding": "br",
+      "bytes": 1217512,
+      "decoded_bytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "vary": "accept-encoding",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/wasm"
+    },
+    {
+      "module": "takt-export.wasm",
+      "accept": "gzip, deflate, br, zstd",
+      "status": 200,
+      "encoding": "br",
+      "bytes": 1217512,
+      "decoded_bytes": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "vary": "accept-encoding",
+      "cache_control": "public, max-age=31536000, immutable",
+      "content_type": "application/wasm"
+    }
+  ],
+  "immutable": {
+    "wasm_files": 8,
+    "manifests": 4,
+    "byte_identical": true
+  },
+  "docker_prepared_stage": {
+    "exit": 0,
+    "compress_decode_compare_seconds": 106.7,
+    "brotli": "1.0.9-2+deb12u1"
+  },
+  "mcp_deploy": {
+    "1995": "check",
+    "1996": "check",
+    "2003": "check"
+  },
+  "tools": {
+    "rustc": {
+      "path": "/Users/pastor/.cargo/bin/rustc",
+      "exit": 0,
+      "version": [
+        "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+      ]
+    },
+    "cargo": {
+      "path": "/Users/pastor/.cargo/bin/cargo",
+      "exit": 0,
+      "version": [
+        "cargo 1.97.1 (c980f4866 2026-06-30)"
+      ]
+    },
+    "node": {
+      "path": "/opt/homebrew/bin/node",
+      "exit": 0,
+      "version": [
+        "v26.13.1"
+      ]
+    },
+    "python": {
+      "path": "/private/tmp/takt-deploy-tools/python/bin/python3",
+      "exit": 0,
+      "version": [
+        "Python 3.15.2"
+      ]
+    },
+    "brotli": {
+      "path": "/opt/homebrew/bin/brotli",
+      "exit": 0,
+      "version": [
+        "brotli 1.2.1"
+      ]
+    },
+    "gzip": {
+      "path": "/usr/bin/gzip",
+      "exit": 0,
+      "version": [
+        "Apple gzip 487.40.2"
+      ]
+    },
+    "pg_dump": {
+      "path": "/private/tmp/takt-deploy-tools/postgres/bin/pg_dump",
+      "exit": 0,
+      "version": [
+        "pg_dump (PostgreSQL) 18.7"
+      ]
+    },
+    "verilator": {
+      "path": "/private/tmp/takt-deploy-tools/oss-cad-suite/bin/verilator",
+      "exit": 0,
+      "version": [
+        "Verilator 5.055 devel rev v5.054-410-g43872a413 (mod)"
+      ]
+    },
+    "yosys": {
+      "path": "/private/tmp/takt-deploy-tools/oss-cad-suite/bin/yosys",
+      "exit": 0,
+      "version": [
+        "Yosys 0.71+134 (git sha1 f960e9729, Release, Clang /usr/local/osxcross/target/bin/aarch64-apple-darwin25.5-clang++ 21.1.8)"
+      ]
+    },
+    "ninja": {
+      "path": "/private/tmp/takt-deploy-tools/bin/ninja",
+      "exit": 0,
+      "version": [
+        "1.13.2"
+      ]
+    },
+    "iec2c": {
+      "path": "/private/tmp/takt-deploy-tools/matiec/bin/iec2c",
+      "exit": 0,
+      "version": [
+        "",
+        "syntax: iec2c [<options>] [-O <output_options>] [-I <include_directory>] [-T <target_directory>] <input_file>"
+      ]
+    }
+  },
+  "log_sha256": {
+    "/private/tmp/takt-728-729-precheck-missing-home-links.log": "63417b75f02636639fa9e19a63bbf1c3d56d68e45416e5f0012d5cc7648c7d08",
+    "/private/tmp/takt-728-729-precheck-fc5a-full.log": "b55e47ea9fc07060d32161858c6fa8606f70540976d1ca26a06872f1afce2120",
+    "/private/tmp/takt-728-729-precheck-1f01366b-full.log": "1f0d01bdd0b200eec39e22cef3954237e36793f4fce28882d1371b56764d71b6",
+    "/private/tmp/takt-728-729-backup.log": "9d8121fe15f1ea13e8b0e7453dcaca78ad9065c6eba5aa1b1baddb7f07cd70e4",
+    "/private/tmp/takt-728-729-production.log": "c19689c0153e1cc3d012ded4caa69703ef93a117be509455c4716a74eaa8ef2e",
+    "/private/tmp/takt-728-729-public-smoke.log": "7c0dc408e5f6e80f2fb732b68a3839512dd1e0572a35169a807e6dd952f4ee27",
+    "/private/tmp/takt-728-729-published-identity.log": "91a087541e9f2b9c71fe09711027e1e6888be1d3bedea300189d95e50e3f3ab3",
+    "/private/tmp/takt-728-729-health.log": "1a21bf5132df4bc10ace50fb167384d555064f00fa96656732e8378166ae799e",
+    "/private/tmp/takt-728-729-health-confirmed.log": "d1347195f6400995b9d520f3509d6a0a94e06800cf2e7d98417f85510a2950e3",
+    "/private/tmp/takt-728-729-nginx-diagnostic.log": "e2177aebd2d37b870626f78c27ebbd486688eae179876c58665d7cfd4f08413b"
+  },
+  "limits": [
+    "stand.sh status exits1 because GNU grep -r does not follow sites-enabled symlinks; direct target grep finds include at tamagotchi:83; no nginx change",
+    "No authenticated UI or installed IntelliJ validation by deployer; independent verifier owns UI checks",
+    "Graphviz version not executed; official precheck verifies nonempty diagram sources",
+    "Canonical generated EOF warnings retained; no generator changes for whitespace"
+  ],
+  "cleanup": {
+    "own_pg_container": "removed",
+    "own_pg_volume": "removed",
+    "temporary_matiec_links": "removed",
+    "temporary_target_symlink": "removed",
+    "tracked_vcd": "saved evidence and restored exact source",
+    "generated_port_arrows_vcd": "saved evidence and removed"
+  }
+}
