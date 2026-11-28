@@ -279,16 +279,16 @@ fn generate_program(
     // Поглотители непрочитанных полей входного порта-структуры: объявления обязаны
     // стоять до `always_comb`, который их пишет.
     sv_module::emit_port_sinks(&mut p, &fsm.structs, &ports, &blocks);
-    sv_func::emit_functions(&mut p, map, &fsm, &blocks)?;
-    sv_fsm::emit_comb(&mut p, map, &fsm, &root_name, &models)?;
-    sv_fsm::emit_ff(&mut p, map, &fsm, &blocks, &array_consts)?;
     // Регистровый файл: объявление входных регистров, их защёлкивание шиной (`reg_wen`)
     // и комбинационное чтение (`reg_rdata`). Выходные адресуемые порты - уже регистры
-    // автомата (защёлкнуты в `always_ff` выше), их только читает мультиплексор чтения.
-    // Ничего не эмитится в режиме `sv`.
+    // автомата, объявленные выше. Входные регистры должны быть объявлены до функций
+    // и логики автомата, которые их читают. Ничего не эмитится в режиме `sv`.
     if let Some(m) = &mmio_map {
         sv_mmio::emit_register_file(&mut p, m);
     }
+    sv_func::emit_functions(&mut p, map, &fsm, &blocks)?;
+    sv_fsm::emit_comb(&mut p, map, &fsm, &root_name, &models)?;
+    sv_fsm::emit_ff(&mut p, map, &fsm, &blocks, &array_consts)?;
     sv_fsm::emit_is_done(&mut p, &root_name);
     p.down();
     p.ident("endmodule").nl();
