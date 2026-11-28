@@ -562,7 +562,8 @@ SV_MMIO_OUTPUT="examples/generated/sv-mmio"
 # композиция `+`: до него список целиком состоял из моделей на `|`, а
 # единственный пример корпуса с `+` (extend_complex) целью sv не транслируется.
 # Синтез на `+` прогонялся вручную - то есть регресс в этой ветви проверка не ловил.
-SV_TRANSLATABLE="stacker elevator_mini regulator pid_regulator batch_cycle"
+# port_arrows проверяет портовые команды, включая обе стороны inout.
+SV_TRANSLATABLE="stacker elevator_mini regulator pid_regulator batch_cycle port_arrows"
 
 # Примеры для цели `sv-mmio`: порты с адресом -> регистровый файл на
 # шине. `stacker` - его 17 адресов (`0x100`...`0x601`) суть готовая карта

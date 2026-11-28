@@ -1703,8 +1703,9 @@ int64_t (*read_numeric)(Probe_In_NumericPort port, uint8_t index, void *userdata
 параллельного шага (`(A + B) | C`) даёт явную `SV-002` — не молча стоящий автомат.
 
 Из корпуса цель транслирует `stacker.takt`, `elevator_mini.takt`,
-`regulator.takt`, `pid_regulator.takt` и `batch_cycle.takt`. Последний заведён
-специально под `+`:
+`regulator.takt`, `pid_regulator.takt`, `batch_cycle.takt` и `port_arrows.takt`.
+`port_arrows` покрывает чтение и запись портов, включая обе стороны `inout`.
+`batch_cycle` заведён специально под `+`:
 до него список состоял из моделей на `|`, и последовательная композиция под проверка
 **не подавалась** — синтез на ней прогоняли вручную. Отвергаются:
 `elevator.takt` — `SV-005` (8 `extern fn`); `comprehensive.takt` — `SV-002` (цикл
@@ -1745,7 +1746,7 @@ CI.
 #### Тестбенчи и осциллограммы для GTKWave
 
 Для **каждого** транслируемого примера (`stacker`, `elevator_mini`, `regulator`,
-`pid_regulator`, `batch_cycle`) заведён рукописный тестбенч в
+`pid_regulator`, `batch_cycle`, `port_arrows`) заведён рукописный тестбенч в
 `examples/generated/sv/tb/`; отсутствие парного тестбенча у
 обязательного примера валит проверка. Тестбенч делает две вещи:
 прогоняет порождённый модуль на осмысленном сценарии, проверяя наблюдаемое
@@ -2389,13 +2390,13 @@ cargo test <подстрока>       # отбор по имени теста
 
 | Крейт | Цель | Что внутри | Наборов |
 |---|---|---|---|
-| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 84 |
+| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 85 |
 | `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 111 |
-| `takt-lang` | `syntax` | лексика, разбор, форматтер, канон стиля | 20 |
+| `takt-lang` | `syntax` | лексика, разбор, форматтер, канон стиля | 21 |
 | `takt-lang` | `lsp` | языковой сервер и редакторский слой | 17 |
 | `takt-lang` | `verify` | LTL и автоматы Бюхи | 6 |
 | `takt-sim` | `conformance` | сверки эталона с целями | 115 |
-| `takt-sim` | `sim` | остальные тесты симулятора | 34 |
+| `takt-sim` | `sim` | остальные тесты симулятора | 35 |
 
 ```sh
 cargo test --test targets                     # вся тема
