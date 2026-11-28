@@ -412,10 +412,8 @@ fn test_external_map_overrides_mcu_addresses_with_plc_locations() {
     let out_dir = target_dir("elevator_at");
     let _ = fs::remove_dir_all(&out_dir);
 
-    let options = GenerateOptions {
-        allow_multiple_writers: true,
-        ..GenerateOptions::default()
-    };
+    let mut options = GenerateOptions::default();
+    options.allow_multiple_writers = true;
     let warnings = takt_lang::compile_to_st_at(
         "../examples/elevator.takt",
         &source,

@@ -33,12 +33,10 @@ fn out_dir(tag: &str) -> std::path::PathBuf {
 /// Компилирует исходник целью `c` и возвращает текст порождённого `.c`.
 fn generate_c(unit: &str, source: &str, search: &[String], tag: &str) -> String {
     let dir = out_dir(tag);
-    let options = GenerateOptions {
-        allow_multiple_writers: include_str!("../../../scripts/multiple-writer-examples.txt")
-            .lines()
-            .any(|path| path == format!("examples/{unit}.takt")),
-        ..GenerateOptions::default()
-    };
+    let mut options = GenerateOptions::default();
+    options.allow_multiple_writers = include_str!("../../../scripts/multiple-writer-examples.txt")
+        .lines()
+        .any(|path| path == format!("examples/{unit}.takt"));
     let warnings = takt_lang::compile_to_c(
         unit,
         source,

@@ -191,12 +191,11 @@ fn corpus_generates_no_stubs() {
             .to_string();
         let source = std::fs::read_to_string(&path).expect("исходник читается");
         let out = dir.join(&name);
-        let options = GenerateOptions {
-            allow_multiple_writers: include_str!("../../../scripts/multiple-writer-examples.txt")
+        let mut options = GenerateOptions::default();
+        options.allow_multiple_writers =
+            include_str!("../../../scripts/multiple-writer-examples.txt")
                 .lines()
-                .any(|path| path == format!("examples/{name}.takt")),
-            ..GenerateOptions::default()
-        };
+                .any(|path| path == format!("examples/{name}.takt"));
         let warnings = compile_to_c(
             &name,
             &source,
