@@ -5,11 +5,16 @@ use std::path::Path;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     build_message_catalogues()?;
+    // Штатный LR(1) lane-table алгоритм объединяет совместимые состояния;
+    // legacy-таблицы раздувают WASM при добавлении конструкций грамматики.
+    // SAFETY: build script ещё не создавал потоки; генератор запускается ниже.
     unsafe {
-        std::env::set_var("LALRPOP_LANE_TABLE", "disabled");
+        std::env::set_var("LALRPOP_LANE_TABLE", "enabled");
     }
     lalrpop::Configuration::new()
         .always_use_colors()
+        // Выбор алгоритма тоже меняет результат, даже без правки .lalrpop.
+        .force_build(true)
         // .use_cargo_dir_conventions()
         .emit_rerun_directives(true)
         .process_current_dir()?;
