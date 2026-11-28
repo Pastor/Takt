@@ -448,6 +448,11 @@ Condition4: Condition = {
 }
 
 Condition3: Condition = {
+    <a:@L> <l:Condition3> <arrow:@L> "<-" <r:ConditionSum<ConditionArrowLiteral>> <b:@R> =>? {
+        let r = super::parser::condition_arrow_minus(r, file_no, arrow + 1, input)
+            .map_err(|error| ParseError::User { error })?;
+        Ok(Condition::Less(Location::source(file_no, a, b), Box::new(l), Box::new(r)))
+    },
     <a:@L> <l:Condition3> "<" <r:Condition2> <b:@R> => Condition::Less(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     <a:@L> <l:Condition3> ">" <r:Condition2> <b:@R> => Condition::More(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     <a:@L> <l:Condition3> "<=" <r:Condition2> <b:@R> => Condition::LessEqual(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
@@ -455,10 +460,18 @@ Condition3: Condition = {
     Condition2,
 }
 
-Condition2: Condition = {
-    <a:@L> <l:Condition2> "+" <r:Condition1> <b:@R> => Condition::Add(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Condition2> "-" <r:Condition1> <b:@R> => Condition::Subtract(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    Condition1,
+Condition2: Condition = { ConditionSum<Condition1> }
+
+ConditionSum<First>: Condition = {
+    <a:@L> <l:ConditionSum<First>> "+" <r:Condition1> <b:@R> => Condition::Add(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:ConditionSum<First>> "-" <r:Condition1> <b:@R> => Condition::Subtract(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    First,
+}
+
+ConditionArrowLiteral: Condition = {
+    <a:@L> <n:number> <b:@R> => Condition::Number(Location::source(file_no, a, b), n),
+    <a:@L> <n:rational> <b:@R> => Condition::Rational(Location::source(file_no, a, b), n.0.to_string(), n.1),
+    <a:@L> <d:duration> <b:@R> => Condition::Duration(Location::source(file_no, a, b), d.0, d.1.to_string()),
 }
 
 Condition1: Condition = {
@@ -640,51 +653,61 @@ Chain11<Atom>: Expression = {
 }
 
 Chain10<Atom>: Expression = {
-    <a:@L> <l:Chain10<Atom>> "<" <r:Chain9<Precedence1Full>> <b:@R> => Expression::Less(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain10<Atom>> ">" <r:Chain9<Precedence1Full>> <b:@R> => Expression::More(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain10<Atom>> "<=" <r:Chain9<Precedence1Full>> <b:@R> => Expression::LessEqual(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain10<Atom>> ">=" <r:Chain9<Precedence1Full>> <b:@R> => Expression::MoreEqual(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    Chain9<Atom>,
+    <a:@L> <l:Chain10<Atom>> "<" <r:Chain9<Chain2<Precedence1Full>>> <b:@R> => Expression::Less(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain10<Atom>> ">" <r:Chain9<Chain2<Precedence1Full>>> <b:@R> => Expression::More(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain10<Atom>> "<=" <r:Chain9<Chain2<Precedence1Full>>> <b:@R> => Expression::LessEqual(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain10<Atom>> ">=" <r:Chain9<Chain2<Precedence1Full>>> <b:@R> => Expression::MoreEqual(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain10<Atom>> <arrow:@L> "<-" <r:Chain9<ImplicitNegate>> <b:@R> => {
+        let r = super::parser::set_arrow_minus(r, file_no, arrow + 1, input);
+        Expression::Less(Location::source(file_no, a, b), Box::new(l), Box::new(r))
+    },
+    Chain9<Chain2<Atom>>,
 }
 
+ImplicitNegate: Expression = {
+    <a:@L> <e:Chain2<Precedence1Full>> <b:@R> => Expression::Negate(Location::source(file_no, a, b), Box::new(e)),
+}
+
+// Levels 3..9 take a unary parser as their first operand. This permits the
+// implicit minus of a <- comparison without duplicating arithmetic precedence.
 Chain9<Atom>: Expression = {
-    <a:@L> <l:Chain9<Atom>> "|" <r:Chain8<Precedence1Full>> <b:@R> => Expression::BitwiseOr(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain9<Atom>> "|" <r:Chain8<Chain2<Precedence1Full>>> <b:@R> => Expression::BitwiseOr(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     Chain8<Atom>,
 }
 
 Chain8<Atom>: Expression = {
-    <a:@L> <l:Chain8<Atom>> "^" <r:Chain7<Precedence1Full>> <b:@R> => Expression::BitwiseXor(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain8<Atom>> "^" <r:Chain7<Chain2<Precedence1Full>>> <b:@R> => Expression::BitwiseXor(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     Chain7<Atom>,
 }
 
 Chain7<Atom>: Expression = {
-    <a:@L> <l:Chain7<Atom>> "&" <r:Chain6<Precedence1Full>> <b:@R> => Expression::BitwiseAnd(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain7<Atom>> "&" <r:Chain6<Chain2<Precedence1Full>>> <b:@R> => Expression::BitwiseAnd(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     <a:@L> <e:Chain7<Atom>> "as" <ty:Type> <b:@R> => Expression::Cast(Location::source(file_no, a, b), Box::new(e), ty),
     Chain6<Atom>,
 }
 
 Chain6<Atom>: Expression = {
-    <a:@L> <l:Chain6<Atom>> "<<" <r:Chain5<Precedence1Full>> <b:@R> => Expression::ShiftLeft(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain6<Atom>> ">>" <r:Chain5<Precedence1Full>> <b:@R> => Expression::ShiftRight(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain6<Atom>> "<<" <r:Chain5<Chain2<Precedence1Full>>> <b:@R> => Expression::ShiftLeft(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain6<Atom>> ">>" <r:Chain5<Chain2<Precedence1Full>>> <b:@R> => Expression::ShiftRight(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     Chain5<Atom>,
 }
 
 Chain5<Atom>: Expression = {
-    <a:@L> <l:Chain5<Atom>> "+" <r:Chain4<Precedence1Full>> <b:@R> => Expression::Add(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain5<Atom>> "-" <r:Chain4<Precedence1Full>> <b:@R> => Expression::Subtract(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain5<Atom>> "+" <r:Chain4<Chain2<Precedence1Full>>> <b:@R> => Expression::Add(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain5<Atom>> "-" <r:Chain4<Chain2<Precedence1Full>>> <b:@R> => Expression::Subtract(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     Chain4<Atom>,
 }
 
 Chain4<Atom>: Expression = {
-    <a:@L> <l:Chain4<Atom>> "*" <r:Chain3<Precedence1Full>> <b:@R> => Expression::Multiply(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain4<Atom>> "/" <r:Chain3<Precedence1Full>> <b:@R> => Expression::Divide(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    <a:@L> <l:Chain4<Atom>> "%" <r:Chain3<Precedence1Full>> <b:@R> => Expression::Modulo(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain4<Atom>> "*" <r:Chain3<Chain2<Precedence1Full>>> <b:@R> => Expression::Multiply(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain4<Atom>> "/" <r:Chain3<Chain2<Precedence1Full>>> <b:@R> => Expression::Divide(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    <a:@L> <l:Chain4<Atom>> "%" <r:Chain3<Chain2<Precedence1Full>>> <b:@R> => Expression::Modulo(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
     Chain3<Atom>,
 }
 
 Chain3<Atom>: Expression = {
-    <a:@L> <l:Chain2<Atom>> "**" <r:Chain3<Precedence1Full>> <b:@R> => Expression::Power(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
-    Chain2<Atom>,
+    <a:@L> <l:Atom> "**" <r:Chain3<Chain2<Precedence1Full>>> <b:@R> => Expression::Power(Location::source(file_no, a, b), Box::new(l), Box::new(r)),
+    Atom,
 }
 
 Chain2<Atom>: Expression = {
@@ -1122,6 +1145,7 @@ extern {
         "assembly" => Token::Assembly,
         "formula" => Token::Formula,
         "->" => Token::Arrow,
+        "<-" => Token::PortWrite,
         "model" => Token::Model,
         "state" => Token::State,
         "start" => Token::Start,

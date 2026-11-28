@@ -71,6 +71,9 @@ pub(crate) fn expression(expr: &ast::Expression) -> Result<String, FormatError> 
         E::Not(_, e) => format!("!{}", expression(e)?),
         E::BitwiseNot(_, e) => format!("~{}", expression(e)?),
         E::UnaryPlus(_, e) => format!("+{}", expression(e)?),
+        E::ArrowNegate(_, e, adjacent) => {
+            format!("-{}{}", if *adjacent { "" } else { " " }, expression(e)?)
+        }
         E::Negate(_, e) => format!("-{}", expression(e)?),
 
         // -- Бинарные ---------------------------------------------------------
@@ -85,6 +88,9 @@ pub(crate) fn expression(expr: &ast::Expression) -> Result<String, FormatError> 
         E::BitwiseAnd(_, l, r) => binary(l, "&", r)?,
         E::BitwiseXor(_, l, r) => binary(l, "^", r)?,
         E::BitwiseOr(_, l, r) => binary(l, "|", r)?,
+        E::Less(_, l, r) if crate::parser::has_arrow_minus(r) => {
+            format!("{} <{}", expression(l)?, expression(r)?)
+        }
         E::Less(_, l, r) => binary(l, "<", r)?,
         E::More(_, l, r) => binary(l, ">", r)?,
         E::LessEqual(_, l, r) => binary(l, "<=", r)?,

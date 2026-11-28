@@ -1,0 +1,18 @@
+// Явное направление обмена; := остаётся равноправной формой записи.
+in sensor: u8;
+out led: u8;
+inout bus: u8 := 0;
+var sample: u8 := 0;
+var signed_sample: i64 := 0;
+
+start Run {
+    always {
+        sensor -> sample; // sample := sensor;
+        led <- sample + 1; // led := sample + 1;
+        bus <- sample;
+        bus -> sample;
+        if signed_sample <-1 {
+            signed_sample := 0; // прежнее signed_sample < -1
+        }
+    }
+}

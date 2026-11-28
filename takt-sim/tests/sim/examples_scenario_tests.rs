@@ -46,6 +46,12 @@ struct Exception {
 /// единственный, чей сценарий вообще можно проверить безусловным прогоном.
 const CONTRACTS: &[Contract] = &[
     Contract {
+        file: "port_arrows.takt",
+        chain: &["Run"],
+        budget: 4,
+        must_terminate: false,
+    },
+    Contract {
         file: "comprehensive.takt",
         chain: &["Idle", "Heating", "Cooling", "Done"],
         budget: 400,

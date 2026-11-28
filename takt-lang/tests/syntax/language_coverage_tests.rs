@@ -22,7 +22,7 @@
 //! ## Достижимость считается разбором, а не мнением
 //!
 //! Требовать покрытия можно только от того, что вообще **строится** при разборе
-//! исходника. Признак - упоминание имени в `grammar.lalrpop` и модулях лексера;
+//! исходника. Признак - упоминание имени в `grammar.lalrpop`, лексере и построителях;
 //! контроль на него стоит рядом: недостижимый вид, встреченный в корпусе, роняет тест -
 //! значит признак неверен и его надо чинить, а не обходить.
 //!
@@ -107,11 +107,16 @@ fn all_constructs() -> BTreeSet<String> {
 
 /// Виды, которые разбор действительно строит.
 ///
-/// Признак - упоминание имени в грамматике либо в лексере: там и только там узлы АСД
+/// Признак - упоминание имени в грамматике либо её построителях: там узлы АСД
 /// рождаются. Всё прочее - узлы без правила.
 fn reachable(all: &BTreeSet<String>) -> BTreeSet<String> {
     let mut builders = without_comments(&read("takt-lang/src/grammar.lalrpop"));
-    for file in ["lexer.rs", "lexer_time.rs", "time_literal.rs"] {
+    for file in [
+        "lexer.rs",
+        "lexer_time.rs",
+        "time_literal.rs",
+        "port_operator.rs",
+    ] {
         builders.push_str(&without_comments(&read(&format!(
             "takt-lang/src/parser/{file}"
         ))));

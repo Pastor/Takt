@@ -333,7 +333,8 @@ fn scan_expression(expr: &ast::Expression, scan: &mut Scan) {
             scan_expression(value, scan);
         }
         ast::Expression::PortRead(_, source, target) => {
-            scan.complete = false;
+            if let Some(name) = assigned_name(target) { scan.assigned.insert(name); }
+            else { scan.complete = false; }
             scan_expression(source, scan);
             scan_expression(target, scan);
         }
@@ -359,6 +360,7 @@ fn scan_expression(expr: &ast::Expression, scan: &mut Scan) {
         | ast::Expression::Not(_, inner)
         | ast::Expression::BitwiseNot(_, inner)
         | ast::Expression::UnaryPlus(_, inner)
+        | ast::Expression::ArrowNegate(_, inner, _)
         | ast::Expression::Negate(_, inner) => scan_expression(inner, scan),
         ast::Expression::Power(_, lhs, rhs)
         | ast::Expression::Multiply(_, lhs, rhs)
@@ -434,6 +436,7 @@ fn assigned_name(target: &ast::Expression) -> Option<String> {
         | ast::Expression::Not(_, _)
         | ast::Expression::BitwiseNot(_, _)
         | ast::Expression::UnaryPlus(_, _)
+        | ast::Expression::ArrowNegate(_, _, _)
         | ast::Expression::Negate(_, _)
         | ast::Expression::Power(_, _, _)
         | ast::Expression::Multiply(_, _, _)

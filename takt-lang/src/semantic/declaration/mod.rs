@@ -647,6 +647,7 @@ pub(super) fn collect_identifiers(
         | Expression::Not(_, inner)
         | Expression::BitwiseNot(_, inner)
         | Expression::UnaryPlus(_, inner)
+        | Expression::ArrowNegate(_, inner, _)
         | Expression::Negate(_, inner)
         | Expression::Cast(_, inner, _) => collect_identifiers(inner, out),
         Expression::Power(_, l, r)

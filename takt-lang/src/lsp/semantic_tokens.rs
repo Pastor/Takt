@@ -215,6 +215,7 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
             Token::Equal
             | Token::NotEqual
             | Token::Assign
+            | Token::PortWrite
             | Token::ColonAssign
             | Token::Add
             | Token::Subtract

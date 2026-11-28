@@ -113,6 +113,8 @@ pub enum Token<'input> {
     /// Оператор `:=` - **присваивание/инициализация значения**: в выражениях
     /// (`Expression::Assign`) и инициализаторах `var`/`const`/`in`/`out`/`inout`.
     ColonAssign,
+    /// Port write, or comparison with unary minus in value position.
+    PortWrite,
 
     /// Оператор неравенства `!=`.
     NotEqual,
@@ -284,6 +286,7 @@ impl<'input> fmt::Display for Token<'input> {
             Token::Modulo => write!(f, "%"),
             Token::Equal => write!(f, "=="),
             Token::Assign => write!(f, "="),
+            Token::PortWrite => write!(f, "<-"),
             Token::ColonAssign => write!(f, ":="),
             Token::NotEqual => write!(f, "!="),
             Token::Not => write!(f, "!"),

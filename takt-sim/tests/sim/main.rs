@@ -41,3 +41,5 @@ mod time_in_implementation_tests;
 mod single_writer_tests;
 
 mod example_policy;
+
+mod port_operator_tests;

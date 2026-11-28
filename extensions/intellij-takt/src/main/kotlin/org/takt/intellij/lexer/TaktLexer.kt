@@ -170,7 +170,7 @@ class TaktLexer : LexerBase() {
             "==" -> return emit(TokenType.BAD_CHARACTER, 2) // 0021: `==` выведен
             "<=" -> return emit(TaktTokenTypes.OP_LE, 2)
             ">=" -> return emit(TaktTokenTypes.OP_GE, 2)
-            "=>", "<<", ">>", "->", "&&", "||", "!=", "**" -> return emit(TaktTokenTypes.OPERATOR, 2)
+            "=>", "<<", ">>", "->", "<-", "&&", "||", "!=", "**" -> return emit(TaktTokenTypes.OPERATOR, 2)
         }
         val type = when (c) {
             '=' -> TaktTokenTypes.OP_EQ

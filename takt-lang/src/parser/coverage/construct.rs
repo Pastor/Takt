@@ -247,6 +247,7 @@ fn expression_kind(expression: &ast::Expression, out: &mut Vec<&'static str>) {
         E::Not(..) => "Expression::Not",
         E::BitwiseNot(..) => "Expression::BitwiseNot",
         E::UnaryPlus(..) => "Expression::UnaryPlus",
+        E::ArrowNegate(..) => "Expression::ArrowNegate",
         E::Negate(..) => "Expression::Negate",
         E::Power(..) => "Expression::Power",
         E::Multiply(..) => "Expression::Multiply",

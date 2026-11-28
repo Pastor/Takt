@@ -108,6 +108,7 @@ fn callees_in_expression(expr: &ast::Expression, local: &BTreeSet<String>, out: 
         | ast::Expression::Not(_, e)
         | ast::Expression::BitwiseNot(_, e)
         | ast::Expression::UnaryPlus(_, e)
+        | ast::Expression::ArrowNegate(_, e, _)
         | ast::Expression::Negate(_, e)
         | ast::Expression::Cast(_, e, _) => callees_in_expression(e, local, out),
         ast::Expression::Power(_, l, r)

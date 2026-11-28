@@ -745,6 +745,10 @@ impl<'input> Lexer<'input> {
                 }
                 Some((i, '<')) => {
                     return match self.chars.peek() {
+                        Some((_, '-')) => {
+                            self.chars.next();
+                            Some((i, Token::PortWrite, i + 2))
+                        }
                         Some((_, '<')) => {
                             self.chars.next();
                             Some((i, Token::ShiftLeft, i + 2))

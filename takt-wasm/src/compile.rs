@@ -476,3 +476,6 @@ start Main = A | B;\n";
         );
     }
 }
+
+#[cfg(test)]
+mod port_operator_tests;

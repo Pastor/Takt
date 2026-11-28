@@ -339,6 +339,13 @@ pub fn eval_in(
                 .collect();
             Ok(ConstValue::List(values?))
         }
+        E::ArrowNegate(loc, inner, adjacent) => {
+            let value = crate::parser::arrow_minus_value(*loc, (**inner).clone(), *adjacent)
+                .map_err(|error| {
+                    Diagnostic::parser_error(error.loc(), error.to_string()).with_code(error.code())
+                })?;
+            eval_in(&value, scope, locals, budget)
+        }
         E::Negate(loc, inner) => match eval_in(inner, scope, locals, budget)? {
             ConstValue::Int(v) => Ok(ConstValue::Int(v.wrapping_neg())),
             ConstValue::Duration(ns) => Ok(ConstValue::Duration(ns.wrapping_neg())),

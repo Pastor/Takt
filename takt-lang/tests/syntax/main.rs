@@ -20,3 +20,5 @@ mod parse_depth_tests;
 mod parser_tests;
 mod style_naming_fmt_tests;
 mod time_literal_tests;
+
+mod port_operator_tests;

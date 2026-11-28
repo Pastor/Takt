@@ -5,7 +5,10 @@ pub mod ast_cond;
 pub mod ast_expr;
 /// Recognition of port write statements without changing value expressions.
 mod port_operator;
-pub(crate) use port_operator::port_write_statement;
+pub(crate) use port_operator::{
+    arrow_minus_value, condition_arrow_minus, has_arrow_minus, port_write_statement,
+    set_arrow_minus,
+};
 
 /// Покрытие конструкций языка примерами: счёт видов узлов АСД.
 pub mod coverage;

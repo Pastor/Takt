@@ -323,6 +323,7 @@ fn take_expression(expression: ast::Expression, out: &mut Vec<Owned>) {
         | E::Not(_, operand)
         | E::BitwiseNot(_, operand)
         | E::UnaryPlus(_, operand)
+        | E::ArrowNegate(_, operand, _)
         | E::Negate(_, operand) => out.push(Owned::Expression(*operand)),
 
         // Бинарные.

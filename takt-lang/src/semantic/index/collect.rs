@@ -882,6 +882,7 @@ pub(super) fn collect_ast_expression_entries(
         ast::Expression::Not(_, c)
         | ast::Expression::BitwiseNot(_, c)
         | ast::Expression::UnaryPlus(_, c)
+        | ast::Expression::ArrowNegate(_, c, _)
         | ast::Expression::Negate(_, c)
         | ast::Expression::Parenthesis(_, c) => {
             collect_ast_expression_entries(c, model, entries);

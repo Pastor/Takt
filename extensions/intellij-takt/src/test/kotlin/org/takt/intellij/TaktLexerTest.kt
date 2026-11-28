@@ -29,6 +29,13 @@ class TaktLexerTest : BasePlatformTestCase() {
 
     private fun types(text: String) = lex(text).map { it.first }
 
+    fun testPortArrows() {
+        val tokens = lex("led<-1; sensor->sample;")
+        assertTrue(tokens.contains(TaktTokenTypes.OPERATOR to "<-"))
+        assertTrue(tokens.contains(TaktTokenTypes.OPERATOR to "->"))
+        assertFalse(tokens.any { it.first == TokenType.BAD_CHARACTER })
+    }
+
     fun testAssignOperator() {
         assertEquals(
             listOf(TaktTokenTypes.IDENTIFIER, TaktTokenTypes.OP_ASSIGN, TaktTokenTypes.NUMBER, TaktTokenTypes.SEMICOLON),

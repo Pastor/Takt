@@ -295,6 +295,7 @@ fn push_expression<'a>(expression: &'a ast::Expression, out: &mut Vec<NodeRef<'a
         | E::Not(_, operand)
         | E::BitwiseNot(_, operand)
         | E::UnaryPlus(_, operand)
+        | E::ArrowNegate(_, operand, _)
         | E::Negate(_, operand) => out.push(NodeRef::Expression(operand)),
 
         // Бинарные.

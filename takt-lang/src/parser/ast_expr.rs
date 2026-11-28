@@ -40,6 +40,8 @@ pub enum Expression {
     UnaryPlus(Location, Box<Expression>),
     /// Унарный минус: `-выражение`.
     Negate(Location, Box<Expression>),
+    /// Synthetic minus of a contiguous <- comparison; flag preserves signed literal lexing.
+    ArrowNegate(Location, Box<Expression>, bool),
 
     /// Возведение в степень: `левое ** правое`.
     Power(Location, Box<Expression>, Box<Expression>),
@@ -137,6 +139,7 @@ macro_rules! expr_components {
             Not(_, expr)
             | BitwiseNot(_, expr)
             | UnaryPlus(_, expr)
+            | ArrowNegate(_, expr, _)
             | Negate(_, expr)
             | Parenthesis(_, expr) => (None, Some(expr)),
 
@@ -300,7 +303,7 @@ impl Expression {
             Expression::Not(loc, _) => *loc,
             Expression::BitwiseNot(loc, _) => *loc,
             Expression::UnaryPlus(loc, _) => *loc,
-            Expression::Negate(loc, _) => *loc,
+            Expression::Negate(loc, _) | Expression::ArrowNegate(loc, _, _) => *loc,
             Expression::Power(loc, _, _) => *loc,
             Expression::Multiply(loc, _, _) => *loc,
             Expression::Divide(loc, _, _) => *loc,

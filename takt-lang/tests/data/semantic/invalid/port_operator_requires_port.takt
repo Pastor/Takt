@@ -1,0 +1,1 @@
+var value: u8 := 0; start S { always { value <- 1; } }

@@ -426,6 +426,7 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
         | ast::Expression::Not(_, inner)
         | ast::Expression::BitwiseNot(_, inner)
         | ast::Expression::UnaryPlus(_, inner)
+        | ast::Expression::ArrowNegate(_, inner, _)
         | ast::Expression::Negate(_, inner) => walk_expression(inner, scopes, table),
         ast::Expression::Power(_, lhs, rhs)
         | ast::Expression::Multiply(_, lhs, rhs)

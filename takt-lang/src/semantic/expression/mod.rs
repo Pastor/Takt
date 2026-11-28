@@ -309,6 +309,12 @@ pub fn construct_expression(
             params.clone(),
             model,
         )?)),
+        ast::Expression::ArrowNegate(loc, e, adjacent) => {
+            let value = crate::parser::arrow_minus_value(loc, *e, adjacent).map_err(|error| {
+                Diagnostic::parser_error(error.loc(), error.to_string()).with_code(error.code())
+            })?;
+            construct_expression(value, params, model)
+        }
         ast::Expression::Negate(_, e) => Ok(ExpressionNode::Negate(resolve_expr(
             *e,
             params.clone(),

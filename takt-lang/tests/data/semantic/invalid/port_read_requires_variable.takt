@@ -1,0 +1,1 @@
+in sensor: u8; out led: u8; start S { always { sensor -> led; } }
