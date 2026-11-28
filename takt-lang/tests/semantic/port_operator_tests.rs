@@ -269,3 +269,25 @@ fn port_operators_preserve_transition_and_named_condition_comparisons() {
         }
     }
 }
+
+#[test]
+fn port_operators_keep_legacy_for_header_comparisons() {
+    for header in [
+        "for ; value < 1; value<-sensor { value := value + 1; }",
+        "for ; value < 1; value<-1 { value := value + 1; }",
+        "for ; value < 1; value<- 1 { value := value + 1; }",
+        "for value := value<-1; value < 1; value := value + 1 { led <- value; }",
+        "for var i: u8 := 0; i < 1; i := i + 1 { if sensor { sensor -> value; led <- value; } }",
+    ] {
+        assert!(errors(header).is_empty(), "{header}: {:?}", errors(header));
+    }
+    use takt_lang::compile::{CompileInput, Target, compile_texts};
+    for target in [Target::C, Target::St, Target::Rust, Target::Sv] {
+        let source = "var x: i64 := 0; var y: i64 := 1; start S { always { for ; x < 1; x<-y { x := x + 1; } } }";
+        let spaced = source.replace("<-", "< -");
+        let options = takt_lang::generator::GenerateOptions::default();
+        let old = compile_texts(target, &CompileInput::new("for.takt", &spaced, &[], &options)).unwrap();
+        let new = compile_texts(target, &CompileInput::new("for.takt", source, &[], &options)).unwrap();
+        assert_eq!(new.files, old.files, "{target:?}");
+    }
+}

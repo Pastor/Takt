@@ -84,3 +84,16 @@ fn port_operators_formatter_preserves_comments_around_arrows() {
     assert_eq!(format_source(&formatted).unwrap(), formatted);
     assert!(parse(&formatted, 0).is_ok());
 }
+
+#[test]
+fn port_operators_are_commands_outside_for_headers() {
+    for body in [
+        "for sensor -> value; value < 1; value := value + 1 {}",
+        "for value := 0; value < 1; sensor -> value {}",
+        "for led <- value; value < 1; value := value + 1 {}",
+        "for led<-1; value < 1; value := value + 1 {}",
+    ] {
+        let source = format!("in sensor:u8; out led:u8; var value:u8:=0; start S {{ always {{ {body} }} }}");
+        assert!(parse(&source, 0).is_err(), "{body}");
+    }
+}
