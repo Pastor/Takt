@@ -1,5 +1,127 @@
 # Протокол Takt
 
+## TAKT-717/718. Выкатка сборки 2667
+
+2026-11-28 отдельный выкатчик GPT-6 по явному разрешению владельца
+выкатил `TAKT-717`, `TAKT-718` и обязательные исправления `TAKT-719`–`TAKT-723`.
+Координатор опубликовал именованный commit
+`3301b16b0ed6d424cdae48f1bb720cd8b1613d1a` в `origin/v2` после ворот
+и отдельно разрешил запуск. Другие кандидаты не выкатывались.
+
+Фактическая сборка на `https://pastor.axatel.ru/takt`:
+
+- build `2667`, ветка `v2`, commit `3301b16b0ed6`;
+- пакет `0.62.4`, язык `0.19.0`, bundle `922d58c1c47b`;
+- built_at `2026-11-28T08:59:10Z`;
+- image `sha256:8369e9f3c0a8775c500f971de893ca83721c5f2705338a775c89ea2fa37ad432`;
+- полный HEAD удалённого clone совпал с именованным commit;
+- официальный hook записал `success`, контейнер стал `healthy`, публичный
+  `/health` ответил `ok`.
+
+Ворота проверены с `PRECHECK_STRICT=1`: зелёный префикс официального
+`precheck.sh` на `0de5835b` до строки 485 и весь суффикс строк 486–1566
+на `3301b16b` (exit 0). Единый `precheck exit 0` не заявляется.
+Между кандидатами изменены только `scripts/test-setup-nginx-takt.sh`,
+`CHANGES.md`, `docs/CONTEXT.md`, `docs/PROTOCOL.md`. Координатор сверил все
+остальные отслеживаемые входы: digest набора
+`98663ea5cf8af9e2b3002567d0c296a95c6e95cc410069d020425971dc2c705d`.
+Исходный `precheck.sh` побайтно проверен, SHA-256
+`a6dde955eadee1a9a1be89a119666ed3a8ad8b928fa2a3e52e1f7ab7d29831cc`.
+
+Временный suffix-runner сохранял официальные строки инициализации 1–66,
+физический ROOT того же worktree, исходный argv0 и весь остаток скрипта
+без удаления команд. Он проверял exact HEAD, чистоту дерева и whitelist
+четырёх путей. Вызов: `python3 /private/tmp/takt-deploy-precheck-suffix-runner.py
+--expected-sha 3301b16b0ed6d424cdae48f1bb720cd8b1613d1a --run`.
+Нужные переменные и пути:
+
+- `PRECHECK_STRICT=1`, `PRECHECK_TARGET_DIR=/private/tmp/takt-deploy-precheck`;
+- `TAKTC=/private/tmp/takt-deploy-precheck/debug/taktc`, соседний `takt-sim`;
+- `TAKT_WEB_SERVER_TARGET=/private/tmp/takt-deploy-server-target`;
+- `TAKT_WEB_TEST_STATIC=/private/tmp/takt-deploy-final-dist`;
+- изолированная локальная PostgreSQL 18, порт `127.0.0.1:18732`;
+- реальные инструменты из `/private/tmp/takt-deploy-tools`: MatIEC
+  `c316fe57`, Verilator `5.055`, Yosys `0.71+134`, Ninja `1.13.2`, клиенты
+  PostgreSQL `18.7`, Python venv с fontTools `4.69.1` и brotli `1.2.1`.
+
+Префикс: native 4301 passed, 7 ignored; реальные WASM identity — 77
+компиляций, 6 трасс, 1032 редакторских входа, 6 экспортов; web 160 passed,
+0 skipped; сервер — 59 уникальных unit и 73 integration, с реальной БД.
+Дизайн, шрифты и штатные самопроверки пройдены.
+Суффикс: N1–N11, hook, dump/restore selftest, качество диагностик,
+probe/release, формат и воспроизводимость, сборки C/Rust/ST, Verilator/Yosys,
+SV/MMIO testbench, примеры и трассы книги, README и PDF — PASS.
+
+Пропуски не выдавались за прохождение. Семь native ignored сохранены
+как штатные ignored. Два примера c-hal (`elevator_mini`, `pid_heater`)
+отвергаются SE-052 из-за отсутствия адресов; book targets: 120 пар,
+16 границ целей. Приложение диагностик: 106 пар, два кода чужих
+инструментов CS/FM вне предмета проверки; главы: 164 блока, 129 разобраны,
+7 обещаний, долг 0; трассы 13/13. Отсутствующих инструментов нет.
+
+Первый запуск суффикса остановился на hardcoded поиске `target/precheck`
+в checker диагностик: внешний target не учитывался. В ignored каталоге
+своего дерева создан временный symlink к реальному свежему target,
+после чего весь суффикс повторён. Код checker не менялся.
+Два порождённых VCD после настоящих testbench сохранены в evidence diff
+и возвращены к именованному SHA. Временные два MatIEC symlink в `~/.local`
+удалены cleanup trap; оба пути восстановлены в исходное отсутствующее
+состояние. Глобальные инструменты и HOME не менялись. После ворот удалены
+временный локальный symlink target/precheck и собственный тестовый
+контейнер PostgreSQL `takt-gate-717-718` с его временным volume.
+
+Перед заменой контейнера штатный `dump-web.sh` выполнился в одноразовом
+официальном PostgreSQL helper с read-only volume исходников.
+Свежая копия: `/home/pastor/takt-backups/717-718-20261128T085450Z`.
+Проверены `pg_restore --list` (59 записей) и tar (38 файлов).
+SHA-256 DB:
+`4db471681b20153915d0e58f05237679f3e0c3bebc1a299a6e1606812d6d97fa`;
+projects:
+`8a4fd22ae7d8548a304e432e2ce3a6874e97ff6b97bac753f72aef4e26f62c6a`.
+Прежний image
+`sha256:469cc6578869899daa36cb2a4415c0c7cc34addafd557f33e40b2117f860810d`
+сохранён тегом `takt-server:pre-717-718-717-718-20261128T085450Z`.
+`stand.sh up` содержит штатный автоматический откат image при нездоровом
+запуске. Восстановление данных при необходимости — официальный
+`restore-web.sh 20261128T085450Z -i <каталог копии>` с остановкой сервиса
+по рецепту; в этой выкатке восстановление не потребовалось.
+
+Запуск выполнен через официальный `stand-hook.py deploy --dir ~/takt
+--branch v2 --force`, с `COMPOSE_PROJECT_NAME=takt`, префиксом `/takt`,
+предварительной сверкой `origin/v2`, чистоты clone и дополнительным
+exact-HEAD guard перед `scripts/stand.sh up`. Текущая codex-ветка не
+публиковалась. Стенд не использовался для правки кода или бизнес-данных.
+
+HTTP smoke: index latest `0.62.4`, версии `0.62.2`, `0.62.3`, `0.62.4`.
+Все шесть модулей сверены с manifest по size/SHA и immutable headers.
+Старые четыре модуля и два manifest побайтно совпали с сохранёнными before.
+SHA-256 новых модулей:
+
+- core: `42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa`;
+- export: `034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f`.
+
+Локальные evidence и логи:
+
+- `/private/tmp/takt-deploy-precheck-0de5835b-final.log`;
+- `/private/tmp/takt-deploy-precheck-suffix-3301b16b-final.log`;
+- `/private/tmp/takt-deploy-precheck-suffix-meta.json`;
+- `/private/tmp/takt-deploy-production-3301b16b.log`;
+- `/private/tmp/takt-deploy-backup-final.log`;
+- `/private/tmp/takt-deploy-evidence/before/` и `after/smoke.json`;
+- `/private/tmp/takt-deploy-evidence/after/http-headers.json`.
+
+После HTTP proof сначала записаны комментарии с моделью, сборкой,
+воротами и rollback, затем вызван MCP `deploy` для дел
+1973, 1974, 1977, 1978, 1979, 1980, 1981. Сервис отображает этот переход
+статусом `check`. `checked`, `test` и `done` выкатчик не вызывал.
+Фактическая сборка передана координатору для отдельного проверяющего;
+приёмка этим отчётом не объявляется.
+
+Координатор после проверки ancestry в опубликованном `v2` убрал пять
+чистых деревьев и веток исполнителей `TAKT-719`–`TAKT-723`; исходники и
+их отчёты сохранены в основной истории. Дерево выкатчика, внешние tools
+и evidence оставлены до завершения независимой проверки.
+
 ## TAKT-723. Аргументы имени Compose-проекта
 
 Ветка `codex/takt-723`, отдельное дерево `/private/tmp/takt-723`
