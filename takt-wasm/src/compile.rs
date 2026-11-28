@@ -244,6 +244,21 @@ mod tests {
 
     const MODEL: &str = "var x: u8 := 0;\n\nstart S {\n    always {\n        x := 1;\n    }\n}\n";
 
+    #[test]
+    fn primary_writer_error_follows_source_order_in_every_target() {
+        let source = "var z_first: u8 := 0;\nvar a_second: u8 := 0;\n\
+model A { start S { always { z_first := 1; a_second := 1; } } }\n\
+model B { start S { always { z_first := 2; a_second := 2; } } }\n\
+start Main = A | B;\n";
+        for target in Target::ALL {
+            let reply = json(&compile(target.name(), "writers.takt", source, "", BTreeMap::new()));
+            assert_eq!(reply["ok"], false, "{target:?}: {reply}");
+            assert_eq!(reply["error"]["code"], "SE-133", "{target:?}: {reply}");
+            assert_eq!(reply["error"]["line"], 1, "{target:?}: {reply}");
+            assert!(reply["error"]["message"].as_str().unwrap().contains("z_first"));
+        }
+    }
+
     /// Цель `c` отдаёт два файла, названных по имени входа.
     #[test]
     fn compiles_c_into_two_files() {

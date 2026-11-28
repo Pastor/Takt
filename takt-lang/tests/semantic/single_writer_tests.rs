@@ -8,6 +8,58 @@ model B { start S { always { shared := 2; } } }
 start Main = A | B;
 "#;
 
+const MULTIPLE_CONFLICTS: &str = r#"
+var z_first: u8 := 0;
+var a_second: u8 := 0;
+model A { start S { always { z_first := 1; a_second := 1; } } }
+model B { start S { always { z_first := 2; a_second := 2; } } }
+start Main = A | B;
+"#;
+
+#[test]
+fn first_error_matches_normalized_diagnostics_for_every_target() {
+    use takt_lang::compile::{CompileInput, Target, compile_texts};
+    let options = takt_lang::GenerateOptions::default();
+    let expected = codes(MULTIPLE_CONFLICTS);
+    assert_eq!(expected.len(), 2, "{expected:?}");
+    assert!(expected[0].message.contains("z_first"));
+    for target in Target::ALL {
+        let error = compile_texts(
+            target,
+            &CompileInput::new("writers.takt", MULTIPLE_CONFLICTS, &[], &options),
+        )
+        .unwrap_err();
+        assert_eq!(error.loc, expected[0].loc, "{target:?}");
+        assert_eq!(error.file, expected[0].file, "{target:?}");
+        assert_eq!(error.code, expected[0].code, "{target:?}");
+        assert_eq!(error.message, expected[0].message, "{target:?}");
+    }
+}
+
+#[test]
+fn model_policy_returns_normalized_errors_and_warnings() {
+    use takt_lang::diagnostics::FileTable;
+    let (ast, _) = takt_lang::parse(MULTIPLE_CONFLICTS, 0).unwrap();
+    let mut files = FileTable::new("writers.takt");
+    let mut options = takt_lang::GenerateOptions::default();
+    let expected = codes(MULTIPLE_CONFLICTS);
+    let error = takt_lang::pipeline::construct_model_with_options(
+        &ast, &[], &mut files, &options,
+    )
+    .unwrap_err();
+    assert_eq!(error.loc, expected[0].loc);
+    assert_eq!(error.file, expected[0].file);
+    options.allow_multiple_writers = true;
+    let (_, warnings) = takt_lang::pipeline::construct_model_with_options(
+        &ast, &[], &mut files, &options,
+    )
+    .unwrap();
+    assert_eq!(warnings.len(), 2);
+    assert!(warnings.iter().all(|d| d.level == Level::Warning));
+    assert_eq!(warnings[0].loc, expected[0].loc);
+    assert_eq!(warnings[1].loc, expected[1].loc);
+}
+
 #[test]
 fn multiple_models_writing_shared_variable_are_an_error() {
     let diagnostics = takt_lang::collect_compile_diagnostics("writers.takt", CONFLICT, &[], false);
