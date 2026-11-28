@@ -33,14 +33,23 @@ fn out_dir(tag: &str) -> std::path::PathBuf {
 /// Компилирует исходник целью `c` и возвращает текст порождённого `.c`.
 fn generate_c(unit: &str, source: &str, search: &[String], tag: &str) -> String {
     let dir = out_dir(tag);
-    takt_lang::compile_to_c(
+    let options = GenerateOptions {
+        allow_multiple_writers: include_str!("../../../scripts/multiple-writer-examples.txt")
+            .lines()
+            .any(|path| path == format!("examples/{unit}.takt")),
+        ..GenerateOptions::default()
+    };
+    let warnings = takt_lang::compile_to_c(
         unit,
         source,
         dir.to_str().expect("путь в UTF-8"),
         search,
-        &GenerateOptions::default(),
+        &options,
     )
     .unwrap_or_else(|d| panic!("{unit}: цель c обязана скомпилировать вход: {d:?}"));
+    if options.allow_multiple_writers {
+        assert!(warnings.iter().any(|d| d.code.as_deref() == Some("SE-133")));
+    }
     std::fs::read_to_string(dir.join(format!("{unit}.c"))).expect("порождённый .c читается")
 }
 

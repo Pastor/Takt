@@ -1139,10 +1139,11 @@ var arr: [u8;4] := {0, 0, 0, 0};   // → model->arr[0] = 0; … model->arr[3] =
 
 ```sh
 # Библиотека блоков: порты — входы/выходы FUNCTION_BLOCK, адреса не эмитятся
-taktc compile -t st examples/stacker.takt -o out/
+# stacker сохраняет учебный протокол с несколькими писателями: SE-133 остаётся предупреждением.
+taktc compile --allow-multiple-writers -t st examples/stacker.takt -o out/
 
 # Программа для ПЛК целиком: порты размещены по адресам
-taktc compile -t st-at --address-map examples/elevator.plc.map examples/elevator.takt -o out/
+taktc compile --allow-multiple-writers -t st-at --address-map examples/elevator.plc.map examples/elevator.takt -o out/
 ```
 
 **Цели `st` и `st-at` асимметричны — и это не косметика:**
@@ -1498,7 +1499,7 @@ cargo run --manifest-path examples/generated/rust/Cargo.toml --bin stacker
 он **становится схемой**.
 
 ```sh
-taktc compile -t sv examples/stacker.takt -o out/
+taktc compile --allow-multiple-writers -t sv examples/stacker.takt -o out/
 # out/stacker.sv — один module на корневую модель
 ```
 
@@ -2388,7 +2389,7 @@ cargo test <подстрока>       # отбор по имени теста
 
 | Крейт | Цель | Что внутри | Наборов |
 |---|---|---|---|
-| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 83 |
+| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 84 |
 | `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 110 |
 | `takt-lang` | `syntax` | лексика, разбор, форматтер, канон стиля | 20 |
 | `takt-lang` | `lsp` | языковой сервер и редакторский слой | 17 |

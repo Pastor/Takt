@@ -191,7 +191,13 @@ fn corpus_generates_no_stubs() {
             .to_string();
         let source = std::fs::read_to_string(&path).expect("исходник читается");
         let out = dir.join(&name);
-        compile_to_c(
+        let options = GenerateOptions {
+            allow_multiple_writers: include_str!("../../../scripts/multiple-writer-examples.txt")
+                .lines()
+                .any(|path| path == format!("examples/{name}.takt")),
+            ..GenerateOptions::default()
+        };
+        let warnings = compile_to_c(
             &name,
             &source,
             out.to_str().expect("путь в UTF-8"),
@@ -200,9 +206,12 @@ fn corpus_generates_no_stubs() {
             // рядом с импортирующим файлом, но здесь исходник передаётся строкой, и
             // знать этот каталог ему неоткуда.
             &["../examples/include".to_string(), "../examples".to_string()],
-            &GenerateOptions::default(),
+            &options,
         )
         .unwrap_or_else(|d| panic!("{name}: корпус обязан компилироваться: {d:?}"));
+        if options.allow_multiple_writers {
+            assert!(warnings.iter().any(|d| d.code.as_deref() == Some("SE-133")));
+        }
         let c = std::fs::read_to_string(out.join(format!("{name}.c"))).expect(".c порождён");
         assert!(
             !c.contains("TODO") && !c.contains("FIXME"),

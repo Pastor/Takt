@@ -67,7 +67,7 @@ EXCLUDED = ("appendix-",)
 STEP_RE = re.compile(r"^\s*Шаг\s+(\d+)\s*(?:\([^)]*\))?\s*:\s*(.*)$")
 STATES_RE = re.compile(r"\s*\[([^\]]*)\]\s*(.*)$")
 PAIR_RE = re.compile(r"(?:\w+:)?([A-Za-z_]\w*)=(\[[^\]]*\]|\S+)")
-SIM_RE = re.compile(r"takt-sim\s+(\S+\.takt)((?:\s+-\w+\s+\S+)*)")
+SIM_RE = re.compile(r"takt-sim\s+(\S+\.takt)((?:\s+(?:--allow-multiple-writers|-\w+\s+\S+))*)")
 EXAMPLE_RE = re.compile(r'#example\(read\("([^"]+)"\)\)')
 LOOKBACK = 40
 
@@ -167,7 +167,9 @@ def read_baseline():
 
 
 def run(simulator, path, steps, scenario):
-    command = [simulator, path, "-n", str(steps)]
+    flag_helper = os.path.join(os.path.dirname(__file__), "example-flags.sh")
+    flags = subprocess.check_output(["sh", flag_helper, path, ROOT], text=True).split()
+    command = [simulator, path, "-n", str(steps), *flags]
     if scenario:
         command += ["-s", scenario]
     try:

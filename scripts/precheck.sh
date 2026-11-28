@@ -19,6 +19,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 PRECHECK_TARGET_DIR="${PRECHECK_TARGET_DIR:-$REPO_ROOT/target/precheck}"
 export CARGO_TARGET_DIR="$PRECHECK_TARGET_DIR"
 export CARGO_INCREMENTAL=0
+EXAMPLE_FLAGS="$REPO_ROOT/scripts/example-flags.sh"
+sh "$REPO_ROOT/scripts/test-example-flags.sh"
 if [[ "$PRECHECK_TARGET_DIR" == "$REPO_ROOT/target/precheck" ]]; then
   . "$REPO_ROOT/scripts/build-artifacts.sh"
   build_artifacts_start "$PRECHECK_TARGET_DIR" \
@@ -597,25 +599,38 @@ sv_float_flags() {  # $1 = имя примера
 echo "Генерация C-кода из примеров Takt..."
 for takt_file in examples/*.takt; do
   name="$(basename "$takt_file" .takt)"
+  writer_flags="$(sh "$EXAMPLE_FLAGS" "$takt_file" "$REPO_ROOT")"
   echo "  $takt_file → $C_OUTPUT/${name}.c / ${name}.h"
-  $TAKTC compile "$takt_file" -o "$C_OUTPUT" || echo "    [предупреждение] ошибка генерации $takt_file"
+  generation_log="$(mktemp)"
+  if ! $TAKTC compile "$takt_file" $writer_flags -o "$C_OUTPUT" >"$generation_log" 2>&1; then
+    cat "$generation_log"
+    if grep -q 'SE-133' "$generation_log"; then
+      rm -f "$generation_log"
+      echo "    ОШИБКА: необъявленный конфликт писателей в $takt_file" >&2
+      exit 1
+    fi
+    echo "    [предупреждение] ошибка генерации $takt_file"
+  else
+    cat "$generation_log"
+  fi
+  rm -f "$generation_log"
   # Цель st. Отказ не валит предкоммит: генератор дописывается
   # и на непокрытом узле он закономерно
   # отвечает ST-011 - это замысел ("никакого тихого пропуска"), а не поломка.
-  $TAKTC compile "$takt_file" -t st -o "$ST_OUTPUT" \
+  $TAKTC compile "$takt_file" $writer_flags -t st -o "$ST_OUTPUT" \
     || echo "    [предупреждение] цель st: $takt_file не транслируется (бэкенд не закончен)"
   # Цель rust. Отказ не валит предкоммит по той же причине, что и у
   # st: на непокрытом узле генератор закономерно отвечает RS-0xx - это замысел
   # ("никакого тихого пропуска"), а не поломка. Что именно не покрыто -
   # перечислено в README, раздел "Генерация Rust".
-  $TAKTC compile "$takt_file" -t rust -o "$RUST_OUTPUT" \
+  $TAKTC compile "$takt_file" $writer_flags -t rust -o "$RUST_OUTPUT" \
     || echo "    [предупреждение] цель rust: $takt_file не транслируется (бэкенд не закончен)"
   # Цель sv. Отказ здесь не валит предкоммит, но и не остаётся
   # безнаказанным: список обязательных примеров проверяется ниже отдельно
   # ($SV_TRANSLATABLE) - иначе выпадение примера из проверки прошло бы молча.
   # float-примерам добавляется --float-as-q (иначе SV-003).
   # shellcheck disable=SC2046,SC2086
-  $TAKTC compile "$takt_file" -t sv $(sv_float_flags "$name") -o "$SV_OUTPUT" \
+  $TAKTC compile "$takt_file" $writer_flags -t sv $(sv_float_flags "$name") -o "$SV_OUTPUT" \
     || echo "    [предупреждение] цель sv: $takt_file не транслируется"
 done
 
@@ -626,7 +641,7 @@ done
 # добавляет рядом с ядром обёртку `<name>_apb.sv`, ядро при этом не меняется.
 # Проверки ниже проверяют оба файла - и линтом с синтезом, и тестбенчем.
 for name in $SV_MMIO_TRANSLATABLE; do
-  $TAKTC compile "examples/${name}.takt" -t sv-mmio --bus=apb -o "$SV_MMIO_OUTPUT" \
+  $TAKTC compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t sv-mmio --bus=apb -o "$SV_MMIO_OUTPUT" \
     || echo "    [предупреждение] цель sv-mmio: examples/${name}.takt не транслируется"
 done
 echo "Готово. Файлы в $C_OUTPUT/"
@@ -662,6 +677,7 @@ echo "Гейт воспроизводимости: два прогона (+ ре
 repro_failed=0
 for takt_file in examples/*.takt; do
   name="$(basename "$takt_file" .takt)"
+  writer_flags="$(sh "$EXAMPLE_FLAGS" "$takt_file" "$REPO_ROOT")"
   for spec in "c:" "c-hal:-t c-hal" "st:-t st" "st-at:-t st-at" "rust:-t rust" "sv:-t sv" "sv-mmio:-t sv-mmio"; do
     tgt="${spec%%:*}"
     flag="${spec#*:}"
@@ -675,11 +691,11 @@ for takt_file in examples/*.takt; do
     d3="$(mktemp -d)"
     d4="$(mktemp -d)"
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $flag -o "$d1" >/dev/null 2>&1 || true
+    $TAKTC compile "$takt_file" $writer_flags $flag -o "$d1" >/dev/null 2>&1 || true
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $flag -o "$d2" >/dev/null 2>&1 || true
+    $TAKTC compile "$takt_file" $writer_flags $flag -o "$d2" >/dev/null 2>&1 || true
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $flag --parameters=specialize -o "$d3" >/dev/null 2>&1 || true
+    $TAKTC compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d3" >/dev/null 2>&1 || true
     # Объявляет ли параметры сам пример либо файл, который он подключает:
     # параметры может объявлять библиотека, а форма вывода меняется у импортёра.
     # Проверяется именно этот пример, а не корпус целиком - иначе один
@@ -696,7 +712,7 @@ for takt_file in examples/*.takt; do
     fi
     if [ "$parameterized" -eq 1 ]; then
       # shellcheck disable=SC2086
-      $TAKTC compile "$takt_file" $flag --parameters=specialize -o "$d4" >/dev/null 2>&1 || true
+      $TAKTC compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d4" >/dev/null 2>&1 || true
     fi
     if ! diff -r "$d1" "$d2" >/dev/null 2>&1; then
       echo "  $name [$tgt] → НЕДЕТЕРМИНИЗМ (два прогона разошлись):"
@@ -737,7 +753,7 @@ float_embed_failed=0
 for name in $FLOAT_AS_Q_EXAMPLES; do
   for etgt in c-hal st-at; do
     d="$(mktemp -d)"
-    if $TAKTC compile "examples/${name}.takt" -t "$etgt" \
+    if $TAKTC compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t "$etgt" \
          --float-embedded --float-as-q="$FLOAT_AS_Q_PREC" -o "$d" >/dev/null 2>&1; then
       echo "  $name [$etgt] → q сформирован (--float-embedded --float-as-q=$FLOAT_AS_Q_PREC)"
     else
@@ -1204,8 +1220,9 @@ if require_tool cc "гейт c-hal, фикс 0020-01; обычно есть на
   chal_failed=0
   for takt_file in examples/*.takt; do
     name="$(basename "$takt_file" .takt)"
+  writer_flags="$(sh "$EXAMPLE_FLAGS" "$takt_file" "$REPO_ROOT")"
     chal_dir="$(mktemp -d)"
-    if ! "$TAKTC" compile "$takt_file" -t c-hal -o "$chal_dir" >"$chal_dir/gen.log" 2>&1; then
+    if ! "$TAKTC" compile "$takt_file" $writer_flags -t c-hal -o "$chal_dir" >"$chal_dir/gen.log" 2>&1; then
       echo "  $name [c-hal] → пропуск (не транслируется: $(head -1 "$chal_dir/gen.log" | cut -c1-40))"
       rm -rf "$chal_dir"
       continue
@@ -1359,6 +1376,7 @@ if [ -d book/src ]; then
   book_lib=0
   for takt_file in $(find book/src -name '*.takt' | sort); do
     base="$(basename "$takt_file")"
+    writer_flags="$(sh "$EXAMPLE_FLAGS" "$takt_file" "$REPO_ROOT")"
     # Импортируется ли этот файл другим примером книги?
     if grep -rql "from \"$base\"" book/src --include='*.takt' 2>/dev/null; then
       echo "  $base → библиотечный (импортируется), проверяется импортёром"
@@ -1385,14 +1403,14 @@ if [ -d book/src ]; then
       tick_flag="--tick-hz=$clock_hz"
       echo "  $base → объявляет $clock_lit, передаю $tick_flag"
     fi
-    if ! "$TAKTC" compile "$takt_file" -t c $tick_flag -o "$out_dir" >"$out_dir/gen.log" 2>&1; then
+    if ! "$TAKTC" compile "$takt_file" $writer_flags -t c $tick_flag -o "$out_dir" >"$out_dir/gen.log" 2>&1; then
       echo "  $base → НЕ КОМПИЛИРУЕТСЯ:"
       sed 's/^/    /' "$out_dir/gen.log" | head -3
       book_failed=1
       rm -rf "$out_dir"
       continue
     fi
-    if ! "$TAKT_SIM" -n "$BOOK_TICKS" "$takt_file" >"$out_dir/sim.log" 2>&1; then
+    if ! "$TAKT_SIM" -n "$BOOK_TICKS" "$takt_file" $writer_flags >"$out_dir/sim.log" 2>&1; then
       echo "  $base → СИМУЛЯЦИЯ ОТКАЗАЛА:"
       sed 's/^/    /' "$out_dir/sim.log" | tail -3
       book_failed=1

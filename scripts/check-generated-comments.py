@@ -86,15 +86,21 @@ def build_corpus(root: Path, taktc: Path, out: Path) -> list[str]:
     examples = sorted((root / "examples").glob("*.takt"))
     if not examples:
         failures.append("в дереве нет примеров examples/*.takt")
+    flag_helper = Path(__file__).with_name("example-flags.sh")
     for target in TARGETS:
         for path in examples:
+            flags = subprocess.check_output(
+                ["sh", str(flag_helper), str(path), str(root)], text=True
+            ).split()
             run = subprocess.run(
-                [str(taktc), "compile", "-t", target, str(path), "-o", str(out / target)],
+                [str(taktc), "compile", "-t", target, str(path), "-o", str(out / target), *flags],
                 capture_output=True,
                 text=True,
             )
             # Отказ цели - её названная граница (например `SV-002`), а не дефект
             # проверки: такие примеры просто не дают файлов.
+            if run.returncode == 1 and "SE-133" in run.stderr:
+                failures.append(f"{target} {path.name}: необъявленный конфликт писателей")
             if run.returncode not in (0, 1):
                 failures.append(f"{taktc.name} {target} {path.name}: код {run.returncode}")
     return failures

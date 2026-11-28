@@ -1,0 +1,7 @@
+# Учебные модели с намеренными несколькими писателями; остальные проверяются строго.
+examples/batch_cycle.takt
+examples/elevator.takt
+examples/pid_heater.takt
+examples/stacker.takt
+book/src/04-models-states/examples/feeder.takt
+book/src/20-processor/examples/dual_core.takt

@@ -51,7 +51,8 @@ for sim_file in "$SIM_DIR"/*.json; do
   # раскладки `.takt-ui`, а у примеров его в дереве нет (`takt-sim export`
   # откажет без него).
   # shellcheck disable=SC2086
-  if output="$("$BINARY" "$takt_file" -s "$sim_file" $step_arg 2>&1)"; then
+  writer_flags="$(sh "$ROOT/scripts/example-flags.sh" "$takt_file" "$ROOT")"
+  if output="$("$BINARY" "$takt_file" $writer_flags -s "$sim_file" $step_arg 2>&1)"; then
     echo "[  OK  ] $base"
     ((pass++)) || true
   else

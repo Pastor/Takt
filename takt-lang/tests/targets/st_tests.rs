@@ -412,17 +412,22 @@ fn test_external_map_overrides_mcu_addresses_with_plc_locations() {
     let out_dir = target_dir("elevator_at");
     let _ = fs::remove_dir_all(&out_dir);
 
-    takt_lang::compile_to_st_at(
+    let options = GenerateOptions {
+        allow_multiple_writers: true,
+        ..GenerateOptions::default()
+    };
+    let warnings = takt_lang::compile_to_st_at(
         "../examples/elevator.takt",
         &source,
         out_dir.to_str().unwrap(),
         &[],
         &entries,
         &takt_lang::AddressEnv::default(),
-        &GenerateOptions::default(),
+        &options,
     )
     .expect("st-at с картой должен компилироваться");
 
+    assert!(warnings.iter().any(|d| d.code.as_deref() == Some("SE-133")));
     let st = fs::read_to_string(out_dir.join("elevator.st")).unwrap();
     assert!(
         st.contains("sensors_1 AT %IB0"),

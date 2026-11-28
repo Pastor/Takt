@@ -87,7 +87,11 @@ for SRC in $(find "$ROOT/book/src" -name '*.takt' | sort); do
         DIR="$TMP/$NAME-$TARGET"
         mkdir -p "$DIR"
         # shellcheck disable=SC2086
-        if ! "$TAKTC" compile "$SRC" -t "$TARGET" $TICK -o "$DIR" >"$DIR/gen.log" 2>&1; then
+        if ! "$TAKTC" compile "$SRC" $(sh "$(dirname "$0")/example-flags.sh" "$SRC" "$ROOT") -t "$TARGET" $TICK -o "$DIR" >"$DIR/gen.log" 2>&1; then
+            if grep -q 'SE-133' "$DIR/gen.log"; then
+                echo "  ОШИБКА: необъявленный конфликт писателей в $SRC" >&2
+                BAD=1
+            fi
             # Отказ самой цели - законная граница, не предмет проверки.
             SKIPPED=$((SKIPPED + 1))
             continue

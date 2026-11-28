@@ -98,7 +98,7 @@ for GEN_DIR in $(find "$ROOT/book/src" -type d -name generated | sort); do
         mkdir -p "$OUT"
         FLAG="$(tick_flag_of "$SRC")"
         # shellcheck disable=SC2086 - $FLAG либо пуст, либо один аргумент.
-        if ! "$TAKTC" compile "$SRC" -t "$TARGET" $FLAG -o "$OUT" >"$OUT/.log" 2>&1; then
+        if ! "$TAKTC" compile "$SRC" $(sh "$(dirname "$0")/example-flags.sh" "$SRC" "$ROOT") -t "$TARGET" $FLAG -o "$OUT" >"$OUT/.log" 2>&1; then
             echo "  ОШИБКА: $(basename "$SRC") целью '$TARGET' не компилируется:" >&2
             sed 's/^/    /' "$OUT/.log" | head -3 >&2
             BAD=1

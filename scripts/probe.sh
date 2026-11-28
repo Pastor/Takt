@@ -30,6 +30,7 @@ for b in "$TAKTC" "$SIM"; do
     }
 done
 
+WRITER_FLAGS="$(sh "$SCRIPT_DIR/example-flags.sh" "$MODEL" "$(dirname "$SCRIPT_DIR")")"
 INC_ARGS=""
 [ -n "$INCLUDE" ] && INC_ARGS="-I $INCLUDE"
 
@@ -39,6 +40,7 @@ trap 'rm -rf "$OUT"' EXIT
 STEM="$(basename "$MODEL" .takt)"
 
 echo "Проба: $MODEL (эталон + семь целей)"
+[ -z "$WRITER_FLAGS" ] || echo "Учебный пример: $WRITER_FLAGS (SE-133 остаётся предупреждением)"
 echo
 
 # -- 1. Проверка самой пробы --------------------------------------------------
@@ -48,7 +50,7 @@ PROBE_BAD=0
 # 1а. Объявлено, но не используется: такая переменная не попадёт в вывод целей,
 # и замер покажет "расхождения нет".
 # shellcheck disable=SC2086
-UNUSED="$("$TAKTC" compile "$MODEL" -t c -o "$OUT/warm" $INC_ARGS 2>&1 | grep 'SE-036' || true)"
+UNUSED="$("$TAKTC" compile "$MODEL" $WRITER_FLAGS -t c -o "$OUT/warm" $INC_ARGS 2>&1 | grep 'SE-036' || true)"
 if [ -n "$UNUSED" ]; then
     echo "$UNUSED" | while IFS= read -r line; do
         echo "  ✗ $(echo "$line" | sed 's/.*Предупреждение //')"
@@ -97,7 +99,7 @@ echo
 # -- 2. Эталон ----------------------------------------------------------------
 echo "ЭТАЛОН (takt-sim, шагов: $STEPS)"
 # shellcheck disable=SC2086
-if REF="$("$SIM" "$MODEL" -n "$STEPS" $INC_ARGS 2>&1)"; then
+if REF="$("$SIM" "$MODEL" $WRITER_FLAGS -n "$STEPS" $INC_ARGS 2>&1)"; then
     printf '%s\n' "$REF" | grep -E '^Шаг' | tail -n 3 | sed 's/^/  /'
 else
     printf '%s\n' "$REF" | head -n 2 | sed 's/^/  ОТКАЗ: /'
@@ -114,7 +116,7 @@ echo
 echo "ЦЕЛИ"
 for t in c c-hal st st-at rust sv sv-mmio; do
     # shellcheck disable=SC2086
-    if MSG="$("$TAKTC" compile "$MODEL" -t "$t" -o "$OUT/$t" $INC_ARGS 2>&1)"; then
+    if MSG="$("$TAKTC" compile "$MODEL" $WRITER_FLAGS -t "$t" -o "$OUT/$t" $INC_ARGS 2>&1)"; then
         printf '  %-9s OK\n' "$t"
         : > "$OUT/gen.$t"
     else
