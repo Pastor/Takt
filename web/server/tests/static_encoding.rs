@@ -130,10 +130,19 @@ async fn encoding_preferences_include_wildcards_exclusions_and_identity() {
         (Some("identity;q=1,br;q=0.5"), Some("identity")),
         (Some("br;q=0.5,identity;q=0"), Some("br")),
         (Some("BR;Q=1"), Some("br")),
+        (Some("br;q=2,gzip"), Some("gzip")),
+        (Some("br;q=0.1234,gzip"), Some("gzip")),
+        (Some("br;q=1.001,gzip"), Some("gzip")),
+        (Some("br;q=.5,gzip"), Some("gzip")),
+        (Some("br;unknown,gzip"), Some("gzip")),
+        (Some("br;q=1;unknown,gzip"), Some("gzip")),
+        (Some("br;q=0,br;q=1,gzip"), Some("gzip")),
+        (Some("*;q=0,br;q=1"), Some("br")),
     ] {
         let (status, headers, bytes) = server.get("/takt/wasm/0.63.0/takt.wasm", accept).await;
         let Some(expected) = expected else {
             assert_eq!(status, StatusCode::NOT_ACCEPTABLE, "{accept:?}");
+            assert_eq!(headers[header::CACHE_CONTROL], "no-store");
             continue;
         };
         assert_eq!(status, StatusCode::OK, "{accept:?}");
@@ -259,4 +268,38 @@ async fn encoding_does_not_replace_missing_method_or_api_errors() {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     assert!(!headers.contains_key(header::CONTENT_ENCODING));
     assert!(!headers.contains_key(header::VARY));
+}
+
+#[tokio::test]
+async fn refusing_identity_cannot_be_bypassed_by_a_conditional_request() {
+    let server = StaticServer::open(false, false).await;
+    for method in [reqwest::Method::GET, reqwest::Method::HEAD] {
+        let response = server
+            .client
+            .request(method, format!("{}/takt/wasm/0.63.0/takt.wasm", server.url))
+            .header(header::ACCEPT_ENCODING, "br,identity;q=0")
+            .header(header::IF_MODIFIED_SINCE, "Wed, 01 Jan 2098 00:00:00 GMT")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_ACCEPTABLE);
+        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+        assert!(response.bytes().await.unwrap().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn multiple_encoding_fields_keep_explicit_exclusions() {
+    let server = StaticServer::open(true, true).await;
+    let response = server
+        .client
+        .get(format!("{}/takt/wasm/0.63.0/takt.wasm", server.url))
+        .header(header::ACCEPT_ENCODING, "*")
+        .header(header::ACCEPT_ENCODING, "br;q=0")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_ENCODING], "gzip");
+    assert_eq!(response.bytes().await.unwrap().as_ref(), GZIP);
 }

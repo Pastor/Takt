@@ -40,6 +40,28 @@ skip_or_fail() {
 
 echo "Сторож выкладки статики (фича 0531)..."
 
+# Производственная сборка не должна молча остаться без подготовленного Brotli.
+BROTLI_CHECK="$(mktemp -d)"
+mkdir "$BROTLI_CHECK/empty"
+if PATH="$BROTLI_CHECK/empty" TAKT_BROTLI_REQUIRED=1 /bin/bash "$ROOT/scripts/build-web.sh" >"$BROTLI_CHECK/log" 2>&1; then
+  echo "  ПРОВАЛ: обязательный Brotli не обнаружил отсутствие инструмента"
+  rm -rf "$BROTLI_CHECK"
+  exit 1
+fi
+if ! grep -q 'не найден brotli (TAKT_BROTLI_REQUIRED=1)' "$BROTLI_CHECK/log"; then
+  echo "  ПРОВАЛ: сборка отказала по иной причине вместо отсутствия Brotli"
+  cat "$BROTLI_CHECK/log"
+  rm -rf "$BROTLI_CHECK"
+  exit 1
+fi
+grep -q 'TAKT_BROTLI_REQUIRED=1 scripts/build-web.sh' "$ROOT/web/deploy/Dockerfile" || {
+  echo "  ПРОВАЛ: образ сервиса не требует Brotli"
+  rm -rf "$BROTLI_CHECK"
+  exit 1
+}
+rm -rf "$BROTLI_CHECK"
+echo "  OK: обязательное предсжатие отвергает отсутствие Brotli"
+
 # -- E4 не требует сборки: проверяется текстом --------------------------------
 # Шаблона nginx здесь больше нет: он был вторым носителем правил прокси и
 # уехал в генератор `setup-nginx-takt.sh` - его судит свой тест

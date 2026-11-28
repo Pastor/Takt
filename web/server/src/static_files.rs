@@ -111,17 +111,25 @@ impl Selection {
         }
         let allowed = identity.map_or(star != Some(0), |q| q > 0);
         let mut normalized = format!(
-            "br;q={:.3},gzip;q={:.3}",
-            f64::from(br.or(star).unwrap_or(0)) / 1000.0,
-            f64::from(gzip.or(star).unwrap_or(0)) / 1000.0
+            "br;q={},gzip;q={}",
+            weight(br.or(star).unwrap_or(0)),
+            weight(gzip.or(star).unwrap_or(0))
         );
         if let Some(q) = identity {
-            normalized.push_str(&format!(",identity;q={:.3}", f64::from(q) / 1000.0));
+            normalized.push_str(&format!(",identity;q={}", weight(q)));
         }
         Self {
             header: HeaderValue::from_str(&normalized).expect("fixed ASCII coding weights"),
             identity: allowed,
         }
+    }
+}
+
+fn weight(q: u16) -> String {
+    if q == 1000 {
+        "1".into()
+    } else {
+        format!("0.{q:03}")
     }
 }
 
@@ -160,5 +168,31 @@ mod tests {
         headers.insert(header::VARY, HeaderValue::from_static("*"));
         vary(&mut headers);
         assert_eq!(headers.get_all(header::VARY).iter().count(), 1);
+    }
+
+    #[tokio::test]
+    async fn availability_probe_never_calls_page_fallback() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+        let dir = std::env::temp_dir().join(format!("takt-fallback-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let count = calls.clone();
+        let fallback = Files::new(tower::service_fn(move |_: Request| {
+            count.fetch_add(1, Ordering::SeqCst);
+            async { Ok::<_, Infallible>(Response::new(Body::from("fallback"))) }
+        }));
+        let files = service(&dir, fallback);
+        let request = Request::builder()
+            .uri("/p/model")
+            .header(header::ACCEPT_ENCODING, "identity;q=0")
+            .body(Body::empty())
+            .unwrap();
+        let response = files.oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_ACCEPTABLE);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

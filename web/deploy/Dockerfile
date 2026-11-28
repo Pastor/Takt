@@ -50,7 +50,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/src/target,sharing=locked \
     cargo build --profile ${WASM_PROFILE} --target wasm32-unknown-unknown -p takt-wasm \
  && cargo build --profile ${WASM_PROFILE} --target wasm32-unknown-unknown -p takt-wasm-export \
- && TAKT_WASM_PROFILE=${WASM_PROFILE} TAKT_WEB_DIST=/out/static TAKT_HELP_REQUIRED=1 scripts/build-web.sh
+ && TAKT_WASM_PROFILE=${WASM_PROFILE} TAKT_WEB_DIST=/out/static TAKT_HELP_REQUIRED=1 TAKT_BROTLI_REQUIRED=1 scripts/build-web.sh
 
 # Сервер - свой workspace (полторы сотни зависимостей не должны собираться на
 # каждой правке компилятора).

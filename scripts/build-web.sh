@@ -35,6 +35,12 @@
 
 set -euo pipefail
 
+# В образе сервиса Brotli обязателен; локальная сборка сохраняет мягкий режим.
+if [[ "${TAKT_BROTLI_REQUIRED:-0}" == "1" ]] && ! command -v brotli >/dev/null 2>&1; then
+  echo "  ОШИБКА: не найден brotli (TAKT_BROTLI_REQUIRED=1)" >&2
+  exit 1
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
