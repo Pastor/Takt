@@ -26,6 +26,8 @@ module pid_regulator (
         PID_REGULATOR_END = 1'd1
     } pid_regulator_state_e;
 
+    logic pid_regulator_pid_takt_initialized;
+    logic pid_regulator_pid_takt_initialized_next;
     pid_regulator_pid_state_e pid_regulator_pid_state;
     pid_regulator_pid_state_e pid_regulator_pid_state_next;
     logic signed [15:0] pid_regulator_pid_ctrl;
@@ -61,6 +63,7 @@ module pid_regulator (
     logic ready_next;
 
     always_comb begin
+        pid_regulator_pid_takt_initialized_next = pid_regulator_pid_takt_initialized;
         pid_regulator_pid_state_next = pid_regulator_pid_state;
         pid_regulator_pid_ctrl_next = pid_regulator_pid_ctrl;
         pid_regulator_pid_deriv_next = pid_regulator_pid_deriv;
@@ -81,6 +84,9 @@ module pid_regulator (
 
         unique case (state)
             PID_REGULATOR_MAIN: begin
+                if (!pid_regulator_pid_takt_initialized) begin
+                    pid_regulator_pid_takt_initialized_next = 1'b1;
+                end
                 unique case (pid_regulator_pid_state)
                     PID_REGULATOR_PID_CONTROL: begin
                         pid_regulator_pid_err_next = (16'($signed(pid_regulator_pid_target_next) - $signed(pid_regulator_pid_meas_next)));
@@ -120,6 +126,7 @@ module pid_regulator (
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            pid_regulator_pid_takt_initialized <= 1'b0;
             pid_regulator_pid_state <= PID_REGULATOR_PID_CONTROL;
             pid_regulator_pid_ctrl <= 0;
             pid_regulator_pid_deriv <= 0;
@@ -138,6 +145,7 @@ module pid_regulator (
             state <= PID_REGULATOR_MAIN;
             ready <= '0;
         end else if (en) begin
+            pid_regulator_pid_takt_initialized <= pid_regulator_pid_takt_initialized_next;
             pid_regulator_pid_state <= pid_regulator_pid_state_next;
             pid_regulator_pid_ctrl <= pid_regulator_pid_ctrl_next;
             pid_regulator_pid_deriv <= pid_regulator_pid_deriv_next;
