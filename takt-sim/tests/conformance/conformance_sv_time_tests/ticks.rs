@@ -255,6 +255,17 @@ fn wide_tick_boundaries_match_sv() {
 }
 
 #[test]
+fn clock_profile_tick_timer_matches_sv() {
+    for nested in [false, true] {
+        for mmio in [false, true] {
+            for table in [false, true] {
+                check_ticks(2, nested, mmio, table, false);
+            }
+        }
+    }
+}
+
+#[test]
 fn initial_after_two_ticks_matches_sv_and_mmio() {
     check_initial_source(include_str!(
         "../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt"
@@ -267,4 +278,9 @@ fn initial_timer_does_not_depend_on_start_state_name() {
         &include_str!("../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt")
             .replace("Waiting", "End"),
     );
+}
+
+#[test]
+fn clock_profile_every_enable_entry_matches_sv() {
+    check_ticks(0, false, false, false, false);
 }
