@@ -67,7 +67,7 @@ fn check_implementation(fixture: &str, port: &str, reenter: bool, controls: bool
             .find(|token| token.ends_with(suffix))
             .expect("вариант состояния")
     };
-    // END — служебное представление уже завершённого терминального состояния.
+    // END - служебное представление уже завершённого терминального состояния.
     let state_expr = "(dut.impltime_host_state == dut.IMPLTIME_HOST_IDLE ? 0 : dut.impltime_host_state == dut.IMPLTIME_HOST_WORK ? 1 : (dut.impltime_host_state == dut.IMPLTIME_HOST_DONE || dut.impltime_host_state == dut.IMPLTIME_HOST_END) ? 2 : -1)";
     let child = if port == "h" { "heater" } else { "ticker" };
     let terminal = if port == "h" {
