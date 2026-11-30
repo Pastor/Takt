@@ -871,6 +871,44 @@ start Idle {
 
 ## 8. Интеграция и реализация
 
+<!-- BEGIN TARGET CAPABILITIES -->
+### Возможности и гарантии целей
+
+Эквивалентность относится к проверенному общему подмножеству при одинаковых входах, порядке исполнения, профиле времени и настройках защит. Успех генерации не доказывает совпадение трасс. Матрица фиксирует базу bb1b5295; известные дефекты ST/SV отмечены до проверки их исправлений. «Да» означает поддержку конструкции, а не доказательство всех её сочетаний. Парные цели наследуют ограничения языка вывода.
+
+| Конструкция / режим | `c` | `c-hal` | `rust` | `st` | `st-at` | `sv` | `sv-mmio` | `sim` |
+|---|---|---|---|---|---|---|---|---|
+| Порты без адресов | HAL | нет | HAL | да | нет | выводы | выводы | да |
+| invariant и : [Guard], проверки включены | assert | assert | assert! | пропуск | пропуск | assert | assert | останов/журнал |
+| --guard-disable | выкл. | выкл. | выкл. | выкл. | выкл. | выкл. | выкл. | отдельно |
+| loop/while и динамический for | да | да | да | да | да | нет | нет | да |
+| Вызов extern fn | HAL | HAL | HAL | заглушка | заглушка | нет | нет | подмена |
+| S(Сосед) = Состояние в условии | да | да | да | да | да | да | да | да |
+| Именованный assembly | c | c | rust | st | st | sv | sv | пропуск |
+| float без --float-as-q | да | да | да | да | да | нет | нет | f64 |
+| --bounds-check, переменный индекс | да | да | да | да | да | да | да | да |
+| after/every внутри реализации состояния | сверено | сверено | сверено | дефект | дефект | дефект | дефект | эталон |
+| Вычисляемый after в профиле часы | да | да | да | нет | нет | условно | условно | да |
+| --bus=apb | нет | нет | нет | нет | нет | нет | да | н/п |
+
+Диагностики и границы гарантий:
+
+- **Порты без адресов** (`SE-052`). c-hal и st-at требуют адреса используемых портов; sv-mmio оставляет безадресный порт выводом модуля. Адреса не проверяют физическое оборудование. Проверка: [address_map_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/address_map_tests.rs), [address_map_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/address_map_tests.rs), [sv_mmio_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/sv_mmio_tests.rs).
+- **invariant и : [Guard], проверки включены** (`ST-022`, `SIM-025`). ST предупреждает и продолжает генерацию без проверки. C assert зависит от NDEBUG; Rust assert! останавливает исполнение; SV assert зависит от инструмента и не становится аппаратной защитой. Симулятор по умолчанию останавливается; мягкий tick_soft записывает нарушение и продолжает, потактовая эквивалентность с assert для него не обещается. Симулятор в жёстком режиме останавливается, в мягком записывает нарушение и продолжает; потактовая сверка с целями относится к жёсткому режиму. Проверка: [guard_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/guard_targets_tests.rs), [guard_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/guard_targets_tests.rs), [guard_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/guard_targets_tests.rs), [tick.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/src/unit/tick.rs), [tick.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/src/unit/tick.rs).
+- **--guard-disable** (специальной диагностики нет). Отключает генерацию охранных проверок, а не доказывает свойство. Симулятор имеет собственный режим проверок; проверка модели не гарантирует защиту готового изделия. Проверка: [guard_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/guard_targets_tests.rs), [mod.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/mod.rs).
+- **loop/while и динамический for** (`SV-002`). Для программных целей цикл должен завершаться в пределах такта. SV допускает статический for с вычислимыми при синтезе границами; произвольный цикл не синтезируется. Проверка: [sv_stmt.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/sv/sv_stmt.rs), [sv_loop_variable_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/sv_loop_variable_tests.rs), [conformance_loop_forms_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_loop_forms_tests.rs).
+- **Вызов extern fn** (`ST-009`, `SV-005`, `SIM-019`). C/Rust требуют внешнюю реализацию через интерфейс HAL. ST выдаёт предупреждение ST-009 и функцию с нейтральным результатом, а не внешнее поведение. Симулятор требует подмену результата, без неё останавливается. Эквивалентность внешнего кода не проверяется генератором. Проверка: [st_func.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/st/st_func.rs), [sv_call.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/sv/sv_call.rs), [extern_stub_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/sim/extern_stub_tests.rs).
+- **S(Сосед) = Состояние в условии** (`SE-033`). Штатная фикстура conformance_state_observe переводится всеми целями. Rust сверяется потактово; тест ST проверяет перевод. Это не обещание произвольного доступа к чужим полям или состояния как значения в теле. Проверка: [conformance_state_observe_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_state_observe_tests.rs), [conformance_state_observe_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_state_observe_tests.rs), [c_state_ref_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/c_state_ref_tests.rs).
+- **Именованный assembly** (`SE-129`). Исполняется только совпадающий язык вывода; безымянный блок исполняется всеми, включая эталон. Именованный блок намеренно меняет поведение целей. Неизвестная метка отвергается. Проверка: [target_blocks_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/target_blocks_tests.rs), [target_blocks_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/target_blocks_tests.rs), [conformance_target_blocks_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_target_blocks_tests.rs).
+- **float без --float-as-q** (`SV-003`, `SV-004`). SV требует явного перехода к Q. Изменение точности и округления исключает общее обещание совпадения; для C точность задаёт --float-width, для embedded действует --float-embedded. Проверка: [mod.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/mod.rs), [sv_fixed.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/generator/sv/sv_fixed.rs).
+- **--bounds-check, переменный индекс** (`SE-028`, `SIM-010`). С флагом неверный доступ пропускается и выставляет bounds_fault. Без флага симулятор останавливается, универсальной защиты целевого кода нет. Константный неверный индекс отвергается семантикой. Проверка: [conformance_bounds_guard_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_bounds_guard_tests.rs), [conformance_bounds_guard_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_bounds_guard_tests.rs), [conformance_bounds_guard_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_bounds_guard_tests.rs).
+- **after/every внутри реализации состояния** (специальной диагностики нет). На базе bb1b5295 ST/SV компилируются без диагностики, но трассы расходятся с эталоном. До независимой проверки исправлений нельзя обещать переносимость этих таймеров. C/Rust сверяются на тех же фикстурах. Проверка: [conformance_time_implementation_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_time_implementation_tests.rs), [conformance_time_implementation_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-sim/tests/conformance/conformance_time_implementation_tests.rs), [probe.py](https://github.com/Pastor/Takt/blob/bb1b5295/docs/research_notes/%D0%9A%D1%80%D0%B8%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%20%D1%8F%D0%B7%D1%8B%D0%BA%D0%B0%20%D0%A2%D0%90%D0%9A%D0%A2/language-probe/probe.py).
+- **Вычисляемый after в профиле часы** (`ST-016`, `SE-069`). ST требует профиль такты для вычисляемой выдержки. При пересчёте миллисекунд в такты частота должна быть кратна 1000; профиль и разрешение времени должны совпадать у сравниваемых прогонов. Проверка: [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/duration_targets_tests.rs), [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/duration_targets_tests.rs), [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/duration_targets_tests.rs).
+- **--bus=apb** (специальной диагностики нет). Адаптер применим только к sv-mmio с адресными регистрами. Проверка протокола и адресов не доказывает поведение физической шины. Проверка: [target_flags.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/src/compile_cli/target_flags.rs), [sv_apb_adapter_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/sv_apb_adapter_tests.rs), [sv_apb_adapter_tests.rs](https://github.com/Pastor/Takt/blob/bb1b5295/takt-lang/tests/targets/sv_apb_adapter_tests.rs).
+
+Источник таблицы — [реестр возможностей](docs/target-capabilities.json). Проверка `python3 scripts/check-target-capabilities.py` сверяет обе публикации, полноту целей, коды диагностик и наличие свидетельств. Она не заменяет запуск тестов и сравнение трасс.
+<!-- END TARGET CAPABILITIES -->
+
 ### Конвейер компиляции
 
 ```
@@ -1031,6 +1069,8 @@ var arr: [u8;4] := {0, 0, 0, 0};   // → model->arr[0] = 0; … model->arr[3] =
 Скалярный инициализатор массива (`var arr: [u8;4] := 0;`) цель `c` **отвергает**
 (`CC-017`): язык не определяет, значит ли это «обнулить весь массив» или
 «записать в первый элемент».
+
+
 
 ### Генерация Structured Text (IEC 61131-3)
 
