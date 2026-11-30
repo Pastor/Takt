@@ -1075,7 +1075,7 @@ cli.lsp.unknown-method = unknown method: {method}
 
 # ─── CLI: симулятор `takt-sim` (`takt-sim/src/bin/`) ──────────────────────────
 cli.sim.about = Simulation of Takt models
-cli.sim.after-help = Subcommands:\n  takt-sim export <project> [keys]   sheet images and run video\n  takt-sim project <project>         project composition\nSubcommand help: takt-sim export --help\n  takt-sim --capabilities  JSON contract=1
+cli.sim.after-help = Subcommands:\n  takt-sim export <project> [keys]   sheet images and run video\n  takt-sim project <project>         project composition\n  takt-sim compare-scenario <model>  compare a scenario across targets\nSubcommand help: takt-sim export --help\n  takt-sim --capabilities  JSON contract=1
 cli.sim.arg.model-file = Path to the .takt file (required)
 cli.sim.arg.include = Include search directories (may be given several times)
 cli.sim.arg.lang = Message language: `ru`, `en`, ... - by the catalogues in the tree
