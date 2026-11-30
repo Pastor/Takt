@@ -1,0 +1,266 @@
+{
+  "candidate": "828e420628eb12ee13b145b403bac6c1f6f95f89",
+  "branch": "codex/takt-sv-release-gates-3",
+  "date": "2026-11-30",
+  "package": "0.65.0",
+  "language": "0.19.0",
+  "precheck": {
+    "command": "PRECHECK_STRICT=1 CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 TAKT_WEB_TEST_DB=postgresql://pastor@127.0.0.1:57453/takt_release_test ./scripts/precheck.sh",
+    "exit": 101,
+    "log_sha256": "3c79917a814248850bc0c32351d274a81ffc2f22b39a902dd140a0210dc6fb05",
+    "full_cargo_output_recall": "93347e6c0b2b7ea6",
+    "first_failure": "scenario_compare_tests::a_tick_profile_refuses_irregular_clock_instead_of_comparing_different_inputs: takt-sim/tests/sim/scenario_compare_tests.rs:431: assert!(!output.status.success())",
+    "native_pass": 4307,
+    "native_fail": 1,
+    "native_ignored": 0,
+    "native_suites_completed": 16,
+    "native_run_complete": false,
+    "skips_before_failure": 0,
+    "later_gates_reached": false
+  },
+  "checks": {
+    "fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    "test-targets": {
+      "command": [
+        "python3",
+        "scripts/check-test-targets.py"
+      ],
+      "exit": 0,
+      "output": "Устройство тестов: 10 тем, разобрано 399 — наборы интеграционных тестов — лишних целей нет, все наборы объявлены.\n"
+    },
+    "docs-style": {
+      "command": [
+        "python3",
+        "scripts/check-docs-style.py"
+      ],
+      "exit": 0,
+      "output": "  стиль документов: разобрано 103 — просмотренные файлы документов, нарушений нет\n"
+    },
+    "links": {
+      "command": [
+        "python3",
+        "scripts/check-links.py"
+      ],
+      "exit": 0,
+      "output": "Битых ссылок нет: разобрано 501 — проверенные относительные ссылки (правило 14)\n"
+    },
+    "language": {
+      "command": [
+        "bash",
+        "scripts/check-language-version.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт версии языка: LANGUAGE_VERSION ↔ README ↔ CLAUDE.md (фичи 0085, 0149)...\n  OK: версия языка = 0.19.0 (константа, README и CLAUDE.md согласованы)\n"
+    },
+    "version-tag": {
+      "command": [
+        "bash",
+        "scripts/check-version-tag.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт метки версии языка: тег v<версия> на коммите подъёма (фича 0162, правило 22)...\n  OK: v0.19.0 → 47df481d (аннотированный, достижим из HEAD)\n"
+    },
+    "book-code-langs": {
+      "command": [
+        "python3",
+        "scripts/check-book-code-langs.py"
+      ],
+      "exit": 0,
+      "output": "Блоки кода документа: разобрано 10 — языки блоков кода (3 своих определений); подсветка объявлена у всех.\n"
+    },
+    "precheck-comments": {
+      "command": [
+        "python3",
+        "scripts/check-precheck-comments.py"
+      ],
+      "exit": 0,
+      "output": "Комментарии шагов precheck: разобрано 66 — шаги предкоммита, пересказов нет.\n"
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    }
+  },
+  "metadata": {
+    "command": "cargo metadata --offline --locked --format-version 1",
+    "exit": 0
+  },
+  "reproduction": {
+    "exit": 0,
+    "stdout": "Сценарий совпал на всех выбранных целях. Отчёт: /private/tmp/takt-751-release-gates-3/repro/report/report.json\n",
+    "stderr": ""
+  },
+  "reproduction_report": [
+    {
+      "target": "sv",
+      "status": "matched",
+      "error": null,
+      "difference": null
+    }
+  ],
+  "remote_v2_before": "828e420628eb12ee13b145b403bac6c1f6f95f89",
+  "remote_v2_after": "828e420628eb12ee13b145b403bac6c1f6f95f89",
+  "local_postgres": {
+    "host": "127.0.0.1",
+    "port": 57453,
+    "database": "takt_release_test",
+    "state": "stopped",
+    "initdb_exit": 0,
+    "start_exit": 0,
+    "connection": "takt_release_test|127.0.0.1|57453",
+    "stop_exit": 0
+  },
+  "queue": [
+    {
+      "id": 2012,
+      "key": "TAKT-736",
+      "status": "publish"
+    },
+    {
+      "id": 2013,
+      "key": "TAKT-737",
+      "status": "publish"
+    },
+    {
+      "id": 2015,
+      "key": "TAKT-739",
+      "status": "publish"
+    },
+    {
+      "id": 2031,
+      "key": "TAKT-755",
+      "status": "publish"
+    },
+    {
+      "id": 2032,
+      "key": "TAKT-756",
+      "status": "publish"
+    },
+    {
+      "id": 2033,
+      "key": "TAKT-757",
+      "status": "publish"
+    },
+    {
+      "id": 2009,
+      "key": "TAKT-733",
+      "status": "publish"
+    },
+    {
+      "id": 2014,
+      "key": "TAKT-738",
+      "status": "publish"
+    },
+    {
+      "id": 1972,
+      "key": "TAKT-716",
+      "status": "publish"
+    },
+    {
+      "id": 2010,
+      "key": "TAKT-734",
+      "status": "publish"
+    },
+    {
+      "id": 2011,
+      "key": "TAKT-735",
+      "status": "publish"
+    },
+    {
+      "id": 2027,
+      "key": "TAKT-751",
+      "status": "publish"
+    },
+    {
+      "id": 2029,
+      "key": "TAKT-753",
+      "status": "publish"
+    },
+    {
+      "id": 2034,
+      "key": "TAKT-758",
+      "status": "publish"
+    },
+    {
+      "id": 2035,
+      "key": "TAKT-759",
+      "status": "publish"
+    },
+    {
+      "id": 2016,
+      "key": "TAKT-740",
+      "status": "publish"
+    },
+    {
+      "id": 2017,
+      "key": "TAKT-741",
+      "status": "publish"
+    },
+    {
+      "id": 2018,
+      "key": "TAKT-742",
+      "status": "publish"
+    },
+    {
+      "id": 2019,
+      "key": "TAKT-743",
+      "status": "publish"
+    },
+    {
+      "id": 2020,
+      "key": "TAKT-744",
+      "status": "publish"
+    },
+    {
+      "id": 2021,
+      "key": "TAKT-745",
+      "status": "publish"
+    },
+    {
+      "id": 2022,
+      "key": "TAKT-746",
+      "status": "publish"
+    },
+    {
+      "id": 2023,
+      "key": "TAKT-747",
+      "status": "publish"
+    },
+    {
+      "id": 2024,
+      "key": "TAKT-748",
+      "status": "publish"
+    },
+    {
+      "id": 2026,
+      "key": "TAKT-750",
+      "status": "publish"
+    },
+    {
+      "id": 2025,
+      "key": "TAKT-749",
+      "status": "publish"
+    }
+  ],
+  "excluded_todo": [
+    "TAKT-752",
+    "TAKT-754"
+  ],
+  "stand_touched": false,
+  "rollback": "not required: no deployment",
+  "comment_2027": "added",
+  "coordinator_message": "auto-review rejected: delegation authorization not accepted; no retry/bypass"
+}
