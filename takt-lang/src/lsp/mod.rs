@@ -16,6 +16,7 @@ use semantic::index::SemanticNodeRef;
 use semantic::{FunctionDefinitionNode, ModelNode, VariableNode};
 use std::cell;
 
+mod address_overlap;
 mod capabilities;
 mod completion;
 mod diagnostics;

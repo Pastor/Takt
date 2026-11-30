@@ -40,6 +40,7 @@ mod env;
 mod eval;
 mod export;
 mod export_cli;
+mod overlap;
 mod parse;
 mod resolve;
 
@@ -56,3 +57,5 @@ pub use resolve::{
     AddressResolution, AddressSource, PortMeta, ResolvedAddress, address_expr_warnings,
     qualified_port_key, resolve_addresses,
 };
+
+pub use overlap::{AddressLayout, address_overlap_warnings, physical_address_diagnostics};
