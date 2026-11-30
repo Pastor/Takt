@@ -1,0 +1,13 @@
+<idea-plugin>
+    <id>org.takt.ide.scenario</id>
+    <name>Takt isolated IDE scenario</name>
+    <version>1</version>
+    <vendor>Takt tests</vendor>
+    <idea-version since-build="242"/>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.takt.intellij</depends>
+    <depends>com.redhat.devtools.lsp4ij</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="org.takt.scenario.ToolScenario"/>
+    </extensions>
+</idea-plugin>

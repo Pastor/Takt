@@ -1,0 +1,165 @@
+IDE 2024.2.5; pid=98497; config=/private/tmp/takt-750-real-ide-final/sandbox/config; unitTestMode=false; headless=false
+
+PASS: Settings Apply good
+taktc: /private/tmp/takt-750-real-ide-final/good/taktc; версия 0.64.0, язык 0.19.0; contract=1, compile-v1 — совместим.
+
+takt-sim: /private/tmp/takt-750-real-ide-final/good/takt-sim; версия 0.17.0, язык 0.19.0; contract=1, simulate-v1 — совместим.
+
+takt-lsp: /private/tmp/takt-750-real-ide-final/good/takt-lsp; версия 0.64.0, язык 0.19.0; contract=1, lsp-3.17 — совместим.
+
+PASS: real IDE runner Scenario Compile; exit=0
+/private/tmp/takt-750-real-ide-final/good/taktc compile -t c -o /private/tmp/takt-750-real-ide-final/project/generated /private/tmp/takt-750-real-ide-final/project/model.takt
+Скомпилировано: /private/tmp/takt-750-real-ide-final/project/model.takt → /private/tmp/takt-750-real-ide-final/project/generated/ (путей поиска: 0)
+
+Process finished with exit code 0
+
+
+PASS: real IDE runner Scenario Simulate; exit=0
+/private/tmp/takt-750-real-ide-final/good/takt-sim -n 2 /private/tmp/takt-750-real-ide-final/project/model.takt
+Шаг   1:  [Idle]
+Завершено: модель достигла терминального состояния за 1 шагов.
+
+Process finished with exit code 0
+
+
+PASS: LSP4IJ initialized, didOpen, takt/graph; pid=98621; command=[/private/tmp/takt-750-real-ide-final/good/takt-lsp]
+
+PASS: Settings Apply contract2
+taktc: /private/tmp/takt-750-real-ide-final/contract2/taktc; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и compile-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-sim: /private/tmp/takt-750-real-ide-final/contract2/takt-sim; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и simulate-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-lsp: /private/tmp/takt-750-real-ide-final/contract2/takt-lsp; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Compile/contract2: taktc: /private/tmp/takt-750-real-ide-final/contract2/taktc; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и compile-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Simulate/contract2: takt-sim: /private/tmp/takt-750-real-ide-final/contract2/takt-sim; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и simulate-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: real LSP4IJ refused contract2: com.redhat.devtools.lsp4ij.server.CannotStartServerException: Error while starting language server 'lamLsp' (pid=null)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$16(LanguageServerWrapper.java:536)
+	at java.base/java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:990)
+	at java.base/java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:974)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:433)
+	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport$executeOnPooledThread$1.run(AnyThreadWriteThreadingSupport.kt:134)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at com.intellij.util.concurrency.ContextCallable.call(ContextCallable.java:32)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.intellij.util.concurrency.ContextRunnable.run(ContextRunnable.java:27)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:735)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:732)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1.run(Executors.java:732)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: takt-lsp: /private/tmp/takt-750-real-ide-final/contract2/takt-lsp; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+	at org.takt.intellij.lsp.TaktLspConnectionProvider.start(TaktLspServerFactory.kt:48)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:418)
+	... 12 more
+
+
+PASS: Settings Apply old
+taktc: /private/tmp/takt-750-real-ide-final/old/taktc; версия taktc 0.62.2
+язык Takt 0.19.0, язык не установлена; совместимость не подтверждена: --capabilities: код 1. Плагин требует contract=1 и compile-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-sim: /private/tmp/takt-750-real-ide-final/old/takt-sim; версия takt-sim 0.17.0, язык не установлена; совместимость не подтверждена: --capabilities: код 2. Плагин требует contract=1 и simulate-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-lsp: /private/tmp/takt-750-real-ide-final/old/takt-lsp; версия takt-lsp 0.62.2
+язык Takt 0.19.0, язык не установлена; совместимость не подтверждена: истекло ожидание --capabilities (3 с). Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Compile/old: taktc: /private/tmp/takt-750-real-ide-final/old/taktc; версия taktc 0.62.2
+язык Takt 0.19.0, язык не установлена; совместимость не подтверждена: --capabilities: код 1. Плагин требует contract=1 и compile-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Simulate/old: takt-sim: /private/tmp/takt-750-real-ide-final/old/takt-sim; версия takt-sim 0.17.0, язык не установлена; совместимость не подтверждена: --capabilities: код 2. Плагин требует contract=1 и simulate-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: real LSP4IJ refused old: com.redhat.devtools.lsp4ij.server.CannotStartServerException: Error while starting language server 'lamLsp' (pid=null)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$16(LanguageServerWrapper.java:536)
+	at java.base/java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:990)
+	at java.base/java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:974)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:433)
+	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport$executeOnPooledThread$1.run(AnyThreadWriteThreadingSupport.kt:134)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at com.intellij.util.concurrency.ContextCallable.call(ContextCallable.java:32)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.intellij.util.concurrency.ContextRunnable.run(ContextRunnable.java:27)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:735)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:732)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1.run(Executors.java:732)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: takt-lsp: /private/tmp/takt-750-real-ide-final/old/takt-lsp; версия takt-lsp 0.62.2
+язык Takt 0.19.0, язык не установлена; совместимость не подтверждена: истекло ожидание --capabilities (3 с). Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+	at org.takt.intellij.lsp.TaktLspConnectionProvider.start(TaktLspServerFactory.kt:48)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:418)
+	... 12 more
+
+
+PASS: Settings Apply missing
+taktc: /private/tmp/takt-750-real-ide-final/missing/taktc — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-sim: /private/tmp/takt-750-real-ide-final/missing/takt-sim — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-lsp: /private/tmp/takt-750-real-ide-final/missing/takt-lsp — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Compile/missing: taktc: /private/tmp/takt-750-real-ide-final/missing/taktc — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: IDE run refused Scenario Simulate/missing: takt-sim: /private/tmp/takt-750-real-ide-final/missing/takt-sim — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+PASS: real LSP4IJ refused missing: com.redhat.devtools.lsp4ij.server.CannotStartServerException: Error while starting language server 'lamLsp' (pid=null)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$16(LanguageServerWrapper.java:536)
+	at java.base/java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:990)
+	at java.base/java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:974)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:433)
+	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport$executeOnPooledThread$1.run(AnyThreadWriteThreadingSupport.kt:134)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at com.intellij.util.concurrency.ContextCallable.call(ContextCallable.java:32)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.intellij.util.concurrency.ContextRunnable.run(ContextRunnable.java:27)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:735)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1$1.run(Executors.java:732)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1.run(Executors.java:732)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.IOException: takt-lsp: /private/tmp/takt-750-real-ide-final/missing/takt-lsp — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+	at org.takt.intellij.lsp.TaktLspConnectionProvider.start(TaktLspServerFactory.kt:48)
+	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:418)
+	... 12 more
+
+
+PASS: Settings Apply good
+taktc: /private/tmp/takt-750-real-ide-final/good/taktc; версия 0.64.0, язык 0.19.0; contract=1, compile-v1 — совместим.
+
+takt-sim: /private/tmp/takt-750-real-ide-final/good/takt-sim; версия 0.17.0, язык 0.19.0; contract=1, simulate-v1 — совместим.
+
+takt-lsp: /private/tmp/takt-750-real-ide-final/good/takt-lsp; версия 0.64.0, язык 0.19.0; contract=1, lsp-3.17 — совместим.
+
+PASS: real IDE runner Scenario Compile; exit=0
+/private/tmp/takt-750-real-ide-final/good/taktc compile -t c -o /private/tmp/takt-750-real-ide-final/project/generated /private/tmp/takt-750-real-ide-final/project/model.takt
+Скомпилировано: /private/tmp/takt-750-real-ide-final/project/model.takt → /private/tmp/takt-750-real-ide-final/project/generated/ (путей поиска: 0)
+
+Process finished with exit code 0
+
+
+PASS: real IDE runner Scenario Simulate; exit=0
+/private/tmp/takt-750-real-ide-final/good/takt-sim -n 2 /private/tmp/takt-750-real-ide-final/project/model.takt
+Шаг   1:  [Idle]
+Завершено: модель достигла терминального состояния за 1 шагов.
+
+Process finished with exit code 0
+
+
+PASS: LSP4IJ initialized, didOpen, takt/graph; pid=99304; command=[/private/tmp/takt-750-real-ide-final/good/takt-lsp]
+
+PASS: Apply path changes, generation ordering and recovery
+
+PASS: complete real IDE scenario
