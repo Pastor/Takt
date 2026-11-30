@@ -6,6 +6,8 @@
 //! в модуле `subcommands`.
 
 // Путь назван явно: файл прямо в `src/bin/` cargo принял бы за отдельный бинарник.
+#[path = "takt_sim/compare.rs"]
+mod compare;
 #[path = "takt_sim/subcommands.rs"]
 mod subcommands;
 
@@ -131,6 +133,9 @@ fn main() -> ExitCode {
     if let Err(e) = early_language(&argv) {
         eprintln!("{}", msg!(keys::CLI_ERROR, error = e));
         return ExitCode::FAILURE;
+    }
+    if let Some(code) = compare::dispatch(&argv) {
+        return code;
     }
     if let Some(code) = subcommands::dispatch(&argv) {
         return code;

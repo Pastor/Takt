@@ -46,6 +46,8 @@ impl RangeJson {
 /// Граф модели: листы в порядке объявления, корень первым.
 #[derive(Debug, Serialize)]
 pub struct GraphJson {
+    /// Порядок экземпляров и возможные зависимости текущего исходника.
+    pub execution: super::execution::Execution,
     /// Листы: корень первым, далее вложенные модели в порядке объявления.
     pub sheets: Vec<SheetJson>,
 }
@@ -59,6 +61,7 @@ pub struct SheetJson {
     name_range: Option<RangeJson>,
     start: Option<String>,
     implements: Option<ImplementJson>,
+    implementation_owner: Option<&'static str>,
     nodes: Vec<NodeJson>,
     edges: Vec<EdgeJson>,
 }
@@ -112,6 +115,7 @@ pub enum ImplementJson {
 /// Граф в форме потребителя.
 pub fn graph_json(graph: Graph, source: &str) -> GraphJson {
     GraphJson {
+        execution: super::execution::of(source),
         sheets: graph
             .sheets
             .into_iter()
@@ -127,6 +131,10 @@ fn sheet_json(sheet: Sheet, source: &str) -> SheetJson {
         range: range_of(sheet.loc, source),
         name_range: sheet.name_loc.and_then(|loc| range_of(loc, source)),
         start: sheet.start,
+        implementation_owner: sheet
+            .implements
+            .as_ref()
+            .map(|_| crate::semantic::extend::MODEL_IMPLEMENT_STATE),
         implements: sheet.implements.map(|i| implement_json(i, source)),
         nodes: sheet
             .nodes

@@ -22,7 +22,7 @@
 // титульный лист и в свойства PDF.
 #let doc-title = "Язык Takt — описание"
 #let doc-authors = ("Pastor <viruszold@gmail.com>",)
-#let doc-description = "Справочное описание языка Takt (Typed, Automata, Known Timing) — DSL для спецификации и синтеза конечных автоматов промышленных систем управления."
+#let doc-description = "Справочное описание языка Takt (Typed Automata Kernel and Toolchain) — DSL для спецификации и синтеза конечных автоматов промышленных систем управления."
 
 // ── Слова, выделяемые в инлайн-коде ────────────────────────────────────────
 // Список читается из `book/takt-keywords.txt` - одного файла на весь документ

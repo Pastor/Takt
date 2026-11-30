@@ -4,6 +4,7 @@
 // отдельном потоке (`worker.js`) и ссылку с черновиком (`share.js`, `draft.js`). Своей
 // логики языка здесь нет - только показ ответов модуля.
 
+import { Diagnostics } from "./diagnostics.js";
 import { Bridge, spans } from "./bridge.js";
 import { Editor, paintCode, positionToOffset } from "./editor.js";
 import * as draft from "./draft.js";
@@ -106,18 +107,8 @@ const state = {
   panel: "output",
   /** Вкладка внутри панели генерации. */
   tab: "output",
-  /**
-   * Замечания к модели: от моста (разбор, семантика) и от цели генерации.
-   *
-   * Списка два, потому что обновляются они порознь: разбор идёт на каждую
-   * правку текста, генерация - ещё и на смену цели или ключей сборки. Показ у
-   * них один: место замечания компилятора - панель диагностики, и только она.
-   */
-  diagnostics: [],
-  targetDiagnostics: [],
-  // Журнал диагностик: записи копятся, самые старые уходят по ротации. Набор
-  // прошлой отрисовки хранится рядом - по нему видно, что в журнал добавить.
-  diagLast: [],
+  diagnosticState: new Diagnostics(),
+  diagnosticMode: "current",
   diagKeep: 500,
   signalHeight: shell.SIGNAL_HEIGHT_DEFAULT,
   treeSide: "right",
@@ -179,6 +170,7 @@ export async function main() {
   showTreeSide(shell.treeSide(localStorage));
   showCrumbs(shell.setting(localStorage, shell.UI_KEYS.crumbs, "1") === "1");
   state.diagKeep = shell.diagKeep(localStorage);
+  state.diagnosticState.keep = state.diagKeep;
   state.signalHeight = shell.signalHeight(localStorage);
   // Размер экрана меняется - меняется и половина, которой ограничен минимум
   // структуры: мерка привязана к окну, а не снята однажды при загрузке.
@@ -411,7 +403,10 @@ export async function main() {
     save: account.saveScenario,
     restart: resetRun,
     stopRecording: () => stopRecording(),
-    modeChanged: () => { state.scenarioEpoch += 1; },
+    modeChanged: () => {
+      state.scenarioEpoch += 1;
+      if (state.scenarioPanel.open) worker().postMessage({ type: "open", ...session() });
+    },
   });
   dom["sim-record"].addEventListener("click", toggleRecording);
   dom["sim-record-download"].addEventListener("click", () => {
@@ -470,7 +465,9 @@ export async function main() {
       // Оставшийся показ говорил бы о файле, которого больше не открыто.
       showSource("none");
       dom.output.replaceChildren();
-      clearDiagnostics();
+      diagnosticsContext();
+      state.diagnosticState.clear();
+      drawDiagnostics();
     },
     // Раскладка схемы: текст файла `.takt-ui` для записи в проект и в черновик.
     layout: () => state.scheme.text(),
@@ -638,19 +635,12 @@ async function useLanguage(lang) {
  */
 function redraw() {
   state.verifyPanel?.render();
-  // Журнал диагностик - история случившегося, и переписывать его задним числом
-  // нельзя (то же правило, что у трассы). Строка "ошибок нет" историей не
-  // является: это заглушка пустого журнала, и язык у неё сегодняшний.
-  //
-  // Стоит она до проверки моста намеренно: заглушку строит первая же отрисовка
-  // журнала, а та случается раньше словаря - выбранная область зовёт сборку, и
-  // сборка без моста отвечает пустым списком диагностик. Ранний выход написан
-  // для перерисовок, которым нужен мост, и заглушка к ним не относится.
+  // Исторические сообщения остаются текстом завершённой проверки. Подписи режимов,
+  // метаданные и заглушка переводятся до раннего выхода: словарь приходит раньше моста.
   state.signalPanel?.render();
   state.debugStop?.render();
   state.historyPanel?.render();
-  const empty = dom.diagnostics?.querySelector(".row-none .row-text");
-  if (empty) empty.textContent = t("diagnostics.none");
+  if (dom.diagnostics && dom["diag-context"]) drawDiagnostics();
   // Зовётся и до того, как страница собрана: язык выбирается первым делом, раньше
   // модуля и редактора. Отсюда обе проверки - без них смена языка роняла бы загрузку
   // страницы, и отказ выглядел бы отказом модуля.
@@ -817,7 +807,7 @@ function cache() {
     "oauth", "pick", "picklogin", "pickok", "profile", "usage", "links", "newpass",
     "setpass", "download", "upload", "doc", "sourcetitle", "openfilename",
     "scheme-notice", "scheme-notice-text", "scheme-drop",
-    "tree", "treesplit", "diagnostics-head", "diagclear", "showtree",
+    "tree", "treesplit", "diagnostics-head", "diag-modes", "diag-current", "diag-history", "diag-context", "diagclear", "showtree",
     "openproject", "createproject", "createcancel",
     "renameproject", "dropproject", "exportproject",
     "projectname", "projectnameok", "projectnamecancel",
@@ -934,6 +924,12 @@ function wire() {
   // Состояние области спрашивается у страницы, а не у списка: в области две
   // записи, и список диагностик скрыт и тогда, когда показан журнал прогона.
   dom.showdiag.addEventListener("click", () => showDiagnosticsPane(document.body.dataset.diag === "off"));
+  for (const mode of ["current", "history"]) {
+    dom[`diag-${mode}`].addEventListener("click", () => {
+      state.diagnosticMode = mode;
+      drawDiagnostics();
+    });
+  }
   dom.diagclear.addEventListener("click", () => clearDiagnostics());
   dom.diagnostics.addEventListener("scroll", () => markDiagnosticsMore());
   dom.showtree.addEventListener("click", () => showTree(document.body.dataset.tree === "off"));
@@ -1194,11 +1190,15 @@ function onEdit() {
 function refresh() {
   state.verifyPanel?.observe();
   const source = state.editor.value();
+  diagnosticsContext();
   const sourceKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
   const epoch = state.signalPanel?.epoch;
   state.signalPanel?.invalidate(sourceKey);
   if (state.debugStop?.invalidate(sourceKey) && state.running) state.worker?.postMessage({ type: "stop" });
-  if (epoch !== state.signalPanel?.epoch) clearHistory();
+  if (epoch !== state.signalPanel?.epoch) {
+    clearHistory();
+    state.scenarioPanel?.invalidate();
+  }
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.
@@ -1216,10 +1216,11 @@ function refresh() {
     showDiagnostics([]);
     return;
   }
+  const diagnosticRequest = state.diagnosticState.begin("analysis");
   const diagnostics = state.bridge.diagnostics(source, projectFiles());
   const tokens = state.bridge.tokens(source);
   state.editor.highlight(tokens, diagnostics.diagnostics ?? []);
-  showDiagnostics(diagnostics.diagnostics ?? []);
+  showDiagnostics(diagnostics.diagnostics ?? [], diagnosticRequest);
   compile();
   drawScheme();
 }
@@ -1261,129 +1262,111 @@ function showDoc() {
   dom.doc.replaceChildren(md.render(state.editor.value(), document));
 }
 
-/** Замечания разбора и семантики: приходят на каждую правку текста. */
-function showDiagnostics(items) {
-  state.diagnostics = items;
+/** Контекст результата включает весь проект, файл, текст и параметры цели. */
+function diagnosticsContext() {
+  return state.diagnosticState.activate({
+    model: JSON.stringify([account.projectId(), state.file]),
+    kind: state.kind,
+    source: state.editor?.value() ?? "",
+    files: projectFiles(),
+    target: state.target,
+    args: state.args,
+  });
+}
+
+function showDiagnostics(items, request) {
+  diagnosticsContext();
+  request ??= state.diagnosticState.begin("analysis");
+  state.diagnosticState.complete(request, items);
   drawDiagnostics();
 }
 
-/** Замечания цели генерации: приходят на сборку, а не на правку. */
-function showTargetDiagnostics(items) {
-  state.targetDiagnostics = items;
+function showTargetDiagnostics(items, request) {
+  diagnosticsContext();
+  request ??= state.diagnosticState.begin("target");
+  state.diagnosticState.complete(request, items);
   drawDiagnostics();
 }
 
-/**
- * Рисует список диагностик - оба их источника разом.
- *
- * Место замечания компилятора одно, и это оно: пока отказ цели печатался ещё и
- * в окне генерации, автору приходилось смотреть в два места, а сходились они не
- * всегда - окно показывало отказ той сборки, которую строили последней.
- */
-/**
- * Ключ записи диагностики: род, код, текст и место.
- *
- * По нему решается, новая ли это запись. Место входит в ключ намеренно: одна и
- * та же ошибка в двух строках - две разные новости для читателя.
- */
-function diagnosticKey(item) {
-  const at = item.range;
-  const where = at ? `${at.start_line}:${at.start_character}` : "";
-  return `${item.severity ?? "error"}|${item.code ?? ""}|${item.message}|${where}`;
-}
-
-/**
- * Дописывает в журнал диагностик то, чего в нём ещё не было.
- *
- * Журнал накапливает, а не перерисовывается: правка идёт за
- * правкой, и читателю важно видеть, что было сказано раньше. Отсюда два правила.
- * Первое - в журнал уходят только записи, которых не было в прошлом наборе:
- * иначе каждая нажатая клавиша дописывала бы туда всё те же три ошибки.
- * Второе - объём ограничен (настройка читателя, умолчание 500): страница живёт
- * часами, и список без предела растёт, пока браузер не начнёт спотыкаться на
- * его отрисовке. Уходят самые старые - новость важнее истории.
- */
+/** Текущие результаты заменяются целиком; история никогда не служит текущим DOM. */
 function drawDiagnostics() {
-  // Одна и та же ошибка приходит двумя путями: разбор судит текст, а цель
-  // отказывает на нём же - и в списке она стояла бы дважды. Повтор снимается
-  // сравнением, а не запретом показывать отказ при живых диагностиках: цель
-  // отказывает и там, где разбор молчит.
-  const items = [
-    ...state.diagnostics,
-    ...state.targetDiagnostics.filter(
-      (item) => !state.diagnostics.some((shown) => sameDiagnostic(shown, item))
-    ),
-  ];
-  const before = new Set(state.diagLast.map(diagnosticKey));
-  state.diagLast = items;
-  const fresh = items.filter((item) => !before.has(diagnosticKey(item)));
-  if (fresh.length === 0) {
-    paintDiagnosticsEmpty();
-    return;
-  }
-  // Читатель, стоящий внизу, следит за новостями: список довозится к концу.
-  // Отлистанный вверх - читает старое, и уезжать из-под него нельзя.
-  const atEnd =
-    dom.diagnostics.scrollTop + dom.diagnostics.clientHeight >= dom.diagnostics.scrollHeight - 4;
-  const empty = dom.diagnostics.querySelector(".row-none");
-  if (empty) empty.remove();
-  for (const item of fresh) {
-    // Диагностика показывается словами, а не только подчёркиванием: цвет - не
-    // единственный носитель состояния.
-    //
-    // Позиция печатается, только когда она есть: у отказа цели координаты
-    // может не быть вовсе, и "1:1" указывало бы на начало файла - место
-    // достовернее отсутствующего лишь на вид.
+  const store = state.diagnosticState;
+  const history = state.diagnosticMode === "history";
+  const atEnd = dom.diagnostics.scrollTop + dom.diagnostics.clientHeight >= dom.diagnostics.scrollHeight - 4;
+  dom.diagnostics.replaceChildren();
+  const append = (item, record) => {
     const at = item.range;
     const where = at ? `${at.start_line + 1}:${at.start_character + 1}: ` : "";
     const code = item.code ? `[${item.code}] ` : "";
-    const node = row(`${where}${code}${item.message}`, item.severity ?? "error");
-    if (at) node.addEventListener("click", () => jump(at.start_line, at.start_character));
-    dom.diagnostics.appendChild(node);
+    const stale = record && store.stale(record);
+    const prefix = record ? `${diagnosticStamp(record)}${stale ? t("diagnostics.stale") + " · " : ""}` : "";
+    const node = row(`${prefix}${where}${code}${item.message}`, item.severity ?? "error");
+    if (at) {
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      const navigate = () => {
+        // Свежесть спрашивается в момент перехода, а не только при отрисовке.
+        if (record && store.stale(record)) {
+          if (record.context.model !== store.context?.model) {
+            say(t("diagnostics.otherFile"), "warning");
+            return;
+          }
+          say(t("diagnostics.staleNavigation"), "warning");
+        }
+        jump(at.start_line, at.start_character);
+      };
+      node.addEventListener("click", navigate);
+      node.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(); }
+      });
+    }
+    dom.diagnostics.append(node);
+  };
+  if (history) {
+    for (const record of store.history) {
+      if (record.items.length) for (const item of record.items) append(item, record);
+      else append({ message: t("diagnostics.none"), severity: "ok" }, record);
+    }
+  } else {
+    for (const item of store.current()) append(item);
   }
-  rotateDiagnostics();
+  if (!dom.diagnostics.children.length) {
+    const text = history ? t("diagnostics.noHistory") : store.cleared ? t("diagnostics.cleared") :
+      !store.last() ? t("diagnostics.unchecked") : t("diagnostics.none");
+    const node = row(text, "ok");
+    node.classList.add("row-none");
+    dom.diagnostics.append(node);
+  }
+  const last = store.last();
+  dom["diag-context"].textContent = history ? t("diagnostics.historyContext") :
+    last ? diagnosticStamp(last) : t("diagnostics.unchecked");
+  for (const mode of ["current", "history"]) {
+    dom[`diag-${mode}`].setAttribute("aria-pressed", String(state.diagnosticMode === mode));
+  }
+  dom.diagclear.disabled = history && state.diagTab !== "trace";
   if (atEnd) dom.diagnostics.scrollTop = dom.diagnostics.scrollHeight;
   markDiagnosticsMore();
 }
 
-/** Пустой журнал говорит словами: пустая область читалась бы как поломка. */
-function paintDiagnosticsEmpty() {
-  const shown = dom.diagnostics.querySelector(".row-none .row-text");
-  if (dom.diagnostics.children.length > 0) {
-    // Заглушка переписывается на каждой отрисовке: словарь грузится своим
-    // рейсом, и первая отрисовка успевает случиться раньше него - тогда в
-    // журнале стоял бы ключ вместо слов.
-    if (shown) shown.textContent = t("diagnostics.none");
-    markDiagnosticsMore();
-    return;
-  }
-  const node = row(t("diagnostics.none"), "ok");
-  node.classList.add("row-none");
-  dom.diagnostics.appendChild(node);
-  markDiagnosticsMore();
+function diagnosticStamp(record) {
+  const context = record.context;
+  const [, file] = JSON.parse(context.model);
+  return t("diagnostics.stamp", { time: record.time, file: file || t("diagnostics.buffer"),
+    revision: context.revision, target: context.target,
+    check: record.kind === "analysis" ? t("diagnostics.check.analysis") : t("diagnostics.check.target"), id: record.id });
 }
 
-/** Ротация журнала: сверх объёма уходят самые старые записи. */
 function rotateDiagnostics() {
-  while (dom.diagnostics.children.length > state.diagKeep) {
-    dom.diagnostics.firstElementChild.remove();
-  }
+  state.diagnosticState.keep = state.diagKeep;
+  state.diagnosticState.trim();
+  drawDiagnostics();
 }
 
-/**
- * Очищает показанную запись: диагностики либо журнал прогона.
- *
- * Кнопка говорит о том, что перед глазами: чисти она обе, читатель терял бы
- * невидимую половину, о которой не просил.
- */
+/** Очистка текущего набора не удаляет историю проверок. */
 function clearDiagnostics() {
-  if (state.diagTab === "trace") {
-    dom.trace.replaceChildren();
-    return;
-  }
-  state.diagLast = [];
-  dom.diagnostics.replaceChildren();
-  paintDiagnosticsEmpty();
+  if (state.diagTab === "trace") { dom.trace.replaceChildren(); return; }
+  state.diagnosticState.clear();
+  drawDiagnostics();
 }
 
 /**
@@ -1471,6 +1454,10 @@ function renameSymbol() {
 
 /** Компилирует текущей целью и показывает вывод. */
 function compile() {
+  if (state.kind !== "takt") {
+    showTargetDiagnostics([]);
+    return;
+  }
   // Панель закрыта - генерации нет вовсе: печатать в невидимую область работа впустую.
   // Диагностика при этом идёт своим путём: её показывает область под моделью. Мост
   // может быть ещё не загружен: панель выбирается до модуля (страница помнит её с
@@ -1499,6 +1486,10 @@ function compile() {
     }
     args = project.withAddressMap(args, map.name);
   }
+  if (diagnosticsContext()) {
+    showDiagnostics(state.kind === "takt" ? state.bridge.diagnostics(state.editor.value(), projectFiles()).diagnostics ?? [] : []);
+  }
+  const diagnosticRequest = state.diagnosticState.begin("target");
   const reply = state.bridge.compile(
     state.target,
     args,
@@ -1514,7 +1505,7 @@ function compile() {
     // Отказ цели - замечание к модели, и место у него то же, что у прочих:
     // панель диагностики. Область вывода при этом не молчит - пустая область
     // читается как поломка, - но говорит она о себе: строить нечего.
-    showTargetDiagnostics([refusal(reply.error)]);
+    showTargetDiagnostics([refusal(reply.error)], diagnosticRequest);
     dom.output.appendChild(row(t("output.empty"), "ok"));
     return;
   }
@@ -1541,7 +1532,7 @@ function compile() {
       code: warning.code,
       message: warning.message,
       severity: "warning",
-    }))
+    })), diagnosticRequest
   );
 }
 
@@ -1609,16 +1600,6 @@ function drawGenSummary() {
   const on = [...flags.parse(state.args).chosen.values()].filter((chosen) => chosen.on).length;
   dom.gensummary.textContent = t("gen.summary", { target: state.target, n: on });
   state.buildSettings?.paint();
-}
-
-/** Две диагностики об одном: код, место и текст. */
-function sameDiagnostic(a, b) {
-  return (
-    a.code === b.code &&
-    a.message === b.message &&
-    a.range?.start_line === b.range?.start_line &&
-    a.range?.start_character === b.range?.start_character
-  );
 }
 
 /**
@@ -2024,6 +2005,7 @@ function onWorker(message) {
       dom.trace.replaceChildren();
       state.scheme.setRunning([]);
       state.simPanel.setPorts(message.ports, message.values, watchedNow());
+      state.scenarioPanel.setPorts(message.ports, message.signals);
       if (message.debugEpoch === state.debugStop.epoch) state.debugStop.setData(message.instances ?? [], message.signals ?? {});
       state.signalPanel.receive(message, true);
       break;
@@ -2314,7 +2296,8 @@ const TREE_PADDING = 32;
 function diagLeast() {
   const head = dom["diagnostics-head"]?.offsetHeight ?? 0;
   const line = dom.diagnostics?.firstElementChild?.offsetHeight ?? 22;
-  const least = head + line;
+  const modes = dom["diag-modes"]?.hidden ? 0 : dom["diag-modes"]?.offsetHeight ?? 0;
+  const least = head + modes + line;
   document.documentElement.style.setProperty("--diag-min", `${Math.round(least)}px`);
   return least;
 }
@@ -2514,6 +2497,8 @@ function showDiagTab(which) {
   state.diagTab = which === "trace" ? "trace" : "diagnostics";
   const trace = state.diagTab === "trace";
   dom.diagnostics.hidden = trace;
+  dom["diag-modes"].hidden = trace;
+  dom.diagclear.disabled = !trace && state.diagnosticMode === "history";
   dom.trace.hidden = !trace;
   dom["showdiag-tab"].setAttribute("aria-pressed", String(!trace));
   dom["showtrace-tab"].setAttribute("aria-pressed", String(trace));

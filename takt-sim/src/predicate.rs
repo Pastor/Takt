@@ -110,9 +110,11 @@ fn condition_label(cond: &ConditionNode) -> String {
         ConditionNode::MoreEqual(l, r) => {
             format!("{} >= {}", condition_label(l), condition_label(r))
         }
-        ConditionNode::Equal(l, r) => format!("{} = {}", condition_label(l), condition_label(r)),
+        ConditionNode::Equal(l, r) => {
+            format!("{} = {}", condition_label(l), comparison_label(l, r))
+        }
         ConditionNode::NotEqual(l, r) => {
-            format!("{} != {}", condition_label(l), condition_label(r))
+            format!("{} != {}", condition_label(l), comparison_label(l, r))
         }
         // Член печатается как в исходнике (`x.0`, `x.field`), а не `Debug`-дампом
         // `Number(0)`.
@@ -148,6 +150,17 @@ fn condition_label(cond: &ConditionNode) -> String {
         ConditionNode::String(parts) => parts.join(""),
         ConditionNode::Unresolved(_) => "?".to_string(),
     }
+}
+
+// Имя состояния справа от S(M) хранится и в законном Unresolved AST.
+// Для отображения используется тот же разбор формы, что и при вычислении.
+fn comparison_label(left: &ConditionNode, right: &ConditionNode) -> String {
+    if state_of_model(left).is_some()
+        && let Some(name) = compared_state_name(right)
+    {
+        return name;
+    }
+    condition_label(right)
 }
 
 /// Ищет позицию в исходном тексте для привязки диагностики.

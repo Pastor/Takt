@@ -463,3 +463,47 @@ fn history_frames_keep_each_tick_and_distinct_instance_transitions() {
     assert_eq!(batch["recorded"].as_array().unwrap().len(), 3);
     close(id);
 }
+
+/// Схема вложенного входа и его точный адрес сохраняют границы и экземпляр.
+#[test]
+fn scenario_composite_fields_and_exact_instance() {
+    let source = r#"
+struct Packet { data: [u64;2], signed: i64 }
+model Meter {
+ in packet: Packet;
+ out observed: u64;
+ start Run { always { observed := packet.data[1]; } ref Run; }
+}
+start Main = Meter | Meter;
+"#;
+    let reply = json_of(&open(source, "[]", 0, 0, Default::default(), None));
+    assert_eq!(reply["ok"], true, "{reply}");
+    let id = reply["id"].as_u64().unwrap() as u32;
+    let input_signals = reply["signals"]["inputs"].as_array().unwrap();
+    assert_eq!(input_signals.len(), 2);
+    let field = &input_signals[0]["field"];
+    assert_eq!(field["children"][0]["array_len"], 2);
+    assert_eq!(
+        field["children"][0]["children"][1]["max"],
+        "18446744073709551615"
+    );
+    let address = field["name"].as_str().unwrap();
+    for invalid in [
+        "[[],0]",
+        "[[0,18446744073709551616],0]",
+        "[[0,1],-9223372036854775809]",
+    ] {
+        let request = std::collections::BTreeMap::from([(address.to_owned(), json_of(invalid))]);
+        let refused = json_of(&inputs(id, &request, &Default::default()));
+        assert_eq!(refused["ok"], false, "{refused}");
+    }
+    let scenario = format!(
+        r#"[{{"in_ports":{{"{address}":[[0,18446744073709551615],-9223372036854775808]}}}}]"#
+    );
+    let result = json_of(&tick(id, 1, false, Some(&scenario)));
+    assert_eq!(result["ok"], true, "{result}");
+    let outputs = result["signals"]["outputs"].as_array().unwrap();
+    assert_eq!(outputs[0]["value"], "18446744073709551615");
+    assert_eq!(outputs[1]["value"], "0");
+    close(id);
+}

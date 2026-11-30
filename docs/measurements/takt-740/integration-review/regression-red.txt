@@ -1,0 +1,25 @@
+   Compiling takt-lang v0.64.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-lang)
+   Compiling takt-wasm-io v0.2.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-wasm-io)
+   Compiling takt-sim v0.17.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-sim)
+   Compiling takt-wasm v0.5.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.05s
+     Running tests/execution.rs (target/precheck/debug/deps/execution-7e0d4ddd098ebe2a)
+
+running 1 test
+test execution_order_matches_reads_and_state_observation_in_real_tick ... FAILED
+
+failures:
+
+---- execution_order_matches_reads_and_state_observation_in_real_tick stdout ----
+
+thread 'execution_order_matches_reads_and_state_observation_in_real_tick' (9506980) panicked at takt-wasm/tests/execution.rs:10:5:
+graph must expose instance execution analysis: {"sheets":[{"edges":[],"implements":null,"name":"","name_range":null,"nodes":[{"implements":{"parallel":[{"model":{"name":"A","path":"A","range":{"end_character":14,"end_line":10,"start_character":13,"start_line":10}}},{"model":{"name":"B","path":"B","range":{"end_character":18,"end_line":10,"start_character":17,"start_line":10}}}]},"kind":"composition","name":"Main","name_range":{"end_character":10,"end_line":10,"start_character":6,"start_line":10},"order":0,"range":{"end_character":19,"end_line":10,"start_character":0,"start_line":10},"rank":0,"start":true}],"path":"/","range":{"end_character":19,"end_line":10,"start_character":0,"start_line":0},"start":"Main"},{"edges":[{"condition":null,"from":"First","kind":"ref","ordinal":0,"range":{"end_character":60,"end_line":3,"start_character":51,"start_line":3},"to":"Done"}],"implements":null,"name":"A","name_range":{"end_character":7,"end_line":2,"start_character":6,"start_line":2},"nodes":[{"implements":null,"kind":"start","name":"First","name_range":{"end_character":15,"end_line":3,"start_character":10,"start_line":3},"order":0,"range":{"end_character":62,"end_line":3,"start_character":4,"start_line":3},"rank":0,"start":true},{"implements":null,"kind":"end","name":"Done","name_range":{"end_character":14,"end_line":4,"start_character":10,"start_line":4},"order":0,"range":{"end_character":15,"end_line":4,"start_character":4,"start_line":4},"rank":1,"start":false}],"path":"A","range":{"end_character":1,"end_line":5,"start_character":0,"start_line":2},"start":"First"},{"edges":[{"condition":"S(A) = Done","from":"Waiting","kind":"ref","ordinal":0,"range":{"end_character":72,"end_line":7,"start_character":47,"start_line":7},"to":"Noticed"}],"implements":null,"name":"B","name_range":{"end_character":7,"end_line":6,"start_character":6,"start_line":6},"nodes":[{"implements":null,"kind":"start","name":"Waiting","name_range":{"end_character":17,"end_line":7,"start_character":10,"start_line":7},"order":0,"range":{"end_character":74,"end_line":7,"start_character":4,"start_line":7},"rank":0,"start":true},{"implements":null,"kind":"end","name":"Noticed","name_range":{"end_character":17,"end_line":8,"start_character":10,"start_line":8},"order":0,"range":{"end_character":18,"end_line":8,"start_character":4,"start_line":8},"rank":1,"start":false}],"path":"B","range":{"end_character":1,"end_line":9,"start_character":0,"start_line":6},"start":"Waiting"}]}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execution_order_matches_reads_and_state_observation_in_real_tick
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p takt-wasm --test execution`

@@ -1,3 +1,5 @@
+import { paintExecution } from "./execution.js";
+
 // Легенда обозначений и навигатор схемы.
 //
 // Легенда объясняет знаки текущего листа: две таблицы - состояния (`S`+номер) и
@@ -66,6 +68,8 @@ export function paintLegend(container, ctx) {
     title.addEventListener("pointerdown", ctx.onTitleDown);
     container.appendChild(title);
   }
+
+  paintExecution(container, ctx);
 
   const states = document.createElement("div");
   states.className = "legend-states";

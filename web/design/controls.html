@@ -793,6 +793,11 @@
     </div>
   </section>
 
+  <section class="case" data-control=".execution">
+    <div class="pane-head"><span>Порядок экземпляров, связь из кода и неизвестные эффекты</span></div>
+    <div class="case-body"><div id="demo-execution" style="width: 100%"></div></div>
+  </section>
+
   <section class="case case-verify" data-control=".verify-panel">
     <div class="pane-head">Проверка свойств</div>
     <section class="help verify-panel">
@@ -814,6 +819,18 @@
   import { t, use } from "../static/i18n.js";
   const dictionary = await (await fetch("../static/i18n/ru.json")).json();
   use("ru", dictionary, dictionary);
+  import { paintExecution } from "../static/execution.js";
+  const orderDemo = [
+    {id: "Main[1]:A", path: [{owner: "Main", step: 1, model: "A"}], when: [], reads: [], writes: ["/::shared"], observes: [], unknown: ["extern:opaque"]},
+    {id: "Main[2]:B", path: [{owner: "Main", step: 2, model: "B"}], when: [], reads: ["/::shared"], writes: [], observes: ["A"], unknown: []},
+  ];
+  paintExecution(document.getElementById("demo-execution"), {t, sheet: {owner: "Main"}, execution: {
+    instances: orderDemo,
+    dependencies: [
+      {from: "Main[1]:A", to: "Main[2]:B", resource: "/::shared", kind: "read"},
+      {from: "Main[1]:A", to: "Main[2]:B", resource: "A", kind: "state"},
+    ],
+  }});
   const demo = document.getElementById("demo-signals");
   const groups = demo.querySelectorAll(".signal-list");
   const signals = new SignalPanel({root: demo, inputs: groups[0], outputs: groups[1], variables: groups[2], sort: demo.querySelector("[data-demo-sort]"), empty: demo.querySelector(".demo-signals-empty"), detail: demo.querySelector("output")}, {t});

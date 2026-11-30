@@ -1,5 +1,5 @@
 {
-  "base": "bb1b5295",
+  "base": "ec85d28876b304f5e55d5b9241d45a410a43aaa0",
   "targets": [
     "c",
     "c-hal",
@@ -60,6 +60,105 @@
           "target": "st-at",
           "exit": 0,
           "source": "var n: u8 := 0; out o: u8 at 0; start Run { always { n := n + 1; o := n; } ref Run; }"
+        }
+      ]
+    },
+    {
+      "id": "physical-overlap",
+      "title": "Пересечение физических выходов",
+      "support": {
+        "c": "HAL",
+        "c-hal": "отказ",
+        "rust": "HAL",
+        "st": "без AT",
+        "st-at": "отказ",
+        "sv": "выводы",
+        "sv-mmio": "отказ",
+        "sim": "без раскладки"
+      },
+      "diagnostics": [
+        "SE-139"
+      ],
+      "guarantee": "Адресные цели отвергают доказанное пересечение итоговых адресов исполняемых экземпляров. C HAL сравнивает байтовые диапазоны и биты, SV MMIO — битовые срезы номера регистра, ST AT — одинаковые номера в одной области %Q/%M, без выдуманного байтового шага между номерами. Раздельные поля и входы-читатели допустимы. Семантическая проверка validate и редактор без аппаратной цели предупреждают: внешняя карта и раскладка могут изменить результат. Зависимость от порядка байтов C также даёт предупреждение. Неизвестные адреса, анонимные ячейки, внешние HAL и атомарность не доказаны; --allow-multiple-writers не разрешает физический alias.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/physical_address_overlap_tests.rs",
+          "symbol": "physical_overlap_exact_outputs_refused_by_address_targets"
+        },
+        {
+          "path": "takt-lang/tests/targets/physical_address_overlap_tests.rs",
+          "symbol": "physical_overlap_bits_preserve_disjoint_fields_and_readers"
+        },
+        {
+          "path": "takt-lang/tests/targets/physical_address_overlap_tests.rs",
+          "symbol": "physical_overlap_validate_warns_without_target_and_plain_compile_stays_legal"
+        },
+        {
+          "path": "takt-lang/tests/targets/physical_address_overlap_tests.rs",
+          "symbol": "physical_overlap_sv_addresses_are_register_numbers_not_bytes"
+        },
+        {
+          "path": "takt-lang/tests/targets/physical_address_overlap_tests.rs",
+          "symbol": "physical_overlap_byte_order_dependency_is_visible_but_not_an_error"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c-hal",
+          "exit": 1,
+          "source": "out first: u8 at 0x100; out second: u8 at 0x100; start S { always { first := 1; second := 2; } }",
+          "codes": [
+            "SE-139"
+          ]
+        },
+        {
+          "target": "st-at",
+          "exit": 1,
+          "source": "out first: u8 at 0x100; out second: u8 at 0x100; start S { always { first := 1; second := 2; } }",
+          "codes": [
+            "SE-139"
+          ]
+        },
+        {
+          "target": "sv-mmio",
+          "exit": 1,
+          "source": "out first: u8 at 0x100; out second: u8 at 0x100; start S { always { first := 1; second := 2; } }",
+          "codes": [
+            "SE-139"
+          ]
+        },
+        {
+          "target": "c-hal",
+          "exit": 0,
+          "source": "out first: bit at 0x100:1; out second: bit at 0x100:2; start S { always { first := true; second := false; } }"
+        },
+        {
+          "target": "st-at",
+          "exit": 0,
+          "source": "out first: bit at 0x100:1; out second: bit at 0x100:2; start S { always { first := true; second := false; } }"
+        },
+        {
+          "target": "sv-mmio",
+          "exit": 0,
+          "source": "out first: bit at 0x100:1; out second: bit at 0x100:2; start S { always { first := true; second := false; } }"
+        },
+        {
+          "target": "c-hal",
+          "exit": 1,
+          "source": "out wide: u32 at 0x100; out narrow: u8 at 0x103; start S { always { wide := 1; narrow := 2; } }",
+          "codes": [
+            "SE-139"
+          ]
+        },
+        {
+          "target": "st-at",
+          "exit": 0,
+          "source": "out wide: u32 at 0x100; out narrow: u8 at 0x103; start S { always { wide := 1; narrow := 2; } }"
+        },
+        {
+          "target": "sv-mmio",
+          "exit": 0,
+          "source": "out wide: u32 at 0x100; out narrow: u8 at 0x103; start S { always { wide := 1; narrow := 2; } }"
         }
       ]
     },
@@ -525,14 +624,14 @@
         "c": "сверено",
         "c-hal": "сверено",
         "rust": "сверено",
-        "st": "дефект",
-        "st-at": "дефект",
-        "sv": "дефект",
-        "sv-mmio": "дефект",
+        "st": "сверено",
+        "st-at": "сверено",
+        "sv": "сверено",
+        "sv-mmio": "сверено",
         "sim": "эталон"
       },
       "diagnostics": [],
-      "guarantee": "На базе bb1b5295 ST/SV компилируются без диагностики, но трассы расходятся с эталоном. До независимой проверки исправлений нельзя обещать переносимость этих таймеров. C/Rust сверяются на тех же фикстурах.",
+      "guarantee": "После исправлений вложенных реализаций after/every трассы исходных моделей совпадают с эталоном: C/Rust/ST на 20 тактах, SV на 32 отсчётах; ST и SV проверены в формах case/table. Дополнительно проверены повторный вход, фаза every при пропуске сроков ST и reset/enable SV. Это не покрывает все профили времени: отдельный корневой after 2t SV остаётся дефектом. Контроль C/Rust исходных моделей начинается в 0 мс; при начале часов в 1234 мс известен отдельный ранний after в C.",
       "evidence": [
         {
           "path": "takt-sim/tests/conformance/conformance_time_implementation_tests.rs",
@@ -543,8 +642,16 @@
           "symbol": "every_in_state_implementation_matches_generated_rust"
         },
         {
-          "path": "docs/research_notes/Критический анализ языка ТАКТ/language-probe/probe.py",
-          "symbol": "time_in_implementation"
+          "path": "takt-sim/tests/conformance/conformance_time_implementation_st_tests.rs",
+          "symbol": "nested_every_keeps_period_phase_when_scans_skip_deadlines"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/implementation.rs",
+          "symbol": "nested_time_reentry_reset_enable_matches_sv"
+        },
+        {
+          "path": "docs/measurements/takt-734-st-time-implementation.md",
+          "symbol": "1234"
         }
       ],
       "examples": [
@@ -567,6 +674,56 @@
           "target": "sv",
           "exit": 0,
           "fixture": "takt-sim/tests/data/eval/every_in_implementation.takt"
+        }
+      ]
+    },
+    {
+      "id": "root-ticks",
+      "title": "Корневой clock 1kHz, after 2t",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "дефект",
+        "sv-mmio": "дефект",
+        "sim": "эталон"
+      },
+      "diagnostics": [
+        "SE-069"
+      ],
+      "guarantee": "С --tick-hz=1000 SV компилируется без диагностики (без флага — SE-069), но выдаёт result=0,0,1,1 вместо эталонных 0,0,0,1 на четырёх тактах. Reset предшествует первому рабочему фронту, en=1, период модели 1 мс. Это отдельный старый дефект профиля тактов, не устранённый исправлением вложенных реализаций; переносимость этой модели на SV не гарантируется. Воспроизведение: python3 docs/measurements/takt-736-sync-reproducer/check.py.",
+      "evidence": [
+        {
+          "path": "takt-lang/src/generator/sv/sv_time.rs",
+          "symbol": "{dwell}_next = ({entered})"
+        }
+      ],
+      "examples": [
+        {
+          "target": "sv",
+          "exit": 0,
+          "source": "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }",
+          "args": [
+            "--tick-hz=1000"
+          ]
+        },
+        {
+          "target": "sv-mmio",
+          "exit": 0,
+          "source": "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }",
+          "args": [
+            "--tick-hz=1000"
+          ]
+        },
+        {
+          "target": "sv",
+          "exit": 1,
+          "source": "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }",
+          "codes": [
+            "SE-069"
+          ]
         }
       ]
     },
