@@ -24,6 +24,7 @@ import * as project from "./project.js";
 import * as layoutFile from "./layout.js";
 import { Scheme } from "./scheme.js";
 import { SignalPanel } from "./signal-panel.js";
+import { DebugStop } from "./debug-stop.js";
 import { SimPanel } from "./sim-panel.js";
 import { NAME_CHARS } from "./file-kinds.js";
 import { ScenarioPanel } from "./scenario-panel.js";
@@ -331,6 +332,7 @@ export async function main() {
     },
   );
   // Входы и выходы прогона: поля по портам модуля, ввод уходит в поток прогона.
+  state.debugStop = new DebugStop(document.getElementById("debug-stop"), { t });
   state.simPanel = new SimPanel(
     {
       root: dom["panel-io"],
@@ -615,6 +617,7 @@ function redraw() {
   // сборка без моста отвечает пустым списком диагностик. Ранний выход написан
   // для перерисовок, которым нужен мост, и заглушка к ним не относится.
   state.signalPanel?.render();
+  state.debugStop?.render();
   const empty = dom.diagnostics?.querySelector(".row-none .row-text");
   if (empty) empty.textContent = t("diagnostics.none");
   // Зовётся и до того, как страница собрана: язык выбирается первым делом, раньше
@@ -1159,7 +1162,9 @@ function onEdit() {
 
 function refresh() {
   const source = state.editor.value();
-  state.signalPanel?.invalidate(JSON.stringify([state.file, state.kind, source, projectFiles()]));
+  const debugKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
+  state.signalPanel?.invalidate(debugKey);
+  if (state.debugStop?.invalidate(debugKey) && state.running) state.worker?.postMessage({ type: "stop" });
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.
@@ -1779,6 +1784,8 @@ function session() {
     editScenario: editor?.open ? state.scenarioEpoch : null,
     recordId: take?.id ?? null,
     record: Boolean(state.recording?.active),
+    breakpoint: state.debugStop?.armed ?? null,
+    debugEpoch: state.debugStop?.epoch ?? 0,
 
     wasmUrl: state.build?.wasm ?? new URL(WASM_DEFAULT, location.href).href,
     source: state.editor.value(),
@@ -1980,6 +1987,7 @@ function onWorker(message) {
       dom.trace.replaceChildren();
       state.scheme.setRunning([]);
       state.simPanel.setPorts(message.ports, message.values, watchedNow());
+      if (message.debugEpoch === state.debugStop.epoch) state.debugStop.setData(message.instances ?? [], message.signals ?? {});
       state.signalPanel.receive(message, true);
       break;
     case "inputsSet":
@@ -2014,7 +2022,9 @@ function onWorker(message) {
       // от эталона, разбирать строку трассы страница не вправе.
       if (message.states?.length) {
         const last = message.states.length - 1;
-        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? []);
+        const checks = message.debugEpoch === state.debugStop.epoch ? message.checks?.[last] ?? [] : [];
+        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? [], checks);
+        if (message.debugEpoch === state.debugStop.epoch) state.debugStop.explain(checks);
       }
       state.simPanel.setValues(message.values);
       state.signalPanel.receive(message);
@@ -2042,9 +2052,11 @@ function onWorker(message) {
       state.scheme.setRunning([]);
       break;
     case "halted":
+      if (message.key === "debugStop.hit" && message.debugEpoch !== state.debugStop.epoch) { finish(); break; }
       // Останов называется словами - и по бюджету, и по просьбе автора: молчаливо
       // оборванный прогон неотличим от завершившегося.
       dom.trace.appendChild(row(t(message.key, message.params), "warning"));
+      if (message.key === "debugStop.hit") state.debugStop.report(message.key, message.params);
       finish();
       break;
     case "failed":
@@ -2395,6 +2407,7 @@ function alarm(error) {
  * @param {{run: boolean, step: boolean, stop: boolean}} off какие погасить
  */
 function setRunButtons(off) {
+  state.debugStop?.setBusy(state.running);
   dom["scenario-edit"].disabled = state.running;
   dom["scenario-import-open"].disabled = state.running;
   paintRecording();

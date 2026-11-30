@@ -22,7 +22,7 @@
 use crate::unit::{Unit, UnitKind};
 
 /// Сегмент адреса экземпляра: владелец реализации, номер листа и модель листа.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Segment {
     /// Состояние-владелец реализации (либо имя модели без собственных состояний).
     pub owner: String,
@@ -34,7 +34,7 @@ pub struct Segment {
 }
 
 /// Активное состояние такта вместе с адресом экземпляра, который его несёт.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ActiveState {
     /// Путь от корня до экземпляра; пустой - корневая модель.
     pub path: Vec<Segment>,

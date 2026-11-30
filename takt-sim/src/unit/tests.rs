@@ -45,6 +45,7 @@ fn node() -> Unit {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     })
 }
 
@@ -68,6 +69,7 @@ fn node_with(key: &str, val: Value) -> Unit {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     })
 }
 
@@ -332,6 +334,7 @@ fn r5_eval_error_is_distinguishable_from_false_condition() {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     });
     match u.tick() {
         TickResult::Failed(details) => {
@@ -373,6 +376,7 @@ fn r5_false_condition_is_not_an_error() {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     });
     assert_eq!(u.tick(), TickResult::Processing);
 }
@@ -410,6 +414,7 @@ fn node_with_enter(counter: Rc<Cell<u32>>) -> Unit {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     })
 }
 
@@ -475,6 +480,7 @@ fn node_terminal(name: &str) -> Unit {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     })
 }
 
@@ -503,6 +509,7 @@ fn node_with_transition(from: &str, to: &str, cond: bool) -> Unit {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     })
 }
 
@@ -607,6 +614,7 @@ fn test_tick_node_only_first_matching_transition_taken() {
         guards: Default::default(),
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
     });
     u.tick();
     assert_eq!(current_state(&u), Some("B"));
@@ -689,4 +697,86 @@ fn test_tick_sequential_waits_for_child() {
     assert_eq!(u.tick(), TickResult::Processing); // child[0]: A->B, Processing
     assert_eq!(u.tick(), TickResult::Processing); // child[0]: B терминальный -> index 0->1
     assert_eq!(u.tick(), TickResult::Terminated); // child[1]: Terminated -> index >= len
+}
+
+/// TAKT-742: прогноз раньше повторно выполнял эффект предиката после такта.
+#[test]
+fn transition_observation_does_not_repeat_effect() {
+    let calls = Rc::new(Cell::new(0));
+    let counted = calls.clone();
+    let mut unit = node_with_transition("A", "A", true);
+    if let UnitKind::Node {
+        state_transitions, ..
+    } = &mut unit.0
+    {
+        state_transitions.insert(
+            "A".into(),
+            vec![(
+                "A".into(),
+                Predicate::new("effect()", move |_| {
+                    counted.set(counted.get() + 1);
+                    Ok(true)
+                }),
+            )],
+        );
+    }
+    assert_eq!(unit.tick(), TickResult::Processing);
+    unit.peek_transitions();
+    assert_eq!(calls.get(), 1, "наблюдение не должно повторять эффект");
+}
+
+#[test]
+fn transition_checks_capture_only_evaluated_guards_once() {
+    let calls = Rc::new(Cell::new(0));
+    let mut unit = node_with_transition("A", "B", true);
+    if let UnitKind::Node {
+        state_transitions, ..
+    } = &mut unit.0
+    {
+        let predicates = [false, true, true]
+            .into_iter()
+            .enumerate()
+            .map(|(index, result)| {
+                let calls = calls.clone();
+                (
+                    "B".into(),
+                    Predicate::new(format!("guard{index}"), move |_| {
+                        calls.set(calls.get() + 1);
+                        Ok(result)
+                    }),
+                )
+            })
+            .collect();
+        state_transitions.insert("A".into(), predicates);
+    }
+    unit.tick();
+    let checks = unit.take_transition_checks();
+    assert_eq!(calls.get(), 2);
+    assert_eq!(
+        checks.iter().map(|c| c.result).collect::<Vec<_>>(),
+        vec![Some(false), Some(true)]
+    );
+    assert_eq!(unit.active_states(), vec!["B"]);
+    assert!(unit.take_transition_checks().is_empty());
+    assert_eq!(calls.get(), 2);
+}
+
+#[test]
+fn transition_observation_keeps_only_the_current_tick() {
+    let mut unit = node_with_transition("A", "B", true);
+    if let UnitKind::Node {
+        state_transitions, ..
+    } = &mut unit.0
+    {
+        state_transitions.insert(
+            "A".into(),
+            vec![("A".into(), Predicate::new("true", |_| Ok(true)))],
+        );
+    }
+    for _ in 0..100 {
+        unit.tick();
+    }
+    let checks = unit.take_transition_checks();
+    assert_eq!(checks.len(), 1, "прямой Unit::tick не накапливает историю");
+    assert_eq!(checks[0].from, "A");
 }
