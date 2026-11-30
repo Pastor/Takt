@@ -328,7 +328,7 @@
   "settings.diagKeep.500": "500",
   "settings.diagKeep.2000": "2000",
   "settings.diagKeep.10000": "10000",
-  "diagnostics.clear": "Очистить журнал",
+  "diagnostics.clear": "Очистить текущую запись",
   "source.actions": "Действия над текстом",
   "settings.wrap.off": "не переносить",
   "tree.title": "Структура проекта",
@@ -557,5 +557,18 @@
   "debugStop.hit": "Условный останов после такта {step}: {reason}",
   "debugStop.first": "Первый истинный guard; последующие не проверялись.",
   "debugStop.false": "Переход не выбран.",
-  "debugStop.truncated": "Показаны первые 64 значения; остальные опущены."
+  "debugStop.truncated": "Показаны первые 64 значения; остальные опущены.",
+  "diagnostics.current": "Текущие",
+  "diagnostics.history": "История",
+  "diagnostics.noHistory": "История проверок пуста",
+  "diagnostics.unchecked": "Этот контекст ещё не проверен",
+  "diagnostics.cleared": "Текущие диагностики очищены; история сохранена",
+  "diagnostics.historyContext": "Завершённые проверки · старые координаты могут не совпадать с текстом",
+  "diagnostics.stale": "Устарело",
+  "diagnostics.staleNavigation": "Устаревшая позиция: текст изменён",
+  "diagnostics.buffer": "Безымянная модель",
+  "diagnostics.stamp": "{time} · {file} · рев. {revision} · {target} · {check} #{id} · ",
+  "diagnostics.check.analysis": "Разбор",
+  "diagnostics.check.target": "Генерация",
+  "diagnostics.otherFile": "Устаревшая позиция: другой файл"
 }

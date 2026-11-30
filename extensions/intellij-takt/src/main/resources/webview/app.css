@@ -658,6 +658,7 @@ body {
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
+.pane-toolbar[hidden] { display: none; }
 .tree { flex: 1; overflow: auto; padding: var(--gap-half); display: flex; flex-direction: column; gap: var(--gap); }
 .tree-group { display: flex; flex-direction: column; gap: var(--gap-quarter); }
 /* Род - подпись группы, а не значок у строки: файлов в проекте немного, а
