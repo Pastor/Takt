@@ -18,3 +18,8 @@ pub mod product;
 pub mod verify;
 /// Разбор аргументов подкоманды `taktc verify`.
 pub mod verify_cli;
+
+/// Публичный API обхода формул.
+pub mod api;
+/// Версионированный контракт результатов проверки.
+pub mod report;
