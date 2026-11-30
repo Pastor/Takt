@@ -46,6 +46,7 @@ import * as project from "../static/project.js";
 import * as api from "../static/api.js";
 
 // Файл раскладки и граф модуля - своим набором.
+import "./diagnostics-tests.mjs";
 import "./layout-tests.mjs";
 import "./verify-tests.mjs";
 import "./run-history-tests.mjs";
@@ -607,7 +608,7 @@ test("язык: порядок выбора — сохранённый, брау
 const PAGE_SCRIPTS = [
   "verify-panel.js", "verify-worker.js",
   "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
-  "draft.js", "editor.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
+  "diagnostics.js", "draft.js", "editor.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
   "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "run-history.js",
   "scheme-settings.js",
@@ -1143,8 +1144,13 @@ test("диагностика компилятора: одно место — п�
   // Одна ошибка - одна строка. Разбор судит текст, и цель отказывает на нём же:
   // нашлось прогоном страницы, когда синтаксическая ошибка встала в списке
   // дважды - первой строкой от разбора и последней от цели.
-  assert.ok(app.includes("sameDiagnostic("), "повтор диагностики не снимается");
-  assert.match(app, /state\.targetDiagnostics\.filter\(/, "замечания цели не сверяются с показанными");
+  const { Diagnostics } = await import("../static/diagnostics.js");
+  const state = new Diagnostics();
+  state.activate({ model: "main", source: "", files: {}, kind: "takt", target: "c", args: "" });
+  const item = { code: "SE-001", message: "test" };
+  state.complete(state.begin("analysis"), [item]);
+  state.complete(state.begin("target"), [item]);
+  assert.equal(state.current().length, 1, "замечания цели не сверяются с показанными");
 });
 
 test("структура проекта: область справа, файлы по родам", async () => {
@@ -1620,7 +1626,8 @@ test("журнал диагностик: заглушка догоняет сл�
   const app = await readFile(new URL("../static/app.js", import.meta.url), "utf8");
   const from = app.indexOf("function redraw()");
   const body = app.slice(from, app.indexOf("\n}", from));
-  const stub = body.indexOf("row-none");
+  const stub = body.indexOf("drawDiagnostics()");
+  assert.ok(app.slice(app.indexOf("function drawDiagnostics()")).includes("row-none"), "рендерер потерял заглушку");
   const bail = body.indexOf("if (!state.bridge) return;");
   assert.ok(stub > 0, "заглушка не переписывается при смене языка");
   assert.ok(bail > 0, "ранний выход из перерисовки пропал");
