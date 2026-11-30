@@ -15,6 +15,8 @@ import subprocess
 import sys
 from urllib.parse import quote
 
+from gatelib import require_input
+
 ROOT = Path(__file__).resolve().parents[1]
 START = '<!-- BEGIN TARGET CAPABILITIES -->'
 END = '<!-- END TARGET CAPABILITIES -->'
@@ -26,11 +28,26 @@ INTRO = ('Эквивалентность относится к проверен�
 
 
 def read_registry(root):
-    return json.loads((root / 'docs/target-capabilities.json').read_text())
+    path = root / 'docs/target-capabilities.json'
+    require_input('файлы реестра возможностей', int(path.is_file()), source=path)
+    text = path.read_text()
+    require_input('символы реестра возможностей', len(text.strip()), source=path)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        require_input('разобранные реестры JSON', 0, source=path)
+    require_input('поля реестра возможностей', len(data) if isinstance(data, dict) else 0,
+                  source=path)
+    return data
 
 
 def validate(data, root):
     errors = []
+    registry = root / 'docs/target-capabilities.json'
+    for field, name in [('rows', 'строки матрицы'), ('targets', 'цели матрицы')]:
+        entries = data.get(field)
+        require_input(name, len(entries) if isinstance(entries, list) else 0,
+                      source=f'{registry}:{field}')
     targets = data['targets']
     source = (root / 'takt-lang/src/compile.rs').read_text()
     names = set(re.findall(r'Target::\w+ => "([a-z-]+)"', source))
@@ -156,17 +173,18 @@ def self_test_inputs(data):
             for mode in [[], ['--write'], ['--self-test'], ['--probe', str(tree / 'missing-taktc')]]:
                 result = subprocess.run(
                     [sys.executable, str(Path(__file__).resolve()), '--root', str(tree), *mode],
-                    capture_output=True, text=True)
+                    capture_output=True, text=True, timeout=10)
                 assert result.returncode == 1 and 'не достиг границы' in result.stderr, (
                     f'{name} {mode}: ожидался отказ границы (exit=1), '
                     f'получено {result.returncode}: {result.stdout}{result.stderr}')
                 assert not (tree / 'README.md').exists(), 'пустой вход изменил публикацию'
-                print(f'Отрицательная проба: {name}, {mode or ["проверка"]}: exit=1')
+            print(f'Отрицательная проба: {name}: 4 режима, exit=1')
 
 
 def self_test(data, root):
+    errors = validate(data, root)
+    assert not errors, errors
     self_test_inputs(data)
-    assert not validate(data, root), validate(data, root)
     for mutate in [lambda d: d['targets'].pop(),
                    lambda d: d['rows'][0]['support'].pop('rust'),
                    lambda d: d['rows'][0]['diagnostics'].append('MISSING-999'),
@@ -222,7 +240,7 @@ def main():
     parser.add_argument('--self-test', action='store_true')
     parser.add_argument('--probe', type=Path, metavar='TAKTC')
     args = parser.parse_args()
-    data = read_registry(ROOT if args.root != ROOT else args.root)
+    data = read_registry(args.root)
     if args.self_test:
         self_test(data, args.root)
         return 0
