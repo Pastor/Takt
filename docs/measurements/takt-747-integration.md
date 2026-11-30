@@ -32,7 +32,7 @@ Typed Automata Kernel and Toolchain.
 
 Все команды выполнялись из текущего worktree. Для Cargo:
 `CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=target/precheck`.
-Для строгих гейтов дополнительно `PRECHECK_STRICT=1`.
+Для строгих проверок дополнительно `PRECHECK_STRICT=1`.
 Полный `precheck.sh` и `make check` не запускались: выбран затронутый набор.
 Локальные полные журналы: `/tmp/takt747-integration/`.
 
@@ -46,8 +46,8 @@ Typed Automata Kernel and Toolchain.
 | `PRECHECK_STRICT=1 scripts/check-wasm.sh` | 0 | Отдельные чистые сборки ядра и экспорта; 3290/4859 КиБ; 84 компиляции, 6 трасс, 6 экспортов |
 | `PRECHECK_STRICT=1 scripts/check-web.sh` | 0 | Полный клиент 184/184, пропусков нет |
 | `TAKT_WEB_DIST=/tmp/takt747-integration/dist scripts/build-web.sh` | 0 | 195 файлов, бандл 2e9d470f3e1d, gzip и brotli |
-| `scripts/test-check-web.sh` | 0 | Контрольные пробы веб-гейта |
-| `scripts/test-check-wasm.sh` | 0 | Контрольные пробы WASM-гейта |
+| `scripts/test-check-web.sh` | 0 | Контрольные пробы проверки веб-клиента |
+| `scripts/test-check-wasm.sh` | 0 | Контрольные пробы проверки WASM |
 | `scripts/test-check-design.sh` и `python3 scripts/check-design.py` | 0 | Пробы и оформление |
 | `scripts/test-check-plugin-webview.sh` и `python3 scripts/check-plugin-webview.py` | 0 | Пробы и 21 ресурс плагина |
 | `python3 scripts/check-comments.py` | 0 | Комментарии |
@@ -57,7 +57,7 @@ Typed Automata Kernel and Toolchain.
 | `python3 scripts/check-message-literals.py` | 1 | 18 L1 в scenario_compare из TAKT-744; координатор выделил исправление в codex/takt-744-messages, здесь эти сообщения не менялись |
 | `python3 scripts/check-docs-style.py` | 1 | Прежние 30 D3 в критическом анализе и заметках, без новых собственных нарушений |
 
-Ранние диагностические запуски: веб-гейт завершился кодом 1 до появления
+Ранние диагностические запуски: проверка веб-клиента завершилась кодом 1 до появления
 свежего WASM; прямой запуск web-tests.mjs без обязательного аргумента WASM
 завершился кодом 1. Первый check-wasm.sh собрал ядро 3290 КиБ и экспорт
 4859 КиБ, затем завершился кодом 1 из-за ещё не собранного taktc.
