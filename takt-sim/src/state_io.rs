@@ -264,6 +264,7 @@ mod tests {
             guards: Default::default(),
             invariant_violations: Vec::new(),
             last_transition: None,
+            transition_checks: Vec::new(),
         })
     }
 
@@ -291,6 +292,7 @@ mod tests {
             guards: Default::default(),
             invariant_violations: Vec::new(),
             last_transition: None,
+            transition_checks: Vec::new(),
         })
     }
 

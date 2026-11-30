@@ -83,3 +83,5 @@ mod tests {
         assert!(map.used_models().is_empty());
     }
 }
+
+pub mod guard_trace;
