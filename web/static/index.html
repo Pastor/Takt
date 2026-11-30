@@ -92,6 +92,7 @@
   </span>
   <span class="spacer"></span>
   <!-- Справка - описание языка из документа book/ во всю область страницы. -->
+  <button id="showverify" class="pair" type="button" aria-pressed="false" data-i18n="verify.title">Проверка свойств</button>
   <button id="showhelp" class="icon-btn" type="button" aria-pressed="false"
           data-i18n-attr="data-tip:help.open;aria-label:help.open"
           data-tip="Справка" aria-label="Справка"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.4" r="0.9" fill="currentColor" stroke="none"/></svg></button>
@@ -142,6 +143,7 @@
       <article id="help-doc" class="help-doc" tabindex="0"></article>
     </div>
   </div>
+  <section id="verify-panel" class="help verify-panel" role="dialog" aria-modal="true" aria-labelledby="verify-title" hidden></section>
   <!-- Рабочее поле: области кода и вывода рядом, журнал диагностик под обеими.
        Структура проекта стоит снаружи, поэтому её сторону можно менять, не
        трогая раскладку самого поля. -->

@@ -47,6 +47,7 @@ import * as api from "../static/api.js";
 
 // Файл раскладки и граф модуля - своим набором.
 import "./layout-tests.mjs";
+import "./verify-tests.mjs";
 import "./signal-panel-tests.mjs";
 import "./scheme-parity-tests.mjs";
 import "./scheme-style-tests.mjs";
@@ -140,6 +141,22 @@ async function loadBridge() {
   loaded = new Bridge(instance.exports);
   return loaded;
 }
+
+test("verify: полный контракт настоящего WASM и абстрактный контрпример", async () => {
+  const bridge = await loadBridge();
+  const source = await readFile(new URL('../../docs/measurements/takt-743-fixture.takt', import.meta.url), 'utf8');
+  const result = bridge.verify({ source, revision: 'r1', filename: 'fixture.takt' });
+  assert.equal(result.ok, true);
+  assert.equal(result.revision, 'r1');
+  assert.equal(result.report.schema_version, 1);
+  assert.equal(result.report.summary, 'incomplete');
+  assert.deepEqual(result.report.properties.map(p => p.status), ['proven','violated','unsupported','budget_exhausted','not_checked']);
+  const abstract = bridge.verify({ source: 'var x: bit := 0; : [LTL] G A; start A { ref B: x = 1; } state B;', revision: 'r2', filename: 'fixture.takt' });
+  assert.equal(abstract.report.summary, 'violated');
+  assert.ok(abstract.report.properties[0].boundary.limitations.includes('guards_ignored'));
+  assert.ok(abstract.report.properties[0].counterexample.cycle.includes('B'));
+  assert.ok(abstract.nodes.some(node => node.state === 'B' && node.source.file === 0));
+});
 
 test("мост: язык ответа задаёт запрос, умолчание не наследуется", async () => {
   const bridge = await loadBridge();
@@ -586,6 +603,7 @@ test("язык: порядок выбора — сохранённый, брау
  * `index.html` нет, а забытый модуль остался бы без обеих проверок молча.
  */
 const PAGE_SCRIPTS = [
+  "verify-panel.js", "verify-worker.js",
   "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
   "draft.js", "editor.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
   "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js",
