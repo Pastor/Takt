@@ -2,8 +2,9 @@
 
 30 ноября 2026 года. Задача `TAKT-743`, aNaL id `2019`. Модель `gpt-6.2`.
 Рабочее дерево `/Users/pastor/.codex/worktrees/a20f/Takt`, ветка
-`codex/takt-743`. Начальная база `v2 6726956d`; перед сдачей интегрирована
-`v2 1831648c` с TAKT-739 и TAKT-741, коммит объединения `51d3d9c4`.
+`codex/takt-743`. Начальная база `v2 6726956d`; перед сдачей последовательно интегрированы
+`v2 1831648c` с TAKT-739/741 (`51d3d9c4`) и `v2 61139ea7` с TAKT-742
+(объединение `4fac0e5`).
 Итоговый SHA указан в aNaL после последнего коммита.
 
 ## Путь вызова и результат
@@ -59,13 +60,18 @@
 токены дизайн-системы. Книга и витрина дополнены; ресурсы панели плагина
 пересобраны штатным скриптом. Справка и verify открываются по очереди.
 Состояние истории, кадры и третий аргумент `setRunning` из TAKT-741
-сохранены, диагностики и словари TAKT-739 не менялись.
+сохранены. Из TAKT-742 сохранены четвёртый аргумент `checks`, сами поля
+кадра, `condition_field` и `debugEpoch`; диагностики и словари TAKT-739
+не менялись.
 
 ## Регрессия и проверки
 
 До реализации `node web/tests/verify-tests.mjs` возвращал код **1**:
 `Bridge.verify` имел тип `undefined`, ожидаемый — `function`.
 Тот же тест после реализации проходит. Набор подключён к общим веб-воротам.
+Самопроверка изолированной копии веб-ворот обнаружила, что исходное
+размещение фикстуры в `docs/` недоступно этой копии. Единая фикстура
+перенесена в `web/tests/data` без изменения содержимого и ворот.
 Дополнительно проверяются пустые/неполные ответы, версия схемы,
 все статусы и старые ответы после повторного запуска и правки импортов.
 
@@ -80,17 +86,18 @@
 | Команда | Код | Результат |
 | --- | --- | --- |
 | `cargo fmt --all -- --check` | 0 | Формат Rust |
-| `cargo test -p takt-wasm --lib` | 0 | 69 тестов, включая пять новых verify и тесты TAKT-739/741 |
+| `cargo test -p takt-wasm --lib` | 0 | 71 тест, включая пять новых verify и тесты TAKT-739/741/742 |
 | `cargo clippy -p takt-wasm --all-targets -- -D warnings` | 0 | Мост и его зависимости |
 | `cargo test -p takt-lang --all-features --test verify` | 0 | 66 тестов, включая контракт, CLI и DOT |
 | `cargo build -p takt-lang --bin taktc -p takt-sim --bin takt-sim` | 0 | Свежие инструменты для сверки WASM |
-| `PRECHECK_STRICT=1 ./scripts/check-wasm.sh` | 0 | Ядро 3250 КиБ при потолке 3700; 84 компиляции, 6 трасс и 6 файлов экспорта |
+| `PRECHECK_STRICT=1 ./scripts/check-wasm.sh` | 0 | Ядро 3263 КиБ при потолке 3700; 84 компиляции, 6 трасс и 6 файлов экспорта |
 | `PRECHECK_STRICT=1 ./scripts/check-web.sh` | 0 | Сборка полного клиента, 172 теста, разбор всех модулей, словари и упаковка |
 | `./scripts/test-check-web.sh` | 0 | Самопроверка веб-ворот |
 | `./scripts/test-check-wasm.sh` | 0 | Самопроверка WASM-ворот |
 | `./scripts/test-check-plugin-webview.sh` | 0 | Самопроверка ресурсов плагина |
 | `node web/tests/verify-browser.mjs` | 0 | Полный клиент и настоящий WASM, 1440×1000 и 390×844 |
 | `node web/tests/run-history-browser.mjs target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm` | 0 | Сохранность истории TAKT-741, 1440/375 px |
+| `node web/tests/debug-stop-browser.mjs target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm` | 0 | Совместимость условного останова TAKT-742, guard истории, 1440/375 px |
 | `node web/tests/run-history-wasm.mjs target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm` | 0 | Полные кадры, переходы, экземпляры, запись |
 | `python3 scripts/check-design.py` | 0 | Книга, витрина и токены |
 | `python3 scripts/check-plugin-webview.py` | 0 | 20 файлов, совпадение со страницей |
@@ -104,7 +111,7 @@
 | `python3 scripts/check-docs-style.py` | 1 | 30 прежних D3 в материалах критического анализа |
 
 Последний долг находится только в неизменённых `docs/reports/` и
-`docs/research_notes/`. `git diff --exit-code 1831648c -- docs/reports
+`docs/research_notes/`. `git diff --exit-code 61139ea7 -- docs/reports
  docs/research_notes` вернул 0. Новые документы проверены тем же `check()`
 со штатным реестром исключений отдельно; новых нарушений нет.
 
@@ -128,8 +135,8 @@ node web/tests/verify-browser.mjs
 Снимки: [широкий экран](takt-743/desktop.png),
 [узкий экран](takt-743/narrow.png), [шаги на узком экране](takt-743/narrow-trace.png),
 [переход на схему](takt-743/scheme.png).
-Журналы прогона: `/tmp/takt-743-*-final.log`,
-`/tmp/takt-743-history-browser.log`, `/tmp/takt-743-*-gate-tests.log`.
+Журналы прогона: `/tmp/takt-743-*-742.log`,
+`/tmp/takt-743-wasm-742-gate.log`, `/tmp/takt-743-*-gate-tests.log`.
 Они временные и в коммит не входят.
 
 ## Передача
