@@ -77,14 +77,6 @@ pub(crate) fn emit_edges(
     // `.Q` не обновится. `IN := TRUE` взводит таймер; сброс `IN := FALSE` при любом
     // выходе (иначе выдержка "прилипнет" и следующий вход сработает сразу).
     let edge_timer = emit_edge_timers(p, map, name, references, out);
-    let state_timers: Vec<String> = edge_timer.iter().flatten().cloned().collect();
-    // Сброс всех таймеров состояния перед выходом - на любом ребре (перевзвод).
-    let reset_timers = |p: &mut Printer| {
-        for timer in &state_timers {
-            p.ident(&format!("{}(IN := FALSE);", timer)).nl();
-        }
-    };
-
     // Порядок `ref` = порядок проверки, первый сработавший выигрывает (Ф5): цепочка `if
     // ... break;` цели `c` - это `IF ... ELSIF ...` в ST.
     let mut printed_if = false;
@@ -102,12 +94,10 @@ pub(crate) fn emit_edges(
             if printed_if {
                 p.ident("ELSE").nl();
                 p.up();
-                reset_timers(p);
                 emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
                 p.down();
                 p.ident("END_IF;").nl();
             } else {
-                reset_timers(p);
                 emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
             }
             return Ok(true);
@@ -120,7 +110,6 @@ pub(crate) fn emit_edges(
         ))
         .nl();
         p.up();
-        reset_timers(p);
         emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
         p.down();
         printed_if = true;
