@@ -2100,7 +2100,9 @@ scripts/deploy-stand.sh               # ручная выкатка ветки �
 sudo scripts/setup-stand-hook.sh      # на стенде: выкатка по уведомлению GitHub
 ```
 
-**Стенд следует за `v2` сам.** Пуш в `v2` GitHub доставляет уведомлением на
+**Автовыкатка включается установкой служб.** Ветка задаётся `BRANCH`
+при запуске `setup-stand-hook.sh` (по умолчанию `v2`; для `main` задайте
+`BRANCH=main`). Пуш в выбранную ветку GitHub доставляет уведомлением на
 `<префикс>/hooks/github`; приёмник (`scripts/stand-hook.py`, служба systemd вне
 стека Docker) сверяет подпись HMAC-SHA256, отвечает сразу и выкатывает в фоне:
 `git fetch`, `checkout`, `scripts/stand.sh up`. Опрос раз в 15 минут подбирает
