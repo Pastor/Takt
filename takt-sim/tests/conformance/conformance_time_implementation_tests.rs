@@ -10,7 +10,9 @@ use takt_lang::semantic::tree::construct_model;
 use takt_sim::{TickResult, Value, build_unit};
 
 pub(super) const TICKS: usize = 20;
-pub(super) const TIMES: [u64; TICKS] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+pub(super) const TIMES: [u64; TICKS] = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+];
 
 /// Фикстура, имя модуля C, выходные порты по порядку наблюдения: имя в эталоне и
 /// перечислитель порта в порождённом C (без префикса модуля).
@@ -112,9 +114,9 @@ int main(void) {{
     {camel} m = {{0}};
     m.now_ms = clk;
     m.write_numeric = wr;
-    fake_now = 0;
-    {camel}_init(&m);
     const uint64_t times[] = {{{times}}};
+    fake_now = times[0];
+    {camel}_init(&m);
     for (int tick = 1; tick <= {TICKS}; tick++) {{
         fake_now = times[tick - 1];
         {camel}_tick(&m);
@@ -185,9 +187,10 @@ impl Hal for &Probe {{
 
 fn main() {{
     let probe = Probe::default();
+    let times: [u64; {TICKS}] = [{times}];
+    probe.now.set(times[0]);
     let mut model = ImplTime::new(&probe);
     model.init();
-    let times: [u64; {TICKS}] = [{times}];
     for now in times {{
         probe.now.set(now);
         model.tick();

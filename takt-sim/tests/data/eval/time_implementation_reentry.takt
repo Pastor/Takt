@@ -1,4 +1,4 @@
-// TAKT-734: self-loop continues time; W -> Pause -> W resets it.
+// Самопереход сохраняет отсчёт, W -> Pause -> W сбрасывает его.
 model Heater {
     out h: u8;
     var n: u8 := 0;
@@ -6,13 +6,20 @@ model Heater {
     var visits: u8 := 0;
 
     start W {
-        always { i := i + 1; }
-        every 2ms { n := n + 1; h := n; }
+        always {
+            i := i + 1;
+        }
+        every 2ms {
+            n := n + 1;
+            h := n;
+        }
         ref Pause: after 5ms;
         ref W: i < 3;
     }
     state Pause {
-        enter { visits := visits + 1; }
+        enter {
+            visits := visits + 1;
+        }
         ref Stop: visits > 1;
         ref W: after 2ms;
     }
@@ -21,10 +28,18 @@ model Heater {
 model Host {
     out o: u8;
     start Idle {
-        enter { o := 1; }
+        enter {
+            o := 1;
+        }
         ref Work;
     }
-    state Work = Heater { next Done; }
-    state Done { enter { o := 3; } }
+    state Work = Heater {
+        next Done;
+    }
+    state Done {
+        enter {
+            o := 3;
+        }
+    }
 }
 start Main = Host;

@@ -214,7 +214,7 @@ fn emit_state(
     emit_block(p, state, "always", model, &mut out.stmt)?;
 
     // Периодические блоки `every` - после `always`. Профиль "часы" ->
-    // самосбрасывающийся `TON` (`IN := NOT Q` - классический IEC-мигатель); "такты" ->
+    // непрерывный `TON.ET` и поглощённое время; "такты" ->
     // счётчик-аккумулятор `takt_everyN` (как цель `c`).
     for e in st_time::model_every(model) {
         if e.state != name.local() {
@@ -235,7 +235,8 @@ fn emit_state(
                 fb_type: "TIME".to_string(),
                 init: Some("T#0ms".to_string()),
             });
-            p.ident(&format!("IF {ton}.ET - {acc} >= {period} THEN")).nl();
+            p.ident(&format!("IF {ton}.ET - {acc} >= {period} THEN"))
+                .nl();
             p.up();
             print_statement(e.body, model, p, &mut out.stmt, None)?;
             p.ident(&format!("{acc} := {acc} + {period};")).nl();

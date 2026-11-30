@@ -22,7 +22,7 @@ use crate::semantic::minimap::{Name, StateExtend};
 use crate::semantic::type_node::TypeNode;
 use crate::semantic::{ModelNode, StateNode};
 
-/// Экземпляр под-`FUNCTION_BLOCK` внутри родительского FB.
+/// Экземпляр под-FB или служебная переменная IEC внутри родительского FB.
 ///
 /// Аналог поля `StackerCommandReceiver command_receiver0;` в структуре цели `c` (Ф6).
 /// Числовой суффикс обязателен: одна и та же модель может входить в композицию
@@ -31,7 +31,7 @@ use crate::semantic::{ModelNode, StateNode};
 pub(crate) struct Instance {
     /// Имя переменной-экземпляра.
     pub name: String,
-    /// Имя типа - `FUNCTION_BLOCK` под-модели.
+    /// Имя типа IEC: под-FB, TON или TIME для аккумулятора часов.
     pub fb_type: String,
     /// Готовый инициализатор экземпляра из аргументов инстанцирования - `(step := 5)`
     /// либо `None`.
@@ -216,7 +216,12 @@ fn emit_state_exit(
         p.ident(&format!("state := {}; (* END *)", target)).nl();
     } else {
         crate::generator::st::st_model::emit_transition(
-            p, state, next.local(), target, model, &mut out.stmt,
+            p,
+            state,
+            next.local(),
+            target,
+            model,
+            &mut out.stmt,
         )?;
     }
     Ok(())
