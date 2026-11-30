@@ -1,0 +1,21 @@
+Проверка литералов сообщений (0532): нарушения
+  L1 takt-sim/src/bin/takt_sim/compare.rs:9: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/bin/takt_sim/compare.rs:43: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/bin/takt_sim/compare.rs:50: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/bin/takt_sim/compare.rs:59: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/native.rs:76: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/native.rs:119: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/native.rs:255: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/native.rs:260: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/native.rs:262: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:64: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:92: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:196: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:201: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:209: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:221: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:240: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:314: литерал с кириллицей мимо каталога сообщений
+  L1 takt-sim/src/scenario_compare/plc_rtl.rs:330: литерал с кириллицей мимо каталога сообщений
+
+Текст, который видит автор модели, строится каталогом (`takt-lang/messages/`, макрос `msg!`); реестр `scripts/message-literals.txt` называет лишь то, что сообщением не является.

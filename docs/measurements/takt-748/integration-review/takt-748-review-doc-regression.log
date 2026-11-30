@@ -1,0 +1,5 @@
+4590addc ['D2 docs/PROTOCOL.md:18: жаргон вместо термина - гейт', 'D2 docs/PROTOCOL.md:19: жаргон вместо термина - сторожи', 'D2 docs/PROTOCOL.md:19: жаргон вместо термина - гейтов']
+f0177c05 []
+v2 ['D3 docs/PROTOCOL.md:2608: выделение прописными - ТАКТ']
+working ['D3 docs/PROTOCOL.md:2629: выделение прописными - ТАКТ']
+PASS: 3 D2 removed; remaining issues match v2

@@ -1,0 +1,3 @@
+HTTP ready { address: '127.0.0.1', family: 'IPv4', port: 49546 }
+Chromium ready
+PASS full client, Worker/WASM, exact bounds, enum/JSON, nested fields, modes, instances, time/order, reset/replay, import/export, verify/history/stop coexistence, desktop/narrow
