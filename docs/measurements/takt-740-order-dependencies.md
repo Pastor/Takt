@@ -62,7 +62,10 @@ CARGO_BUILD_JOBS=2 cargo test -p takt-wasm --test execution execution_order_matc
 На итоговой реализации весь `--test execution` — **0, 7/7**.
 Ворота, эталон, правило единственного писателя и исходная семантика сохранены.
 
-Один источник — `takt-wasm/tests/fixtures/execution-order.takt`, побайтно
+После TAKT-756 фикстура находится в `takt-wasm/tests/data/execution/`;
+старые пути в исторических командах ниже сохранены.
+
+Один источник — `takt-wasm/tests/data/execution/execution-order.takt`, побайтно
 совпадающий с примером книги. Проверены реальные `Unit::tick`, состояния,
 значения и адреса; дополнительный CLI-прогон сохранён целиком:
 

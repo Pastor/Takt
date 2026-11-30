@@ -11,9 +11,9 @@ const { chromium } = require(process.env.TAKT_PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.argv[2]);
 const webRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const artifacts = path.resolve(process.env.TAKT_UI_ARTIFACTS || '/tmp/takt-740-ui');
-const source = (await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-order.takt', import.meta.url)), 'utf8'))
+const source = (await readFile(fileURLToPath(new URL('../../takt-wasm/tests/data/execution/execution-order.takt', import.meta.url)), 'utf8'))
   .replace('model A {', 'model A {\n    : [LTL] F Done;');
-const nestedSource = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-nested.takt', import.meta.url)), 'utf8');
+const nestedSource = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/data/execution/execution-nested.takt', import.meta.url)), 'utf8');
 await mkdir(artifacts,{recursive:true});
 const server = createServer(async(req,res)=>{
   try {
