@@ -167,6 +167,8 @@ pub(crate) struct TimeLevel {
     model: Name,
     /// Имя регистра состояния этого уровня.
     state_reg: String,
+    /// Сентинел предыдущего состояния до первого вызова уровня.
+    end_state: String,
     /// Нужен ли счётчик тактов (`<lvl>_takt_dwell`).
     dwell: bool,
     /// Нужна ли метка времени входа (`<lvl>_takt_entry`, профиль "часы").
@@ -236,6 +238,7 @@ pub(crate) fn push_time_regs(
     time_levels.push(TimeLevel {
         model: name.clone(),
         state_reg: state_reg.to_string(),
+        end_state: end_var.to_string(),
         dwell,
         entry,
         bits,
@@ -245,8 +248,9 @@ pub(crate) fn push_time_regs(
 }
 
 /// Перекрывает умолчание `_next` регистров времени явной комбинационной формулой. Вход
-/// в состояние - `state != prev_state` (оба регистры): счётчик сбрасывается в 1 и
-/// растёт, метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
+/// в состояние - `state != prev_state` (оба регистры). Первый вызов проверяет
+/// нулевой отсчёт; после перехода проверяется отсчёт 1, поскольку такт перехода
+/// уже завершён. Метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
 /// неактивные реализации не обновляют ни предыдущего состояния, ни времени.
 pub(crate) fn emit_time_updates(
     p: &mut Printer,
@@ -264,7 +268,8 @@ pub(crate) fn emit_time_updates(
         if lvl.dwell {
             let dwell = dwell_reg(&lvl.model);
             p.ident(&format!(
-                "{dwell}_next = ({entered}) ? {b}'d1 : {dwell} + {b}'d1;",
+                "{dwell}_next = ({prev} == {end}) ? '0 : (({entered}) ? {b}'d1 : {dwell} + {b}'d1);",
+                end = lvl.end_state,
                 b = lvl.bits
             ))
             .nl();
