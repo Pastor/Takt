@@ -5,12 +5,11 @@
 //!   метка входа `<lvl>_takt_entry` латчит `time_ms`, условие - разностью.
 //! - **"такты"** - счётчик тактов `<lvl>_takt_dwell` (как цель `c`), условие `>= D`.
 //!
-//! **Капкан цели:** `always_comb` вычисляет `_next` счётчика и метки из регистров
-//! `state` и `prev_state`, а не из `state_next` - иначе выходит комбинационная петля
-//! `UNOPTFLAT`, - тогда как условие выдержки читает `_next`: оно уже учитывает текущий
-//! такт, и чтение регистра сдвинуло бы выдержку на такт молча. Роль `prev_state` та же,
-//! что у `takt_prev_state` в цели `c`: разорвать зависимость обнаружения входа от
-//! `state_next`.
+//! Тактовая выдержка читает текущий отсчёт `_next`, вычисленный из регистров
+//! `state` и `prev_state`. Внешние часы читают сохранённую метку входа;
+//! первый вызов использует текущее время. После вычисления перехода новая метка
+//! записывается для следующего вызова. Условия не читают эту запись, поэтому
+//! зависимость от `state_next` не образует комбинационную петлю.
 //!
 //! Задержек `#` и обращений к `$time` в выводе нет никогда.
 
@@ -117,6 +116,11 @@ pub(crate) fn dwell_reg(model: &Name) -> String {
 /// Признак завершённого первого вызова счётчика уровня.
 fn dwell_started_reg(model: &Name) -> String {
     format!("{}_takt_dwell_started", model.unique_lowercase_snakecase())
+}
+
+/// Признак первого вызова уровня с внешними часами.
+fn entry_started_reg(model: &Name) -> String {
+    format!("{}_takt_entry_started", model.unique_lowercase_snakecase())
 }
 
 /// Имя регистра метки времени входа уровня (профиль "часы").
@@ -231,6 +235,11 @@ pub(crate) fn push_time_regs(
     }
     if entry {
         push(entry_reg(name), word.clone(), "'0".to_string());
+        push(
+            entry_started_reg(name),
+            "logic".to_string(),
+            "1'b0".to_string(),
+        );
     }
     // Аккумуляторы `every`: регистр на блок, сброс '0.
     let mut every_regs = Vec::new();
@@ -239,13 +248,14 @@ pub(crate) fn push_time_regs(
         push(reg.clone(), word.clone(), "'0".to_string());
         every_regs.push(reg);
     }
-    // `prev_state` сбрасывается в END-сентинел (не в стартовое): sv без INIT, и на
-    // Первом такте `state(start) != prev(END)` даёт вход.
-    push(
-        prev_state_reg(name),
-        enum_name.to_string(),
-        end_var.to_string(),
-    );
+    // Предыдущее состояние требуется только для тактового счётчика.
+    if dwell {
+        push(
+            prev_state_reg(name),
+            enum_name.to_string(),
+            end_var.to_string(),
+        );
+    }
     time_levels.push(TimeLevel {
         model: name.clone(),
         state_reg: state_reg.to_string(),
@@ -257,11 +267,10 @@ pub(crate) fn push_time_regs(
     Ok(())
 }
 
-/// Перекрывает умолчание `_next` регистров времени явной комбинационной формулой. Вход
-/// в состояние - `state != prev_state` (оба регистры). Первый вызов проверяет
-/// нулевой отсчёт; после перехода проверяется отсчёт 1, поскольку такт перехода
-/// уже завершён. Метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
-/// неактивные реализации не обновляют ни предыдущего состояния, ни времени.
+/// Продвигает время активного уровня до вычисления тел и условий.
+/// Первый вызов использует нулевой отсчёт. Тактовая выдержка после перехода
+/// начинается с единицы; внешние часы используют сохранённое время перехода.
+/// Неактивные реализации удерживают регистры времени.
 pub(crate) fn emit_time_updates(
     p: &mut Printer,
     levels: &[TimeLevel],
@@ -274,8 +283,8 @@ pub(crate) fn emit_time_updates(
         let state = &lvl.state_reg;
         let prev = prev_state_reg(&lvl.model);
         let entered = format!("{} != {}", state, prev);
-        p.ident(&format!("{}_next = {};", prev, state)).nl();
         if lvl.dwell {
+            p.ident(&format!("{}_next = {};", prev, state)).nl();
             let dwell = dwell_reg(&lvl.model);
             let started = dwell_started_reg(&lvl.model);
             p.ident(&format!("{started}_next = 1'b1;")).nl();
@@ -287,15 +296,22 @@ pub(crate) fn emit_time_updates(
         }
         if lvl.entry {
             let entry = entry_reg(&lvl.model);
+            let started = entry_started_reg(&lvl.model);
+            p.ident(&format!("{started}_next = 1'b1;")).nl();
             p.ident(&format!(
-                "{entry}_next = ({entered}) ? {TIME_MS_PORT} : {entry};"
+                "{entry}_next = (!{started}) ? {TIME_MS_PORT} : {entry};"
             ))
             .nl();
         }
         // Аккумуляторы `every`: умолчание `_next` - сброс '0 при входе, иначе
         // удержание. Срабатывание переопределит его в ветви состояния.
+        let reset_every = if lvl.entry {
+            format!("!{}", entry_started_reg(&lvl.model))
+        } else {
+            entered
+        };
         for reg in &lvl.every_regs {
-            p.ident(&format!("{reg}_next = ({entered}) ? '0 : {reg};"))
+            p.ident(&format!("{reg}_next = ({reset_every}) ? '0 : {reg};"))
                 .nl();
         }
     }
@@ -305,14 +321,34 @@ pub(crate) fn emit_time_updates(
     Ok(())
 }
 
-/// Выражение `elapsed` уровня, читающее `_next` (как `after_guard`): "часы" - `time_ms -
-/// <entry>_next`, "такты" - `<dwell>_next`. `None`, если у уровня нет инфраструктуры
-/// времени (не должно случаться при наличии `every`).
+/// Сохраняет метку и сбрасывает фазу every на фактическом переходе уровня.
+/// Вызывается после тела и диспетчера; условия читают прежнюю метку регистра.
+pub(crate) fn emit_entry_commit(p: &mut Printer, levels: &[TimeLevel], model: &Name) {
+    for lvl in levels
+        .iter()
+        .filter(|lvl| lvl.entry && lvl.model.unique() == model.unique())
+    {
+        let state = &lvl.state_reg;
+        p.ident(&format!("if ({state}_next != {state}) begin"))
+            .nl()
+            .up();
+        p.ident(&format!("{}_next = {TIME_MS_PORT};", entry_reg(model)))
+            .nl();
+        for reg in &lvl.every_regs {
+            p.ident(&format!("{reg}_next = '0;")).nl();
+        }
+        p.down().ident("end").nl();
+    }
+}
+
+/// Время для условий текущего вызова: тактовый отсчёт `_next` либо разность
+/// внешних часов и сохранённой метки. До первого вызова разность равна нулю.
 pub(crate) fn elapsed_next_expr(levels: &[TimeLevel], map: &SvMap, model: &Name) -> Option<String> {
     let level = levels.iter().find(|l| l.model.unique() == model.unique())?;
     if is_clock(map) {
         Some(format!(
-            "({TIME_MS_PORT} - {}_next)",
+            "({TIME_MS_PORT} - (!{} ? {TIME_MS_PORT} : {}))",
+            entry_started_reg(&level.model),
             entry_reg(&level.model)
         ))
     } else {
@@ -381,8 +417,8 @@ pub(crate) fn after_guard(
             };
             if is_clock(map) {
                 Some(Ok(format!(
-                    "({TIME_MS_PORT} - {entry}_next) >= {units}",
-                    entry = entry_reg(&level.model)
+                    "{} >= {units}",
+                    elapsed_next_expr(levels, map, model)?
                 )))
             } else {
                 Some(Ok(format!(
@@ -416,8 +452,8 @@ pub(crate) fn after_guard(
                 Some(1) => Some(Ok(format!("{dwell}_next >= ({expr})"))),
                 Some(k) => Some(Ok(format!("{dwell}_next >= ({expr}) * {k}"))),
                 None => Some(Ok(format!(
-                    "({TIME_MS_PORT} - {entry}_next) >= ({expr})",
-                    entry = entry_reg(&level.model)
+                    "{} >= ({expr})",
+                    elapsed_next_expr(levels, map, model)?
                 ))),
             }
         }
