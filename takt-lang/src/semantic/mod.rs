@@ -48,9 +48,7 @@ pub use match_node::{MatchArmNode, MatchPatternNode};
 pub use {named_code_block::NamedCodeBlockDefinitionNode, reference::ReferenceNode};
 pub(crate) mod match_arms;
 mod match_node;
-pub(crate) mod naming;
-/// Нормализация имён для внешних адаптеров порождённого кода.
-pub use naming::{normalize_camelcase_name, normalize_lowercase_snakecase};
+pub mod naming;
 pub(crate) mod parameter_const;
 mod reference;
 pub(crate) mod scalar_port;

@@ -54,6 +54,19 @@ pub fn compare(request: &Request) -> Result<bool, String> {
         &output.join("request.json"),
         &serde_json::json!({"model": request.model, "scenario": request.scenario, "targets":request.targets, "includes": request.includes, "tick_hz":request.tick_hz, "language_version":takt_lang::LANGUAGE_VERSION}),
     )?;
+    let unsupported: Vec<_> = request
+        .targets
+        .iter()
+        .filter(|target| !matches!(target.as_str(), "c" | "rust" | "st" | "sv"))
+        .collect();
+    if !unsupported.is_empty() {
+        let error = format!("Неподдержанные цели {unsupported:?}; поддержаны c, rust, st, sv");
+        write_json(
+            &output.join("report.json"),
+            &serde_json::json!({"status":"error", "error":error}),
+        )?;
+        return Err(error);
+    }
     let run = match reference(request, &output) {
         Ok(run) => run,
         Err(error) => {
@@ -125,7 +138,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
             };
             if values
                 .iter()
-                .any(|value| !value.is_number() && !value.is_boolean())
+                .any(|value| (!value.is_i64() && !value.is_u64()) && !value.is_boolean())
             {
                 return Err(format!(
                     "Такт {}: неподдержанное значение входа; требуется скалярное число либо bool",
@@ -182,6 +195,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     write_json(&output.join("sources.json"), &source_files)?;
     std::fs::copy(&request.scenario, output.join("scenario.json")).map_err(|e| e.to_string())?;
     let clock_hz = model.borrow().clock_hz;
+    options.tick_hz = request.tick_hz.or(clock_hz);
     if let Some(hz) = request.tick_hz.or(clock_hz) {
         let period = 1_000_000_000 / i64::try_from(hz).map_err(|_| "Слишком большая частота")?;
         if period <= 0 {
@@ -210,6 +224,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     if let Some(hz) = request.tick_hz.or(clock_hz) {
         runner.set_tick_frequency_hz(hz);
     }
+    let mut scenario_warnings = Vec::new();
     let mut run = Run {
         inputs: Vec::new(),
         reference: Vec::new(),
@@ -227,6 +242,13 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
                 ports: crate::signals::typed_ports(unit, true),
             });
         })?;
+        for warning in &step.warnings {
+            let text = crate::trace::warning_line(warning);
+            if warning.code == "SIM-032" {
+                return Err(format!("Неполные позиционные входы сценария: {text}"));
+            }
+            scenario_warnings.push(text);
+        }
         if step.line.is_some() {
             let input = input.ok_or("Отсутствуют входы выполненного такта")?;
             run.reference.push(Frame {
@@ -246,6 +268,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     if run.reference.is_empty() {
         return Err("Эталон не выполнил ни одного такта".into());
     }
+    write_json(&output.join("scenario-warnings.json"), &scenario_warnings)?;
     Ok(run)
 }
 
@@ -320,7 +343,7 @@ fn validate_ports(run: &Run, target: &str) -> Result<(), String> {
             }
             if !cell.value.is_number()
                 && !cell.value.is_boolean()
-                && !(target == "st" && output && cell.value.is_object())
+                && !(matches!(target, "st" | "sv") && output && cell.value.is_object())
             {
                 return Err(format!(
                     "Неподдержанная форма составного порта {}: {}; структуры внутри модели допустимы",
@@ -424,6 +447,11 @@ fn write_json(path: &Path, value: &impl Serialize) -> Result<(), String> {
 
 fn execute(command: &mut Command, dir: &Path, label: &str) -> Result<String, String> {
     let description = format!("{command:?}");
+    let program = command.get_program().to_string_lossy().into_owned();
+    let args: Vec<_> = command
+        .get_args()
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
     let result = command.current_dir(dir).output();
     match result {
         Ok(output) => {
@@ -433,7 +461,7 @@ fn execute(command: &mut Command, dir: &Path, label: &str) -> Result<String, Str
                 .map_err(|e| e.to_string())?;
             write_json(
                 &dir.join(format!("{label}.command.json")),
-                &serde_json::json!({"command":description,"exit":output.status.code()}),
+                &serde_json::json!({"command":description,"program":program,"args":args,"cwd":dir,"exit":output.status.code()}),
             )?;
             if !output.status.success() {
                 return Err(format!(
@@ -450,7 +478,7 @@ fn execute(command: &mut Command, dir: &Path, label: &str) -> Result<String, Str
             );
             write_json(
                 &dir.join(format!("{label}.command.json")),
-                &serde_json::json!({"command":description,"error":message}),
+                &serde_json::json!({"command":description,"program":program,"args":args,"cwd":dir,"error":message}),
             )?;
             Err(message)
         }
@@ -461,10 +489,10 @@ fn tool(variable: &str, fallback: &str) -> std::ffi::OsString {
     std::env::var_os(variable).unwrap_or_else(|| fallback.into())
 }
 fn snake(name: &str) -> String {
-    takt_lang::semantic::normalize_lowercase_snakecase(name.to_owned())
+    takt_lang::semantic::naming::normalize_lowercase_snakecase(name.to_owned())
 }
 fn camel(name: &str) -> String {
-    takt_lang::semantic::normalize_camelcase_name(name)
+    takt_lang::semantic::naming::normalize_camelcase_name(name)
 }
 fn literal(cell: &Cell) -> String {
     if let Some(v) = cell.value.as_bool() {

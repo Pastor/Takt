@@ -48,10 +48,16 @@ fn slot(variant: &str, cells: &BTreeMap<String, Cell>, rust: bool) -> Result<usi
     let bare = variant
         .split_once("_PORT_")
         .map_or(variant, |(_, port)| port);
-    let bare = bare
-        .strip_suffix("_IN")
-        .or_else(|| bare.strip_suffix("_OUT"))
-        .unwrap_or(bare);
+    let exact = cells
+        .values()
+        .any(|cell| snake(&cell.port).to_uppercase() == bare);
+    let bare = if rust || exact {
+        bare
+    } else {
+        bare.strip_suffix("_IN")
+            .or_else(|| bare.strip_suffix("_OUT"))
+            .unwrap_or(bare)
+    };
     let found = cells
         .values()
         .enumerate()
@@ -277,26 +283,9 @@ pub(super) fn rust(run: &Run, dir: &Path) -> Result<String, String> {
         .collect::<Vec<_>>()
         .join(",");
     let driver = format!(
-        r#"#[path="scenario.rs"] mod generated;
-use generated::*;
-use std::rc::Rc;
-use std::cell::{{RefCell,Cell}};
-struct Probe {{regs:Rc<RefCell<Vec<u64>>>,time:Rc<Cell<u64>>}}
-impl Hal for Probe {{ {methods} }}
-fn main() {{
-let regs=Rc::new(RefCell::new(vec![{initial}]));
-let time=Rc::new(Cell::new(0u64));
-let mut model=Scenario::new(Probe{{regs:regs.clone(),time:time.clone()}});
-model.init();
-for tick in 1..={ticks} {{
-match tick {{ {assignments} _=>unreachable!() }}
-model.tick();
-print!("TAKT {{}}",tick);
-{prints}
-println!();
-}}
-}}
-"#,
+        include_str!("rust_driver.rs.in"),
+        methods = methods,
+        initial = initial,
         ticks = run.inputs.len(),
         assignments = assignments(run, &cells, true),
         prints = print_values(run, &cells, true)?

@@ -14,14 +14,14 @@ fn st_fields(header: &str) -> BTreeMap<String, Vec<(String, String, bool)>> {
             ("__DECLARE_STRUCT_VAR(", false),
             ("__DECLARE_FB(", true),
         ] {
-            if let Some(body) = line.strip_prefix(prefix).and_then(|s| s.strip_suffix(')')) {
-                if let Some((ty, name)) = body.split_once(',') {
-                    result.entry(current.clone()).or_default().push((
-                        ty.trim().to_owned(),
-                        name.trim().to_owned(),
-                        is_fb,
-                    ));
-                }
+            if let Some(body) = line.strip_prefix(prefix).and_then(|s| s.strip_suffix(')'))
+                && let Some((ty, name)) = body.split_once(',')
+            {
+                result.entry(current.clone()).or_default().push((
+                    ty.trim().to_owned(),
+                    name.trim().to_owned(),
+                    is_fb,
+                ));
             }
         }
     }
@@ -239,12 +239,10 @@ pub(super) fn sv(run: &Run, dir: &Path) -> Result<String, String> {
         if !port_names.contains(&cell.port) {
             return Err(format!("Неподдержанный выход SV {}", cell.port));
         }
-        format.push_str(" %0d");
-        args.push_str(&format!(
-            ", {}({})",
-            if cell.signed { "$signed" } else { "$unsigned" },
-            cell.port
-        ));
+        for path in sv_leaves(&cell.value, &cell.port)? {
+            format.push_str(" %0d");
+            args.push_str(&format!(", {path}"));
+        }
     }
     let driver = format!(
         r#"module tb;
@@ -280,8 +278,8 @@ endmodule
                 "-Wno-fatal",
                 "--top-module",
                 "tb",
-                "driver.sv",
                 "scenario.sv",
+                "driver.sv",
                 "-o",
                 "driver",
             ])
@@ -317,5 +315,19 @@ fn st_print(path: &str, value: &serde_json::Value) -> Result<String, String> {
         _ => Ok(format!(
             "if (((__typeof__({path}))-1) < 0) printf(\" %lld\", (signed long long){path}); else printf(\" %llu\", (unsigned long long){path});\n"
         )),
+    }
+}
+
+fn sv_leaves(value: &serde_json::Value, path: &str) -> Result<Vec<String>, String> {
+    match value {
+        serde_json::Value::Object(fields) => {
+            let mut result = Vec::new();
+            for (name, value) in fields {
+                result.extend(sv_leaves(value, &format!("{path}.{}", snake(name)))?);
+            }
+            Ok(result)
+        }
+        serde_json::Value::Array(_) => Err("Массив внутри составного порта SV не поддержан".into()),
+        _ => Ok(vec![path.to_owned()]),
     }
 }

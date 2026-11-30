@@ -225,12 +225,217 @@ fn u64_and_internal_struct_match_plc_and_rtl() {
 #[test]
 fn plc_struct_output_keeps_exact_fields() {
     let source = "struct Pair { x: u64, y: i16 } out payload: Pair; start Run { always { payload.x := 18446744073709551615; payload.y := -17; } ref Run; }";
-    let (dir, output) = compare(source, "[{},{}]", "st", None);
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
+    for target in ["st", "sv"] {
+        let (dir, output) = compare(source, "[{},{}]", target, None);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let text = std::fs::read_to_string(dir.path().join(format!("report/{target}/trace.json")))
+            .unwrap();
+        assert!(
+            text.contains("18446744073709551615") && text.contains("-17") && text.contains("Pair")
+        );
+    }
+}
+
+#[test]
+fn an_existing_user_scenario_matches_every_target() {
+    let source =
+        std::fs::read_to_string("../book/src/15-simulation/examples/watchdog.takt").unwrap();
+    let scenario =
+        std::fs::read_to_string("../book/src/15-simulation/examples/watchdog-sim.json").unwrap();
+    for target in ["c", "rust", "st", "sv"] {
+        let (_, output) = compare(&source, &scenario, target, None);
+        assert!(
+            output.status.success(),
+            "{target}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
+fn signed_inputs_enums_and_start_entry_are_preserved() {
+    let source = "enum Mode { Low = -5, High = 7 } in number: i16; out observed: i16; out mode: Mode; start Run { always { observed := number; mode := Low; } ref Run; }";
+    for target in ["c", "rust", "st", "sv"] {
+        let (_, output) = compare(source, r#"[{"in_ports":{"number":-17}},{}]"#, target, None);
+        assert!(
+            output.status.success(),
+            "{target}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_corrupted_generated_driver_is_detected_after_real_compilation() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let compiler = dir.path().join("cc");
+    std::fs::write(&compiler, "#!/bin/sh\nsed 's/= (uint64_t)val/= (uint64_t)!val/' driver.c > changed.c\ncp changed.c driver.c\nexec /usr/bin/cc \"$@\"\n").unwrap();
+    std::fs::set_permissions(&compiler, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (result, output) = compare(
+        "in button: bit; out lamp: bit; start Run { always { lamp := button; } ref Run; }",
+        r#"[{"in_ports":{"button":1}},{}]"#,
+        "c",
+        Some(("CC", compiler.to_str().unwrap())),
     );
-    let text = std::fs::read_to_string(dir.path().join("report/st/trace.json")).unwrap();
-    assert!(text.contains("18446744073709551615") && text.contains("-17") && text.contains("Pair"));
+    assert!(!output.status.success());
+    let report: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(result.path().join("report/report.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report[0]["status"], "different");
+    assert_eq!(report[0]["difference"]["tick"], 1);
+    assert_eq!(report[0]["difference"]["port"], "lamp");
+}
+
+#[test]
+fn entry_reads_first_scenario_input_or_reports_target_limit() {
+    let source =
+        "in number: i16; out observed: i16; start Run { enter { observed := number; } ref Run; }";
+    for target in ["c", "rust", "st"] {
+        let (_, output) = compare(source, r#"[{"in_ports":{"number":-17}},{}]"#, target, None);
+        assert!(
+            output.status.success(),
+            "{target}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    let (_, output) = compare(source, r#"[{"in_ports":{"number":-17}}]"#, "sv", None);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("SV-008"));
+}
+
+#[test]
+fn absent_tools_for_every_target_are_explicit_errors() {
+    for (target, variable) in [
+        ("c", "CC"),
+        ("rust", "RUSTC"),
+        ("st", "IEC2C"),
+        ("sv", "VERILATOR"),
+    ] {
+        let (dir, output) = compare(
+            "out result: u64; start Run { always { result := 9; } ref Run; }",
+            "[{}]",
+            target,
+            Some((variable, "/no/such/takt-744-tool")),
+        );
+        assert!(!output.status.success(), "{target}");
+        let report = std::fs::read_to_string(dir.path().join("report/report.json")).unwrap();
+        assert!(
+            report.contains("/no/such/takt-744-tool") && report.contains("error"),
+            "{report}"
+        );
+    }
+}
+
+#[test]
+fn unsupported_forms_and_generator_warnings_are_not_successes() {
+    for (source, target, reason) in [
+        (
+            "model Child { out result: u8; start Run { always { result := 1; } ref Run; } } start Main = Child + Child;",
+            "c",
+            "повторные",
+        ),
+        (
+            "out result: float; start Run { always { result := 1.0; } ref Run; }",
+            "c",
+            "Неподдержанный тип",
+        ),
+        (
+            "struct Pair { x: u64, y: i16 } out payload: Pair; start Run { always { payload.x := 9; } ref Run; }",
+            "rust",
+            "составного порта",
+        ),
+        (
+            "var count: u8 := 0; out result: u8; invariant Safe = count < 9; start Run { always { count := count + 1; result := count; } ref Run; }",
+            "st",
+            "ST-022",
+        ),
+    ] {
+        let (_, output) = compare(source, "[{},{}]", target, None);
+        assert!(!output.status.success(), "{target}: {source}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(reason),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn adjacent_large_unsigned_values_must_differ() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let compiler = dir.path().join("cc");
+    std::fs::write(&compiler, "#!/bin/sh\ncat > driver <<'DRIVER'\n#!/bin/sh\nprintf 'TAKT 1 9007199254740992\\n'\nDRIVER\nchmod +x driver\n").unwrap();
+    std::fs::set_permissions(&compiler, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (result, output) = compare(
+        "out result: u64; start Run { always { result := 9007199254740993; } ref Run; }",
+        "[{}]",
+        "c",
+        Some(("CC", compiler.to_str().unwrap())),
+    );
+    assert!(!output.status.success());
+    let report: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(result.path().join("report/report.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report[0]["status"], "different");
+    assert_eq!(
+        report[0]["difference"]["expected"]["value"],
+        serde_json::json!(9007199254740993_u64)
+    );
+    assert_eq!(
+        report[0]["difference"]["actual"]["value"],
+        serde_json::json!(9007199254740992_u64)
+    );
+}
+
+#[test]
+fn state_implementation_timers_use_the_same_user_path() {
+    let scenario = serde_json::to_string(&vec![serde_json::json!({}); 20]).unwrap();
+    for fixture in [
+        "time_in_implementation.takt",
+        "every_in_implementation.takt",
+    ] {
+        let source = std::fs::read_to_string(format!("tests/data/eval/{fixture}")).unwrap();
+        for target in ["c", "rust", "st", "sv"] {
+            let (_, output) = compare(&source, &scenario, target, None);
+            assert!(
+                output.status.success(),
+                "{fixture}/{target}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+    }
+}
+
+#[test]
+fn a_tick_profile_refuses_irregular_clock_instead_of_comparing_different_inputs() {
+    let source = "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }";
+    for target in ["c", "rust", "st"] {
+        let (_, output) = compare(source, "[{},{},{},{}]", target, None);
+        assert!(
+            output.status.success(),
+            "{target}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    let (dir, output) = compare(source, "[{},{},{},{}]", "sv", None);
+    assert!(!output.status.success());
+    let report: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.path().join("report/report.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report[0]["status"], "different");
+    assert_eq!(report[0]["difference"]["tick"], 3);
+    let (_, output) = compare(source, r#"[{},{"time_ms":2}]"#, "c", None);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("time_ms"));
 }
