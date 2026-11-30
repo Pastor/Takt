@@ -246,9 +246,17 @@ pub(crate) fn push_time_regs(
 
 /// Перекрывает умолчание `_next` регистров времени явной комбинационной формулой. Вход
 /// в состояние - `state != prev_state` (оба регистры): счётчик сбрасывается в 1 и
-/// растёт, метка латчит `time_ms`.
-pub(crate) fn emit_time_updates(p: &mut Printer, levels: &[TimeLevel]) -> Result<(), Diagnostic> {
-    for lvl in levels {
+/// растёт, метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
+/// неактивные реализации не обновляют ни предыдущего состояния, ни времени.
+pub(crate) fn emit_time_updates(
+    p: &mut Printer,
+    levels: &[TimeLevel],
+    model: &Name,
+) -> Result<(), Diagnostic> {
+    for lvl in levels
+        .iter()
+        .filter(|lvl| lvl.model.unique() == model.unique())
+    {
         let state = &lvl.state_reg;
         let prev = prev_state_reg(&lvl.model);
         let entered = format!("{} != {}", state, prev);

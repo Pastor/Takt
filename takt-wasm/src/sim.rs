@@ -200,7 +200,17 @@ pub fn open(
 /// модели, которая не завершается никогда.
 pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> String {
     #[derive(Serialize)]
+    struct Frame {
+        active: Vec<ActiveJson>,
+        transitions: Vec<takt_sim::TakenTransition>,
+        next: Vec<(String, String)>,
+        values: std::collections::BTreeMap<String, String>,
+        signals: takt_sim::signals::SignalValues,
+        previous_signals: takt_sim::signals::SignalValues,
+    }
+    #[derive(Serialize)]
     struct Reply {
+        frames: Vec<Frame>,
         lines: Vec<String>,
         done: bool,
         info: Vec<String>,
@@ -243,6 +253,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                 Err(e) => return reply::refused(msg!(keys::WASM_SCENARIO_UNREADABLE, error = e)),
             }
         }
+        let mut frames = Vec::new();
         let mut lines = Vec::new();
         let mut warnings = Vec::new();
         let mut output = Vec::new();
@@ -260,6 +271,14 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                     warnings.extend(step.warnings.iter().map(RunWarningJson::from));
                     output.extend(step.output);
                     if let Some(line) = step.line {
+                        frames.push(Frame {
+                            active: step.active.iter().cloned().map(ActiveJson::from).collect(),
+                            transitions: step.transitions,
+                            next: step.next.clone(),
+                            values: runner.port_values(),
+                            signals: runner.signal_values(),
+                            previous_signals: before.clone(),
+                        });
                         previous_signals = before;
                         lines.push(line);
                         states.push(step.states);
@@ -276,6 +295,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                     if let Some(result) = step.result {
                         let report = takt_sim::trace::result_report(&result);
                         return reply::ok(Reply {
+                            frames,
                             lines,
                             done: true,
                             info: report.info,
@@ -305,6 +325,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
             }
         }
         reply::ok(Reply {
+            frames,
             lines,
             done: false,
             info: Vec::new(),

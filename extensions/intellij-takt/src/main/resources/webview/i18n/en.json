@@ -470,5 +470,12 @@
   "signals.variables.show": "Show variables",
   "simPanel.notBoolean": "Port {name}: enter true or false.",
   "signals.editValue": "Input value {name} ({type})",
-  "signals.editing": "{name} ({type}): valid values apply immediately. Enter finishes; Escape closes."
+  "signals.editing": "{name} ({type}): valid values apply immediately. Enter finishes; Escape closes.",
+  "history.live": "Current frame",
+  "history.tick": "Tick {tick}",
+  "history.viewing": "History · tick {tick}",
+  "history.choose": "Tick",
+  "history.return": "Return to current",
+  "history.retained": "Retained: {count} · removed: {dropped}",
+  "history.noTransitions": "No transitions in this tick"
 }

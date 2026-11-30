@@ -27,6 +27,8 @@ module regulator (
         REGULATOR_END = 1'd1
     } regulator_state_e;
 
+    logic regulator_regulator_takt_initialized;
+    logic regulator_regulator_takt_initialized_next;
     regulator_regulator_state_e regulator_regulator_state;
     regulator_regulator_state_e regulator_regulator_state_next;
     logic signed [15:0] regulator_regulator_half;
@@ -42,6 +44,7 @@ module regulator (
     logic ready_next;
 
     always_comb begin
+        regulator_regulator_takt_initialized_next = regulator_regulator_takt_initialized;
         regulator_regulator_state_next = regulator_regulator_state;
         regulator_regulator_half_next = regulator_regulator_half;
         regulator_regulator_near_next = regulator_regulator_near;
@@ -52,6 +55,9 @@ module regulator (
 
         unique case (state)
             REGULATOR_MAIN: begin
+                if (!regulator_regulator_takt_initialized) begin
+                    regulator_regulator_takt_initialized_next = 1'b1;
+                end
                 unique case (regulator_regulator_state)
                     REGULATOR_REGULATOR_ADJUST: begin
                         regulator_regulator_value_next = (16'($signed(regulator_regulator_value_next) + $signed((16'(((32'($signed(((16'($signed(regulator_regulator_setpoint_next) - $signed(regulator_regulator_value_next)))))) * 32'($signed(regulator_regulator_half_next))) >>> 8))))));
@@ -80,6 +86,7 @@ module regulator (
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            regulator_regulator_takt_initialized <= 1'b0;
             regulator_regulator_state <= REGULATOR_REGULATOR_ADJUST;
             regulator_regulator_half <= 128;
             regulator_regulator_near <= 2432;
@@ -88,6 +95,7 @@ module regulator (
             state <= REGULATOR_MAIN;
             ready <= '0;
         end else if (en) begin
+            regulator_regulator_takt_initialized <= regulator_regulator_takt_initialized_next;
             regulator_regulator_state <= regulator_regulator_state_next;
             regulator_regulator_half <= regulator_regulator_half_next;
             regulator_regulator_near <= regulator_regulator_near_next;
