@@ -34,7 +34,7 @@ pub struct Segment {
 }
 
 /// Активное состояние такта вместе с адресом экземпляра, который его несёт.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct ActiveState {
     /// Путь от корня до экземпляра; пустой - корневая модель.
     pub path: Vec<Segment>,

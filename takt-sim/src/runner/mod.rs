@@ -100,6 +100,8 @@ pub struct Step {
     /// парами "из, в". Взгляд вперёд для схемы: следующий такт вправе изменить
     /// значения телами и входами, и ответ - ожидание, а не обещание.
     pub next: Vec<(String, String)>,
+    /// Реально проверенные guard этого такта, без повторного вычисления.
+    pub checks: Vec<crate::guard_trace::TransitionCheck>,
     /// Ручные значения, применённые перед этим тактом (после шага сценария).
     pub manual: Vec<ManualInput>,
 }
@@ -268,6 +270,7 @@ impl SimulationRunner {
                 states: Vec::new(),
                 active: Vec::new(),
                 next: Vec::new(),
+                checks: Vec::new(),
                 manual: Vec::new(),
             });
         }
@@ -323,6 +326,7 @@ impl SimulationRunner {
                 states: Vec::new(),
                 active: Vec::new(),
                 next: Vec::new(),
+                checks: Vec::new(),
                 manual,
             });
         }
@@ -358,6 +362,7 @@ impl SimulationRunner {
             states: self.unit.active_states(),
             active: self.unit.active_instances(),
             next,
+            checks: self.unit.take_transition_checks(),
             manual,
         })
     }

@@ -6,6 +6,7 @@ export const HISTORY_LIMITS = Object.freeze({ frames: 500, bytes: 16 * 1024 * 10
  * @property {number} tick Номер выполненного такта сессии, с единицы.
  * @property {object[]} active Адресованные активные состояния эталона.
  * @property {object[]} transitions Сработавшие переходы: path, model, from, to, predicate.
+ * @property {object[]} checks Реально проверенные guard с сохранёнными значениями.
  * @property {string[][]} next Ожидаемые переходы живого режима.
  * @property {Object<string, string>} values Отображаемые значения портов.
  * @property {object} signals Входы, выходы и переменные с ID экземпляров.

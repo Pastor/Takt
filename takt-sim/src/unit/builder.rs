@@ -432,6 +432,7 @@ fn build_node(
         guards,
         invariant_violations: Vec::new(),
         last_transition: None,
+        transition_checks: Vec::new(),
         path,
     }))
 }

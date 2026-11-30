@@ -17,6 +17,8 @@ pub struct Signal {
     /// Тип и точный адрес порта; переменные поля ручного ввода не имеют.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub field: Option<crate::port_fields::PortField>,
+    /// Тип для чистого сравнения условия; не разрешает запись в переменную.
+    pub condition_field: crate::port_fields::PortField,
     /// Имя владельца нужно записи алиасов; подпись сигнала для этого не разбирается.
     #[serde(skip)]
     pub(crate) source_name: Option<String>,
