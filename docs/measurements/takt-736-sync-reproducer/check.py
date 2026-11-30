@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Подтверждает известное расхождение, а не эквивалентность SV и эталона."""
+"""Проверяет совпадение четырёх отсчётов SV/SV-MMIO с эталоном."""
 import os
 from pathlib import Path
 import re
@@ -22,17 +22,14 @@ def main():
                      str(HERE / 'scenario.json'), '--tick-hz', '1000', '-n', '4'])
     expected = [int(v) for v in re.findall(r'out:result=(\d+)', reference)]
     assert expected == [0, 0, 0, 1], reference
-    with tempfile.TemporaryDirectory(prefix='takt736-known-defect-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='takt751-equivalence-') as tmp:
         for target in ['sv', 'sv-mmio']:
             output = run(['bash', str(HERE / 'reproduce.sh'), str(Path(tmp) / target)],
                          env={**os.environ, 'TAKTC': str(TAKTC), 'TARGET': target})
             actual = [int(v) for v in re.findall(r'TICK \d+ .*result=(\d+)', output)]
-            assert actual == [0, 0, 1, 1], output
-            difference = next(i + 1 for i, pair in enumerate(zip(expected, actual))
-                              if pair[0] != pair[1])
-            assert difference == 3
-            print(f'{target}: эталон={expected}, цель={actual}, первое различие: такт {difference}')
-    print('Известный дефект подтверждён; эквивалентность не заявляется.')
+            assert actual == expected, f'{target}: эталон={expected}, цель={actual}\n{output}'
+            print(f'{target}: эталон={expected}, цель={actual}, все четыре отсчёта совпали')
+    print('SV и SV-MMIO совпали с эталоном на исходном сценарии.')
 
 
 if __name__ == '__main__':

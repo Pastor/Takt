@@ -239,8 +239,8 @@ pub(crate) fn push_time_regs(
         push(reg.clone(), word.clone(), "'0".to_string());
         every_regs.push(reg);
     }
-    // `prev_state` сбрасывается в END-сентинел (не в стартовое): sv без INIT, и на
-    // Первом такте `state(start) != prev(END)` даёт вход.
+    // Метка предыдущего состояния получает служебный END при сбросе.
+    // Первый вызов счётчика определяется отдельным признаком.
     push(
         prev_state_reg(name),
         enum_name.to_string(),
