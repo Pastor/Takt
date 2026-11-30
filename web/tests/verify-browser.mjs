@@ -34,7 +34,10 @@ try {
   const page=await browser.newPage({viewport:{width:1440,height:1000},locale:'ru-RU'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>localStorage.setItem('takt.session.v1',JSON.stringify({access:'local',refresh:'local',login:'local-test',role:'user'})));
+  await page.addInitScript(()=>{
+    localStorage.setItem('takt.lang','ru');
+    localStorage.setItem('takt.session.v1',JSON.stringify({access:'local',refresh:'local',login:'local-test',role:'user'}));
+  });
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.locator('#editor[contenteditable=true]').waitFor();
   // Открытие verify происходит после main/wire и полного восстановления редактора.

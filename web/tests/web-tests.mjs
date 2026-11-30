@@ -51,6 +51,7 @@ import "./layout-tests.mjs";
 import "./execution-tests.mjs";
 import "./verify-tests.mjs";
 import "./run-history-tests.mjs";
+import "./scenario-values-tests.mjs";
 import "./signal-panel-tests.mjs";
 import "./debug-stop-tests.mjs";
 import "./scheme-parity-tests.mjs";
@@ -609,8 +610,7 @@ test("язык: порядок выбора — сохранённый, брау
 const PAGE_SCRIPTS = [
   "verify-panel.js", "verify-worker.js",
   "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
-  "diagnostics.js", "draft.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
-  "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js",
+  "diagnostics.js", "draft.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "run-history.js",
   "scheme-settings.js",
   "flags.js", "json.js",
