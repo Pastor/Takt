@@ -178,8 +178,23 @@ pub(crate) fn first_error(diagnostics: &[Diagnostic]) -> Option<Diagnostic> {
 }
 
 /// Разрешает номер файла диагностики в путь.
-pub(crate) fn stamp_file(d: Diagnostic, files: &diagnostics::FileTable) -> Diagnostic {
+pub(crate) fn stamp_file(mut d: Diagnostic, files: &diagnostics::FileTable) -> Diagnostic {
     let path = files.path_of(&d.loc).map(str::to_string);
+    if d.code.as_deref() == Some("SE-139") {
+        for note in &mut d.notes {
+            if let (
+                diagnostics::Location::Source(owner, ..),
+                diagnostics::Location::Source(other, ..),
+            ) = (d.loc, note.loc)
+                && owner != other
+                && let Some(note_path) = files.path_of(&note.loc)
+            {
+                let at = Diagnostic::warning(note.loc, String::new())
+                    .with_file_if_unset(Some(note_path));
+                note.message = format!("{}{}", diagnostics::position_prefix(&at), note.message);
+            }
+        }
+    }
     d.with_file_if_unset(path.as_deref())
 }
 
@@ -251,11 +266,12 @@ pub fn collect_compile_diagnostics_with_options(
         }
     };
 
-    let found =
-        semantic::validate::validate_model_all_with_policy(model, options.allow_multiple_writers)
-            .into_iter()
-            .map(|d| stamp_file(d, &files))
-            .collect();
+    let mut found = semantic::validate::validate_model_all_with_policy(
+        model.clone(),
+        options.allow_multiple_writers,
+    );
+    found.extend(crate::address_map::address_overlap_warnings(&model));
+    let found = found.into_iter().map(|d| stamp_file(d, &files)).collect();
     diagnostics::normalize(found)
 }
 
