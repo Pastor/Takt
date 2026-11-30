@@ -75,6 +75,7 @@ state Next10 = (A | B) + (A + B) + (A | B) + (A + B) + (A | B) + (A + B) + (A + 
             doc: Vec::new(),
             docs: BTreeMap::new(),
             formulas: Vec::new(),
+            external_obligations: Vec::new(),
             address_defs: Vec::new(),
             origin: ModelOrigin::Local,
             clock_hz: None,

@@ -6,3 +6,5 @@ mod ltl_tests;
 mod parameter_domain_tests;
 mod unsupported_reason_tests;
 mod verify_tests;
+
+mod contract_tests;
