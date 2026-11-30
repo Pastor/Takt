@@ -65,6 +65,10 @@ require_tool() {
 }
 
 if require_tool python3 "проверка ссылок, правило 14; apt install python3"; then
+  echo "Матрица возможностей целей: реестр, книга и README..."
+  python3 "$(dirname "$0")/check-target-capabilities.py" --self-test
+  python3 "$(dirname "$0")/check-target-capabilities.py"
+
   echo "Проверка ссылок в Markdown (правило 14)..."
   "$(dirname "$0")/check-links.py" --self-test
   "$(dirname "$0")/check-links.py"
@@ -510,6 +514,7 @@ python3 "$(dirname "$0")/check-scheme-fonts.py"
 # и падал С ложной причиной: "Примеры не в каноне" вместо "нет taktc".
 TAKTC="$PRECHECK_TARGET_DIR/debug/taktc"
 TAKT_SIM="$PRECHECK_TARGET_DIR/debug/takt-sim"
+python3 "$(dirname "$0")/check-target-capabilities.py" --probe "$TAKTC"
 
 # Инструмент снятия замера. Стоит здесь, после сборки:
 # скрипту нужны собранные taktc и takt-sim - это свойство шага, а не правила.

@@ -22,6 +22,8 @@ pub struct VerifyOptions {
     pub property: Option<String>,
     /// Печатать трассу конвейера (Крипке, автомат `¬φ`, произведение).
     pub trace: bool,
+    /// Печатать версионированный JSON-отчёт вместо текста.
+    pub json: bool,
     /// Область проверки: `file` (умолчание) - модели своего файла, `all` - включая
     /// импортированные.
     pub scope: VerifyScope,
@@ -77,6 +79,7 @@ pub fn parse_verify_args(args: &[String]) -> Result<VerifyOptions, String> {
                 set_property(&mut options, value)?;
             }
             "--trace" => options.trace = true,
+            "--json" => options.json = true,
             "--emit-graph" => {
                 i += 1;
                 let value = args
@@ -125,6 +128,9 @@ pub fn parse_verify_args(args: &[String]) -> Result<VerifyOptions, String> {
     }
     if options.input_file.is_empty() {
         return Err(msg!(keys::CLI_VERIFY_NO_FILE));
+    }
+    if options.json && (options.trace || options.emit_graph.is_some()) {
+        return Err(msg!(keys::CLI_VERIFY_JSON_CONFLICT));
     }
     Ok(options)
 }

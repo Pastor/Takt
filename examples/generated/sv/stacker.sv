@@ -75,10 +75,16 @@ module stacker (
         STACKER_END = 1'd1
     } stacker_state_e;
 
+    logic stacker_command_receiver_takt_initialized;
+    logic stacker_command_receiver_takt_initialized_next;
     stacker_command_receiver_state_e stacker_command_receiver_state;
     stacker_command_receiver_state_e stacker_command_receiver_state_next;
+    logic stacker_lift_controller_takt_initialized;
+    logic stacker_lift_controller_takt_initialized_next;
     stacker_lift_controller_state_e stacker_lift_controller_state;
     stacker_lift_controller_state_e stacker_lift_controller_state_next;
+    logic stacker_movement_controller_takt_initialized;
+    logic stacker_movement_controller_takt_initialized_next;
     stacker_movement_controller_state_e stacker_movement_controller_state;
     stacker_movement_controller_state_e stacker_movement_controller_state_next;
     stacker_state_e state;
@@ -143,8 +149,11 @@ module stacker (
     endfunction
 
     always_comb begin
+        stacker_command_receiver_takt_initialized_next = stacker_command_receiver_takt_initialized;
         stacker_command_receiver_state_next = stacker_command_receiver_state;
+        stacker_lift_controller_takt_initialized_next = stacker_lift_controller_takt_initialized;
         stacker_lift_controller_state_next = stacker_lift_controller_state;
+        stacker_movement_controller_takt_initialized_next = stacker_movement_controller_takt_initialized;
         stacker_movement_controller_state_next = stacker_movement_controller_state;
         state_next = state;
         stacker_busy_next = stacker_busy;
@@ -165,6 +174,10 @@ module stacker (
 
         unique case (state)
             STACKER_STACKER: begin
+                if (!stacker_command_receiver_takt_initialized) begin
+                    cmd_ack_next = 0;
+                    stacker_command_receiver_takt_initialized_next = 1'b1;
+                end
                 unique case (stacker_command_receiver_state)
                     STACKER_COMMAND_RECEIVER_ACCEPTING_TASK: begin
                         begin
@@ -192,6 +205,13 @@ module stacker (
                     end
                     STACKER_COMMAND_RECEIVER_END: begin end
                 endcase
+                if (!stacker_movement_controller_takt_initialized) begin
+                    cmd_target_stack_next = stacker_CHARGE_STACK;
+                    cmd_target_row_next = stacker_CHARGE_ROW;
+                    cmd_target_section_next = stacker_CHARGE_SECTION;
+                    cmd_done_next = 0;
+                    stacker_movement_controller_takt_initialized_next = 1'b1;
+                end
                 unique case (stacker_movement_controller_state)
                     STACKER_MOVEMENT_CONTROLLER_DISPATCH_MOVE: begin
                         if ((!stacker_tgt_type_next)) begin
@@ -345,6 +365,10 @@ module stacker (
                     end
                     STACKER_MOVEMENT_CONTROLLER_END: begin end
                 endcase
+                if (!stacker_lift_controller_takt_initialized) begin
+                    cmd_fork_next = 0;
+                    stacker_lift_controller_takt_initialized_next = 1'b1;
+                end
                 unique case (stacker_lift_controller_state)
                     STACKER_LIFT_CONTROLLER_LIFT_DONE: begin
                         if ((!stacker_lift_request_next)) begin
@@ -386,8 +410,11 @@ module stacker (
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            stacker_command_receiver_takt_initialized <= 1'b0;
             stacker_command_receiver_state <= STACKER_COMMAND_RECEIVER_WAITING_FOR_TASK;
+            stacker_lift_controller_takt_initialized <= 1'b0;
             stacker_lift_controller_state <= STACKER_LIFT_CONTROLLER_LIFT_IDLE;
+            stacker_movement_controller_takt_initialized <= 1'b0;
             stacker_movement_controller_state <= STACKER_MOVEMENT_CONTROLLER_MOVEMENT_IDLE;
             state <= STACKER_STACKER;
             stacker_busy <= 0;
@@ -405,15 +432,12 @@ module stacker (
             cmd_target_row <= '0;
             cmd_target_section <= '0;
             cmd_target_stack <= '0;
-            cmd_ack <= 0;
-            cmd_fork <= 0;
-            cmd_target_stack <= stacker_CHARGE_STACK;
-            cmd_target_row <= stacker_CHARGE_ROW;
-            cmd_target_section <= stacker_CHARGE_SECTION;
-            cmd_done <= 0;
         end else if (en) begin
+            stacker_command_receiver_takt_initialized <= stacker_command_receiver_takt_initialized_next;
             stacker_command_receiver_state <= stacker_command_receiver_state_next;
+            stacker_lift_controller_takt_initialized <= stacker_lift_controller_takt_initialized_next;
             stacker_lift_controller_state <= stacker_lift_controller_state_next;
+            stacker_movement_controller_takt_initialized <= stacker_movement_controller_takt_initialized_next;
             stacker_movement_controller_state <= stacker_movement_controller_state_next;
             state <= state_next;
             stacker_busy <= stacker_busy_next;

@@ -995,7 +995,7 @@ cli.taktc.help.compile = Флаги compile:\n  --target, -t <цель>    Це�
 cli.taktc.help.targets = Целевые платформы:\n  c         Генерация C-заголовочного файла\n  c-hal     C + таблица адресов портов и дефолтный HAL (фича 0020)\n  st        Генерация Structured Text IEC 61131-3 (.st), язык ПЛК (фича 0041)\n  st-at     ST + размещение портов по карте адресов (AT %...)\n  rust      Генерация no_std Rust (.rs) — прошивка МК (фича 0050)\n            Порты через трейт Hal; подключается в крейт через mod\n  sv        Генерация синтезируемого SystemVerilog (.sv) — FPGA/ASIC (фича 0045)\n            Такт модели ≡ posedge clk; clk/rst_n — служебные порты модуля\n  sv-mmio   SV + порты с адресом → регистровый файл на шине (фича 0062)\n            Порт с адресом = бит регистра; интерфейс reg_addr/wdata/wen/rdata
 cli.taktc.help.examples = Примеры:\n  taktc compile main.takt\n  taktc compile -I /lib/lam:/home/user/lam main.takt -o build/\n  taktc compile -I /lib/lam -I /home/user/lam --target c main.takt\n  taktc compile --verbose main.takt\n  taktc compile --quiet main.takt -o dist/
 cli.taktc.help.fmt = Подкоманда fmt (канонический форматтер):\n  --check      Не писать файлы; ненулевой код, если нужен формат (для CI)\n  --stdin      Читать из stdin, писать в stdout\n  taktc fmt examples/            # отформатировать каталог на месте\n  taktc fmt --check examples/    # проверить (CI)\n  cat a.takt | taktc fmt --stdin  # отформатировать поток
-cli.taktc.help.verify = Подкоманда verify (проверка LTL-свойств, model checking — фича 0049):\n  --property, -p "φ"  Проверить одну формулу из командной строки\n                      Без флага проверяются все `: [LTL] φ;` файла\n  --scope file|all    Область проверки (по умолчанию: file — модели своего файла)\n                      all — проверять и модели, пришедшие через import\n  --trace             Печатать конвейер (Крипке, автомат !φ, произведение)\n  -I <dirs>           Пути поиска файлов import\n\n  Атом формулы — ИМЯ СОСТОЯНИЯ: `S` истинно, когда автомат в состоянии S.\n  Проверяются свойства управления: достижимость, порядок состояний, живость.\n  Свойства над данными (`G (temp <= 100)`) в этой абстракции не поддержаны.\n  Код возврата: 0 — все свойства держатся; 1 — нарушение/не проверено.\n\n  taktc verify model.takt\n  taktc verify --property "F Done" model.takt       # достижимость\n  taktc verify -p "G (Fault -> F Idle)" model.takt  # живость
+cli.taktc.help.verify = Подкоманда verify (проверка LTL-свойств, model checking — фича 0049):\n  --property, -p "φ"  Проверить одну формулу из командной строки\n                      Без флага проверяются все `: [LTL] φ;` файла\n  --scope file|all    Область проверки (по умолчанию: file — модели своего файла)\n                      all — проверять и модели, пришедшие через import\n  --json              Версионированный JSON-отчёт (без --trace/--emit-graph)\n  --trace             Печатать конвейер (Крипке, автомат !φ, произведение)\n  -I <dirs>           Пути поиска файлов import\n\n  Атом формулы — имя состояния, именованное cond или булева переменная.\n  Проверяются свойства управления: достижимость, порядок состояний, живость.\n  Предикаты над данными проверяются в ограниченной недетерминированной абстракции.\n  Код возврата: 0 — все свойства держатся; 1 — нарушение/не проверено.\n\n  taktc verify model.takt\n  taktc verify --property "F Done" model.takt       # достижимость\n  taktc verify -p "G (Fault -> F Idle)" model.takt  # живость
 cli.taktc.unknown-command = Ошибка: неизвестная команда '{command}'. Используйте 'compile', 'fmt', 'verify', 'address-map' или 'version'.
 
 # ─── CLI: подкоманда `taktc fmt` (`bin/taktc.rs`) ─────────────────────────────
@@ -1016,14 +1016,14 @@ cli.verify.scope = [модель {model}]
 cli.verify.holds = СВОЙСТВО ДЕРЖИТСЯ{scope}: {formula}
 cli.verify.violated = СВОЙСТВО НАРУШЕНО{scope}: {formula}
 cli.verify.counterexample = контрпример: {trace}
-cli.verify.abstraction-note = (абстракция управления: условия переходов не учитываются — контрпример может быть недостижим по данным)
+cli.verify.abstraction-note = (контрпример выбранной абстракции; может быть недостижим при исполнении модели)
 cli.verify.not-checked = СВОЙСТВО НЕ ПРОВЕРЕНО{scope}: {formula}
 cli.verify.atoms = атом(ы) {atoms}: {reason}.
 cli.verify.coverage = В охвате: свойства управления (имя состояния) и предикаты над данными (`cond`/булев `var` над `bit`/`bool`/целым/`enum`).
 cli.verify.no-start-state = у модели нет стартового состояния — проверять нечего
 cli.verify.skipped = Не проверено (вне области): {count} — модели из импортов: {models}
 cli.verify.scope-all-hint = --scope all — проверить их тоже.
-cli.verify.summary-failed = Проверено свойств: {count}; не держится/не проверено: {failures}
+cli.verify.summary-failed = Свойств в области: {count}; не держится/не проверено: {failures}
 cli.verify.summary-ok = Проверено свойств: {count}; все держатся
 cli.verify.unknown-scope = неизвестная область '{value}'; допустимо: file (модели своего файла) или all (включая импортированные)
 cli.verify.property-twice = свойство задано дважды ('{first}' и '{second}'); verify проверяет одно свойство за вызов
@@ -1357,3 +1357,12 @@ sy-009.port-operator-chain = Цепочки портовых операций з
 
 se-134.port-operator-port-required = Слева от портовой стрелки должен быть объявленный порт или его поле, элемент либо бит
 se-135.port-read-variable-required = Справа от -> должно быть доступное для записи место переменной; порт, константа и адресная ячейка здесь недопустимы
+
+cli.verify.json-conflict = --json несовместим с --trace и --emit-graph
+cli.verify.boundary = Модель {model}; состояние объявления: {state}; {abstraction}
+cli.verify.control-boundary = абстракция управления: условия рёбер игнорируются, вложенные реализации не разворачиваются; это не проверка прошивки
+cli.verify.data-boundary = абстракция данных: условия рёбер игнорируются, присваивания не исполняются, данные недетерминированы; вложенные реализации не разворачиваются; параметры взяты с умолчаниями декларации; это не проверка прошивки
+cli.verify.no-boundary = анализатор не запускался
+cli.verify.unexecuted = НЕ ПРОВЕРЕНО: {formula}; причина: {reason}
+cli.verify.budget-exhausted = СВОЙСТВО НЕ ПРОВЕРЕНО (БЮДЖЕТ ИСЧЕРПАН){scope}: {formula}
+cli.verify.unsupported = СВОЙСТВО НЕ ПРОВЕРЕНО (НЕ ПОДДЕРЖАНО){scope}: {formula}

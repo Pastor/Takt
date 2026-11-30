@@ -117,6 +117,7 @@ function advance(count, message) {
     type: "lines",
     signalEpoch: message.signalEpoch,
     lines: ticked.lines,
+    frames: ticked.frames ?? [],
     states: ticked.states ?? [],
     next: ticked.next ?? [],
     active: ticked.active ?? [],

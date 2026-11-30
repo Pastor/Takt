@@ -18,11 +18,6 @@ use crate::generator::st::st_cond::print_condition;
 use crate::generator::st::st_model::{BodyOutput, StateTable, emit_transition, unknown_state};
 use crate::msg;
 
-/// Печатает цепочку `IF ... ELSIF ...` по рёбрам состояния.
-///
-/// Возвращает `true`, если напечатано **безусловное** ребро: цепочка на нём
-/// заканчивается, и вызывающий не должен печатать переход по `next`/`END`.
-#[allow(clippy::too_many_arguments)]
 /// Печатает таймеры выдержки рёбер состояния и возвращает их имена по индексу ребра.
 ///
 /// Отделено от [`emit_edges`]: в табличной форме переходы печатает таблица, а таймеры
@@ -59,6 +54,8 @@ pub(crate) fn emit_edge_timers(
     edge_timer
 }
 
+/// Печатает цепочку рёбер; возвращает true после безусловного перехода.
+///
 /// Состояние ходит парой "имя + узел": после выноса печати таймеров параметров стало
 /// восемь, а заглушки `too_many_arguments` политика цели не допускает - пара называет
 /// одно и то же состояние в двух видах, как `(state_local, state_unique_upper)` у
@@ -74,17 +71,9 @@ pub(crate) fn emit_edges(
 ) -> Result<bool, Diagnostic> {
     // Выдержка `after` в профиле "часы": штатный `TON`. Экземпляр на каждое
     // длительностное ребро, вызывается каждый скан в состоянии - До цепочки IF, иначе
-    // `.Q` не обновится. `IN := TRUE` взводит таймер; сброс `IN := FALSE` при любом
-    // выходе (иначе выдержка "прилипнет" и следующий вход сработает сразу).
+    // `.Q` не обновится. Смена состояния сбрасывает и взводит таймеры в
+    // st_time::emit_update; самопереход сохраняет отсчёт.
     let edge_timer = emit_edge_timers(p, map, name, references, out);
-    let state_timers: Vec<String> = edge_timer.iter().flatten().cloned().collect();
-    // Сброс всех таймеров состояния перед выходом - на любом ребре (перевзвод).
-    let reset_timers = |p: &mut Printer| {
-        for timer in &state_timers {
-            p.ident(&format!("{}(IN := FALSE);", timer)).nl();
-        }
-    };
-
     // Порядок `ref` = порядок проверки, первый сработавший выигрывает (Ф5): цепочка `if
     // ... break;` цели `c` - это `IF ... ELSIF ...` в ST.
     let mut printed_if = false;
@@ -102,12 +91,10 @@ pub(crate) fn emit_edges(
             if printed_if {
                 p.ident("ELSE").nl();
                 p.up();
-                reset_timers(p);
                 emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
                 p.down();
                 p.ident("END_IF;").nl();
             } else {
-                reset_timers(p);
                 emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
             }
             return Ok(true);
@@ -120,7 +107,6 @@ pub(crate) fn emit_edges(
         ))
         .nl();
         p.up();
-        reset_timers(p);
         emit_transition(p, state, &reference.name, target, model, &mut out.stmt)?;
         p.down();
         printed_if = true;

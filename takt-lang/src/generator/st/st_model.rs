@@ -61,7 +61,7 @@ pub(crate) struct StateTable {
     /// Номер по уникальному имени состояния.
     numbers: HashMap<String, usize>,
     /// Состояния в порядке печати (номер = индекс + 1).
-    ordered: Vec<Name>,
+    pub(super) ordered: Vec<Name>,
     /// Номер синтетического `END`.
     pub(crate) end: usize,
 }
@@ -142,6 +142,7 @@ pub(crate) fn emit_body(
     emit_block(p, &start_state, "enter", model, &mut out.stmt)?;
     p.ident(&format!("state := {}; (* {} *)", start_no, start.local()))
         .nl();
+    st_time::emit_initial(p, map, model, start);
     p.down();
     p.ident("END_IF;").nl();
 
@@ -192,36 +193,7 @@ pub(crate) fn emit_body(
         super::st_table::emit_dispatcher(p, map, element, model, table, &mut out)?;
     }
 
-    // Обновление счётчика сканов: вход в состояние (state <> prev) сбрасывает счётчик в
-    // 1, иначе он растёт - одним сравнением в конце скана, как
-    // `c_time::emit_state_time_update`.
-    if st_time::needs_dwell(map, model) {
-        let dwell = st_time::DWELL_FIELD;
-        let prev = st_time::PREV_STATE_FIELD;
-        p.ident(&format!("IF state <> {} THEN", prev)).nl();
-        p.up();
-        p.ident(&format!("{} := 1;", dwell)).nl();
-        // Аккумуляторы `every` обнуляются при входе - период с нуля.
-        for e in st_time::model_every(model) {
-            p.ident(&format!("{} := 0;", st_time::every_field(e.idx)))
-                .nl();
-        }
-        p.down();
-        p.ident("ELSE").nl();
-        p.up();
-        p.ident(&format!("{} := {} + 1;", dwell, dwell)).nl();
-        p.down();
-        p.ident("END_IF;").nl();
-        p.ident(&format!("{} := state;", prev)).nl();
-        out.stmt.hoisted.push(Hoisted {
-            name: dwell.to_string(),
-            ty: st_time::dwell_type(),
-        });
-        out.stmt.hoisted.push(Hoisted {
-            name: prev.to_string(),
-            ty: st_time::prev_state_type(),
-        });
-    }
+    st_time::emit_update(p, map, model, table, &mut out);
 
     // Признак завершения - выход FB; по нему родитель узнаёт об окончании.
     p.ident(&format!("is_done := state = {};", table.end)).nl();
@@ -242,7 +214,7 @@ fn emit_state(
     emit_block(p, state, "always", model, &mut out.stmt)?;
 
     // Периодические блоки `every` - после `always`. Профиль "часы" ->
-    // самосбрасывающийся `TON` (`IN := NOT Q` - классический IEC-мигатель); "такты" ->
+    // непрерывный `TON.ET` и поглощённое время; "такты" ->
     // счётчик-аккумулятор `takt_everyN` (как цель `c`).
     for e in st_time::model_every(model) {
         if e.state != name.local() {
@@ -250,19 +222,24 @@ fn emit_state(
         }
         if st_time::is_clock(map) {
             let ton = st_time::every_timer(e.idx);
-            p.ident(&format!(
-                "{ton}(IN := NOT {ton}.Q, PT := {});",
-                crate::semantic::duration::time_literal(e.period_nanos)
-            ))
-            .nl();
+            let acc = st_time::every_field(e.idx);
+            let period = crate::semantic::duration::time_literal(e.period_nanos);
+            st_time::emit_every_clock(p, &ton);
             out.instances.push(Instance {
                 name: ton.clone(),
                 fb_type: st_time::TON_TYPE.to_string(),
                 init: None,
             });
-            p.ident(&format!("IF {ton}.Q THEN")).nl();
+            out.instances.push(Instance {
+                name: acc.clone(),
+                fb_type: "TIME".to_string(),
+                init: Some("T#0ms".to_string()),
+            });
+            p.ident(&format!("IF {ton}.ET - {acc} >= {period} THEN"))
+                .nl();
             p.up();
             print_statement(e.body, model, p, &mut out.stmt, None)?;
+            p.ident(&format!("{acc} := {acc} + {period};")).nl();
             p.down();
             p.ident("END_IF;").nl();
         } else {

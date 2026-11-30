@@ -496,5 +496,12 @@
   "execution.reason.unresolved": "неразрешённая конструкция",
   "execution.reason.addressAlias": "возможное перекрытие аппаратных адресов",
   "execution.scope": "Номера задают обход с вложениями. Строки включают все состояния и ветви: доступ возможен, но не обязателен в каждом такте. Блоки владельца обрамляют вложенное исполнение; их фазы определяют момент доступа.",
-  "execution.number": "№"
+  "execution.number": "№",
+  "history.live": "Текущий кадр",
+  "history.tick": "Такт {tick}",
+  "history.viewing": "История · такт {tick}",
+  "history.choose": "Такт",
+  "history.return": "К текущему",
+  "history.retained": "Сохранено: {count} · удалено: {dropped}",
+  "history.noTransitions": "В этом такте переходов не было"
 }

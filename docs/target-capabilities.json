@@ -1,0 +1,674 @@
+{
+  "base": "bb1b5295",
+  "targets": [
+    "c",
+    "c-hal",
+    "rust",
+    "st",
+    "st-at",
+    "sv",
+    "sv-mmio",
+    "sim"
+  ],
+  "rows": [
+    {
+      "id": "ports",
+      "title": "Порты без адресов",
+      "support": {
+        "c": "HAL",
+        "c-hal": "нет",
+        "rust": "HAL",
+        "st": "да",
+        "st-at": "нет",
+        "sv": "выводы",
+        "sv-mmio": "выводы",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SE-052"
+      ],
+      "guarantee": "c-hal и st-at требуют адреса используемых портов; sv-mmio оставляет безадресный порт выводом модуля. Адреса не проверяют физическое оборудование.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/address_map_tests.rs",
+          "symbol": "resolve_used_port_without_address_is_se052"
+        },
+        {
+          "path": "takt-lang/tests/targets/address_map_tests.rs",
+          "symbol": "resolve_external_fills_used_port"
+        },
+        {
+          "path": "takt-lang/tests/targets/sv_mmio_tests.rs",
+          "symbol": "port_without_address_stays_module_port"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "var n: u8 := 0; out o: u8; start Run { always { n := n + 1; o := n; } ref Run; }"
+        },
+        {
+          "target": "c-hal",
+          "exit": 1,
+          "source": "var n: u8 := 0; out o: u8; start Run { always { n := n + 1; o := n; } ref Run; }",
+          "codes": [
+            "SE-052"
+          ]
+        },
+        {
+          "target": "st-at",
+          "exit": 0,
+          "source": "var n: u8 := 0; out o: u8 at 0; start Run { always { n := n + 1; o := n; } ref Run; }"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "title": "invariant и : [Guard], проверки включены",
+      "support": {
+        "c": "assert",
+        "c-hal": "assert",
+        "rust": "assert!",
+        "st": "пропуск",
+        "st-at": "пропуск",
+        "sv": "assert",
+        "sv-mmio": "assert",
+        "sim": "останов/журнал"
+      },
+      "diagnostics": [
+        "ST-022",
+        "SIM-025"
+      ],
+      "guarantee": "ST предупреждает и продолжает генерацию без проверки. C assert зависит от NDEBUG; Rust assert! останавливает исполнение; SV assert зависит от инструмента и не становится аппаратной защитой. Симулятор по умолчанию останавливается; мягкий tick_soft записывает нарушение и продолжает, потактовая эквивалентность с assert для него не обещается. Симулятор в жёстком режиме останавливается, в мягком записывает нарушение и продолжает; потактовая сверка с целями относится к жёсткому режиму.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/guard_targets_tests.rs",
+          "symbol": "sv_emits_guard_assertion"
+        },
+        {
+          "path": "takt-lang/tests/targets/guard_targets_tests.rs",
+          "symbol": "st_warns_about_untranslatable_guard_and_still_compiles"
+        },
+        {
+          "path": "takt-lang/tests/targets/guard_targets_tests.rs",
+          "symbol": "st_output_without_guards_is_silent"
+        },
+        {
+          "path": "takt-sim/src/unit/tick.rs",
+          "symbol": "pub fn tick_soft"
+        },
+        {
+          "path": "takt-sim/src/unit/tick.rs",
+          "symbol": "pub fn tick_soft"
+        }
+      ],
+      "examples": [
+        {
+          "target": "sv",
+          "exit": 0,
+          "source": "var n: u8 := 0; invariant Safe = n < 3; start Run { always { n := n + 1; } ref Run; }",
+          "contains": "assert ("
+        },
+        {
+          "target": "st",
+          "exit": 0,
+          "source": "var n: u8 := 0; invariant Safe = n < 3; start Run { always { n := n + 1; } ref Run; }",
+          "codes": [
+            "ST-022"
+          ],
+          "absent": "assert ("
+        }
+      ]
+    },
+    {
+      "id": "guard-off",
+      "title": "--guard-disable",
+      "support": {
+        "c": "выкл.",
+        "c-hal": "выкл.",
+        "rust": "выкл.",
+        "st": "выкл.",
+        "st-at": "выкл.",
+        "sv": "выкл.",
+        "sv-mmio": "выкл.",
+        "sim": "отдельно"
+      },
+      "diagnostics": [],
+      "guarantee": "Отключает генерацию охранных проверок, а не доказывает свойство. Симулятор имеет собственный режим проверок; проверка модели не гарантирует защиту готового изделия.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/guard_targets_tests.rs",
+          "symbol": "sv_guard_disable_suppresses_assertions"
+        },
+        {
+          "path": "takt-lang/src/generator/mod.rs",
+          "symbol": "pub guard_enable: bool"
+        }
+      ],
+      "examples": [
+        {
+          "target": "sv",
+          "exit": 0,
+          "source": "var n: u8 := 0; invariant Safe = n < 3; start Run { always { n := n + 1; } ref Run; }",
+          "args": [
+            "--guard-disable"
+          ],
+          "absent": "assert ("
+        },
+        {
+          "target": "rust",
+          "exit": 0,
+          "source": "var n: u8 := 0; invariant Safe = n < 3; start Run { always { n := n + 1; } ref Run; }",
+          "args": [
+            "--guard-enable"
+          ],
+          "contains": "assert!"
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "title": "loop/while и динамический for",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "нет",
+        "sv-mmio": "нет",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SV-002"
+      ],
+      "guarantee": "Для программных целей цикл должен завершаться в пределах такта. SV допускает статический for с вычислимыми при синтезе границами; произвольный цикл не синтезируется.",
+      "evidence": [
+        {
+          "path": "takt-lang/src/generator/sv/sv_stmt.rs",
+          "symbol": "loop_is_sv002"
+        },
+        {
+          "path": "takt-lang/tests/targets/sv_loop_variable_tests.rs",
+          "symbol": "loop_variable_gets_a_sink"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_loop_forms_tests.rs",
+          "symbol": "#[test]"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "var n: u8 := 0; start Run { always { while n < 3 { n := n + 1; } } ref Run; }"
+        },
+        {
+          "target": "sv",
+          "exit": 1,
+          "source": "var n: u8 := 0; start Run { always { while n < 3 { n := n + 1; } } ref Run; }",
+          "codes": [
+            "SV-002"
+          ]
+        },
+        {
+          "target": "sv",
+          "exit": 0,
+          "source": "var n: u8 := 0; start Run { always { for var i: u8 := 0; i < 3; i := i + 1 { n := n + 1; } } ref Run; }"
+        }
+      ]
+    },
+    {
+      "id": "extern",
+      "title": "Вызов extern fn",
+      "support": {
+        "c": "HAL",
+        "c-hal": "HAL",
+        "rust": "HAL",
+        "st": "заглушка",
+        "st-at": "заглушка",
+        "sv": "нет",
+        "sv-mmio": "нет",
+        "sim": "подмена"
+      },
+      "diagnostics": [
+        "ST-009",
+        "SV-005",
+        "SIM-019"
+      ],
+      "guarantee": "C/Rust требуют внешнюю реализацию через интерфейс HAL. ST выдаёт предупреждение ST-009 и функцию с нейтральным результатом, а не внешнее поведение. Симулятор требует подмену результата, без неё останавливается. Эквивалентность внешнего кода не проверяется генератором.",
+      "evidence": [
+        {
+          "path": "takt-lang/src/generator/st/st_func.rs",
+          "symbol": "ST-009"
+        },
+        {
+          "path": "takt-lang/src/generator/sv/sv_call.rs",
+          "symbol": "sv005"
+        },
+        {
+          "path": "takt-sim/tests/sim/extern_stub_tests.rs",
+          "symbol": "#[test]"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "extern fn calc() -> u8; var n: u8 := 0; start Run { always { n := calc(); } ref Run; }"
+        },
+        {
+          "target": "st",
+          "exit": 0,
+          "source": "extern fn calc() -> u8; var n: u8 := 0; start Run { always { n := calc(); } ref Run; }",
+          "codes": [
+            "ST-009"
+          ]
+        },
+        {
+          "target": "sv",
+          "exit": 1,
+          "source": "extern fn calc() -> u8; var n: u8 := 0; start Run { always { n := calc(); } ref Run; }",
+          "codes": [
+            "SV-005"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "title": "S(Сосед) = Состояние в условии",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "да",
+        "sv-mmio": "да",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SE-033"
+      ],
+      "guarantee": "Штатная фикстура conformance_state_observe переводится всеми целями. Rust сверяется потактово; тест ST проверяет перевод. Это не обещание произвольного доступа к чужим полям или состояния как значения в теле.",
+      "evidence": [
+        {
+          "path": "takt-sim/tests/conformance/conformance_state_observe_tests.rs",
+          "symbol": "state_observation_matches_the_reference_in_rust"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_state_observe_tests.rs",
+          "symbol": "state_observation_is_translated_in_st"
+        },
+        {
+          "path": "takt-lang/tests/targets/c_state_ref_tests.rs",
+          "symbol": "S(Ping) != Done"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "c-hal",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "rust",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "st",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "st-at",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "sv",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "sv-mmio",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_state_observe.takt"
+        },
+        {
+          "target": "rust",
+          "exit": 1,
+          "source": "// Наблюдение состояния соседа по композиции.\n//\n// Замер 2026-08-23: форму `S(Ping) = Missing` эталон исполняет, `c`/`c-hal` и\n// `sv`/`sv-mmio` переводят, а `rust` отвечал `RS-020`, `st`/`st-at` - `ST-011`\n// (под-модель видит только себя). Отказы объясняющие, расхождения значений не\n// было: предмет - неполнота перевода.\n//\n// Наблюдаемое - `seen`: наблюдатель обязан войти в `Done` на том же такте, на\n// котором сосед ушёл в `End`. Такт срабатывания и отличает\n// верный разворот от \"почти верного\".\nmodel Ping {\n    var n: u8 := 0;\n\n    start Go {\n        always { n := n + 1; }\n        ref End: n > 2;\n    }\n\n    state End { ref End; }\n}\n\nmodel Watch {\n    var seen: u8 := 0;\n\n    // Наблюдение идёт портом: поля порождённых структур цели `rust` приватны,\n    // и трасса снимается через HAL - как в прочих сверках этой цели.\n    out probe: u8 at 0;\n\n    start Wait {\n        always { probe := seen; }\n        ref Done: S(Ping) = Missing;\n    }\n\n    state Done {\n        always { seen := seen + 1; probe := seen; }\n        ref Done;\n    }\n}\n\nstart Main = Ping | Watch;\n",
+          "codes": [
+            "SE-033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "title": "Именованный assembly",
+      "support": {
+        "c": "c",
+        "c-hal": "c",
+        "rust": "rust",
+        "st": "st",
+        "st-at": "st",
+        "sv": "sv",
+        "sv-mmio": "sv",
+        "sim": "пропуск"
+      },
+      "diagnostics": [
+        "SE-129"
+      ],
+      "guarantee": "Исполняется только совпадающий язык вывода; безымянный блок исполняется всеми, включая эталон. Именованный блок намеренно меняет поведение целей. Неизвестная метка отвергается.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/target_blocks_tests.rs",
+          "symbol": "named_assembly_reaches_only_its_target"
+        },
+        {
+          "path": "takt-lang/tests/targets/target_blocks_tests.rs",
+          "symbol": "unknown_target_label_is_refused"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_target_blocks_tests.rs",
+          "symbol": "simulator_executes_unnamed_assembly"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "var n: u8 := 0; start Run { always { assembly \"c\" { n := n + 41; } } ref Run; }",
+          "contains": "41"
+        },
+        {
+          "target": "rust",
+          "exit": 0,
+          "source": "var n: u8 := 0; start Run { always { assembly \"c\" { n := n + 41; } } ref Run; }",
+          "absent": "41"
+        },
+        {
+          "target": "c",
+          "exit": 1,
+          "source": "var n: u8 := 0; start Run { always { assembly \"unknown\" { n := n + 41; } } ref Run; }",
+          "codes": [
+            "SE-129"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "float",
+      "title": "float без --float-as-q",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "нет",
+        "sv-mmio": "нет",
+        "sim": "f64"
+      },
+      "diagnostics": [
+        "SV-003",
+        "SV-004"
+      ],
+      "guarantee": "SV требует явного перехода к Q. Изменение точности и округления исключает общее обещание совпадения; для C точность задаёт --float-width, для embedded действует --float-embedded.",
+      "evidence": [
+        {
+          "path": "takt-lang/src/generator/mod.rs",
+          "symbol": "pub float_as_q: Option<(u8, u8)>"
+        },
+        {
+          "path": "takt-lang/src/generator/sv/sv_fixed.rs",
+          "symbol": "SV-003"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "var n: float := 1.5; out o: float; start Run { always { o := n; } ref Run; }"
+        },
+        {
+          "target": "sv",
+          "exit": 1,
+          "source": "var n: float := 1.5; out o: float; start Run { always { o := n; } ref Run; }",
+          "codes": [
+            "SV-003"
+          ]
+        },
+        {
+          "target": "sv",
+          "exit": 0,
+          "source": "var n: float := 1.5; out o: float; start Run { always { o := n; } ref Run; }",
+          "args": [
+            "--float-as-q=8.8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bounds",
+      "title": "--bounds-check, переменный индекс",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "да",
+        "sv-mmio": "да",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SE-028",
+        "SIM-010"
+      ],
+      "guarantee": "С флагом неверный доступ пропускается и выставляет bounds_fault. Без флага симулятор останавливается, универсальной защиты целевого кода нет. Константный неверный индекс отвергается семантикой.",
+      "evidence": [
+        {
+          "path": "takt-sim/tests/conformance/conformance_bounds_guard_tests.rs",
+          "symbol": "bounds_guard_matches_generated_c"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_bounds_guard_tests.rs",
+          "symbol": "bounds_guard_matches_generated_st"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_bounds_guard_tests.rs",
+          "symbol": "without_the_flag_the_reference_still_stops"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_bounds_guard.takt",
+          "args": [
+            "--bounds-check"
+          ],
+          "contains": "PORT_BOUNDS_FAULT"
+        },
+        {
+          "target": "c",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/conformance_bounds_guard.takt",
+          "args": [],
+          "absent": "PORT_BOUNDS_FAULT"
+        },
+        {
+          "target": "c",
+          "exit": 1,
+          "source": "var data: [u8; 2] := {1,2}; out o: u8; start Run { always { o := data[2]; } }",
+          "codes": [
+            "SE-028"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "title": "after/every внутри реализации состояния",
+      "support": {
+        "c": "сверено",
+        "c-hal": "сверено",
+        "rust": "сверено",
+        "st": "дефект",
+        "st-at": "дефект",
+        "sv": "дефект",
+        "sv-mmio": "дефект",
+        "sim": "эталон"
+      },
+      "diagnostics": [],
+      "guarantee": "На базе bb1b5295 ST/SV компилируются без диагностики, но трассы расходятся с эталоном. До независимой проверки исправлений нельзя обещать переносимость этих таймеров. C/Rust сверяются на тех же фикстурах.",
+      "evidence": [
+        {
+          "path": "takt-sim/tests/conformance/conformance_time_implementation_tests.rs",
+          "symbol": "after_in_state_implementation_matches_generated_c"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_time_implementation_tests.rs",
+          "symbol": "every_in_state_implementation_matches_generated_rust"
+        },
+        {
+          "path": "docs/research_notes/Критический анализ языка ТАКТ/language-probe/probe.py",
+          "symbol": "time_in_implementation"
+        }
+      ],
+      "examples": [
+        {
+          "target": "st",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/time_in_implementation.takt"
+        },
+        {
+          "target": "st",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/every_in_implementation.takt"
+        },
+        {
+          "target": "sv",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/time_in_implementation.takt"
+        },
+        {
+          "target": "sv",
+          "exit": 0,
+          "fixture": "takt-sim/tests/data/eval/every_in_implementation.takt"
+        }
+      ]
+    },
+    {
+      "id": "dwell",
+      "title": "Вычисляемый after в профиле часы",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "нет",
+        "st-at": "нет",
+        "sv": "условно",
+        "sv-mmio": "условно",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "ST-016",
+        "SE-069"
+      ],
+      "guarantee": "ST требует профиль такты для вычисляемой выдержки. При пересчёте миллисекунд в такты частота должна быть кратна 1000; профиль и разрешение времени должны совпадать у сравниваемых прогонов.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/duration_targets_tests.rs",
+          "symbol": "st_refuses_dynamic_dwell_in_clock_profile"
+        },
+        {
+          "path": "takt-lang/tests/targets/duration_targets_tests.rs",
+          "symbol": "dynamic_dwell_refuses_frequency_not_multiple_of_kilohertz"
+        },
+        {
+          "path": "takt-lang/tests/targets/duration_targets_tests.rs",
+          "symbol": "dynamic_dwell_multiplies_milliseconds_by_ticks_per_milli"
+        }
+      ],
+      "examples": [
+        {
+          "target": "st",
+          "exit": 1,
+          "source": "var base: duration := 2s; out done: bit; start Waiting { ref Ready: after (base + 500ms); } state Ready { enter { done := 1; } }",
+          "codes": [
+            "ST-016"
+          ]
+        },
+        {
+          "target": "st",
+          "exit": 0,
+          "source": "var base: duration := 2s; out done: bit; start Waiting { ref Ready: after (base + 500ms); } state Ready { enter { done := 1; } }",
+          "args": [
+            "--tick-hz=1000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apb",
+      "title": "--bus=apb",
+      "support": {
+        "c": "нет",
+        "c-hal": "нет",
+        "rust": "нет",
+        "st": "нет",
+        "st-at": "нет",
+        "sv": "нет",
+        "sv-mmio": "да",
+        "sim": "н/п"
+      },
+      "diagnostics": [],
+      "guarantee": "Адаптер применим только к sv-mmio с адресными регистрами. Проверка протокола и адресов не доказывает поведение физической шины.",
+      "evidence": [
+        {
+          "path": "takt-lang/src/compile_cli/target_flags.rs",
+          "symbol": "bus_is_refused_for_every_target_but_sv_mmio"
+        },
+        {
+          "path": "takt-lang/tests/targets/sv_apb_adapter_tests.rs",
+          "symbol": "the_flag_emits_the_adapter_next_to_the_core"
+        },
+        {
+          "path": "takt-lang/tests/targets/sv_apb_adapter_tests.rs",
+          "symbol": "bus_without_registers_is_refused"
+        }
+      ],
+      "examples": [
+        {
+          "target": "sv-mmio",
+          "source": "out o: u8 at 0; start Run { always { o := 1; } }",
+          "args": [
+            "--bus=apb"
+          ],
+          "exit": 0,
+          "contains": "pready"
+        },
+        {
+          "target": "sv",
+          "source": "out o: u8 at 0; start Run { always { o := 1; } }",
+          "args": [
+            "--bus=apb"
+          ],
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

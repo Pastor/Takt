@@ -1,0 +1,45 @@
+// Самопереход сохраняет отсчёт, W -> Pause -> W сбрасывает его.
+model Heater {
+    out h: u8;
+    var n: u8 := 0;
+    var i: u8 := 0;
+    var visits: u8 := 0;
+
+    start W {
+        always {
+            i := i + 1;
+        }
+        every 2ms {
+            n := n + 1;
+            h := n;
+        }
+        ref Pause: after 5ms;
+        ref W: i < 3;
+    }
+    state Pause {
+        enter {
+            visits := visits + 1;
+        }
+        ref Stop: visits > 1;
+        ref W: after 2ms;
+    }
+    state Stop;
+}
+model Host {
+    out o: u8;
+    start Idle {
+        enter {
+            o := 1;
+        }
+        ref Work;
+    }
+    state Work = Heater {
+        next Done;
+    }
+    state Done {
+        enter {
+            o := 3;
+        }
+    }
+}
+start Main = Host;

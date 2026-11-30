@@ -496,5 +496,12 @@
   "execution.reason.unresolved": "unresolved construct",
   "execution.reason.addressAlias": "possible hardware address overlap",
   "execution.scope": "Numbers describe traversal including nested instances. All states and branches are included: accesses are possible, not guaranteed each tick. Owner blocks surround nested execution; block phases determine access timing.",
-  "execution.number": "#"
+  "execution.number": "#",
+  "history.live": "Current frame",
+  "history.tick": "Tick {tick}",
+  "history.viewing": "History · tick {tick}",
+  "history.choose": "Tick",
+  "history.return": "Return to current",
+  "history.retained": "Retained: {count} · removed: {dropped}",
+  "history.noTransitions": "No transitions in this tick"
 }

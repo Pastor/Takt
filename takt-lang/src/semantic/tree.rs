@@ -173,6 +173,7 @@ pub(super) fn construct_model_stage0(
     let model_node = ModelNode {
         upper: upper.as_ref().map(Rc::downgrade),
         loc: model.loc,
+        external_obligations: formula::external::collect(model),
         name: name.map(|i| i.name.clone()),
         implements: model
             .implements
@@ -184,7 +185,6 @@ pub(super) fn construct_model_stage0(
     let model_node = Rc::new(RefCell::new(model_node));
     let mut models = BTreeMap::new();
     let mut variables = BTreeMap::new();
-    // Параметры модели - в порядке объявления.
     let mut parameters: Vec<ParameterNode> = Vec::new();
     let mut conditions = BTreeMap::new();
     let mut named_blocks = Vec::new();

@@ -141,11 +141,7 @@ pub struct ModelNode {
     pub states: BTreeMap<String, StateNode>,
     /// Информация о реализации (зарезервировано).
     pub implements: Extend,
-    /// Документация самой модели (строки из `///`-комментариев перед `model`).
-    ///
-    /// Заполняется [`construct_model_with_docs`](tree::construct_model_with_docs).
-    /// Пусто у анонимной корневой модели и при использовании
-    /// [`construct_model`](tree::construct_model).
+    /// Документация модели из `construct_model_with_docs`.
     pub doc: Vec<String>,
     /// Документация именованных элементов модели. Ключ - имя элемента (переменной,
     /// состояния, функции, типа, условия). Значение - список строк из `///`-комментариев,
@@ -153,6 +149,8 @@ pub struct ModelNode {
     pub docs: BTreeMap<String, Vec<String>>,
     /// Встроенные формулы модели.
     pub formulas: Vec<Formula>,
+    /// Обязательства внешним анализаторам, сохранённые из АСД.
+    pub external_obligations: Vec<formula::external::ExternalObligation>,
     /// Привязки адресов портов оператором `address`.
     ///
     /// Каждый элемент - один оператор `address Имя = <выражение>;`. Разрешение
@@ -256,6 +254,7 @@ impl ModelNode {
             doc: self.doc.clone(),
             docs: self.docs.clone(),
             formulas: self.formulas.clone(),
+            external_obligations: self.external_obligations.clone(),
             address_defs: self.address_defs.clone(),
             // Копия наследует происхождение: переименование модели её источник не
             // меняет.
