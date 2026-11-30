@@ -3,6 +3,8 @@
 
 Не анализирует семантику генераторов: её проверяют указанные тесты и CLI-пробы.
 --self-test проверяет отставание документа, потерю цели, кода и свидетельства.
+--check-git требует Git-дерево в --root и полный SHA коммита base;
+проверяет свидетельства в immutable-ревизии. Без него архивы не требуют Git.
 --root позволяет воспроизвести дефект документации на прежнем дереве.
 """
 import argparse
@@ -78,6 +80,87 @@ def validate(data, root):
     return errors
 
 
+def validate_git(data, root):
+    """Проверяет именно ревизию ссылки, независимо от рабочего файла."""
+    def git(*args):
+        return subprocess.run(['git', '-C', str(root), *args],
+                              capture_output=True, text=True)
+
+    try:
+        tree = git('rev-parse', '--show-toplevel')
+        if tree.returncode or Path(tree.stdout.strip()).resolve() != root.resolve():
+            return ['Git-свидетельства: --root должен быть корнем Git-дерева']
+        base = data.get('base', '')
+        if not re.fullmatch(r'[0-9a-f]{40}', base):
+            return ['Git-свидетельства: base должен быть полным SHA коммита']
+        revision = git('cat-file', '-t', base)
+        if revision.returncode or revision.stdout.strip() != 'commit':
+            return [f'Git-свидетельства: коммит {base} недоступен']
+        files = {}
+        errors = []
+        count = 0
+        for row in data['rows']:
+            for ev in row['evidence']:
+                count += 1
+                path = ev['path']
+                if path not in files:
+                    files[path] = git('show', f'{base}:{path}')
+                result = files[path]
+                if result.returncode or ev['symbol'] not in result.stdout:
+                    errors.append(f"{row['id']}: Git-свидетельство отсутствует в {base}: {ev}")
+        if not errors:
+            print(f'Git-свидетельства: {count}/{count} в {base}')
+        return errors
+    except OSError as error:
+        return [f'Git-свидетельства: Git недоступен: {error}']
+
+
+def self_test_git():
+    """Настоящий Git: символ рабочего дерева не подменяет содержимое коммита."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        def git(*args):
+            return subprocess.run(['git', '-C', str(tree), *args], check=True,
+                                  capture_output=True, text=True).stdout.strip()
+        git('init')
+        witness = tree / 'witness.txt'
+        witness.write_text('old_symbol')
+        git('add', 'witness.txt')
+        git('-c', 'core.hooksPath=/dev/null', '-c', 'user.name=Gate',
+            '-c', 'user.email=gate@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-m', 'fixture')
+        base = git('rev-parse', 'HEAD')
+        data = {'base': base, 'rows': [{'id': 'fixture', 'evidence': [
+            {'path': 'witness.txt', 'symbol': 'old_symbol'}]}]}
+        assert not validate_git(data, tree)
+        witness.write_text('new_symbol')
+        assert not validate_git(data, tree), 'рабочий файл заменил ревизию'
+        cases = []
+        for field, value in [('symbol', 'new_symbol'), ('path', 'missing.txt')]:
+            bad = copy.deepcopy(data)
+            bad['rows'][0]['evidence'][0][field] = value
+            cases.append((field, bad))
+        for value in ['0' * 40, base[:8], git('hash-object', '-w', 'witness.txt')]:
+            bad = copy.deepcopy(data)
+            bad['base'] = value
+            cases.append(('base=' + value, bad))
+        for name, bad in cases:
+            assert validate_git(bad, tree), f'Git принял {name}'
+        archive = tree / 'archive'
+        archive.mkdir()
+        assert validate_git(data, archive), 'архив принят как Git-дерево'
+        with tempfile.TemporaryDirectory() as empty_path:
+            result = subprocess.run(
+                [sys.executable, '-c',
+                 'import sys; sys.path.insert(0, sys.argv[1]); '
+                 'import runpy; m=runpy.run_path(sys.argv[2]); '
+                 'assert m["validate_git"]({}, m["Path"](sys.argv[3]))',
+                 str(Path(__file__).parent), str(Path(__file__).resolve()), str(tree)],
+                env={'PATH': empty_path}, capture_output=True, text=True)
+            assert result.returncode == 0, result.stderr
+    print('Git-самопроверка: 7 отказов; коммит независим от рабочего дерева')
+
+
 def url(ev, base):
     return f"https://github.com/Pastor/Takt/blob/{base}/" + quote(ev['path'])
 
@@ -97,6 +180,8 @@ def markdown(data):
     lines += ['', 'Источник таблицы — [реестр возможностей](docs/target-capabilities.json). '
               'Проверка `python3 scripts/check-target-capabilities.py` сверяет обе публикации, '
               'полноту целей, коды диагностик и наличие свидетельств. '
+              'Режим `--check-git` проверяет пути и символы в коммите `base` и обязателен в precheck; '
+              'без него `--root` работает с архивом без Git. '
               'Она не заменяет запуск тестов и сравнение трасс.', END]
     return '\n'.join(lines)
 
@@ -117,7 +202,9 @@ def typst(data):
         lines += ['']
     lines += ['Таблица строится из `docs/target-capabilities.json`. Проверка',
               '`python3 scripts/check-target-capabilities.py` сверяет её с реестром,',
-              'кодами диагностик и свидетельствами; она не заменяет исполнение тестов.']
+              'кодами диагностик и свидетельствами. Режим `--check-git`, обязательный в precheck,',
+              'проверяет пути и символы в коммите `base`; без него `--root` допускает архив без Git.',
+              'Проверка не заменяет исполнение тестов.']
     return '\n'.join(lines) + '\n'
 
 
@@ -170,7 +257,8 @@ def self_test_inputs(data):
                 registry.unlink(missing_ok=True)
             else:
                 registry.write_text(content)
-            for mode in [[], ['--write'], ['--self-test'], ['--probe', str(tree / 'missing-taktc')]]:
+            modes = [[], ['--write'], ['--self-test'], ['--probe', str(tree / 'missing-taktc')]]
+            for mode in modes + [['--check-git', *mode] for mode in modes]:
                 result = subprocess.run(
                     [sys.executable, str(Path(__file__).resolve()), '--root', str(tree), *mode],
                     capture_output=True, text=True, timeout=10)
@@ -178,7 +266,7 @@ def self_test_inputs(data):
                     f'{name} {mode}: ожидался отказ границы (exit=1), '
                     f'получено {result.returncode}: {result.stdout}{result.stderr}')
                 assert not (tree / 'README.md').exists(), 'пустой вход изменил публикацию'
-            print(f'Отрицательная проба: {name}: 4 режима, exit=1')
+            print(f'Отрицательная проба: {name}: 8 режимов, exit=1')
 
 
 def self_test(data, root):
@@ -238,14 +326,25 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--self-test', action='store_true')
+    parser.add_argument('--check-git', action='store_true')
     parser.add_argument('--probe', type=Path, metavar='TAKTC')
     args = parser.parse_args()
     data = read_registry(args.root)
     if args.self_test:
         self_test(data, args.root)
+        if args.check_git:
+            self_test_git()
+            errors = validate_git(data, args.root)
+            if errors:
+                print('\n'.join(errors))
+                return 1
         return 0
-    errors = validate(data, args.root) + publications(data, args.root, args.write)
-    if args.probe:
+    errors = validate(data, args.root)
+    if args.check_git:
+        errors += validate_git(data, args.root)
+    if not errors:
+        errors += publications(data, args.root, args.write)
+    if args.probe and not errors:
         errors += probes(data, args.root, args.probe)
     if errors:
         print('\n'.join(errors))

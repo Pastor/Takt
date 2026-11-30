@@ -66,8 +66,8 @@ require_tool() {
 
 if require_tool python3 "проверка ссылок, правило 14; apt install python3"; then
   echo "Матрица возможностей целей: реестр, книга и README..."
-  python3 "$(dirname "$0")/check-target-capabilities.py" --self-test
-  python3 "$(dirname "$0")/check-target-capabilities.py"
+  python3 "$(dirname "$0")/check-target-capabilities.py" --self-test --check-git
+  python3 "$(dirname "$0")/check-target-capabilities.py" --check-git
 
   echo "Проверка ссылок в Markdown (правило 14)..."
   "$(dirname "$0")/check-links.py" --self-test
