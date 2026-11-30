@@ -252,3 +252,11 @@ WASM. Проверки версии описаны
 [Прежний контекст](https://github.com/Pastor/Takt/blob/3c154a13d979b18312a1250ebfbe3db2fa5247d3/CLAUDE.md) ·
 [Карточки фич](https://github.com/Pastor/Takt/tree/3c154a13d979b18312a1250ebfbe3db2fa5247d3/docs/features) ·
 [Карточки исправлений](https://github.com/Pastor/Takt/tree/3c154a13d979b18312a1250ebfbe3db2fa5247d3/docs/fixes).
+
+`TAKT-736` добавляет [матрицу возможностей целей](measurements/takt-736-target-capabilities.md)
+из `docs/target-capabilities.json`: книга, онлайн-справка и README ограничивают
+эквивалентность проверенным общим подмножеством. 38 CLI-примеров и выбранные
+наборы прошли. ST/SV-таймеры на базе `bb1b5295` всё ещё расходятся с эталоном;
+после интеграции исправлений координатору нужно повторить временную пробу
+и согласовать строку `time`, затем перегенерировать таблицы. Работа находится
+в `codex/takt-736`; генераторы и стенд не менялись.
