@@ -425,3 +425,41 @@ fn signal_edit_values_keep_float_fixed_and_nanosecond_duration() {
     }
     close(id);
 }
+
+#[test]
+fn history_frames_keep_each_tick_and_distinct_instance_transitions() {
+    let source = "model Meter { in level: u8; out observed: u8;\n\
+        start Idle { always { observed := level; } ref Run: level > 0; }\n\
+        state Run { always { observed := level; } ref Idle; } }\n\
+        start Main = Meter | Meter;";
+    let opened = json_of(&open(source, "", 0, 0, Default::default(), Some(8)));
+    assert_eq!(opened["ok"], true, "{opened}");
+    let id = opened["id"].as_u64().unwrap() as u32;
+    let input = opened["signals"]["inputs"][0]["field"]["name"]
+        .as_str()
+        .unwrap();
+    let set = json_of(&inputs(id, &named(json!({input: 9})), &Default::default()));
+    assert_eq!(set["ok"], true, "{set}");
+    let batch = json_of(&tick(id, 3, true, None));
+    let frames = batch["frames"]
+        .as_array()
+        .expect("полный кадр каждого такта");
+    assert_eq!(frames.len(), 3);
+    assert_eq!(frames[0]["signals"]["inputs"][0]["value"], "9");
+    assert_eq!(frames[0]["signals"]["inputs"][1]["value"], "0");
+    assert_eq!(frames[0]["signals"]["outputs"][0]["value"], "9");
+    let events: Vec<_> = frames
+        .iter()
+        .flat_map(|frame| frame["transitions"].as_array().unwrap())
+        .collect();
+    assert!(!events.is_empty());
+    assert!(events.iter().all(|event| event["path"][0]["step"] == 1));
+    assert!(
+        events
+            .iter()
+            .any(|event| event["from"] == "Idle" && event["to"] == "Run")
+    );
+    assert_eq!(batch["signals"], frames[2]["signals"]);
+    assert_eq!(batch["recorded"].as_array().unwrap().len(), 3);
+    close(id);
+}

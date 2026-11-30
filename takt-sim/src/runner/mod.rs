@@ -70,6 +70,8 @@ pub struct RunWarning {
 /// строка трассы потерялась бы у того потребителя, который читает исход первым.
 #[derive(Debug)]
 pub struct Step {
+    /// События переходов этого такта, адресованные экземплярам.
+    pub transitions: Vec<crate::unit::instance::TakenTransition>,
     /// Строка трассы этого такта; `None` - такта не было (прогон уже окончен либо
     /// оборван ошибкой вычисления).
     pub line: Option<String>,
@@ -258,6 +260,7 @@ impl SimulationRunner {
         let step_no = self.completed;
         if step_no >= limit {
             return Ok(Step {
+                transitions: Vec::new(),
                 line: None,
                 result: Some(self.outcome(false)),
                 warnings: self.take_warnings(),
@@ -309,6 +312,7 @@ impl SimulationRunner {
         };
         if let TickResult::Failed(details) = &tick_result {
             return Ok(Step {
+                transitions: Vec::new(),
                 line: None,
                 result: Some(RunResult::EvalFailed {
                     step: self.completed + 1,
@@ -322,6 +326,7 @@ impl SimulationRunner {
                 manual,
             });
         }
+        let transitions = self.unit.take_transition_instances();
         self.completed += 1;
 
         // Строку трассы строит библиотека (`trace::step_line`): печатает её CLI, а
@@ -345,6 +350,7 @@ impl SimulationRunner {
             Vec::new()
         };
         Ok(Step {
+            transitions,
             line: Some(line),
             result,
             warnings: self.take_warnings(),

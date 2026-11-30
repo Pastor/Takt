@@ -172,6 +172,7 @@ export class SignalPanel {
 
   /** Двойной щелчок либо Enter открывает ввод внутри блока входного сигнала. */
   openInput(signal, button) {
+    if (this.readOnly) return;
     if (!this.send || !signal.field || !editable(signal.field)) {
       this.dom.detail.textContent = this.t("simPanel.notEditable", { name: signal.name });
       return;
