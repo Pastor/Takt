@@ -1,0 +1,65 @@
+{
+  "fmt": {
+    "command": [
+      "cargo",
+      "fmt",
+      "--check"
+    ],
+    "exit": 0
+  },
+  "test-targets": {
+    "command": [
+      "python3",
+      "scripts/check-test-targets.py"
+    ],
+    "exit": 0
+  },
+  "language": {
+    "command": [
+      "bash",
+      "scripts/check-language-version.sh"
+    ],
+    "exit": 0
+  },
+  "version-tag": {
+    "command": [
+      "bash",
+      "scripts/check-version-tag.sh"
+    ],
+    "exit": 0
+  },
+  "book-code-langs": {
+    "command": [
+      "python3",
+      "scripts/check-book-code-langs.py"
+    ],
+    "exit": 0
+  },
+  "precheck-comments": {
+    "command": [
+      "python3",
+      "scripts/check-precheck-comments.py"
+    ],
+    "exit": 0
+  },
+  "diff": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0
+  },
+  "metadata-no-deps": {
+    "command": [
+      "cargo",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--no-deps",
+      "--format-version",
+      "1"
+    ],
+    "exit": 0
+  }
+}
