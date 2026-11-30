@@ -9,23 +9,23 @@ use std::process::Command;
 use takt_lang::semantic::tree::construct_model;
 use takt_sim::{TickResult, Value, build_unit};
 
-const TICKS: usize = 12;
+pub(super) const TICKS: usize = 20;
 
 /// Фикстура, имя модуля C, выходные порты по порядку наблюдения: имя в эталоне и
 /// перечислитель порта в порождённом C (без префикса модуля).
-struct Case {
-    fixture: &'static str,
-    module: &'static str,
-    ports: [(&'static str, &'static str); 2],
+pub(super) struct Case {
+    pub(super) fixture: &'static str,
+    pub(super) module: &'static str,
+    pub(super) ports: [(&'static str, &'static str); 2],
 }
 
-const AFTER: Case = Case {
+pub(super) const AFTER: Case = Case {
     fixture: "tests/data/eval/time_in_implementation.takt",
     module: "impl_after",
     ports: [("h", "HEATER_PORT_H"), ("o", "HOST_PORT_O")],
 };
 
-const EVERY: Case = Case {
+pub(super) const EVERY: Case = Case {
     fixture: "tests/data/eval/every_in_implementation.takt",
     module: "impl_every",
     ports: [("t", "TICKER_PORT_T"), ("o", "HOST_PORT_O")],
@@ -41,7 +41,7 @@ fn cc_available() -> bool {
 
 /// Трасса эталона: значения портов после каждого такта. Порт неактивной
 /// под-модели держит последнее значение - как выход порождённого C.
-fn simulate(case: &Case) -> Vec<[i128; 2]> {
+pub(super) fn simulate(case: &Case) -> Vec<[i128; 2]> {
     let source = std::fs::read_to_string(case.fixture).expect("фикстура");
     let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
     let model = construct_model(&ast, None, &[]).expect("семантика");
@@ -206,7 +206,7 @@ fn main() {{
     parse_trace(&run.stdout)
 }
 
-fn parse_trace(stdout: &[u8]) -> Vec<[i128; 2]> {
+pub(super) fn parse_trace(stdout: &[u8]) -> Vec<[i128; 2]> {
     String::from_utf8_lossy(stdout)
         .lines()
         .map(|line| {
@@ -256,7 +256,8 @@ fn after_in_state_implementation_matches_generated_c() {
 /// `every 2ms` в реализации: `t` = 1, 2, 3, 4 на тактах 4, 6, 8, 10, `o = 3` на 11.
 #[test]
 fn every_in_state_implementation_matches_generated_c() {
-    let t = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4];
+    let mut t = vec![0, 0, 0, 1, 1, 2, 2, 3, 3, 4];
+    t.resize(TICKS, 4);
     let expected: Vec<[i128; 2]> = t
         .iter()
         .enumerate()
