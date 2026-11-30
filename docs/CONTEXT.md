@@ -261,3 +261,12 @@ WASM. Проверки версии описаны
 [Прежний контекст](https://github.com/Pastor/Takt/blob/3c154a13d979b18312a1250ebfbe3db2fa5247d3/CLAUDE.md) ·
 [Карточки фич](https://github.com/Pastor/Takt/tree/3c154a13d979b18312a1250ebfbe3db2fa5247d3/docs/features) ·
 [Карточки исправлений](https://github.com/Pastor/Takt/tree/3c154a13d979b18312a1250ebfbe3db2fa5247d3/docs/fixes).
+
+## Анализ профиля защит
+
+Для `TAKT-738` подготовлены [матрица и предложение](measurements/takt-738-protection-contracts.md).
+В aNaL создан `ADR2611300`, состояние `draft`. Bounds-check остаётся
+выключенным по умолчанию, арифметика и генераторы не менялись.
+Подтверждены пробелы покрытия условий bounds-проходом и проверки duration
+при инициализации ST и вычислении в симуляторе. Предложения дальнейших
+работ перечислены в отчёте для координатора и владельца.
