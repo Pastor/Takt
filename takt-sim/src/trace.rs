@@ -1,5 +1,8 @@
 //! Трасса прогона: строка шага и итоговая сводка - **строками**, а не печатью.
 
+/// Точные значения для машинной сверки трасс.
+pub mod typed;
+
 use crate::context::Context;
 use crate::eval::value::Value;
 use crate::port_names::PortNames;

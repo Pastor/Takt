@@ -38,7 +38,7 @@ pub enum UnitSnapshot {
 
 // -- Конвертация Value <--> JSON -------------------------------------------------
 
-fn value_to_json(v: &Value) -> serde_json::Value {
+pub(crate) fn value_to_json(v: &Value) -> serde_json::Value {
     match v {
         // `i128`: `From` для него у `serde_json::Number` нет - есть явный конструктор,
         // и он принимает весь диапазон носителя.

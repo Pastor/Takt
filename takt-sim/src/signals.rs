@@ -120,3 +120,51 @@ fn decimal(value: i128, denominator: i128) -> String {
     }
     text
 }
+
+/// Снимок портов по адресам физических ячеек, без округления значений.
+pub fn typed_ports(
+    unit: &Unit,
+    inputs: bool,
+) -> std::collections::BTreeMap<String, crate::trace::typed::Cell> {
+    let mut result = std::collections::BTreeMap::new();
+    visit(unit, &mut HashSet::new(), &mut |id, context| {
+        for signal in context.signals(id) {
+            let Some(field) = signal.field else { continue };
+            let matches = if inputs {
+                field.direction != "out"
+            } else {
+                field.direction != "in"
+            };
+            if !matches {
+                continue;
+            }
+            let Some((_, port)) = signal.id.split_once(':') else {
+                continue;
+            };
+            let Some(value) = context.get_value(port) else {
+                continue;
+            };
+            result.insert(
+                signal.id.clone(),
+                crate::trace::typed::Cell {
+                    instance: signal
+                        .name
+                        .rsplit_once("::")
+                        .map_or_else(|| format!("root[{id}]"), |(owner, _)| owner.to_owned()),
+                    source: signal.source_name.unwrap_or_else(|| port.to_owned()),
+                    port: port.to_owned(),
+                    signed: match &field.kind {
+                        crate::port_fields::FieldKind::Integer { min, .. } => min.starts_with('-'),
+                        crate::port_fields::FieldKind::Enum { variants } => variants
+                            .iter()
+                            .any(|variant| variant.value.starts_with('-')),
+                        _ => false,
+                    },
+                    ty: field.ty,
+                    value: crate::state_io::value_to_json(&value),
+                },
+            );
+        }
+    });
+    result
+}

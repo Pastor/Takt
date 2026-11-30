@@ -37,6 +37,7 @@ pub fn normalize_unique_name(name: &str) -> String {
     normalize_lowercase_snakecase(name.replace(":", "_"))
 }
 
+/// Приводит имя значения к snake_case с разделением границы регистра.
 pub fn normalize_lowercase_snakecase(name: String) -> String {
     let mut result = String::new();
     let mut prev_was_lower = false;
