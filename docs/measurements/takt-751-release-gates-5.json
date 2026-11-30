@@ -1,0 +1,347 @@
+{
+  "checks": {
+    "fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    "docs-style": {
+      "command": [
+        "python3",
+        "scripts/check-docs-style.py"
+      ],
+      "exit": 0,
+      "output": "  стиль документов: разобрано 107 — просмотренные файлы документов, нарушений нет\n"
+    },
+    "links": {
+      "command": [
+        "python3",
+        "scripts/check-links.py"
+      ],
+      "exit": 0,
+      "output": "Битых ссылок нет: разобрано 513 — проверенные относительные ссылки (правило 14)\n"
+    },
+    "test-targets": {
+      "command": [
+        "python3",
+        "scripts/check-test-targets.py"
+      ],
+      "exit": 0,
+      "output": "Устройство тестов: 10 тем, разобрано 399 — наборы интеграционных тестов — лишних целей нет, все наборы объявлены.\n"
+    },
+    "language": {
+      "command": [
+        "bash",
+        "scripts/check-language-version.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт версии языка: LANGUAGE_VERSION ↔ README ↔ CLAUDE.md (фичи 0085, 0149)...\n  OK: версия языка = 0.19.0 (константа, README и CLAUDE.md согласованы)\n"
+    },
+    "version-tag": {
+      "command": [
+        "bash",
+        "scripts/check-version-tag.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт метки версии языка: тег v<версия> на коммите подъёма (фича 0162, правило 22)...\n  OK: v0.19.0 → 47df481d (аннотированный, достижим из HEAD)\n"
+    },
+    "book-code-langs": {
+      "command": [
+        "python3",
+        "scripts/check-book-code-langs.py"
+      ],
+      "exit": 0,
+      "output": "Блоки кода документа: разобрано 10 — языки блоков кода (3 своих определений); подсветка объявлена у всех.\n"
+    },
+    "precheck-comments": {
+      "command": [
+        "python3",
+        "scripts/check-precheck-comments.py"
+      ],
+      "exit": 0,
+      "output": "Комментарии шагов precheck: разобрано 66 — шаги предкоммита, пересказов нет.\n"
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    }
+  },
+  "evidence_762": [
+    {
+      "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+      "symbol": "clock_profile_tick_timer_matches_sv",
+      "base": "c8394d88a26a3c474ad4a6ff6c9ad6460689487c",
+      "git_show_exit": 0,
+      "present_at_base": false,
+      "present_at_candidate": true
+    },
+    {
+      "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+      "symbol": "clock_profile_every_enable_entry_matches_sv",
+      "base": "c8394d88a26a3c474ad4a6ff6c9ad6460689487c",
+      "git_show_exit": 0,
+      "present_at_base": false,
+      "present_at_candidate": true
+    },
+    {
+      "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+      "symbol": "clock_entry_preserves_phase_with_skipped_deadlines",
+      "base": "c8394d88a26a3c474ad4a6ff6c9ad6460689487c",
+      "git_show_exit": 0,
+      "present_at_base": false,
+      "present_at_candidate": true
+    },
+    {
+      "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+      "symbol": "clock_entry_start_named_end_has_zero_initial_elapsed",
+      "base": "c8394d88a26a3c474ad4a6ff6c9ad6460689487c",
+      "git_show_exit": 0,
+      "present_at_base": false,
+      "present_at_candidate": true
+    }
+  ],
+  "candidate": "971f6630701159dcbd8b4f686a7b5cb6d1fbdaba",
+  "branch": "codex/takt-sv-release-gates-5",
+  "date": "2026-12-01",
+  "package": "0.65.0",
+  "language": "0.19.0",
+  "precheck": {
+    "command": "export PATH=\"/Users/pastor/.local/share/takt-verification-tools/bin:/opt/homebrew/opt/postgresql@18/bin:$PATH\"; export PRECHECK_STRICT=1 CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 TAKT_WEB_TEST_DB=postgresql://pastor@127.0.0.1:57455/takt_release_test; python3 -c 'import sys,fontTools,brotli; print(sys.executable); print(sys.version); print(fontTools.__version__,brotli.__version__)'; ./scripts/precheck.sh",
+    "exit": 1,
+    "start_utc": "2026-11-30T21:02:08Z",
+    "end_utc": "2026-11-30T21:15:07Z",
+    "first_failure": "test-check-web-server.sh S0: retention::a_packed_project_is_searched_and_exported_like_any_other, tests/retention.rs:160, свёрнутый выпал из поиска, left Null",
+    "native_pass": 4434,
+    "native_ignored": 7,
+    "native_suites": 27,
+    "native_seconds": 247.16,
+    "wasm": {
+      "compilations": 84,
+      "traces": 6,
+      "editor_inputs": 1032,
+      "exports": 6
+    },
+    "web_pass": 186,
+    "web_fail": 0,
+    "web_skipped": 0,
+    "design": [
+      647,
+      8,
+      36
+    ],
+    "font_pairs": 2,
+    "font_selftest_exit": 0,
+    "server_complete": false,
+    "late_examples_restore_pdf_reached": false,
+    "log_sha256": "d301faf603a900081fb10988eeaad6c3dc8d8cd8632998d6fcd20887126ca49b"
+  },
+  "environment": {
+    "python_log": "/Users/pastor/.local/share/takt-verification-tools/bin/python3\n3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]\n4.69.1 1.2.1\n",
+    "metadata_offline_locked_exit": 0,
+    "postgres": {
+      "fresh": true,
+      "host": "127.0.0.1",
+      "port": 57455,
+      "database": "takt_release_test",
+      "initdb_command": "initdb -D /private/tmp/takt-751-release-gates-5/pgdata -A trust --no-locale",
+      "encoding": "SQL_ASCII",
+      "locale": "C",
+      "initdb_log": "The files belonging to this database system will be owned by user \"pastor\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"C\".\nThe default database encoding has accordingly been set to \"SQL_ASCII\".\nThe default text search configuration will be set to \"english\".\n\nData page checksums are enabled.\n\ncreating directory /private/tmp/takt-751-release-gates-5/pgdata ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default \"max_connections\" ... 100\nselecting default \"shared_buffers\" ... 128MB\nselecting default time zone ... Europe/Moscow\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    pg_ctl -D /private/tmp/takt-751-release-gates-5/pgdata -l logfile start\n\n",
+      "probe": "SQL_ASCII\nВерёвкоукладчик|f\n",
+      "probe_command": "show server_encoding; select lower('Верёвкоукладчик'),to_tsvector('simple','Верёвкоукладчик') @@ plainto_tsquery('simple','верёвкоукладчик');",
+      "probe_notice": "text-search query contains only stop words or does not contain lexemes",
+      "first_probe_exit": 1,
+      "first_probe_error": "PostgreSQL 18: unrecognized configuration parameter lc_ctype",
+      "final_stop_exit": 0,
+      "state": "stopped"
+    },
+    "temporary_root": "/private/tmp/takt-751-release-gates-5",
+    "warm_build_cache": false
+  },
+  "remote_v2_before": "971f6630701159dcbd8b4f686a7b5cb6d1fbdaba",
+  "remote_v2_after": "971f6630701159dcbd8b4f686a7b5cb6d1fbdaba",
+  "rollout_hold": "Coordinator directed no switch even on code 0: TAKT-762 stale evidence base",
+  "stand_touched": false,
+  "rollback": "not required: no switch",
+  "channel_live_inspected": false,
+  "coordinator_message": "auto-review rejected: inter-thread message not explicitly authorized; no retry or workaround",
+  "queue": [
+    {
+      "id": 2012,
+      "key": "TAKT-736",
+      "status": "publish"
+    },
+    {
+      "id": 2013,
+      "key": "TAKT-737",
+      "status": "publish"
+    },
+    {
+      "id": 2015,
+      "key": "TAKT-739",
+      "status": "publish"
+    },
+    {
+      "id": 2031,
+      "key": "TAKT-755",
+      "status": "publish"
+    },
+    {
+      "id": 2032,
+      "key": "TAKT-756",
+      "status": "publish"
+    },
+    {
+      "id": 2033,
+      "key": "TAKT-757",
+      "status": "publish"
+    },
+    {
+      "id": 2009,
+      "key": "TAKT-733",
+      "status": "publish"
+    },
+    {
+      "id": 2014,
+      "key": "TAKT-738",
+      "status": "publish"
+    },
+    {
+      "id": 1972,
+      "key": "TAKT-716",
+      "status": "publish"
+    },
+    {
+      "id": 2010,
+      "key": "TAKT-734",
+      "status": "publish"
+    },
+    {
+      "id": 2011,
+      "key": "TAKT-735",
+      "status": "publish"
+    },
+    {
+      "id": 2027,
+      "key": "TAKT-751",
+      "status": "publish"
+    },
+    {
+      "id": 2029,
+      "key": "TAKT-753",
+      "status": "publish"
+    },
+    {
+      "id": 2034,
+      "key": "TAKT-758",
+      "status": "publish"
+    },
+    {
+      "id": 2035,
+      "key": "TAKT-759",
+      "status": "publish"
+    },
+    {
+      "id": 2036,
+      "key": "TAKT-760",
+      "status": "publish"
+    },
+    {
+      "id": 2037,
+      "key": "TAKT-761",
+      "status": "publish"
+    },
+    {
+      "id": 2016,
+      "key": "TAKT-740",
+      "status": "publish"
+    },
+    {
+      "id": 2017,
+      "key": "TAKT-741",
+      "status": "publish"
+    },
+    {
+      "id": 2018,
+      "key": "TAKT-742",
+      "status": "publish"
+    },
+    {
+      "id": 2019,
+      "key": "TAKT-743",
+      "status": "publish"
+    },
+    {
+      "id": 2020,
+      "key": "TAKT-744",
+      "status": "publish"
+    },
+    {
+      "id": 2021,
+      "key": "TAKT-745",
+      "status": "publish"
+    },
+    {
+      "id": 2022,
+      "key": "TAKT-746",
+      "status": "publish"
+    },
+    {
+      "id": 2023,
+      "key": "TAKT-747",
+      "status": "publish"
+    },
+    {
+      "id": 2024,
+      "key": "TAKT-748",
+      "status": "publish"
+    },
+    {
+      "id": 2026,
+      "key": "TAKT-750",
+      "status": "publish"
+    },
+    {
+      "id": 2025,
+      "key": "TAKT-749",
+      "status": "publish"
+    }
+  ],
+  "excluded_todo": [
+    {
+      "id": 2028,
+      "key": "TAKT-752",
+      "status": "todo"
+    },
+    {
+      "id": 2030,
+      "key": "TAKT-754",
+      "status": "todo"
+    }
+  ],
+  "comment_2027": "added",
+  "report_validation": {
+    "docs_style_exit": 0,
+    "documents": 108,
+    "explicit_three_docs_style_exit": 0,
+    "links_exit": 0,
+    "links": 517,
+    "diff_check_exit": 0
+  },
+  "log_archive": {
+    "file": "takt-751-release-gates-5.log.gz",
+    "format": "gzip",
+    "uncompressed_sha256": "d301faf603a900081fb10988eeaad6c3dc8d8cd8632998d6fcd20887126ca49b",
+    "archive_sha256": "4211316b33ab7f5a5bde06f9b04130e48148160ee39365b886af163662f3d236",
+    "byte_exact_roundtrip": true
+  }
+}
