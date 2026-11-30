@@ -27,7 +27,7 @@ export function validReport(report) {
   return report.summary === summary && strings(report.excluded_models);
 }
 
-/** Монотонная ревизия: даже A → B → A не принимает ответ первого A. */
+/** Монотонная ревизия: даже возврат к прежнему тексту не принимает его старый ответ. */
 export class VerifySession {
   constructor() { this.epoch = 0; this.sequence = 0; this.key = null; this.result = null; this.pending = null; }
   observe(snapshot) {
@@ -97,6 +97,7 @@ export class VerifyPanel {
     this.root.querySelector('button')?.focus();
   }
   close() {
+    if (this.root.hidden) return;
     if (this.session.pending) this.cancel();
     this.root.hidden = true;
     this.opener?.setAttribute('aria-pressed', 'false');
@@ -208,6 +209,7 @@ export class VerifyPanel {
       card.append(this.element('h4', this.words['counterexample']));
       for (const part of ['prefix', 'cycle']) {
         card.append(this.element('p', this.words[part]));
+        if (part === 'prefix' && !property.counterexample.prefix.length) card.append(this.element('p', this.words.emptyPrefix));
         const list = this.element('ol');
         for (const state of property.counterexample[part]) {
           const row = this.element('li', undefined, 'verify-step');
@@ -263,6 +265,7 @@ function verifyWords(t) {
     "limit": t("verify.limit"),
     "counterexample": t("verify.counterexample"),
     "prefix": t("verify.prefix"),
+    "emptyPrefix": t("verify.emptyPrefix"),
     "cycle": t("verify.cycle"),
     "source": t("verify.source"),
     "scheme": t("verify.scheme"),

@@ -276,7 +276,12 @@ export async function main() {
       else jump(position.line, position.character);
     },
   });
-  dom.showverify.addEventListener('click', event => state.verifyPanel.open(event.currentTarget));
+  dom.showverify.addEventListener("click", event => {
+    if (!state.verifyPanel.root.hidden) { state.verifyPanel.close(); return; }
+    if (!dom.help.hidden) state.help.close();
+    state.verifyPanel.open(event.currentTarget);
+  });
+  dom.showhelp.addEventListener("click", () => state.verifyPanel.close(), { capture: true });
   state.scheme = new Scheme(
     {
       scheme: dom.scheme,

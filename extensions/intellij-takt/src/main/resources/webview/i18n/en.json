@@ -537,5 +537,6 @@
   "history.choose": "Tick",
   "history.return": "Return to current",
   "history.retained": "Retained: {count} · removed: {dropped}",
-  "history.noTransitions": "No transitions in this tick"
+  "history.noTransitions": "No transitions in this tick",
+  "verify.emptyPrefix": "Empty prefix: the cycle starts immediately."
 }

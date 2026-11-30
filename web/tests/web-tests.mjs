@@ -145,7 +145,7 @@ async function loadBridge() {
 
 test("verify: полный контракт настоящего WASM и абстрактный контрпример", async () => {
   const bridge = await loadBridge();
-  const source = await readFile(new URL('../../docs/measurements/takt-743-fixture.takt', import.meta.url), 'utf8');
+  const source = await readFile(new URL('./data/verify-all-statuses.takt', import.meta.url), 'utf8');
   const result = bridge.verify({ source, revision: 'r1', filename: 'fixture.takt' });
   assert.equal(result.ok, true);
   assert.equal(result.revision, 'r1');

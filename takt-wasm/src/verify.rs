@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn all_five_statuses_and_source_navigation() {
         let value = check(include_str!(
-            "../../docs/measurements/takt-743-fixture.takt"
+            "../../web/tests/data/verify-all-statuses.takt"
         ));
         let props = value["report"]["properties"].as_array().unwrap();
         for status in [

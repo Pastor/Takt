@@ -537,5 +537,6 @@
   "history.choose": "Такт",
   "history.return": "К текущему",
   "history.retained": "Сохранено: {count} · удалено: {dropped}",
-  "history.noTransitions": "В этом такте переходов не было"
+  "history.noTransitions": "В этом такте переходов не было",
+  "verify.emptyPrefix": "Префикс пуст: цикл начинается сразу."
 }

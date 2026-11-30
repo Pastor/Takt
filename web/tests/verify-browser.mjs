@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../static/', import.meta.url));
 const wasm = process.env.TAKT_VERIFY_WASM || fileURLToPath(new URL('../../target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm', import.meta.url));
 const out = process.env.TAKT_UI_ARTIFACTS || '/private/tmp/takt-743-ui';
 await mkdir(out,{recursive:true});
-const fixture = await readFile(new URL('../../docs/measurements/takt-743-fixture.takt', import.meta.url),'utf8');
+const fixture = await readFile(new URL('./data/verify-all-statuses.takt', import.meta.url),'utf8');
 const server = createServer(async (request,response) => {
   try {
     const name = new URL(request.url,'http://localhost').pathname;
@@ -57,9 +57,11 @@ try {
   await page.screenshot({path:path.join(out,'scheme.png')});
   await open();
   await page.setViewportSize({width:390,height:844});
-  await panel.locator('[data-status=budget_exhausted]').scrollIntoViewIfNeeded();
+  await panel.locator('.verify-body').evaluate(n=>n.scrollTop=0);
   assert.ok(await panel.evaluate(n=>n.scrollWidth<=n.clientWidth));
   await page.screenshot({path:path.join(out,'narrow.png')});
+  await panel.locator('[data-status=violated] h4').scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(out,'narrow-trace.png')});
   await panel.getByRole('button',{name:'Закрыть',exact:true}).click();
   // Возврат в исходник через полосу страницы.
   await page.locator('#show-simulation').click();
