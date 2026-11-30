@@ -1,0 +1,5 @@
+taktc: /private/tmp/takt-750-real-ide-edt-final/contract2/taktc; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и compile-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-sim: /private/tmp/takt-750-real-ide-edt-final/contract2/takt-sim; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и simulate-v1. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-lsp: /private/tmp/takt-750-real-ide-edt-final/contract2/takt-lsp; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.

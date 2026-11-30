@@ -588,6 +588,14 @@ fn main() {
         process::exit(1);
     }
 
+    if args.get(1).map(String::as_str) == Some("--capabilities") {
+        println!(
+            "{}",
+            takt_lang::version::tool_capabilities("taktc", env!("CARGO_PKG_VERSION"))
+        );
+        return;
+    }
+
     if args.len() < 2 || args.iter().any(|a| a == "--help" || a == "-h") {
         print_usage();
         process::exit(0);

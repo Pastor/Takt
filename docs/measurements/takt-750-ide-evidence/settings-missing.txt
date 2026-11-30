@@ -1,0 +1,5 @@
+taktc: /private/tmp/takt-750-real-ide-edt-final/missing/taktc — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-sim: /private/tmp/takt-750-real-ide-edt-final/missing/takt-sim — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+
+takt-lsp: /private/tmp/takt-750-real-ide-edt-final/missing/takt-lsp — инструмент не найден или не исполняемый. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.

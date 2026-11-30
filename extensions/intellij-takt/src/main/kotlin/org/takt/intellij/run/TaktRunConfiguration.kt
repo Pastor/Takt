@@ -16,6 +16,7 @@ import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NlsActions
+import org.takt.intellij.tools.TaktToolCompatibility
 import org.takt.intellij.TaktIcons
 import org.takt.intellij.lsp.TaktLspSettings
 import javax.swing.Icon
@@ -87,7 +88,11 @@ class TaktRunConfiguration(
         }
         return object : CommandLineState(environment) {
             override fun startProcess(): ProcessHandler {
-                val cmd = GeneralCommandLine(command)
+                val tool = if (mode == TaktCommandLine.Mode.COMPILE)
+                    TaktToolCompatibility.Tool.COMPILER else TaktToolCompatibility.Tool.SIMULATOR
+                val checked = TaktToolCompatibility.check(command.first(), tool)
+                if (!checked.compatible) throw com.intellij.execution.ExecutionException(checked.message)
+                val cmd = GeneralCommandLine(listOf(checked.path!!) + command.drop(1))
                     .withWorkDirectory(project.basePath)
                 val handler = KillableColoredProcessHandler(cmd)
                 ProcessTerminatedListener.attach(handler)

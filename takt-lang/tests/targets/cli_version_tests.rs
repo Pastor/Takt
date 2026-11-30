@@ -81,3 +81,21 @@ fn unknown_command_message_lists_version() {
         "перечень доступных команд обязан включать version: {stderr}"
     );
 }
+
+/// Контракт доступен отдельным ключом без открытия модели или stdio LSP.
+#[test]
+fn compiler_capabilities_are_machine_readable() {
+    let (stdout, code) = run(&["--capabilities"]);
+    assert_eq!(code, 0);
+    let value: serde_json::Value = serde_json::from_str(&stdout).expect("JSON контракта");
+    assert_eq!(value["tool"], "taktc");
+    assert_eq!(value["contract"], 1);
+    assert_eq!(value["languageVersion"], takt_lang::LANGUAGE_VERSION);
+    assert!(
+        value["capabilities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "compile-v1")
+    );
+}

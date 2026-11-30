@@ -1,0 +1,24 @@
+[
+  {
+    "phase": "before",
+    "command": [
+      "python3",
+      "extensions/intellij-takt/ide-scenario/check_log.py",
+      "/private/tmp/takt-750-real-ide-final/launcher.log",
+      "/private/tmp/takt-750-real-ide-final"
+    ],
+    "exit": 1,
+    "output": "FAIL: synchronous tool probe on EDT"
+  },
+  {
+    "phase": "after",
+    "command": [
+      "python3",
+      "extensions/intellij-takt/ide-scenario/check_log.py",
+      "/private/tmp/takt-750-real-ide-edt-final/launcher.log",
+      "/private/tmp/takt-750-real-ide-edt-final"
+    ],
+    "exit": 0,
+    "output": "PASS: no synchronous tool probe on EDT"
+  }
+]

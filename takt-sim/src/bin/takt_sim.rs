@@ -128,6 +128,13 @@ struct Args {
 fn main() -> ExitCode {
     env_logger::init();
     let argv: Vec<std::ffi::OsString> = std::env::args_os().collect();
+    if argv.get(1).is_some_and(|arg| arg == "--capabilities") {
+        println!(
+            "{}",
+            takt_lang::version::tool_capabilities("takt-sim", env!("CARGO_PKG_VERSION"))
+        );
+        return ExitCode::SUCCESS;
+    }
     // Язык - до разбора аргументов: тексты справки `clap` берёт из каталога при
     // построении команды, и `--help` обязан прийти уже на выбранном языке.
     if let Err(e) = early_language(&argv) {

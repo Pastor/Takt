@@ -1,0 +1,5 @@
+taktc: /private/tmp/takt-750-real-ide-edt-final/good/taktc; версия 0.64.0, язык 0.19.0; contract=1, compile-v1 — совместим.
+
+takt-sim: /private/tmp/takt-750-real-ide-edt-final/good/takt-sim; версия 0.17.0, язык 0.19.0; contract=1, simulate-v1 — совместим.
+
+takt-lsp: /private/tmp/takt-750-real-ide-edt-final/good/takt-lsp; версия 0.64.0, язык 0.19.0; contract=1, lsp-3.17 — совместим.

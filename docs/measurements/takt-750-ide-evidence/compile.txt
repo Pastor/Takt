@@ -1,0 +1,4 @@
+/private/tmp/takt-750-real-ide-edt-final/good/taktc compile -t c -o /private/tmp/takt-750-real-ide-edt-final/project/generated /private/tmp/takt-750-real-ide-edt-final/project/model.takt
+Скомпилировано: /private/tmp/takt-750-real-ide-edt-final/project/model.takt → /private/tmp/takt-750-real-ide-edt-final/project/generated/ (путей поиска: 0)
+
+Process finished with exit code 0

@@ -1,5 +1,6 @@
 package org.takt.intellij.lsp
 
+import org.takt.intellij.tools.TaktToolCompatibility
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -31,11 +32,9 @@ class TaktLspServerFactory : LanguageServerFactory {
  * Транспорт запуска `takt-lsp` (stdio) поверх [OSProcessStreamConnectionProvider]
  * (рекомендован LSP4IJ - использует `OSProcessHandler` для отслеживания процесса).
  *
- * Тихая деградация: если бинарник не разрешён ([TaktLspBinary.resolve] ->
- * `null`), командная строка **не** задаётся, и `start()` бросает
- * `CannotStartProcessException`, которую LSP4IJ обрабатывает сама (сервер
- * показывается остановленным в консоли LSP, **без** модального диалога). Базовая
- * лексическая подсветка при этом не затронута.
+ * Перед каждым стартом проверяет текущий путь и контракт инструмента. При отказе
+ * причина с путём и версиями передаётся LSP4IJ как IOException; транспорт не
+ * открывается. Лексическая подсветка остаётся доступной без сервера.
  *
  * [getInitializationOptions] отдаёт серверу каталоги импортов (`-I`)
  * из настроек как `initializationOptions.searchPaths` - иначе импорт из
@@ -43,11 +42,12 @@ class TaktLspServerFactory : LanguageServerFactory {
  * поведение).
  */
 class TaktLspConnectionProvider : OSProcessStreamConnectionProvider() {
-    init {
-        val binary = TaktLspBinary.resolve(TaktLspSettings.getInstance().serverPath)
-        if (binary != null) {
-            commandLine = GeneralCommandLine(binary.absolutePath)
-        }
+    override fun start() {
+        val checked = TaktToolCompatibility.check(TaktLspSettings.getInstance().serverPath,
+            TaktToolCompatibility.Tool.LSP)
+        if (!checked.compatible) throw java.io.IOException(checked.message)
+        commandLine = GeneralCommandLine(checked.path!!)
+        super.start()
     }
 
     /**

@@ -1,0 +1,13 @@
+{
+  "literals": {
+    "base_exit": 1,
+    "current_exit": 1,
+    "equal": true
+  },
+  "style": {
+    "base_exit": 1,
+    "current_exit": 1,
+    "equal": true
+  },
+  "base": "f0177c0525d02da7dae5725c10caf7bca2995459"
+}
