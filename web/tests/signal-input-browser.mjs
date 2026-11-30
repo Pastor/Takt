@@ -132,6 +132,12 @@ try {
     await input.press('Escape');
   }
   await page.locator(`#signals-inputs [data-signal-id="${ids[0]}"]`).dblclick();
+  // Низкий холст ограничивает панель до 144 px: пояснение не перекрывает ввод.
+  await page.evaluate(()=>{document.querySelector('#scheme').style.height='160px';document.querySelector('#panel-signals').style.maxHeight='144px';});
+  await input.click();
+  await input.fill('37');
+  assert.equal(await input.evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e;}),true);
+  assert.equal(await input.getAttribute('aria-invalid'),'false');
   await page.evaluate(()=>reset()); await page.waitForFunction(()=>panel.epoch===1&&messages.filter(m=>m.type==='opened').length===2);
   assert.equal(await input.count(),0);
   assert.deepEqual(errors,[]);

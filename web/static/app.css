@@ -3053,7 +3053,7 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
   display: grid;
   grid-template-columns: repeat(3, var(--h-control));
   gap: var(--gap-half);
-  min-height: 0;
+  min-height: var(--h-control);
   flex: 1;
   overflow: auto;
   scrollbar-width: none;
@@ -3086,7 +3086,7 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
   box-shadow: inset 0 0 0 1px var(--warn);
 }
 .signal-detail {
-  flex: none;
+  flex: 0 1 auto;
   min-height: var(--h-compact);
   max-height: calc(var(--h-compact) * 3);
   overflow: auto;
