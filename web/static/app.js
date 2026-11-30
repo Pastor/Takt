@@ -1997,6 +1997,7 @@ function onWorker(message) {
       dom.trace.replaceChildren();
       state.scheme.setRunning([]);
       state.simPanel.setPorts(message.ports, message.values, watchedNow());
+      state.scenarioPanel.setPorts(message.ports, message.signals);
       state.signalPanel.receive(message, true);
       break;
     case "inputsSet":

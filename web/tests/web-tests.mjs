@@ -48,6 +48,7 @@ import * as api from "../static/api.js";
 // Файл раскладки и граф модуля - своим набором.
 import "./layout-tests.mjs";
 import "./run-history-tests.mjs";
+import "./scenario-values-tests.mjs";
 import "./signal-panel-tests.mjs";
 import "./scheme-parity-tests.mjs";
 import "./scheme-style-tests.mjs";
@@ -589,7 +590,7 @@ test("язык: порядок выбора — сохранённый, брау
 const PAGE_SCRIPTS = [
   "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
   "draft.js", "editor.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js",
-  "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js",
+  "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scenario-values.js", "scheme.js", "scheme-geometry.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "signal-panel.js", "run-history.js",
   "scheme-settings.js",
   "flags.js", "json.js",

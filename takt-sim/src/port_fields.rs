@@ -25,6 +25,12 @@ pub struct PortField {
     /// Род поля ввода - плоско рядом с именем: `{"kind": "integer", "min": "0"}`.
     #[serde(flatten)]
     pub kind: FieldKind,
+    /// Дочерние поля составного входа в порядке объявления.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub children: Vec<PortField>,
+    /// Длина массива отличает массив от структуры, включая пустой массив.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub array_len: Option<u16>,
 }
 
 /// Род поля ввода.
@@ -86,21 +92,11 @@ fn collect(model: &ModelNode, found: &mut Vec<(Option<String>, String, PortField
         let VariableNode::Port { direction, .. } = var else {
             continue;
         };
-        let direction = match direction {
-            PortDirection::In => "in",
-            PortDirection::Out => "out",
-            PortDirection::InOut => "inout",
-        };
         let ty = var.ty();
         found.push((
             model.name.clone(),
             name.clone(),
-            PortField {
-                name: name.clone(),
-                direction,
-                ty: ty.to_string(),
-                kind: kind_of(model, ty),
-            },
+            field_of(model, name.clone(), ty, *direction),
         ));
     }
     for sub in model.models.values() {
@@ -152,8 +148,31 @@ pub(crate) fn field_of(
     ty: &TypeNode,
     direction: PortDirection,
 ) -> PortField {
+    let (children, array_len) = match ty {
+        TypeNode::Array(size, element) => (
+            (0..*size)
+                .map(|index| field_of(model, index.to_string(), element, direction))
+                .collect(),
+            Some(*size),
+        ),
+        TypeNode::Struct(name) => (
+            model
+                .search_struct(name)
+                .map_or_else(Vec::new, |definition| {
+                    definition
+                        .fields
+                        .iter()
+                        .map(|(name, ty)| field_of(model, name.clone(), ty, direction))
+                        .collect()
+                }),
+            None,
+        ),
+        _ => (Vec::new(), None),
+    };
     PortField {
         name,
+        children,
+        array_len,
         direction: match direction {
             PortDirection::In => "in",
             PortDirection::Out => "out",
@@ -227,7 +246,42 @@ pub(crate) fn input_value(field: &PortField, json: &serde_json::Value) -> Option
                 .any(|variant| variant.value.parse::<i128>().ok() == Some(value))
                 .then_some(Value::Number(value))
         }
-        FieldKind::Composite => None,
+        FieldKind::Composite => {
+            if let Some(size) = field.array_len {
+                let values = json.as_array()?;
+                if values.len() != usize::from(size) {
+                    return None;
+                }
+                field
+                    .children
+                    .iter()
+                    .zip(values)
+                    .map(|(child, value)| input_value(child, value))
+                    .collect::<Option<Vec<_>>>()
+                    .map(Value::Array)
+            } else if !field.children.is_empty() {
+                let values = json.as_object()?;
+                if values.len() != field.children.len() {
+                    return None;
+                }
+                let fields = field
+                    .children
+                    .iter()
+                    .map(|child| {
+                        Some((
+                            child.name.clone(),
+                            input_value(child, values.get(&child.name)?)?,
+                        ))
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                Some(Value::Struct {
+                    name: field.ty.clone(),
+                    fields,
+                })
+            } else {
+                None
+            }
+        }
     }
 }
 

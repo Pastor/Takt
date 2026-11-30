@@ -477,5 +477,11 @@
   "history.choose": "Tick",
   "history.return": "Return to current",
   "history.retained": "Retained: {count} · removed: {dropped}",
-  "history.noTransitions": "No transitions in this tick"
+  "history.noTransitions": "No transitions in this tick",
+  "scenarioValue.json": "JSON · advanced mode",
+  "scenarioValue.form": "Input form",
+  "scenarioValue.use": "Set {name}",
+  "scenarioValue.shape": "Value does not match composite type",
+  "scenarioValue.named": "Positional inputs: use JSON mode",
+  "scenarioValue.open": "Open simulation to load input types"
 }
