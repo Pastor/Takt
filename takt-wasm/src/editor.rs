@@ -296,6 +296,22 @@ mod tests {
 
     /// Диагностики приходят и на недописанном файле - редактор видит такой чаще всего.
     #[test]
+    fn physical_overlap_editor_json_contains_both_port_ranges() {
+        let source = "out first: u8 at 0x100;\nout second: u8 at 0x100;\nstart S;";
+        let response = json(&diagnostics(source, Default::default()));
+        let collisions: Vec<_> = response["diagnostics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|d| d["code"] == "SE-139")
+            .collect();
+        assert_eq!(collisions.len(), 2, "{response}");
+        assert_eq!(collisions[0]["range"]["start_line"], 0);
+        assert_eq!(collisions[1]["range"]["start_line"], 1);
+        assert!(collisions.iter().all(|d| d["severity"] == "warning"));
+    }
+
+    #[test]
     fn diagnostics_answer_on_incomplete_source() {
         for source in ["start S {", "var x: ", "model M {\n  start"] {
             let reply = json(&diagnostics(source, Default::default()));

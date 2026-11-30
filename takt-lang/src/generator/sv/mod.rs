@@ -319,6 +319,8 @@ fn generate_program(
     Ok((out, warnings, adapter))
 }
 
+pub(crate) use sv_type::scalar_width as address_scalar_width;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -632,5 +634,3 @@ mod tests {
         }
     }
 }
-
-pub(crate) use sv_type::scalar_width as address_scalar_width;

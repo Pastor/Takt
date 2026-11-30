@@ -221,6 +221,8 @@ fn with_addresses(
     let unit = named_unit(input)?;
     unit.lower_for_target(split, !matches!(language, Language::C))?;
 
+    apply_float_lowering(&unit.model, input.options, true)?;
+
     let default_env = AddressEnv::default();
     let mut resolution = crate::address_map::resolve_addresses(
         std::rc::Rc::clone(&unit.model),
@@ -237,7 +239,6 @@ fn with_addresses(
         .extend(crate::address_map::physical_address_diagnostics(
             &unit.model,
             &resolution,
-            input.external,
             layout,
         ));
     // Путь файла ставит тип, а не вызов: иначе `SE-052` придёт без координаты.
@@ -248,9 +249,6 @@ fn with_addresses(
     let mut hal_options = input.options.clone();
     hal_options.hal = true;
     hal_options.address_map = resolution.map;
-
-    // embedded-путь `float -> q(m, n)` при `--float-embedded`.
-    apply_float_lowering(&unit.model, input.options, true)?;
 
     let mut output = unit.emit_texts(language, &hal_options)?;
     let mut warnings = resolution.diagnostics;

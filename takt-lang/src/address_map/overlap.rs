@@ -1,5 +1,5 @@
 //! Пересечения итоговых физических выходов с учётом адресного пространства цели.
-use super::{AddressEnv, AddressMapEntry, AddressResolution, AddressSource, qualified_port_key};
+use super::{AddressEnv, AddressResolution, AddressSource, qualified_port_key};
 use crate::diagnostics::lang::keys;
 use crate::diagnostics::{Diagnostic, Level, Location, Note};
 use crate::generator::FloatWidth;
@@ -46,7 +46,6 @@ struct Output<'a> {
 pub fn physical_address_diagnostics(
     model: &Model,
     resolution: &AddressResolution,
-    external: &[AddressMapEntry],
     layout: AddressLayout,
 ) -> Vec<Diagnostic> {
     let mut outputs = Vec::new();
@@ -55,7 +54,6 @@ pub fn physical_address_diagnostics(
         "root",
         Location::Implicit,
         resolution,
-        external,
         layout,
         &mut HashSet::new(),
         &mut outputs,
@@ -83,10 +81,7 @@ pub fn physical_address_diagnostics(
             .with_code("SE-139");
             if matches!(layout, AddressLayout::Unspecified) || little != big {
                 d.level = Level::Warning;
-                d.notes.push(Note {
-                    loc: Location::Codegen,
-                    message: msg!(keys::SE_139_LAYOUT_DEPENDENT),
-                });
+                d.message = format!("{}; {}", d.message, msg!(keys::SE_139_LAYOUT_DEPENDENT));
             }
             for output in [first, second] {
                 d.notes.push(Note {
@@ -118,7 +113,7 @@ pub fn physical_address_diagnostics(
 /// Неизвестные адреса не заменяются нулями и не доказывают отсутствие коллизий.
 pub fn address_overlap_warnings(model: &Model) -> Vec<Diagnostic> {
     let resolution = super::resolve_addresses(Rc::clone(model), &[], &AddressEnv::default());
-    physical_address_diagnostics(model, &resolution, &[], AddressLayout::Unspecified)
+    physical_address_diagnostics(model, &resolution, AddressLayout::Unspecified)
 }
 
 fn intersects(a: &Range<i128>, b: &Range<i128>) -> bool {
@@ -156,13 +151,11 @@ fn describe(output: &Output<'_>) -> String {
     )
 }
 
-#[allow(clippy::too_many_arguments)]
 fn collect<'a>(
     model: &Model,
     path: &str,
     site: Location,
     resolution: &'a AddressResolution,
-    external: &[AddressMapEntry],
     layout: AddressLayout,
     active: &mut HashSet<usize>,
     outputs: &mut Vec<Output<'a>>,
@@ -200,11 +193,9 @@ fn collect<'a>(
                 .find(|d| d.port == *name)
                 .map(|d| d.loc)
                 .unwrap_or(*loc),
-            AddressSource::External => external
-                .iter()
-                .find(|e| e.name == *name)
-                .map(|e| e.loc)
-                .unwrap_or(*loc),
+            // Номер файла внешней карты принадлежит её вызывающему; реестр дерева
+            // может содержать под этим номером импорт. Без пути координату не ставим.
+            AddressSource::External => Location::Codegen,
         };
         outputs.push(Output {
             path: format!("{path}.{name}"),
@@ -220,7 +211,6 @@ fn collect<'a>(
         &node.implements,
         &format!("{path}/implements"),
         resolution,
-        external,
         layout,
         active,
         outputs,
@@ -231,7 +221,6 @@ fn collect<'a>(
                 implements,
                 &format!("{path}/{name}"),
                 resolution,
-                external,
                 layout,
                 active,
                 outputs,
@@ -241,12 +230,10 @@ fn collect<'a>(
     active.remove(&pointer);
 }
 
-#[allow(clippy::too_many_arguments)]
 fn implementation<'a>(
     extend: &Extend,
     path: &str,
     resolution: &'a AddressResolution,
-    external: &[AddressMapEntry],
     layout: AddressLayout,
     active: &mut HashSet<usize>,
     outputs: &mut Vec<Output<'a>>,
@@ -259,14 +246,13 @@ fn implementation<'a>(
                 &format!("{path}:{name}"),
                 *loc,
                 resolution,
-                external,
                 layout,
                 active,
                 outputs,
             );
         }
         Extend::Parentless(inner) => {
-            implementation(inner, path, resolution, external, layout, active, outputs)
+            implementation(inner, path, resolution, layout, active, outputs)
         }
         Extend::Concatenation(items) | Extend::Parallel(items) => {
             for (index, item) in items.iter().enumerate() {
@@ -274,7 +260,6 @@ fn implementation<'a>(
                     item,
                     &format!("{path}[{index}]"),
                     resolution,
-                    external,
                     layout,
                     active,
                     outputs,
@@ -290,14 +275,16 @@ fn footprint(
     model: &ModelNode,
     layout: AddressLayout,
 ) -> Option<(Range<i128>, Range<i128>)> {
-    if r.addr < 0 || r.bit.is_some_and(|b| !(0..64).contains(&b)) {
+    if (r.addr < 0 && !matches!(layout, AddressLayout::CHal(_)))
+        || r.bit.is_some_and(|b| !(0..64).contains(&b))
+    {
         return None;
     }
     let is_bit = matches!(r.ty, TypeNode::Bit | TypeNode::Bool);
     let bit = i128::from(r.bit.unwrap_or(0));
     match layout {
         AddressLayout::CHal(float) => {
-            let base = i128::from(r.addr) * 8;
+            let base = i128::from(r.addr as u64) * 8;
             if is_bit {
                 let bytes = if bit < 8 {
                     1
