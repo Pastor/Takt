@@ -479,15 +479,24 @@ start Main = Meter | Meter;
     let reply = json_of(&open(source, "[]", 0, 0, Default::default(), None));
     assert_eq!(reply["ok"], true, "{reply}");
     let id = reply["id"].as_u64().unwrap() as u32;
-    let inputs = reply["signals"]["inputs"].as_array().unwrap();
-    assert_eq!(inputs.len(), 2);
-    let field = &inputs[0]["field"];
+    let input_signals = reply["signals"]["inputs"].as_array().unwrap();
+    assert_eq!(input_signals.len(), 2);
+    let field = &input_signals[0]["field"];
     assert_eq!(field["children"][0]["array_len"], 2);
     assert_eq!(
         field["children"][0]["children"][1]["max"],
         "18446744073709551615"
     );
     let address = field["name"].as_str().unwrap();
+    for invalid in [
+        "[[],0]",
+        "[[0,18446744073709551616],0]",
+        "[[0,1],-9223372036854775809]",
+    ] {
+        let request = std::collections::BTreeMap::from([(address.to_owned(), json_of(invalid))]);
+        let refused = json_of(&inputs(id, &request, &Default::default()));
+        assert_eq!(refused["ok"], false, "{refused}");
+    }
     let scenario = format!(
         r#"[{{"in_ports":{{"{address}":[[0,18446744073709551615],-9223372036854775808]}}}}]"#
     );
