@@ -1,3 +1,5 @@
+//! Нормализация имён моделей и значений для целей генерации и их адаптеров.
+
 /// Нормализует имя файла или идентификатора в CamelCase.
 ///
 /// Преобразует `my_model`, `mein-leib`, `Mein_Leib` -> `MyModel`, `MeinLeib`.
@@ -37,6 +39,7 @@ pub fn normalize_unique_name(name: &str) -> String {
     normalize_lowercase_snakecase(name.replace(":", "_"))
 }
 
+/// Приводит имя значения к snake_case с разделением границы регистра.
 pub fn normalize_lowercase_snakecase(name: String) -> String {
     let mut result = String::new();
     let mut prev_was_lower = false;
