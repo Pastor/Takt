@@ -32,6 +32,7 @@ mod manual_input_tests;
 mod named_port_scenario_tests;
 mod run_warnings_tests;
 mod scenario_run_length_tests;
+mod scenario_compare_tests;
 mod sequential_composition_tests;
 mod state_io_tests;
 mod state_of_model_tests;
