@@ -1,6 +1,8 @@
 //! Пользовательский сценарий исполняется эталоном и выбранными целями.
 mod native;
 mod plc_rtl;
+#[cfg(test)]
+mod tests;
 
 use crate::runner::{PortNames, RunResult, SimulationRunner};
 use crate::trace::typed::{Cell, Difference, Frame, first_difference};

@@ -439,3 +439,48 @@ fn a_tick_profile_refuses_irregular_clock_instead_of_comparing_different_inputs(
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("time_ms"));
 }
+
+#[test]
+fn explicit_tick_frequency_keeps_cli_exit_contract() {
+    for (hz, expected_code) in [("0", 2), ("1000000001", 1), ("1000", 0)] {
+        let dir = tempfile::tempdir().unwrap();
+        let model = dir.path().join("probe.takt");
+        let scenario = dir.path().join("scenario.json");
+        std::fs::write(
+            &model,
+            "out result: bit; start Run { always { result := 1; } ref Run; }",
+        )
+        .unwrap();
+        std::fs::write(&scenario, "[{},{}]").unwrap();
+        let report = dir.path().join("report");
+        let output = Command::new(env!("CARGO_BIN_EXE_takt-sim"))
+            .arg("compare-scenario")
+            .arg(&model)
+            .arg("-s")
+            .arg(&scenario)
+            .args(["--target", "c", "--tick-hz", hz, "--output"])
+            .arg(&report)
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(expected_code),
+            "{hz}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if expected_code == 2 {
+            assert!(!report.exists());
+            assert!(String::from_utf8_lossy(&output.stderr).contains("--tick-hz"));
+        } else {
+            let text = std::fs::read_to_string(report.join("report.json")).unwrap();
+            if expected_code == 0 {
+                assert!(text.contains("matched"), "{text}");
+            } else {
+                assert!(
+                    text.contains("Частота выше наносекундного разрешения"),
+                    "{text}"
+                );
+            }
+        }
+    }
+}
