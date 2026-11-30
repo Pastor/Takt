@@ -481,7 +481,7 @@
   "execution.writes": "Writes: {names}",
   "execution.observes": "Observes state: {names}",
   "execution.gate.state": "When {owner} is in state {value}",
-  "execution.gate.chain": "Current sequence step {owner}: {value}",
+  "execution.gate.chain": "Current step of sequence {owner} (from leaf {first}): {value}",
   "execution.link.read": "{from} → reads {resource}.",
   "execution.link.state": "{from} → observes state of {resource}.",
   "execution.timing.before": "If both run this tick, the value/state already written is visible.",

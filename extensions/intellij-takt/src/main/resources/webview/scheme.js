@@ -402,6 +402,7 @@ export class Scheme {
       sheet = found.implements
         ? this.compositionSheet({ name: found.implementation_owner ?? "Implement", implements: found.implements }, found.path)
         : this.modelSheet(found);
+      if (found.implements) sheet.title = found.name;
     } else {
       const owner = this.graphSheet(level.sheetPath);
       const node = owner?.nodes.find((n) => n.name === level.node);

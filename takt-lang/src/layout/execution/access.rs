@@ -208,7 +208,7 @@ impl Scan<'_> {
         }
     }
     fn condition(&mut self, cond: &C) {
-        // Правая часть S(M) = State — имя состояния, в том числе сохранённое
+        // Правая часть S(M) = State - имя состояния, в том числе сохранённое
         // как Unresolved AST. Это законный паттерн эталона, не неизвестный код.
         if let C::Equal(left, _) | C::NotEqual(left, _) = cond
             && let Some(model) = crate::semantic::condition::state_of::state_of_model(left)

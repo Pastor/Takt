@@ -481,7 +481,7 @@
   "execution.writes": "Запись: {names}",
   "execution.observes": "Наблюдение состояния: {names}",
   "execution.gate.state": "Когда {owner} в состоянии {value}",
-  "execution.gate.chain": "Текущий шаг цепочки {owner}: {value}",
+  "execution.gate.chain": "Текущий шаг цепочки {owner} (с листа {first}): {value}",
   "execution.link.read": "{from} → чтение {resource}.",
   "execution.link.state": "{from} → наблюдение состояния {resource}.",
   "execution.timing.before": "Если оба выполняются в такте, доступно уже записанное значение/состояние.",

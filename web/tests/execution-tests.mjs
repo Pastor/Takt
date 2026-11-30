@@ -23,5 +23,5 @@ test('порядок: композиция на модели открывает 
   const graph = { sheets: [{ path:'Batch', name:'Batch', implements:{parallel:[]}, implementation_owner:'Implement' }] };
   const receiver = { graph, graphSheet: path => graph.sheets.find(s => s.path === path), compositionSheet: (node,path) => ({owner:node.name,ownerPath:path}) };
   const prefix = [{owner:'Main',step:1,model:'Batch'}];
-  assert.deepEqual(prototype.sheetOf.call(receiver,{kind:'model',path:'Batch',instancePath:prefix}), {owner:'Implement',ownerPath:'Batch',instancePath:prefix});
+  assert.deepEqual(prototype.sheetOf.call(receiver,{kind:'model',path:'Batch',instancePath:prefix}), {owner:'Implement',ownerPath:'Batch',title:'Batch',instancePath:prefix});
 });

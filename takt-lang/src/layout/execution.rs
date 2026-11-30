@@ -1,6 +1,6 @@
 //! Статический порядок экземпляров и возможные доступы, без изменения исполнения.
 //!
-//! Все состояния/ветви учитываются консервативно. Номер — обход дерева, а не
+//! Все состояния/ветви учитываются консервативно. Номер - обход дерева, а не
 //! обещание исполнить все строки за такт. `when` сохраняет состояния и шаги цепочек.
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -29,6 +29,8 @@ pub struct Gate {
     kind: &'static str,
     owner: String,
     value: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first: Option<usize>,
 }
 
 /// Возможные доступы одного экземпляра (все состояния и ветви).
@@ -177,6 +179,7 @@ fn visit(
                 kind: "state",
                 owner: id.clone(),
                 value: name.clone(),
+                first: None,
             });
             implementation(
                 implements,
@@ -239,7 +242,8 @@ fn implementation(
             step,
         ),
         Extend::Concatenation(items) | Extend::Parallel(items) => {
-            let group = format!("{}#{}@{}", address(prefix), owner, *step);
+            let first = *step + 1;
+            let group = format!("{}#{}", address(prefix), owner);
             for (index, item) in items.iter().enumerate() {
                 let mut gates = when.to_vec();
                 if matches!(ext, Extend::Concatenation(_)) {
@@ -247,6 +251,7 @@ fn implementation(
                         kind: "chain",
                         owner: group.clone(),
                         value: (index + 1).to_string(),
+                        first: Some(first),
                     });
                 }
                 implementation(

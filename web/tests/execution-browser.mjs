@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.TAKT_PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.argv[2]);
+const webRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const artifacts = path.resolve(process.env.TAKT_UI_ARTIFACTS || '/tmp/takt-740-ui');
 const source = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-order.takt', import.meta.url)), 'utf8');
 const nestedSource = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-nested.takt', import.meta.url)), 'utf8');
@@ -20,8 +21,9 @@ const server = createServer(async(req,res)=>{
       res.setHeader('Content-Type','application/json');
       res.end(JSON.stringify(pathname.endsWith('/me') ? {login:'local-fixture',role:'user',has_password:true,used_bytes:0,quota_bytes:1000000} : [])); return;
     }
-    const local = path.resolve(root, `.${decodeURIComponent(pathname === '/' ? '/index.html' : pathname)}`);
-    if (!local.startsWith(root + path.sep)) {res.writeHead(403).end();return;}
+    const selectedRoot = pathname.startsWith('/design/') || pathname.startsWith('/static/') ? webRoot : root;
+    const local = path.resolve(selectedRoot, `.${decodeURIComponent(pathname === '/' ? '/index.html' : pathname)}`);
+    if (!local.startsWith(selectedRoot + path.sep)) {res.writeHead(403).end();return;}
     const mime = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml'}[path.extname(local)] || 'application/octet-stream';
     res.setHeader('Content-Type',mime);res.end(await readFile(local));
   } catch { res.writeHead(404).end(); }
@@ -58,7 +60,14 @@ try {
  await page.waitForFunction(()=>document.querySelector('#sheet .node.running') && document.querySelector('#trace').textContent.includes('seen=1'));
  await page.locator('[data-run="step"]').click();
  await page.waitForFunction(()=>document.querySelector('#sheet').textContent.includes('Noticed'));
+ await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length === 3);
  const desktopText = await analysis.textContent();
+ await page.locator('#history-tick').selectOption('1');
+ assert.match(await page.locator('#history-status').textContent(),/История/);
+ assert.match(await page.locator('#history-events').textContent(),/S\(A\) = Done/);
+ assert.equal(await analysis.textContent(),desktopText);
+ await page.mouse.move(0,0);
+ await page.screenshot({path:path.join(artifacts,'history-desktop.png'),fullPage:true,animations:"disabled"});
  await page.setViewportSize({width:375,height:900});
  await page.waitForFunction(()=>document.querySelector(".execution")?.getBoundingClientRect().width <= 375);
  await page.locator("[data-act=fit]").click();
@@ -69,13 +78,13 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth),true);
  assert.equal(await page.locator('.execution th[scope="col"]').count(),3);
  await page.mouse.move(0,0);
- await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'narrow.png'),fullPage:true,animations:"disabled"});
  await page.emulateMedia({colorScheme:'dark'});
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'narrow-dark.png'),fullPage:true,animations:"disabled"});
  await page.setViewportSize({width:1440,height:1000});
  await page.emulateMedia({colorScheme:'light'});
+ await page.locator('#history-live').click();
  async function changeSource(next) {
    if (await page.locator('#show-simulation').getAttribute('aria-pressed') === 'true') await page.locator('#show-simulation').click();
    await page.locator('#editor').fill(next);
@@ -89,6 +98,22 @@ try {
  assert.match(await page.locator('#sheet').textContent(),/Waiting/);
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'reverse.png'),fullPage:true,animations:"disabled"});
+ const reverseTable = await analysis.textContent();
+ await page.locator('[data-run="step"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length === 3);
+ await page.locator('#history-tick').selectOption('1');
+ assert.equal(await analysis.textContent(),reverseTable);
+ assert.match(await page.locator('#sheet').textContent(),/Waiting/);
+ await page.locator('#signals').click();
+ const seen = page.locator('#signals-variables button[aria-label*="seen"]');
+ assert.match(await seen.getAttribute('aria-label'),/seen = 0/);
+ await page.mouse.move(0,0);
+ await page.screenshot({path:path.join(artifacts,'history-dependencies.png'),fullPage:true,animations:"disabled"});
+ await page.locator('#history-live').click();
+ assert.match(await seen.getAttribute('aria-label'),/seen = 1/);
+ assert.match(await page.locator('#sheet').textContent(),/Noticed/);
+ assert.equal(await analysis.textContent(),reverseTable);
+ await page.locator('#signals-close').click();
  await changeSource('model Leaf { start Run { ref Run; } } model Batch = Leaf | Leaf {} start Main = Batch;');
  await page.locator('#sheet .node[data-name=Main]').dblclick();
  await page.waitForFunction(()=>document.querySelector('.execution tbody tr code')?.textContent === 'Main[1]:Batch/Implement[1]:Leaf');
@@ -104,6 +129,7 @@ try {
  await page.locator('#sheet .node[data-name="Batch#1"]').dblclick();
  await page.locator('#sheet .node[data-name=Inner]').dblclick();
  assert.equal(await analysis.locator('tbody tr').count(),4);
+ assert.match(await analysis.textContent(),/с листа 1/);
  assert.match(await analysis.textContent(),/Main\[1\]:Batch\/Inner\[4\]:R/);
  await page.locator('[data-run="step"]').click();
  await page.waitForFunction(()=>document.querySelectorAll('#sheet .node.running').length === 3);
@@ -118,6 +144,13 @@ try {
  assert.match(await analysis.textContent(),/чтение \/::shared/);
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'unknown.png'),fullPage:true,animations:"disabled"});
+ await page.goto(`http://127.0.0.1:${server.address().port}/design/controls.html`);
+ await page.waitForFunction(()=>document.querySelectorAll('#demo-execution tbody tr').length === 2);
+ assert.equal(await page.locator('#demo-execution .execution-unknown').count(),1);
+ await page.locator('#demo-execution').screenshot({path:path.join(artifacts,'showcase.png'),animations:"disabled"});
+ await page.setViewportSize({width:375,height:900});
+ assert.ok((await page.locator('#demo-execution').boundingBox()).width <= 375);
+ await page.locator('#demo-execution').screenshot({path:path.join(artifacts,'showcase-narrow.png'),animations:"disabled"});
  assert.deepEqual(errors,[]);
- console.log('TAKT-740: full client / WASM / Worker / 1440 / 375 / dark / semantic table — PASS');
+ console.log('TAKT-740: full client / WASM / Worker / 1440 / 375 / dark / semantic table / history interoperability — PASS');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

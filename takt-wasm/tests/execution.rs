@@ -63,6 +63,20 @@ fn execution_order_matches_reads_and_state_observation_in_real_tick() {
     let active = u.active_instances();
     assert_eq!(active[1].path[0].step, 2);
     assert_eq!(active[1].state, "Noticed");
+    let transitions = u.take_transition_instances();
+    assert!(
+        transitions
+            .iter()
+            .any(|transition| transition.predicate == "S(A) = Done")
+    );
+    let negative = SOURCE.replace("S(A) = Done", "S(A) != First");
+    let mut u = unit(&negative);
+    tick(&mut u);
+    assert!(
+        u.take_transition_instances()
+            .iter()
+            .any(|transition| transition.predicate == "S(A) != First")
+    );
 }
 
 #[test]
@@ -124,6 +138,7 @@ fn execution_nested_mixed_and_repeated_leaf_addresses_match_trace() {
         "экземпляры Batch не разделяют shared"
     );
     assert_eq!(r["instances"][2]["when"][2]["kind"], "chain");
+    assert_eq!(r["instances"][2]["when"][2]["first"], 1);
     assert_eq!(
         r["instances"][2]["when"][2]["owner"],
         r["instances"][3]["when"][2]["owner"]
