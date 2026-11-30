@@ -1,0 +1,17 @@
+   Compiling takt-lang v0.64.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-lang)
+   Compiling takt-wasm-io v0.2.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-wasm-io)
+   Compiling takt-sim v0.17.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-sim)
+   Compiling takt-wasm v0.5.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.37s
+     Running tests/execution.rs (target/precheck/debug/deps/execution-7e0d4ddd098ebe2a)
+
+running 7 tests
+test execution_help_example_is_the_regression_source ... ok
+test execution_local_functions_assembly_extern_and_unavailable_are_explicit ... ok
+test execution_repeated_state_name_does_not_claim_a_unique_instance ... ok
+test execution_reverse_order_reads_previous_value_and_state ... ok
+test execution_model_level_composition_uses_the_runtime_owner ... ok
+test execution_order_matches_reads_and_state_observation_in_real_tick ... ok
+test execution_nested_mixed_and_repeated_leaf_addresses_match_trace ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

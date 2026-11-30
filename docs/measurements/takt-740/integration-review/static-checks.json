@@ -1,0 +1,74 @@
+[
+  {
+    "command": "python3 scripts/check-plugin-webview.py",
+    "code": 0,
+    "seconds": 0.1,
+    "log": "static-0.txt"
+  },
+  {
+    "command": "python3 scripts/check-design.py",
+    "code": 0,
+    "seconds": 0.0,
+    "log": "static-1.txt"
+  },
+  {
+    "command": "./scripts/check-module-size.sh",
+    "code": 0,
+    "seconds": 4.8,
+    "log": "static-2.txt"
+  },
+  {
+    "command": "python3 scripts/check-links.py --self-test",
+    "code": 0,
+    "seconds": 0.0,
+    "log": "static-3.txt"
+  },
+  {
+    "command": "python3 scripts/check-links.py",
+    "code": 0,
+    "seconds": 0.1,
+    "log": "static-4.txt"
+  },
+  {
+    "command": "python3 scripts/check-comments.py",
+    "code": 0,
+    "seconds": 0.9,
+    "log": "static-5.txt"
+  },
+  {
+    "command": "python3 scripts/check-docs-style.py",
+    "code": 1,
+    "seconds": 0.1,
+    "log": "static-6.txt"
+  },
+  {
+    "command": "python3 scripts/check-book-glyphs.py",
+    "code": 0,
+    "seconds": 0.1,
+    "log": "static-7.txt"
+  },
+  {
+    "command": "python3 scripts/check-book-keywords.py",
+    "code": 0,
+    "seconds": 0.0,
+    "log": "static-8.txt"
+  },
+  {
+    "command": "./scripts/check-positional-scenarios.py .",
+    "code": 0,
+    "seconds": 0.0,
+    "log": "static-9.txt"
+  },
+  {
+    "command": "make -C book pdf",
+    "code": 0,
+    "seconds": 0.8,
+    "log": "static-10.txt"
+  },
+  {
+    "command": "git diff --check",
+    "code": 0,
+    "seconds": 0.0,
+    "log": "static-11.txt"
+  }
+]
