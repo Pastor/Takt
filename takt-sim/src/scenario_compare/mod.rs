@@ -199,6 +199,9 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     let clock_hz = model.borrow().clock_hz;
     options.tick_hz = request.tick_hz.or(clock_hz);
     if let Some(hz) = request.tick_hz.or(clock_hz) {
+        if hz == 0 {
+            return Err("Частота должна быть больше нуля".into());
+        }
         let period = 1_000_000_000 / i64::try_from(hz).map_err(|_| "Слишком большая частота")?;
         if period <= 0 {
             return Err("Частота выше наносекундного разрешения".into());
