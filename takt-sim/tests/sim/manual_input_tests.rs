@@ -156,3 +156,167 @@ fn without_manual_input_the_trace_is_unchanged() {
         assert_eq!(a, b, "такт {tick}");
     }
 }
+
+/// Точный адрес блока меняет один экземпляр и сохраняется в записи сценария.
+#[test]
+fn signal_address_changes_only_its_instance_and_replays() {
+    let source = ADDER.replace("start Root = Adder;", "start Root = Adder | Adder;");
+    let make = |scenario: Vec<SimStep>| {
+        let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
+        let model = construct_model(&ast, None, &[]).expect("модель");
+        let names = PortNames::from_model(&model.borrow());
+        SimulationRunner::new(build_unit(model).expect("дерево"), scenario, Some(4), names)
+    };
+    let mut run = make(Vec::new());
+    let signals = run.signal_values();
+    let inputs: Vec<_> = signals
+        .inputs
+        .iter()
+        .filter(|signal| signal.name.ends_with("::step"))
+        .collect();
+    assert_eq!(inputs.len(), 2);
+    let address = format!("@{}", inputs[0].id);
+    run.set_manual_inputs(&named(&[(&address, 7.into())]), &BTreeMap::new())
+        .expect("точный вход");
+    run.set_manual_inputs(&named(&[("step", 3.into())]), &BTreeMap::new())
+        .expect("общий вход после точного");
+    let step = run.step().expect("такт");
+    let totals: Vec<_> = run
+        .signal_values()
+        .variables
+        .into_iter()
+        .filter(|signal| signal.name.ends_with("::total"))
+        .map(|signal| signal.value)
+        .collect();
+    assert_eq!(totals, ["3", "3"]);
+    let recorded = run.recorded_step(&step.manual);
+    let mut replay = make(vec![recorded]);
+    replay.step().expect("воспроизведение");
+    let totals: Vec<_> = replay
+        .signal_values()
+        .variables
+        .into_iter()
+        .filter(|signal| signal.name.ends_with("::total"))
+        .map(|signal| signal.value)
+        .collect();
+    assert_eq!(totals, ["3", "3"]);
+    for (name, value) in [
+        (address.as_str(), 256.into()),
+        (address.as_str(), (-1).into()),
+        ("@999:step", 1.into()),
+    ] {
+        assert!(
+            run.set_manual_inputs(&named(&[(name, value)]), &BTreeMap::new())
+                .is_err()
+        );
+    }
+    run.step().expect("прежнее значение после отказа");
+    let totals: Vec<_> = run
+        .signal_values()
+        .variables
+        .into_iter()
+        .filter(|signal| signal.name.ends_with("::total"))
+        .map(|signal| signal.value)
+        .collect();
+    assert_eq!(totals, ["6", "6"]);
+}
+
+/// Общие и точные записи сохраняют порядок действий, даже рядом с массивом.
+#[test]
+fn mixed_signal_recording_keeps_last_manual_action_and_composites() {
+    let source = ADDER
+        .replace(
+            "in step: u8;",
+            "in step: u8; in values: [u8;2]; in wide: u64;",
+        )
+        .replace("start Root = Adder;", "start Root = Adder | Adder;");
+    let make = |scenario: Vec<SimStep>| {
+        let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
+        let model = construct_model(&ast, None, &[]).expect("модель");
+        let names = PortNames::from_model(&model.borrow());
+        SimulationRunner::new(build_unit(model).expect("дерево"), scenario, Some(4), names)
+    };
+    let snapshot = |run: &SimulationRunner| {
+        let signals = run.signal_values();
+        signals
+            .inputs
+            .into_iter()
+            .chain(signals.variables)
+            .map(|signal| (signal.id, signal.value))
+            .collect::<BTreeMap<_, _>>()
+    };
+    let initial = make(Vec::new());
+    let fields = initial.signal_values();
+    let address = format!(
+        "@{}",
+        fields
+            .inputs
+            .iter()
+            .find(|s| s.name.ends_with("::step"))
+            .unwrap()
+            .id
+    );
+    let wide = format!(
+        "@{}",
+        fields
+            .inputs
+            .iter()
+            .find(|s| s.name.ends_with("::wide"))
+            .unwrap()
+            .id
+    );
+    for scenario_exact in [false, true] {
+        for exact_last in [false, true] {
+            let mut scenario = serde_json::json!({"in_ports":{"step":1,"values":[4,5]}});
+            if scenario_exact {
+                scenario["in_ports"][&address] = 9.into();
+            }
+            let mut run = make(vec![serde_json::from_value(scenario).expect("сценарий")]);
+            let mut updates = vec![("step", 3.into()), (address.as_str(), 7.into())];
+            if !exact_last {
+                updates.reverse();
+            }
+            for (name, value) in updates {
+                run.set_manual_inputs(&named(&[(name, value)]), &BTreeMap::new())
+                    .expect("ручной вход");
+            }
+            run.set_manual_inputs(
+                &named(&[(&wide, "18446744073709551615".into())]),
+                &BTreeMap::new(),
+            )
+            .expect("точное u64");
+            assert!(
+                run.set_manual_inputs(
+                    &named(&[(&wide, "18446744073709551616".into())]),
+                    &BTreeMap::new()
+                )
+                .is_err()
+            );
+            let step = run.step().expect("живой такт");
+            let recorded = run.recorded_step(&step.manual);
+            let serialized = serde_json::to_string(&vec![recorded]).expect("запись");
+            let mut replay = make(serde_json::from_str(&serialized).expect("сценарий записи"));
+            replay.step().expect("повтор");
+            assert_eq!(
+                snapshot(&run),
+                snapshot(&replay),
+                "scenario_exact={scenario_exact}, exact_last={exact_last}, {serialized}"
+            );
+            let totals: Vec<_> = run
+                .signal_values()
+                .variables
+                .into_iter()
+                .filter(|signal| signal.name.ends_with("::total"))
+                .map(|signal| signal.value)
+                .collect();
+            assert_eq!(
+                totals,
+                if exact_last {
+                    vec!["7", "3"]
+                } else {
+                    vec!["3", "3"]
+                }
+            );
+        }
+    }
+}

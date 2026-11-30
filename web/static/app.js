@@ -356,7 +356,9 @@ export async function main() {
     inputs: dom["signals-inputs"], outputs: dom["signals-outputs"],
     variables: dom["signals-variables"], sort: dom["signals-sort"],
     detail: dom["signals-detail"], empty: dom["signals-empty"],
-  }, { t, height: state.signalHeight, storage: localStorage });
+  }, { t, height: state.signalHeight, storage: localStorage,
+    send: (request, inputId) => worker().postMessage({ type: "inputs", ...session(), ...request, inputId }),
+  });
   dom.signals.addEventListener("click", () => {
     const open = dom.signals.getAttribute("aria-pressed") !== "true";
     dom.signals.setAttribute("aria-pressed", String(open));
@@ -1981,9 +1983,11 @@ function onWorker(message) {
       state.signalPanel.receive(message, true);
       break;
     case "inputsSet":
+      state.signalPanel.inputResult(message);
       say(t("simPanel.set"), "ok");
       break;
     case "inputsRefused":
+      state.signalPanel.inputResult(message);
       // Отказ эталона - его текстом: он называет имя и причину точнее оболочки.
       dom.trace.appendChild(row(message.message ?? "", "error"));
       say(message.message ?? "", "warning");

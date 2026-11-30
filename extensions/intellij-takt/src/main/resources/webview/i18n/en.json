@@ -467,5 +467,8 @@
   "signals.outputs.hide": "Hide outputs",
   "signals.outputs.show": "Show outputs",
   "signals.variables.hide": "Hide variables",
-  "signals.variables.show": "Show variables"
+  "signals.variables.show": "Show variables",
+  "simPanel.notBoolean": "Port {name}: enter true or false.",
+  "signals.editValue": "Input value {name} ({type})",
+  "signals.editing": "{name} ({type}): valid values apply immediately. Enter finishes; Escape closes."
 }

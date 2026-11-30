@@ -641,7 +641,11 @@ impl Unit {
     /// модуль. Имя может быть квалифицированным (`Модель::порт`) - тогда запись идёт
     /// ровно в одну ветвь композиции; голое имя рассылается всем ветвям.
     pub fn set_port(&mut self, name: &str, value: Value) {
-        self.set_value(name, value);
+        if name.starts_with('@') {
+            crate::signals::set_value(self, name, value);
+        } else {
+            self.set_value(name, value);
+        }
     }
 
     pub fn variable(&self, name: &str) -> Option<Value> {

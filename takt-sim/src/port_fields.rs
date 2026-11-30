@@ -144,3 +144,102 @@ fn kind_of(model: &ModelNode, ty: &TypeNode) -> FieldKind {
         _ => FieldKind::Composite,
     }
 }
+
+/// Поле порта одного контекста использует тот же тип, что обычная панель ввода.
+pub(crate) fn field_of(
+    model: &ModelNode,
+    name: String,
+    ty: &TypeNode,
+    direction: PortDirection,
+) -> PortField {
+    PortField {
+        name,
+        direction: match direction {
+            PortDirection::In => "in",
+            PortDirection::Out => "out",
+            PortDirection::InOut => "inout",
+        },
+        ty: ty.to_string(),
+        kind: kind_of(model, ty),
+    }
+}
+
+/// Проверяет границы до постановки: ручной ввод не усекает и не насыщает число.
+pub(crate) fn input_value(field: &PortField, json: &serde_json::Value) -> Option<crate::Value> {
+    use crate::Value;
+    match &field.kind {
+        FieldKind::Bit => json
+            .as_number()?
+            .as_i128()
+            .filter(|n| (0..=1).contains(n))
+            .map(Value::Number),
+        FieldKind::Bool => json.as_bool().map(Value::Boolean),
+        FieldKind::Integer { min, max } => {
+            let value = exact_integer(json)?;
+            (value >= min.parse().ok()? && value <= max.parse().ok()?)
+                .then_some(Value::Number(value))
+        }
+        FieldKind::Duration => {
+            if let Some(raw) = json.get("duration_ns") {
+                return i64::try_from(exact_integer(raw)?)
+                    .ok()
+                    .filter(|ns| *ns >= 0)
+                    .map(Value::Duration);
+            }
+            let value = json.as_i64()?;
+            if value < 0 {
+                return None;
+            }
+            takt_lang::semantic::duration::from_millis(value).map(Value::Duration)
+        }
+        FieldKind::Float => json.as_f64().filter(|n| n.is_finite()).map(Value::Real),
+        FieldKind::Fixed { m, n, sat } => {
+            if let Some(raw) = json.get("fixed_repr") {
+                let repr = exact_integer(raw)?;
+                let limit = 1_i128 << (m + n - 1);
+                return (-limit..limit).contains(&repr).then_some(Value::Fixed {
+                    repr: i64::try_from(repr).ok()?,
+                    m: *m,
+                    n: *n,
+                    sat: *sat,
+                });
+            }
+            let value = json.as_f64()?;
+            let min = -2_f64.powi(i32::from(*m) - 1);
+            let max = -min - 2_f64.powi(-i32::from(*n));
+            if !value.is_finite() || value < min || value > max || value >= -min {
+                return None;
+            }
+            crate::eval::coerce_to_type(
+                Value::Real(value),
+                &TypeNode::Fixed {
+                    m: *m,
+                    n: *n,
+                    sat: *sat,
+                },
+            )
+            .ok()
+        }
+        FieldKind::Enum { variants } => {
+            let value = exact_integer(json)?;
+            variants
+                .iter()
+                .any(|variant| variant.value.parse::<i128>().ok() == Some(value))
+                .then_some(Value::Number(value))
+        }
+        FieldKind::Composite => None,
+    }
+}
+
+/// Десятичная строка сохраняет полный диапазон целого при обмене с JavaScript.
+fn exact_integer(json: &serde_json::Value) -> Option<i128> {
+    if let Some(number) = json.as_number() {
+        return number.as_i128();
+    }
+    let text = json.as_str()?;
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}

@@ -51,12 +51,21 @@ impl ExternStubs {
 }
 
 pub(crate) trait Context {
-    /// Наблюдение не меняет значения и не объединяет ячейки с одинаковым именем.
-    fn observe(
+    /// Посещает контексты один раз в устойчивом порядке, общем для чтения и ввода.
+    fn visit_signals(
         &self,
         _seen: &mut std::collections::HashSet<usize>,
-        _out: &mut crate::signals::SignalValues,
+        _visit: &mut dyn FnMut(usize, &dyn Context),
     ) {
+    }
+
+    fn signals(&self, _context_id: usize) -> Vec<crate::signals::Signal> {
+        Vec::new()
+    }
+
+    /// Записывает только собственный вход, не рассылая значение соседям.
+    fn set_signal(&self, _name: &str, _value: Value) -> bool {
+        false
     }
 
     /// Возвращает клонированное значение переменной или `None`, если переменная не

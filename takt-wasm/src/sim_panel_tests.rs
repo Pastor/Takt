@@ -307,3 +307,121 @@ fn signal_ids_survive_switching_between_state_implementations() {
     }
     close(id);
 }
+
+/// У блока есть собственный адрес и тип; отказ не портит предыдущую постановку.
+#[test]
+fn signal_inputs_validate_type_and_direction_before_tick() {
+    let (id, opened) = opened();
+    let field = |bare: &str| -> Value {
+        opened["signals"]["inputs"]
+            .as_array()
+            .expect("входы")
+            .iter()
+            .find(|signal| {
+                signal["name"]
+                    .as_str()
+                    .is_some_and(|name| name.ends_with(&format!("::{bare}")))
+            })
+            .unwrap_or_else(|| panic!("нет входа {bare}"))
+            .get("field")
+            .expect("тип поля")
+            .clone()
+    };
+    let level = field("level");
+    assert_eq!(level["min"], "-32768");
+    let on = field("on");
+    let address = level["name"].as_str().expect("адрес");
+    assert!(address.starts_with('@'));
+    assert_eq!(
+        json_of(&inputs(
+            id,
+            &named(json!({address: -32768})),
+            &Default::default()
+        ))["ok"],
+        true
+    );
+    for (port, invalid) in [
+        (level.clone(), json!(-32769)),
+        (level.clone(), json!(32768)),
+        (level.clone(), json!(1.5)),
+        (field("armed"), json!(1)),
+        (on, json!(2)),
+        (field("gain"), json!(128.0)),
+        (field("mode"), json!(2)),
+        (field("hold"), json!(-1)),
+    ] {
+        let name = port["name"].as_str().expect("адрес");
+        let refused = json_of(&inputs(
+            id,
+            &named(json!({name: invalid})),
+            &Default::default(),
+        ));
+        assert_eq!(refused["ok"], false, "{refused}");
+    }
+    for name in ["@999:on", "@1:nope"] {
+        assert_eq!(
+            json_of(&inputs(id, &named(json!({name: 1})), &Default::default()))["ok"],
+            false
+        );
+    }
+    let output = &opened["signals"]["outputs"][0]["field"]["name"];
+    let output = output.as_str().expect("адрес выхода");
+    assert_eq!(
+        json_of(&inputs(id, &named(json!({output: 1})), &Default::default()))["ok"],
+        false
+    );
+    let after = json_of(&tick(id, 1, false, None));
+    assert_eq!(
+        after["values"]["level"], "-32768",
+        "отказы сохраняют прежнюю постановку"
+    );
+    close(id);
+}
+
+/// Точное поле отделено от округлённого вывода трассы.
+#[test]
+fn signal_edit_values_keep_float_fixed_and_nanosecond_duration() {
+    let (id, opened) = opened();
+    let address = |name: &str| {
+        opened["signals"]["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|signal| {
+                signal["name"]
+                    .as_str()
+                    .unwrap()
+                    .ends_with(&format!("::{name}"))
+            })
+            .unwrap()["field"]["name"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let ratio = address("ratio");
+    let gain = address("gain");
+    let hold = address("hold");
+    let accepted = json_of(&inputs(
+        id,
+        &named(json!({
+            ratio: 0.00001, gain: {"fixed_repr":"32767"}, hold: {"duration_ns":"1"}
+        })),
+        &Default::default(),
+    ));
+    assert_eq!(accepted["ok"], true, "{accepted}");
+    let ticked = json_of(&tick(id, 1, true, None));
+    for (name, expected) in [
+        ("ratio", "0.00001"),
+        ("gain", "127.99609375"),
+        ("hold", "0.000001"),
+    ] {
+        let signal = ticked["signals"]["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|signal| signal["field"]["name"] == address(name))
+            .unwrap();
+        assert_eq!(signal["edit_value"], expected);
+    }
+    close(id);
+}

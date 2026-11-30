@@ -31,22 +31,52 @@ export function observable(port) {
  *
  * Границы целого приходят строками: `u64` и `i64` в число JavaScript без потери
  * не укладываются, поэтому сравнение идёт `BigInt`. Значение за пределами
- * точного целого JavaScript отвергается словами, а не округляется.
+ * точного целого JavaScript для адреса экземпляра передаётся десятичной строкой;
+ * прежняя панель по имени отвергает его словами, а не округляет.
  *
  * @param {object} port порт из ответа модуля
  * @param {string|boolean} raw набранное: текст поля либо отметка переключателя
- * @returns {{value: number|boolean}|{key: string, params: object}} итог
+ * @returns {{value: number|boolean|string|object}|{key: string, params: object}} итог
  */
 export function fieldValue(port, raw) {
-  const name = port.name;
+  const name = port.label ?? port.name;
+  const exact = port.name.startsWith("@");
+  // Для точного адреса десятичная дробь переводится в представление через BigInt:
+  // Number округлил бы край q(1,63) и субмиллисекундную длительность.
+  if (exact && (port.kind === "fixed" || port.kind === "duration")) {
+    const text = String(raw).trim().replace(",", ".");
+    if (text.length > 256) return { key: "simPanel.notNumber", params: { name } };
+    const match = text.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+    if (!match) return { key: "simPanel.notNumber", params: { name } };
+    const fraction = match[3] ?? "";
+    const denominator = 10n ** BigInt(fraction.length);
+    const magnitude = BigInt(match[2] + fraction);
+    const numerator = match[1] ? -magnitude : magnitude;
+    const scale = port.kind === "fixed" ? 1n << BigInt(port.n) : 1000000n;
+    const limit = port.kind === "fixed" ? 1n << BigInt(port.m + port.n - 1) : 9223372036854775808n;
+    const min = port.kind === "fixed" ? -limit : 0n;
+    const max = limit - 1n;
+    if (numerator * scale < min * denominator || numerator * scale > max * denominator) {
+      return { key: "simPanel.outOfRange", params: { name, min: decimalValue(min, scale), max: decimalValue(max, scale) } };
+    }
+    if (port.kind === "duration" && numerator * scale % denominator !== 0n) return { key: "simPanel.notNumber", params: { name } };
+    let repr = numerator * scale / denominator;
+    if (numerator < 0n && numerator * scale % denominator !== 0n) repr -= 1n;
+    return { value: { [port.kind === "fixed" ? "fixed_repr" : "duration_ns"]: String(repr) } };
+  }
   switch (port.kind) {
     case "bit":
-      return { value: raw === true || raw === "1" ? 1 : 0 };
+      if ([true, false, "0", "1"].includes(raw)) return { value: raw === true || raw === "1" ? 1 : 0 };
+      return { key: "simPanel.outOfRange", params: { name, min: "0", max: "1" } };
     case "bool":
-      return { value: raw === true || raw === "true" };
+      if ([true, false, "false", "true"].includes(raw)) return { value: raw === true || raw === "true" };
+      return { key: "simPanel.notBoolean", params: { name } };
     case "enum": {
       const variant = (port.variants ?? []).find((item) => item.value === String(raw) || item.name === raw);
-      return variant ? { value: Number(variant.value) } : { key: "simPanel.badVariant", params: { name } };
+      if (!variant) return { key: "simPanel.badVariant", params: { name } };
+      const value = Number(variant.value);
+      return Number.isSafeInteger(value) ? { value }
+        : exact ? { value: variant.value } : { key: "simPanel.tooWide", params: { name } };
     }
     case "integer":
     case "duration": {
@@ -54,12 +84,12 @@ export function fieldValue(port, raw) {
       if (!/^-?\d+$/.test(text)) return { key: "simPanel.notInteger", params: { name } };
       const big = BigInt(text);
       const min = port.kind === "duration" ? 0n : BigInt(port.min);
-      const max = port.kind === "duration" ? BigInt(Number.MAX_SAFE_INTEGER) : BigInt(port.max);
+      const max = port.kind === "duration" ? 9223372036854n : BigInt(port.max);
       if (big < min || big > max) {
         return { key: "simPanel.outOfRange", params: { name, min: String(min), max: String(max) } };
       }
       if (big > BigInt(Number.MAX_SAFE_INTEGER) || big < BigInt(Number.MIN_SAFE_INTEGER)) {
-        return { key: "simPanel.tooWide", params: { name } };
+        return exact ? { value: String(big) } : { key: "simPanel.tooWide", params: { name } };
       }
       return { value: Number(big) };
     }
@@ -69,6 +99,11 @@ export function fieldValue(port, raw) {
       if (String(raw).trim() === "" || !Number.isFinite(number)) {
         return { key: "simPanel.notNumber", params: { name } };
       }
+      if (port.kind === "fixed" && Number.isInteger(port.m) && Number.isInteger(port.n)) {
+        const min = -(2 ** (port.m - 1));
+        const max = -min - 2 ** -port.n;
+        if (number < min || number > max || number >= -min) return { key: "simPanel.outOfRange", params: { name, min, max } };
+      }
       return { value: number };
     }
     default:
@@ -76,11 +111,26 @@ export function fieldValue(port, raw) {
   }
 }
 
+/** Точное десятичное представление границы, не округлённое Number. */
+function decimalValue(value, scale) {
+  const negative = value < 0n;
+  let magnitude = negative ? -value : value;
+  let text = `${negative ? "-" : ""}${magnitude / scale}`;
+  magnitude %= scale;
+  if (magnitude) text += ".";
+  while (magnitude) {
+    magnitude *= 10n;
+    text += String(magnitude / scale);
+    magnitude %= scale;
+  }
+  return text;
+}
+
 /**
  * Запрос ручного ввода: значение ложится в поле шага по направлению порта.
  *
  * @param {object} port порт из ответа модуля
- * @param {number|boolean} value значение в форме сценария
+ * @param {number|boolean|string|object} value значение в форме сценария
  * @returns {{in_ports: object, inout: object}} запрос модулю
  */
 export function inputRequest(port, value) {

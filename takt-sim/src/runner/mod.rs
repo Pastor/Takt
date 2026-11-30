@@ -508,6 +508,39 @@ impl SimulationRunner {
             }
             PortValues::Named(map) => {
                 for (name, json_val) in map {
+                    if name.starts_with('@') {
+                        let values = self.signal_values();
+                        let signal = values.inputs.iter().find(|signal| {
+                            signal.field.as_ref().is_some_and(|field| {
+                                field.name == *name
+                                    && field.direction
+                                        == match direction {
+                                            PortDirectionKind::In => "in",
+                                            PortDirectionKind::InOut => "inout",
+                                            PortDirectionKind::Out => "out",
+                                        }
+                            })
+                        });
+                        let Some(field) = signal.and_then(|signal| signal.field.as_ref()) else {
+                            return Err(msg!(
+                                keys::SIM_PORT_NOT_FOUND,
+                                code = "SIM-030",
+                                step = step_no,
+                                name = name
+                            ));
+                        };
+                        let value =
+                            crate::port_fields::input_value(field, json_val).ok_or_else(|| {
+                                msg!(
+                                    keys::SIM_MANUAL_VALUE_UNREADABLE,
+                                    tick = step_no,
+                                    name = name,
+                                    value = json_val.to_string()
+                                )
+                            })?;
+                        resolved.push((name.clone(), value));
+                        continue;
+                    }
                     self.check_port_name(name, direction, step_no)?;
                     if let Some(value) = json_to_value(json_val) {
                         resolved.push((name.clone(), self.as_port_value(name, value)));
@@ -515,6 +548,8 @@ impl SimulationRunner {
                 }
             }
         }
+        // Точный адрес сильнее общего имени независимо от порядка JSON-ключей.
+        resolved.sort_by_key(|(name, _)| name.starts_with('@'));
         Ok(resolved)
     }
 

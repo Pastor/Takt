@@ -191,10 +191,10 @@ async function inputs(message) {
   if (!(await ensure(message))) return;
   const set = bridge.simInputs(session, message.in_ports, message.inout);
   if (!set.ok) {
-    post({ type: "inputsRefused", message: set.error?.message });
+    post({ type: "inputsRefused", message: set.error?.message, inputId: message.inputId, signalEpoch: message.signalEpoch });
     return;
   }
-  post({ type: "inputsSet", in_ports: message.in_ports ?? {}, inout: message.inout ?? {} });
+  post({ type: "inputsSet", in_ports: message.in_ports ?? {}, inout: message.inout ?? {}, inputId: message.inputId, signalEpoch: message.signalEpoch });
 }
 
 /** Экспорт: отказ среды исполнения становится отказом ответа - страница его ждёт. */
