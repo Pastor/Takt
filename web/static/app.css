@@ -3125,6 +3125,23 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 .signal-input { width: 100%; min-width: 0; height: var(--h-control); flex: none; }
 .signal-input[aria-invalid="true"] { border-color: var(--warn); background: var(--surface-warn); color: var(--on-surface-warn); }
 
+/* Таблица анализа использует полку легенды и её шкалы. */
+.execution { flex: 0 0 auto; width: 100%; min-width: 0; font-size: var(--text-sm); }
+.execution p { margin: var(--gap-half) var(--gap); overflow-wrap: anywhere; }
+.execution table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.execution th, .execution td { text-align: left; vertical-align: top; padding: var(--gap-half); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.execution th { font-weight: 700; }
+.execution th:first-child { width: 5ch; }
+.execution th:nth-child(2) { width: 35%; }
+.execution code { white-space: normal; font-size: inherit; }
+.execution-gate { color: var(--on-surface-soft); font-size: var(--text-xs); }
+.execution-unknown { color: var(--on-surface-warn); background: var(--surface-warn); }
+/* Таблица анализа требует больше трёх строк узкой легенды: обе области
+ * остаются видимыми, размеры полки - те же 30dvh, что у обычной легенды. */
+@media (max-width: 900px) {
+  .scheme-stage:has(.execution) > .legend { max-height: 30dvh; }
+  .scheme-stage:has(.execution) > .scheme { min-height: 25dvh; }
+}
 /* Проверка свойств: окно рабочего поля, как справка; карточки не сжимаются. */
 .verify-panel { z-index: 5; }
 .verify-body { overflow: auto; padding: var(--gap); display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }

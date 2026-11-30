@@ -1,0 +1,3 @@
+Шаг   1:  [Waiting, Done]  vars:seen=0  shared=1
+Шаг   2 (     1ms):  [Noticed, Done]  vars:seen=1  shared=1
+Выполнено 2 шагов (лимит достигнут).

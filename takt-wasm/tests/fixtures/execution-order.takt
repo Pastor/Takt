@@ -1,0 +1,11 @@
+var shared: u8 := 0;
+var seen: u8 := 0;
+model A {
+    start First { always { shared := shared + 1; } ref Done; }
+    state Done;
+}
+model B {
+    start Waiting { always { seen := shared; } ref Noticed: S(A) = Done; }
+    state Noticed;
+}
+start Main = A | B;

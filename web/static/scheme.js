@@ -402,7 +402,10 @@ export class Scheme {
     if (level.kind === "model") {
       const found = this.graphSheet(level.path);
       if (!found) return null;
-      sheet = this.modelSheet(found);
+      sheet = found.implements
+        ? this.compositionSheet({ name: found.implementation_owner ?? "Implement", implements: found.implements }, found.path)
+        : this.modelSheet(found);
+      if (found.implements) sheet.title = found.name;
     } else {
       const owner = this.graphSheet(level.sheetPath);
       const node = owner?.nodes.find((n) => n.name === level.node);
@@ -1242,6 +1245,7 @@ export class Scheme {
   paintSide(sheet) {
     const ctx = {
       t: this.t,
+      execution: this.graph?.execution,
       sheet,
       kinds: this.kinds,
       title: sheet.title,
