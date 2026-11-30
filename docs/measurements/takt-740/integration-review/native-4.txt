@@ -214,4 +214,3 @@ test graph_json_tests::server_prints_graph_by_one_call ... ok
 test lsp_matrix_tests::lsp_answers_on_every_matrix_case ... ok
 
 test result: ok. 181 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.40s
-

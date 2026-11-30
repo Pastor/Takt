@@ -71,4 +71,3 @@ test contract_tests::empty_selection_is_not_success_and_cli_json_is_clean ... ok
 test parameter_domain_tests::parameter_matches_const ... ok
 
 test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
-

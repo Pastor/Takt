@@ -500,4 +500,3 @@ test sim::panel_tests::recorded_ticks_replay_inputs_and_guards ... ok
 test tests::reply_larger_than_buffer_grows_it ... ok
 
 test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-

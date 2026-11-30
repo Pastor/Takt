@@ -226,4 +226,3 @@ test export_tests::a_video_has_a_frame_per_tick_of_the_run ... ok
 test export_tests::the_scenario_frequency_from_the_manifest_sets_the_video_pace ... ok
 
 test result: ok. 219 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.36s
-
