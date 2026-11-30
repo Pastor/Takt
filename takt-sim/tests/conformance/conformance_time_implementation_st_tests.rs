@@ -1,5 +1,5 @@
 //! TAKT-734: исполнение ST через MatIEC/cc, без допуска сдвига сканов.
-use super::conformance_time_implementation_tests::{AFTER, Case, EVERY, TICKS, parse_trace, simulate};
+use super::conformance_time_implementation_tests::{AFTER, Case, EVERY, TICKS, TIMES, generated_c, generated_rust, parse_trace, simulate};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -16,6 +16,7 @@ fn st_trace(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
         .current_dir(dir).output().expect("MatIEC обязателен для регрессии TAKT-734");
     assert!(transpile.status.success(), "MatIEC: {}", String::from_utf8_lossy(&transpile.stderr));
     let child = if case.module == AFTER.module { "HEATER0.H" } else { "TICKER0.T" };
+    let times = case.times.map(|t| t.to_string()).join(", ");
     let harness = format!(r#"#include <stdio.h>
 #include "iec_std_lib.h"
 #include "accessor.h"
@@ -26,9 +27,10 @@ BOOL __DEBUG = 0;
 int main(void) {{
     IMPLTIME_data__ fb = {{0}};
     IMPLTIME_init__(&fb, __BOOL_LITERAL(FALSE));
+    const long times[] = {{{times}}};
     for (int i = 0; i < {TICKS}; i++) {{
         __CURRENT_TIME.tv_sec = 0;
-        __CURRENT_TIME.tv_nsec = i * 1000000L;
+        __CURRENT_TIME.tv_nsec = times[i] * 1000000L;
         IMPLTIME_body__(&fb);
         printf("TICK %lld %lld\n", (long long)fb.HOST0.{child}.value, (long long)fb.HOST0.O.value);
     }}
@@ -56,3 +58,32 @@ fn after_in_state_implementation_matches_generated_st() { check(&AFTER); }
 
 #[test]
 fn every_in_state_implementation_matches_generated_st() { check(&EVERY); }
+
+
+#[test]
+fn nested_time_reentry_resets_and_self_transition_continues() {
+    let case = Case {
+        fixture: "tests/data/eval/time_implementation_reentry.takt",
+        times: TIMES,
+        ..AFTER
+    };
+    check_all(&case);
+}
+
+#[test]
+fn nested_every_keeps_period_phase_when_scans_skip_deadlines() {
+    let case = Case {
+        times: [0, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+        ..EVERY
+    };
+    check_all(&case);
+}
+
+fn check_all(case: &Case) {
+    let reference = simulate(case);
+    let c_dir = tempfile::tempdir().unwrap();
+    assert_eq!(generated_c(case, c_dir.path()), reference, "контроль C");
+    let rust_dir = tempfile::tempdir().unwrap();
+    assert_eq!(generated_rust(case, rust_dir.path()), reference, "контроль Rust");
+    check(case);
+}
