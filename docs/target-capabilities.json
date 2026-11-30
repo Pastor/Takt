@@ -1,5 +1,5 @@
 {
-  "base": "ec85d28876b304f5e55d5b9241d45a410a43aaa0",
+  "base": "c8394d88a26a3c474ad4a6ff6c9ad6460689487c",
   "targets": [
     "c",
     "c-hal",
@@ -631,7 +631,7 @@
         "sim": "эталон"
       },
       "diagnostics": [],
-      "guarantee": "После исправлений вложенных реализаций after/every трассы исходных моделей совпадают с эталоном: C/Rust/ST на 20 тактах, SV на 32 отсчётах; ST и SV проверены в формах case/table. Дополнительно проверены повторный вход, фаза every при пропуске сроков ST и reset/enable SV. Это не покрывает все профили времени: отдельный корневой after 2t SV остаётся дефектом. Контроль C/Rust исходных моделей начинается в 0 мс; при начале часов в 1234 мс известен отдельный ранний after в C.",
+      "guarantee": "После исправлений вложенных реализаций after/every трассы исходных моделей совпадают с эталоном: C/Rust/ST на 20 тактах, SV на 32 отсчётах; ST и SV проверены в формах case/table. Дополнительно проверены повторный вход, фаза every при пропуске сроков ST и reset/enable SV. Это не покрывает все профили времени. Контроль C/Rust исходных моделей начинается в 0 мс; при начале часов в 1234 мс известен отдельный ранний after в C. Отдельная корневая модель every при внешних часах сохраняет расхождение после повторного входа с en=0; оно одинаково воспроизводится на исходной базе и текущей ветке. Самостоятельный контроль docs/measurements/takt-751-clock-enable-reproducer/check.py возвращает 1, пока этот отдельный дефект не исправлен.",
       "evidence": [
         {
           "path": "takt-sim/tests/conformance/conformance_time_implementation_tests.rs",
@@ -686,18 +686,26 @@
         "rust": "да",
         "st": "да",
         "st-at": "да",
-        "sv": "дефект",
-        "sv-mmio": "дефект",
+        "sv": "да",
+        "sv-mmio": "да",
         "sim": "эталон"
       },
       "diagnostics": [
         "SE-069"
       ],
-      "guarantee": "С --tick-hz=1000 SV компилируется без диагностики (без флага — SE-069), но выдаёт result=0,0,1,1 вместо эталонных 0,0,0,1 на четырёх тактах. Reset предшествует первому рабочему фронту, en=1, период модели 1 мс. Это отдельный старый дефект профиля тактов, не устранённый исправлением вложенных реализаций; переносимость этой модели на SV не гарантируется. Воспроизведение: python3 docs/measurements/takt-736-sync-reproducer/check.py.",
+      "guarantee": "С --tick-hz=1000 SV и SV-MMIO дают result=0,0,0,1 как эталон; без флага сохраняется SE-069. Reset предшествует первому рабочему фронту, en=1, период модели 1 мс. Дополнительная потактовая сверка охватывает 0/1/2/3/255/256t, корень и вложенную реализацию, case/table, reset/enable, повторный вход и every 1ms в профиле тактов. Это проверенные сочетания, а не гарантия всех моделей. Воспроизведение: python3 docs/measurements/takt-736-sync-reproducer/check.py. Контроль C/Rust/ST совпал на 0/1/2/3/255t в корне и реализации. На 256t C сохраняет слишком узкий счётчик, Rust отвергает литерал; ST и SV совпадают. Это отдельные ограничения C/Rust, подтверждённые на исходной базе.",
       "evidence": [
         {
-          "path": "takt-lang/src/generator/sv/sv_time.rs",
-          "symbol": "{dwell}_next = ({entered})"
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "initial_after_two_ticks_matches_sv_and_mmio"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "tick_boundaries_reset_enable_every_and_reentry"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "wide_tick_boundaries_match_sv"
         }
       ],
       "examples": [

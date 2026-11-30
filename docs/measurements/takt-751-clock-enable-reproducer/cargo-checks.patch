@@ -5,7 +5,7 @@ index bf422dd3..a4f89590 100644
 @@ -254,6 +254,17 @@ fn wide_tick_boundaries_match_sv() {
      check_matrix(&[255, 256]);
  }
- 
+
 +#[test]
 +fn clock_profile_tick_timer_matches_sv() {
 +    for nested in [false, true] {
