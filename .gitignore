@@ -3,15 +3,9 @@
 # зависимость lalrpop берётся из git — без lock-файла сборка не воспроизводима.
 /target
 /.output.txt
-/takt-lang/but/test_output.txt
 .temporary
 .syntx.json
 output.txt
-/takt-lang/.output/cmake-build-debug
-/takt-lang/.output/.idea
-extensions/zed-but/target
-extensions/zed-but/Cargo.lock
-extensions/zed-but/extension.wasm
 /examples/example.pdf
 /*.o
 
@@ -26,7 +20,6 @@ extensions/zed-but/extension.wasm
 *.rmeta
 *.so
 /*.dylib
-/takt-lang/.output
 README.pdf
 /*.svg
 *.rs.orig
