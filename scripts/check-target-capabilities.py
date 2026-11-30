@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import subprocess
+import sys
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,7 +129,43 @@ def publications(data, root, write=False):
     return errors
 
 
+def self_test_inputs(data):
+    """Пустой вход отвергается до чтения публикаций и запуска CLI."""
+    cases = [('отсутствующий реестр', None),
+             ('пустой файл', ''),
+             ('повреждённый JSON', '{'),
+             ('пустой объект', '{}'),
+             ('пустой список', '[]')]
+    for field in ['rows', 'targets']:
+        for missing in [False, True]:
+            bad = copy.deepcopy(data)
+            if missing:
+                del bad[field]
+            else:
+                bad[field] = []
+            cases.append((f'{field}: ' + ('нет поля' if missing else 'пусто'), json.dumps(bad)))
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        registry = tree / 'docs/target-capabilities.json'
+        registry.parent.mkdir()
+        for name, content in cases:
+            if content is None:
+                registry.unlink(missing_ok=True)
+            else:
+                registry.write_text(content)
+            for mode in [[], ['--write'], ['--self-test'], ['--probe', str(tree / 'missing-taktc')]]:
+                result = subprocess.run(
+                    [sys.executable, str(Path(__file__).resolve()), '--root', str(tree), *mode],
+                    capture_output=True, text=True)
+                assert result.returncode == 1 and 'не достиг границы' in result.stderr, (
+                    f'{name} {mode}: ожидался отказ границы (exit=1), '
+                    f'получено {result.returncode}: {result.stdout}{result.stderr}')
+                assert not (tree / 'README.md').exists(), 'пустой вход изменил публикацию'
+                print(f'Отрицательная проба: {name}, {mode or ["проверка"]}: exit=1')
+
+
 def self_test(data, root):
+    self_test_inputs(data)
     assert not validate(data, root), validate(data, root)
     for mutate in [lambda d: d['targets'].pop(),
                    lambda d: d['rows'][0]['support'].pop('rust'),
