@@ -251,7 +251,7 @@ fn emit_state(
         if st_time::is_clock(map) {
             let ton = st_time::every_timer(e.idx);
             p.ident(&format!(
-                "{ton}(IN := NOT {ton}.Q, PT := {});",
+                "{ton}(IN := TRUE, PT := {});",
                 crate::semantic::duration::time_literal(e.period_nanos)
             ))
             .nl();
@@ -263,6 +263,8 @@ fn emit_state(
             p.ident(&format!("IF {ton}.Q THEN")).nl();
             p.up();
             print_statement(e.body, model, p, &mut out.stmt, None)?;
+            p.ident(&format!("{ton}(IN := FALSE);")).nl();
+            p.ident(&format!("{ton}(IN := TRUE);")).nl();
             p.down();
             p.ident("END_IF;").nl();
         } else {

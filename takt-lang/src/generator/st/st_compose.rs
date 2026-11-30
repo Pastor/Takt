@@ -211,11 +211,14 @@ fn emit_state_exit(
     } else {
         table.number_of_local(next.local()).unwrap_or(table.end)
     };
-    // Блок `exit` состояния-композиции. Порядок тот же, что у обычного перехода: `exit`
-    // источника, затем смена состояния.
-    crate::generator::st::st_model::emit_block(p, state, "exit", model, &mut out.stmt)?;
-    p.ident(&format!("state := {}; (* {} *)", target, next.local()))
-        .nl();
+    if next.unique().is_empty() {
+        crate::generator::st::st_model::emit_block(p, state, "exit", model, &mut out.stmt)?;
+        p.ident(&format!("state := {}; (* END *)", target)).nl();
+    } else {
+        crate::generator::st::st_model::emit_transition(
+            p, state, next.local(), target, model, &mut out.stmt,
+        )?;
+    }
     Ok(())
 }
 
