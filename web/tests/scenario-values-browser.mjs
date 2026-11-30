@@ -114,6 +114,20 @@ try {
  assert.ok(outputs.some(value=>value.endsWith('= 3')),outputs.join('\n'));
  assert.ok(outputs.some(value=>value.endsWith('= 254')),outputs.join('\n'));
  assert.ok(outputs.some(value=>value.endsWith('= 255')),outputs.join('\n'));
+ // Именованное наблюдение читает тот же точный снимок составного сценария.
+ const signalView = page.locator('.signal-view');
+ const namedRows = page.locator('.signal-named-table tbody tr[data-signal-key]');
+ await signalView.selectOption('table');
+ const observedRows = namedRows.filter({hasText:'::observed'});
+ assert.equal(await observedRows.count(),2);
+ assert.deepEqual(await observedRows.locator('td:nth-child(2)').allTextContents(),['18446744073709551615','3']);
+ await observedRows.first().locator('input').check();
+ await signalView.selectOption('waves');
+ assert.equal(await namedRows.count(),1);
+ assert.equal(await namedRows.locator('.signal-wave-value').textContent(),'18446744073709551615');
+ await namedRows.locator('.signal-wave-value').click();
+ assert.equal(await page.locator('#history-tick').inputValue(),'1');
+ await page.locator('#history-live').click();
  const trace = await page.locator('#trace').textContent();
  await page.locator('#scenario-restart').click();
  await page.locator('[data-run="step"]').click();
@@ -137,6 +151,8 @@ try {
  const historyBeforeVerify = await page.locator('#history-tick option').count();
  const stopBeforeVerify = await debug.locator('[data-debug="status"]').textContent();
  assert.match(stopBeforeVerify, /Условный останов после такта 1/);
+ for (const width of [1440,375]) {
+ await page.setViewportSize({width,height:900});
  await page.locator('#showverify').click();
  const verify = page.locator('#verify-panel');
  await verify.getByRole('button', {name:'Проверить',exact:true}).click();
@@ -147,6 +163,13 @@ try {
  assert.equal(await page.locator('#history-tick option').count(), historyBeforeVerify);
  assert.equal(await row(exact).locator('.sim-io-field').inputValue(),'18446744073709551615');
  assert.equal(await debug.locator('[data-debug="status"]').textContent(), stopBeforeVerify);
+ // Verify сохраняет выбранную диаграмму вместе с формой и остановом.
+ await page.locator('#signals').click();
+ assert.equal(await signalView.inputValue(),'waves');
+ assert.equal(await namedRows.locator('.signal-wave-value').textContent(),'18446744073709551615');
+ await page.screenshot({path:path.join(artifacts,`signals-verify-stop-${width}.png`),fullPage:true});
+ await page.locator('#signals-close').click();
+ }
  await page.locator('#history-tick').selectOption('1');
  assert.equal(await page.locator('#history-live').isDisabled(), false);
  await page.locator('#history-live').click();
@@ -155,7 +178,7 @@ try {
  await debug.locator('[data-debug="clear"]').click();
  await page.locator('#scenario-edit').click();
  await row(exact).waitFor();
- await page.setViewportSize({width:390,height:844});
+ await page.setViewportSize({width:375,height:844});
  await row(exact).scrollIntoViewIfNeeded();
  await page.screenshot({path:path.join(artifacts,'narrow.png'),fullPage:true});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

@@ -1,5 +1,6 @@
 import { editable, fieldValue, inputRequest } from "./sim-panel.js";
 import { normalizeSignalHeight, remember, setting, UI_KEYS } from "./shell.js";
+import { SignalExplorer } from "./signal-explorer.js";
 
 // Наблюдение сигналов: ячейка адресуется ID экземпляра, а не подписью.
 const GROUPS = ["inputs", "outputs", "variables"];
@@ -20,12 +21,12 @@ export function signalRows(current = [], previous = [], changedFirst = false) {
 
 /** Блоки сигналов: наблюдение и ввод в отдельный входной экземпляр. */
 export class SignalPanel {
-  constructor(dom, { t, height = 16, storage, send }) {
+  constructor(dom, { t, height = 16, storage, send, history, onSelect }) {
     this.dom = dom;
     if (dom.root && dom.area && typeof ResizeObserver !== "undefined") {
       new ResizeObserver(() => {
         dom.root.style.maxHeight = `${Math.max(144, dom.area.clientHeight - 56)}px`;
-        dom.root.style.maxWidth = `${Math.max(0, dom.area.clientWidth - 16)}px`;
+        dom.root.style.maxWidth = `min(100%, ${Math.max(0, dom.area.clientWidth - 16)}px)`;
       }).observe(dom.area);
     }
     this.t = t;
@@ -54,6 +55,7 @@ export class SignalPanel {
     this.selected = null;
     this.inspected = null;
     this.epoch = 0;
+    if (history && dom.root) this.explorer = new SignalExplorer(this, { history, onSelect });
     dom.sort.addEventListener("click", () => {
       this.changedFirst = !this.changedFirst;
       dom.sort.setAttribute("aria-pressed", String(this.changedFirst));
@@ -168,6 +170,7 @@ export class SignalPanel {
     this.dom.detail.textContent = this.editing?.error || (this.editing
       ? this.t("signals.editing", { name: this.editing.signal.name, type: inputType(this.editing.signal.field, this.t) })
       : selected ?? this.t("signals.inspect"));
+    this.explorer?.render();
   }
 
   /** Двойной щелчок либо Enter открывает ввод внутри блока входного сигнала. */

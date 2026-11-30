@@ -32,7 +32,7 @@ const server = createServer(async (req,res) => {
   } catch {res.writeHead(404).end();}
 });
 await new Promise((resolve,reject) => {server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true,...(process.env.TAKT_CHROMIUM ? {executablePath:process.env.TAKT_CHROMIUM} : {})});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   const errors = []; page.on('pageerror', error => errors.push(String(error)));

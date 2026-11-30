@@ -622,6 +622,8 @@ export const UI_KEYS = {
   /** Высота блока сигналов и видимость трёх столбцов, только для этого браузера. */
   signalHeight: "takt.ui.signalHeight",
   signalColumns: "takt.ui.signalColumns",
+  signalView: "takt.ui.signalView",
+  signalSelection: "takt.ui.signalSelection",
   /** Видны ли путь открытого файла и ревизия в шапке. */
   crumbs: "takt.ui.crumbs",
   /** Последний открытый проект: страница возвращается к нему при заходе. */
