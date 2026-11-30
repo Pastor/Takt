@@ -1,0 +1,3 @@
+Шаг   1:  [Done, Noticed]  vars:seen=1  shared=1
+Шаг   2 (     1ms):  [Done, Noticed]  vars:seen=1  shared=1
+Завершено: модель достигла терминального состояния за 2 шагов.

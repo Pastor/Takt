@@ -1,5 +1,5 @@
 = Язык Takt — описание <sec-title>
-#strong[Takt] (Typed, Automata, Known Timing) —
+#strong[Takt] (Typed Automata Kernel and Toolchain) —
 предметно-ориентированный язык (DSL) для спецификации и синтеза конечных
 автоматов (FSM) промышленных систем управления. Одна модель на языке
 Takt транслируется в несколько целей: прошивку микроконтроллера (C),

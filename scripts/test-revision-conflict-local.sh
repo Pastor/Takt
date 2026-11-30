@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TAKT-748: полный клиент и настоящий API на одноразовой локальной PostgreSQL.
-# TAKT_PLAYWRIGHT_PATH — установленный playwright (без npm/network).
+# TAKT_PLAYWRIGHT_PATH задаёт установленный playwright (без npm/network).
 # TAKT_CONFLICT_BASELINE_REV=61139ea7 возвращает исходный клиент: ожидается exit 1.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"

@@ -1,7 +1,7 @@
 # Плагин IntelliJ IDEA — язык Takt
 
 Плагин для JetBrains IntelliJ IDEA (и IDE на IntelliJ Platform) с поддержкой
-языка **Takt** (Typed, Automata, Known Timing): распознавание файлов `.takt`,
+языка **Takt** (Typed Automata Kernel and Toolchain): распознавание файлов `.takt`,
 **подсветка синтаксиса**, **навигация**, **rename** (через сервер) и **ссылки на `import`**.
 
 Сам язык сделан **в учебных целях**: его основная задача — показать принципы

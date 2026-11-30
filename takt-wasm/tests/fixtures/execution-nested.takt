@@ -1,0 +1,8 @@
+model Batch {
+    var shared: u8 := 0;
+    model A { start First { always { shared := shared + 1; } ref Done; } state Done; }
+    model R { start Wait { ref Done: shared = 1; } state Done; }
+    model Tail { start Hold { ref Hold; } }
+    start Inner = (A + Tail) | (R | R);
+}
+start Main = Batch | Batch;

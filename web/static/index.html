@@ -554,6 +554,13 @@
         <!-- Строка-граница: до фичи сообщения инструментов существуют только
              по-русски, и при другом языке оболочки смешение НАЗЫВАЕТСЯ, а не
              прячется (задача 0531-10a). -->
+        <div id="diag-modes" class="pane-toolbar">
+          <div class="seg" role="group" data-i18n-attr="aria-label:diagnostics.title" aria-label="Диагностики">
+            <button id="diag-current" type="button" aria-pressed="true" data-i18n="diagnostics.current">Текущие</button>
+            <button id="diag-history" type="button" aria-pressed="false" data-i18n="diagnostics.history">История</button>
+          </div>
+          <span id="diag-context" class="tree-kind"></span>
+        </div>
         <div id="diagnostics" class="list log" aria-live="polite"></div>
         <!-- Строка-граница журнала прогона: сообщения эталона пока только
              по-русски, и при другом языке оболочки смешение называется. -->

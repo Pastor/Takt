@@ -1,0 +1,1 @@
+Full UI + real Worker 1440/375: invalid text → success, history/time/revision/code, keyboard stale navigation, clear isolation, args/target/file/kind, reverse real Worker responses, live step/trace: PASS

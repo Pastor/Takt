@@ -37,6 +37,8 @@ pub mod port_fields;
 pub mod port_names;
 mod predicate;
 pub mod runner;
+/// Сверка пользовательского сценария с порождённым кодом.
+pub mod scenario_compare;
 pub mod signals;
 pub mod state_io;
 /// Трасса прогона строками: шаг и сводка.

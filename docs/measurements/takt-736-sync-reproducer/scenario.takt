@@ -1,0 +1,4 @@
+clock 1kHz;
+out result: bit;
+start Waiting { ref Done: after 2t; }
+state Done { always { result := 1; } ref Done; }

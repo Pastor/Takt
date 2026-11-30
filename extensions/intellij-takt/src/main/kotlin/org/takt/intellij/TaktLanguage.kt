@@ -3,7 +3,7 @@ package org.takt.intellij
 import com.intellij.lang.Language
 
 /**
- * Язык Takt (Typed, Automata, Known Timing) для IntelliJ Platform.
+ * Язык Takt (Typed Automata Kernel and Toolchain) для IntelliJ Platform.
  *
  * Единственный экземпляр-синглтон, к которому привязываются [TaktFileType],
  * лексер и подсветка. Идентификатор совпадает с id плагина.

@@ -338,7 +338,8 @@ pub(crate) fn unroll_extend_expression(
 /// реализацией и собственными состояниями отвергается [`SE-101`].
 ///
 /// [`SE-101`]: expand_model_implement
-const MODEL_IMPLEMENT_STATE: &str = "Implement";
+/// Владелец экземпляров реализации, объявленной на самой модели.
+pub const MODEL_IMPLEMENT_STATE: &str = "Implement";
 
 /// Разворачивает `model M = A | B { ... }` в модель с синтетическим стартовым
 /// состоянием-реализацией.

@@ -1,0 +1,11 @@
+{
+  "web/static/app.js": true,
+  "web/static/worker.js": true,
+  "web/static/run-history.js": true,
+  "web/static/scheme-run.js": true,
+  "web/static/signal-panel.js": true,
+  "takt-wasm/src/sim.rs": true,
+  "web/tests/verify-browser.mjs": true,
+  "Scheme.setRunning_four_arguments": true,
+  "native_sources_unchanged_after_746": true
+}
