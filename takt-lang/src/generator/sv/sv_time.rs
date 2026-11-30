@@ -79,6 +79,9 @@ fn max_units_in_tree(map: &SvMap, model: &ModelNode) -> Result<u64, Diagnostic> 
             if matches!(reference.cond, crate::semantic::ConditionNode::AfterExpr(_)) {
                 max = max.max(u64::from(u32::MAX));
             }
+            if let crate::semantic::ConditionNode::AfterTicks(ticks) = reference.cond {
+                max = max.max(u64::try_from(ticks).unwrap_or(0));
+            }
             if let crate::semantic::ConditionNode::After(nanos) = reference.cond {
                 max = max.max(units_or_diagnostic(
                     nanos,
@@ -380,6 +383,7 @@ pub(crate) fn after_guard(
                 )))
             }
         }
+        ConditionNode::AfterTicks(ticks) if *ticks <= 0 => Some(Ok("1'b1".to_string())),
         ConditionNode::AfterTicks(ticks) => Some(Ok(format!(
             "{dwell}_next >= {ticks}",
             dwell = dwell_reg(&level.model)

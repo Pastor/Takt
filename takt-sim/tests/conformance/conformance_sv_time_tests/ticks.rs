@@ -222,9 +222,8 @@ endmodule
     );
 }
 
-#[test]
-fn tick_boundaries_reset_enable_every_and_reentry() {
-    for ticks in [0, 1, 2, 3, 255, 256] {
+fn check_matrix(boundaries: &[u16]) {
+    for &ticks in boundaries {
         for nested in [false, true] {
             for mmio in [false, true] {
                 for table in [false, true] {
@@ -233,4 +232,14 @@ fn tick_boundaries_reset_enable_every_and_reentry() {
             }
         }
     }
+}
+
+#[test]
+fn tick_boundaries_reset_enable_every_and_reentry() {
+    check_matrix(&[0, 1, 2, 3]);
+}
+
+#[test]
+fn wide_tick_boundaries_match_sv() {
+    check_matrix(&[255, 256]);
 }
