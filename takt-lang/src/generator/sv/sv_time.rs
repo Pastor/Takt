@@ -79,6 +79,9 @@ fn max_units_in_tree(map: &SvMap, model: &ModelNode) -> Result<u64, Diagnostic> 
             if matches!(reference.cond, crate::semantic::ConditionNode::AfterExpr(_)) {
                 max = max.max(u64::from(u32::MAX));
             }
+            if let crate::semantic::ConditionNode::AfterTicks(ticks) = reference.cond {
+                max = max.max(u64::try_from(ticks).unwrap_or(0));
+            }
             if let crate::semantic::ConditionNode::After(nanos) = reference.cond {
                 max = max.max(units_or_diagnostic(
                     nanos,
@@ -109,6 +112,11 @@ fn max_units_in_tree(map: &SvMap, model: &ModelNode) -> Result<u64, Diagnostic> 
 /// Имя регистра счётчика тактов уровня.
 pub(crate) fn dwell_reg(model: &Name) -> String {
     format!("{}_takt_dwell", model.unique_lowercase_snakecase())
+}
+
+/// Признак завершённого первого вызова счётчика уровня.
+fn dwell_started_reg(model: &Name) -> String {
+    format!("{}_takt_dwell_started", model.unique_lowercase_snakecase())
 }
 
 /// Имя регистра метки времени входа уровня (профиль "часы").
@@ -215,6 +223,11 @@ pub(crate) fn push_time_regs(
     };
     if dwell {
         push(dwell_reg(name), word.clone(), "'0".to_string());
+        push(
+            dwell_started_reg(name),
+            "logic".to_string(),
+            "1'b0".to_string(),
+        );
     }
     if entry {
         push(entry_reg(name), word.clone(), "'0".to_string());
@@ -226,8 +239,8 @@ pub(crate) fn push_time_regs(
         push(reg.clone(), word.clone(), "'0".to_string());
         every_regs.push(reg);
     }
-    // `prev_state` сбрасывается в END-сентинел (не в стартовое): sv без INIT, и на
-    // Первом такте `state(start) != prev(END)` даёт вход.
+    // Метка предыдущего состояния получает служебный END при сбросе.
+    // Первый вызов счётчика определяется отдельным признаком.
     push(
         prev_state_reg(name),
         enum_name.to_string(),
@@ -245,8 +258,9 @@ pub(crate) fn push_time_regs(
 }
 
 /// Перекрывает умолчание `_next` регистров времени явной комбинационной формулой. Вход
-/// в состояние - `state != prev_state` (оба регистры): счётчик сбрасывается в 1 и
-/// растёт, метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
+/// в состояние - `state != prev_state` (оба регистры). Первый вызов проверяет
+/// нулевой отсчёт; после перехода проверяется отсчёт 1, поскольку такт перехода
+/// уже завершён. Метка латчит `time_ms`. Вызывается внутри активной ветви уровня:
 /// неактивные реализации не обновляют ни предыдущего состояния, ни времени.
 pub(crate) fn emit_time_updates(
     p: &mut Printer,
@@ -263,8 +277,10 @@ pub(crate) fn emit_time_updates(
         p.ident(&format!("{}_next = {};", prev, state)).nl();
         if lvl.dwell {
             let dwell = dwell_reg(&lvl.model);
+            let started = dwell_started_reg(&lvl.model);
+            p.ident(&format!("{started}_next = 1'b1;")).nl();
             p.ident(&format!(
-                "{dwell}_next = ({entered}) ? {b}'d1 : {dwell} + {b}'d1;",
+                "{dwell}_next = (!{started}) ? '0 : (({entered}) ? {b}'d1 : {dwell} + {b}'d1);",
                 b = lvl.bits
             ))
             .nl();
@@ -375,6 +391,7 @@ pub(crate) fn after_guard(
                 )))
             }
         }
+        ConditionNode::AfterTicks(ticks) if *ticks <= 0 => Some(Ok("1'b1".to_string())),
         ConditionNode::AfterTicks(ticks) => Some(Ok(format!(
             "{dwell}_next >= {ticks}",
             dwell = dwell_reg(&level.model)

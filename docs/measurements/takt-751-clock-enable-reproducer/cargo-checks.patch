@@ -1,0 +1,31 @@
+diff --git b/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs a/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs
+index bf422dd3..a4f89590 100644
+--- b/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs
++++ a/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs
+@@ -254,6 +254,17 @@ fn wide_tick_boundaries_match_sv() {
+     check_matrix(&[255, 256]);
+ }
+
++#[test]
++fn clock_profile_tick_timer_matches_sv() {
++    for nested in [false, true] {
++        for mmio in [false, true] {
++            for table in [false, true] {
++                check_ticks(2, nested, mmio, table, false);
++            }
++        }
++    }
++}
++
+ #[test]
+ fn initial_after_two_ticks_matches_sv_and_mmio() {
+     check_initial_source(include_str!(
+@@ -268,3 +279,8 @@ fn initial_timer_does_not_depend_on_start_state_name() {
+             .replace("Waiting", "End"),
+     );
+ }
++
++#[test]
++fn clock_profile_every_enable_entry_matches_sv() {
++    check_ticks(0, false, false, false, false);
++}

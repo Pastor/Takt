@@ -1,0 +1,115 @@
+{
+  "base": "e636499b729ba8db84ab7447718bf305e9e6b2c4",
+  "baseline": [
+    {
+      "target": "c",
+      "status": "different",
+      "error": null,
+      "difference": {
+        "tick": 258,
+        "instance": "scenario[1]",
+        "port": "result",
+        "expected": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 1
+        },
+        "actual": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 0
+        }
+      }
+    },
+    {
+      "target": "rust",
+      "status": "error",
+      "error": "\"rustc\" \"--edition=2024\" \"driver.rs\" \"-o\" \"driver\": exit status: 1\nwarning: field `time` is never read\n --> driver.rs:5:42\n  |\n5 | struct Probe {regs:Rc<RefCell<Vec<u64>>>,time:Rc<Cell<u64>>}\n  |        ----- field in this struct        ^^^^\n  |\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variant `End` is never constructed\n  --> scenario.rs:21:5\n   |\n17 | enum ScenarioState {\n   |      ------------- variant in this enum\n...\n21 |     End,\n   |     ^^^\n\nwarning: methods `reset` and `is_done` are never used\n  --> scenario.rs:72:12\n   |\n31 | impl<H: Hal> Scenario<H> {\n   | ------------------------ methods in this implementation\n...\n72 |     pub fn reset(&mut self) {\n   |            ^^^^^\n...\n76 |     pub fn is_done(&self) -> bool {\n   |            ^^^^^^^\n\nwarning: comparison is useless due to type limits\n  --> scenario.rs:57:20\n   |\n57 |                 if self.takt_dwell >= 256 {\n   |                    ^^^^^^^^^^^^^^^^^^^^^^\n   |\n   = note: `#[warn(unused_comparisons)]` on by default\n\nerror: literal out of range for `u8`\n  --> scenario.rs:57:39\n   |\n57 |                 if self.takt_dwell >= 256 {\n   |                                       ^^^\n   |\n   = note: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 4 warnings emitted\n\n",
+      "difference": null
+    },
+    {
+      "target": "st",
+      "status": "matched",
+      "error": null,
+      "difference": null
+    },
+    {
+      "target": "sv",
+      "status": "different",
+      "error": null,
+      "difference": {
+        "tick": 258,
+        "instance": "scenario[1]",
+        "port": "result",
+        "expected": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 1
+        },
+        "actual": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 0
+        }
+      }
+    }
+  ],
+  "current": [
+    {
+      "target": "c",
+      "status": "different",
+      "error": null,
+      "difference": {
+        "tick": 258,
+        "instance": "scenario[1]",
+        "port": "result",
+        "expected": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 1
+        },
+        "actual": {
+          "instance": "scenario[1]",
+          "port": "result",
+          "signed": false,
+          "source": "scenario::result",
+          "type": "bit",
+          "value": 0
+        }
+      }
+    },
+    {
+      "target": "rust",
+      "status": "error",
+      "error": "\"rustc\" \"--edition=2024\" \"driver.rs\" \"-o\" \"driver\": exit status: 1\nwarning: field `time` is never read\n --> driver.rs:5:42\n  |\n5 | struct Probe {regs:Rc<RefCell<Vec<u64>>>,time:Rc<Cell<u64>>}\n  |        ----- field in this struct        ^^^^\n  |\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variant `End` is never constructed\n  --> scenario.rs:21:5\n   |\n17 | enum ScenarioState {\n   |      ------------- variant in this enum\n...\n21 |     End,\n   |     ^^^\n\nwarning: methods `reset` and `is_done` are never used\n  --> scenario.rs:72:12\n   |\n31 | impl<H: Hal> Scenario<H> {\n   | ------------------------ methods in this implementation\n...\n72 |     pub fn reset(&mut self) {\n   |            ^^^^^\n...\n76 |     pub fn is_done(&self) -> bool {\n   |            ^^^^^^^\n\nwarning: comparison is useless due to type limits\n  --> scenario.rs:57:20\n   |\n57 |                 if self.takt_dwell >= 256 {\n   |                    ^^^^^^^^^^^^^^^^^^^^^^\n   |\n   = note: `#[warn(unused_comparisons)]` on by default\n\nerror: literal out of range for `u8`\n  --> scenario.rs:57:39\n   |\n57 |                 if self.takt_dwell >= 256 {\n   |                                       ^^^\n   |\n   = note: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 4 warnings emitted\n\n",
+      "difference": null
+    },
+    {
+      "target": "st",
+      "status": "matched",
+      "error": null,
+      "difference": null
+    },
+    {
+      "target": "sv",
+      "status": "matched",
+      "error": null,
+      "difference": null
+    }
+  ]
+}
