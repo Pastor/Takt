@@ -11,12 +11,14 @@ test('scenario values: exact u64/i64 bounds and malformed values',()=>{
  for(const value of ['-1','18446744073709551616','1.5','1e3','null','"x"']) assert.throws(()=>validateValue(wide,value,t));
  for(const value of ['-9223372036854775808','9223372036854775807']) validateValue(signed,value,t);
  for(const value of ['-9223372036854775809','9223372036854775808']) assert.throws(()=>validateValue(signed,value,t));
+ validateValue({name:'enabled',kind:'bit'},'1',t);
+ assert.throws(()=>validateValue({name:'enabled',kind:'bit'},'2',t));
  validateValue(mode,'3',t);
  for(const value of ['2','"On"','{']) assert.throws(()=>validateValue(mode,value,t));
 });
 test('scenario values: nested arrays/structures validate all leaves',()=>{
  const array = {name:'data',kind:'composite',array_len:2,children:[wide,signed]};
  const packet = {name:'packet',kind:'composite',children:[array,mode]};
- validateValue(packet,'{"data":[18446744073709551615,-9223372036854775808],"mode":3}',t);
- for(const value of ['{"data":[18446744073709551616,0],"mode":3}','{"data":[0],"mode":3}','{"data":[0,0],"mode":2}','{"data":[0,0],"mode":3,"extra":1}']) assert.throws(()=>validateValue(packet,value,t));
+ validateValue(packet,'[[18446744073709551615,-9223372036854775808],3]',t);
+ for(const value of ['[[18446744073709551616,0],3]','[[0],3]','[[0,0],2]','[[0,0],3,1]']) assert.throws(()=>validateValue(packet,value,t));
 });

@@ -3,6 +3,7 @@ import { fieldValue } from "./sim-panel.js";
 import { readFields, readItems, writeFields } from "./scenario-steps.js";
 
 function scalar(port, raw) {
+  if (port.kind === "bit") return fieldValue(port, raw);
   if (port.kind === "integer" || port.kind === "enum") {
     const text = raw.startsWith('"') ? JSON.parse(raw) : raw;
     if (!/^-?\d+$/.test(String(text))) return {key:"simPanel.notInteger", params:{name:port.label ?? port.name}};
@@ -15,17 +16,10 @@ function scalar(port, raw) {
 export function validateValue(port, raw, t) {
   JSON.parse(raw);
   if (port.kind === "composite") {
-    if (port.array_len !== undefined) {
-      if (!raw.trim().startsWith("[")) throw new Error(t("scenarioValue.shape"));
-      const items = readItems(raw);
-      if (items.length !== port.array_len) throw new Error(t("scenarioValue.shape"));
-      port.children.forEach((child, index) => validateValue(child, items[index], t));
-    } else {
-      if (!raw.trim().startsWith("{")) throw new Error(t("scenarioValue.shape"));
-      const fields = readFields(raw.trim());
-      if (fields.size !== port.children?.length) throw new Error(t("scenarioValue.shape"));
-      for (const child of port.children ?? []) validateValue(child, fields.get(child.name) ?? "null", t);
-    }
+    if (!raw.trim().startsWith("[")) throw new Error(t("scenarioValue.shape"));
+    const items = readItems(raw);
+    if (items.length !== (port.array_len ?? port.children?.length)) throw new Error(t("scenarioValue.shape"));
+    port.children.forEach((child, index) => validateValue(child, items[index], t));
     return;
   }
   const value = scalar(port, raw.trim());
@@ -60,7 +54,7 @@ export class ScenarioValues {
     }
     this.unavailable = false;
     if (!ports.length) this.root.append(node("p", this.t("scenarioValue.open"), "sim-io-note"));
-    for (const port of ports) {
+    for (const port of ports.filter(port => port.kind !== "composite" || port.name.startsWith("@"))) {
       const row = node("fieldset", "", "scenario-value");
       row.disabled = disabled;
       row.dataset.port = port.name;
@@ -72,7 +66,10 @@ export class ScenarioValues {
       row.append(legend);
       const body = node("div"); row.append(body);
       const read = this.control(body, port, this.values.get(port.name));
-      const error = node("output", "", "scenario-value-error"); row.append(error);
+      const error = node("output", "", "scenario-value-error");
+      error.id = `scenario-value-error-${this.readers.length}`;
+      for (const input of body.querySelectorAll("input,select")) input.setAttribute("aria-describedby", error.id);
+      row.append(error);
       const check = () => {
         body.hidden = !enabled.checked;
         try {
@@ -97,12 +94,10 @@ export class ScenarioValues {
 
   control(root, port, raw) {
     if (port.kind === "composite") {
-      let values = new Map();
       let items = [];
       try {
         if (raw) {
-          if (port.array_len !== undefined) items = readItems(raw);
-          else values = readFields(raw);
+          items = readItems(raw);
         }
       } catch { /* Исходное значение проверяется до переключения режима. */ }
       let edited = false;
@@ -111,11 +106,9 @@ export class ScenarioValues {
       const readers = (port.children ?? []).map((child, index) => {
         const group = node("div", "", "scenario-value-child");
         group.append(node("span", `${child.name} · ${child.type}`)); root.append(group);
-        return [child.name, this.control(group, child, port.array_len !== undefined ? items[index] : values.get(child.name))];
+        return [child.name, this.control(group, child, items[index])];
       });
-      return () => !edited && raw !== undefined ? raw : port.array_len !== undefined
-        ? `[${readers.map(([,read]) => read()).join(", ")}]`
-        : writeFields(new Map(readers.map(([name,read]) => [name,read()])));
+      return () => !edited && raw !== undefined ? raw : `[${readers.map(([,read]) => read()).join(", ")}]`;
     }
     let input;
     const bit = port.kind === "bit" || port.kind === "bool";

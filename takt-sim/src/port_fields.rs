@@ -260,19 +260,15 @@ pub(crate) fn input_value(field: &PortField, json: &serde_json::Value) -> Option
                     .collect::<Option<Vec<_>>>()
                     .map(Value::Array)
             } else if !field.children.is_empty() {
-                let values = json.as_object()?;
+                let values = json.as_array()?;
                 if values.len() != field.children.len() {
                     return None;
                 }
                 let fields = field
                     .children
                     .iter()
-                    .map(|child| {
-                        Some((
-                            child.name.clone(),
-                            input_value(child, values.get(&child.name)?)?,
-                        ))
-                    })
+                    .zip(values)
+                    .map(|(child, value)| Some((child.name.clone(), input_value(child, value)?)))
                     .collect::<Option<Vec<_>>>()?;
                 Some(Value::Struct {
                     name: field.ty.clone(),

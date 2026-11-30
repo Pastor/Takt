@@ -489,7 +489,7 @@ start Main = Meter | Meter;
     );
     let address = field["name"].as_str().unwrap();
     let scenario = format!(
-        r#"[{{"in_ports":{{"{address}":{{"data":[0,18446744073709551615],"signed":-9223372036854775808}}}}}}]"#
+        r#"[{{"in_ports":{{"{address}":[[0,18446744073709551615],-9223372036854775808]}}}}]"#
     );
     let result = json_of(&tick(id, 1, false, Some(&scenario)));
     assert_eq!(result["ok"], true, "{result}");

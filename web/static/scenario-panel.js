@@ -69,6 +69,7 @@ export class ScenarioPanel {
         return;
       }
       this.index = 0;
+      this.ports = [];
       this.reset();
       this.host.stopRecording();
     }

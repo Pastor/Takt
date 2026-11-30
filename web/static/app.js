@@ -390,7 +390,10 @@ export async function main() {
     save: account.saveScenario,
     restart: resetRun,
     stopRecording: () => stopRecording(),
-    modeChanged: () => { state.scenarioEpoch += 1; },
+    modeChanged: () => {
+      state.scenarioEpoch += 1;
+      if (state.scenarioPanel.open) worker().postMessage({ type: "open", ...session() });
+    },
   });
   dom["sim-record"].addEventListener("click", toggleRecording);
   dom["sim-record-download"].addEventListener("click", () => {
@@ -1173,7 +1176,10 @@ function refresh() {
   const sourceKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
   const epoch = state.signalPanel?.epoch;
   state.signalPanel?.invalidate(sourceKey);
-  if (epoch !== state.signalPanel?.epoch) clearHistory();
+  if (epoch !== state.signalPanel?.epoch) {
+    clearHistory();
+    state.scenarioPanel?.invalidate();
+  }
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.

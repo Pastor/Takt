@@ -16,8 +16,8 @@ const source = `enum Mode { Off, On = 3 }
 struct Packet { data: [[u8;2];2], signed: i64 }
 model Meter {
  in enabled: bit; in mode: Mode; in wide: u64; in signed: i64; in packet: Packet;
- out observed: u64;
- start Run { always { observed := wide; } ref Run; }
+ out observed: u64; out packet_seen: u8;
+ start Run { always { observed := wide; packet_seen := packet.data[1][1]; } ref Run; }
 }
 start Main = Meter | Meter;`;
 const server = createServer(async (req,res)=>{
@@ -41,8 +41,12 @@ try {
  const errors=[]; page.on('pageerror',error=>errors.push(String(error)));
  const scenario='[{"in_ports":{"wide":3,"mode":3},"time_ms":9,"_step":"first"},{"in_ports":{"wide":7},"time_ms":11},{}]';
  await page.addInitScript(({source,scenario})=>{
+  localStorage.setItem('takt.session.v1',JSON.stringify({access:'local',refresh:'local',login:'local-test',role:'user'}));
   localStorage.setItem('takt.lang','ru');
   localStorage.setItem('takt.ui.treeShown','0');
+  localStorage.setItem('takt.ui.diagnostics','0');
+  localStorage.setItem('takt.rows','0.9');
+  localStorage.setItem('takt.rows.legend','0.9');
   localStorage.setItem('takt.ui.panel','none');
   localStorage.setItem('takt.draft.v1',JSON.stringify({source,scenario}));
  },{source,scenario});
@@ -69,11 +73,17 @@ try {
  await row('signed').locator('.sim-io-field').press('Tab');
  await row('enabled').locator('legend input').check();
  await row('enabled').locator('select').selectOption('1');
- await row('packet').locator('legend input').check();
- const nested = row('packet').locator('.sim-io-field');
- await nested.nth(3).fill('255'); await nested.nth(3).press('Tab');
- await nested.nth(4).fill('-9223372036854775808'); await nested.nth(4).press('Tab');
+ const packets = await page.locator('.scenario-value').evaluateAll(nodes=>nodes.map(n=>n.dataset.port).filter(n=>n.startsWith('@')&&n.endsWith(':packet')));
+ assert.equal(packets.length,2);
+ for (const [index,address] of packets.entries()) {
+  await row(address).locator('legend input').check();
+  const nested = row(address).locator('.sim-io-field');
+  await nested.nth(3).fill(String(254+index)); await nested.nth(3).press('Tab');
+  await nested.nth(4).fill('-9223372036854775808'); await nested.nth(4).press('Tab');
+ }
  await page.locator('#scenario-apply').click();
+ await page.locator('#scenario-fields > button').scrollIntoViewIfNeeded();
+ assert.equal(await page.locator('textarea[name="in_ports"]').isVisible(),false);
  await page.screenshot({path:path.join(artifacts,'desktop.png'),fullPage:true});
  const mode = page.locator('#scenario-fields > button');
  await mode.click();
@@ -96,15 +106,18 @@ try {
  await mode.click(); await page.locator('#scenario-prev').click();
  // Настоящие Worker/WASM: точный адрес меняет только один экземпляр.
  await page.locator('[data-run="step"]').click();
- await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2);
+ await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2).catch(async error=>{console.log('state',await page.locator('#trace').textContent(),await page.locator('.scenario-value-error').allTextContents(),errors);throw error;});
  await page.locator('#signals').click();
- const outputs=await page.locator('#signals-outputs button').allTextContents();
+ await page.waitForSelector('#signals-outputs button');
+ const outputs=await page.locator('#signals-outputs button').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
  assert.ok(outputs.some(value=>value.includes('18446744073709551615')),outputs.join('\n'));
  assert.ok(outputs.some(value=>value.endsWith('= 3')),outputs.join('\n'));
+ assert.ok(outputs.some(value=>value.endsWith('= 254')),outputs.join('\n'));
+ assert.ok(outputs.some(value=>value.endsWith('= 255')),outputs.join('\n'));
  const trace = await page.locator('#trace').textContent();
  await page.locator('#scenario-restart').click();
  await page.locator('[data-run="step"]').click();
- await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2);
+ await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2).catch(async error=>{console.log('state',await page.locator('#trace').textContent(),await page.locator('.scenario-value-error').allTextContents(),errors);throw error;});
  assert.equal(await page.locator('#trace').textContent(),trace,'сброс и повтор дают прежнюю трассу');
  await page.locator('#signals-close').click();
  await page.setViewportSize({width:390,height:844});
