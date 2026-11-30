@@ -14,4 +14,3 @@ test version::tests::version_text_names_which_version_is_which ... ok
 test version::tests::version_forms_stop_the_server ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1269 filtered out; finished in 0.00s
-

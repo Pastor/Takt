@@ -1,6 +1,9 @@
 package org.takt.intellij.tools
 
 import com.google.gson.JsonParser
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.progress.ProgressManager
+import com.intellij.openapi.util.ThrowableComputable
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.process.CapturingProcessHandler
 import java.io.File
@@ -30,6 +33,18 @@ object TaktToolCompatibility {
     }
 
     fun check(path: String, tool: Tool, capability: String = tool.capability): Result {
+        // IDE runners may call startProcess on EDT. Probe on the progress worker so
+        // a slow or incompatible executable cannot freeze the event queue.
+        if (ApplicationManager.getApplication()?.isDispatchThread == true) {
+            return ProgressManager.getInstance().runProcessWithProgressSynchronously(
+                ThrowableComputable<Result, RuntimeException> { probe(path, tool, capability) },
+                "Проверка совместимости Takt", true, null,
+            )
+        }
+        return probe(path, tool, capability)
+    }
+
+    private fun probe(path: String, tool: Tool, capability: String): Result {
         val file = resolve(path, tool) ?: return Result(null, false,
             "${tool.executable}: ${path.ifBlank { "PATH" }} — инструмент не найден или не исполняемый. $HINT")
         return inspect(file.absolutePath, tool, capability) { flag ->

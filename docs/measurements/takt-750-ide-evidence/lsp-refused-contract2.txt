@@ -17,7 +17,7 @@ com.redhat.devtools.lsp4ij.server.CannotStartServerException: Error while starti
 	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
 	at java.base/java.util.concurrent.Executors$PrivilegedThreadFactory$1.run(Executors.java:732)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-Caused by: java.io.IOException: takt-lsp: /private/tmp/takt-750-real-ide-final/contract2/takt-lsp; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
+Caused by: java.io.IOException: takt-lsp: /private/tmp/takt-750-real-ide-edt-final/contract2/takt-lsp; версия 99.0.0, язык 0.19.0; совместимость не подтверждена: поддерживается contract=1. Плагин требует contract=1 и lsp-3.17. Выберите другой исполняемый файл в Settings | Tools | Takt Language Server и повторите проверку.
 	at org.takt.intellij.lsp.TaktLspConnectionProvider.start(TaktLspServerFactory.kt:48)
 	at com.redhat.devtools.lsp4ij.LanguageServerWrapper.lambda$start$5(LanguageServerWrapper.java:418)
 	... 12 more

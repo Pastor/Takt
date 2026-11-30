@@ -9,4 +9,3 @@ test cli_version_tests::compiler_capabilities_are_machine_readable ... ok
 test cli_version_tests::all_three_entries_agree ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 652 filtered out; finished in 0.25s
-

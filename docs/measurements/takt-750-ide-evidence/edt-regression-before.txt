@@ -1,0 +1,1 @@
+FAIL: synchronous tool probe on EDT

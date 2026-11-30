@@ -12,6 +12,7 @@ import subprocess
 import sys
 import signal
 import zipfile
+from check_log import has_edt_probe_error
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--root', type=Path, required=True)
@@ -124,6 +125,10 @@ if not result.exists():
     print(f'IDE did not write scenario result; launcher exit={code}; see {root}', file=sys.stderr)
     sys.exit(1)
 scenario_code = int(result.read_text())
+# Success of the processes alone is insufficient: the IDE must not report UI blocking.
+if has_edt_probe_error(root / 'launcher.log', root):
+    print('FAIL: tool probe blocked the IDE event thread', file=sys.stderr)
+    scenario_code = 1
 print((root / 'events.txt').read_text())
 print(f'launcher exit={code}; scenario exit={scenario_code}')
 sys.exit(scenario_code if scenario_code else (0 if code == 0 else 1))

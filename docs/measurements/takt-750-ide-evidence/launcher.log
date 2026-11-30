@@ -4,7 +4,7 @@ WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers i
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
+Daemon will be stopped at the end of the build
 > Task :initializeIntellijPlatformPlugin
 > Task :patchPluginXml UP-TO-DATE
 > Task :generateManifest UP-TO-DATE
@@ -18,30 +18,30 @@ Daemon will be stopped at the end of the build
 > Task :prepareSandbox UP-TO-DATE
 
 > Task :runIde
-2026-11-30 21:36:39,478 [    261]   WARN - #c.i.o.a.Application - No URL bundle (CFBundleURLTypes) is defined in the main bundle.
+2026-11-30 21:42:04,014 [    300]   WARN - #c.i.o.a.Application - No URL bundle (CFBundleURLTypes) is defined in the main bundle.
 To be able to open external links, specify protocols in the app layout section of the build file.
 Example: args.urlSchemes = ["your-protocol"] will handle following links: your-protocol://open?file=file&line=line
-2026-11-30 21:36:39,511 [    294]   WARN - #c.i.u.x.Binding - No accessors for com.intellij.platform.experiment.ab.impl.experiment.ABExperimentGroupStorage. This means that state class cannot be serialized properly. Please see https://jb.gg/ij-psoc
-2026-11-30 21:36:39,608 [    391]   WARN - c.i.o.u.r.overrides - Conflicting registry key definition for key kotlin.mpp.tests.force.gradle: it was defined by plugin org.jetbrains.kotlin but redefined by plugin org.jetbrains.kotlin. Consider adding overrides="true" for one of the plugins, see the documentation for com.intellij.openapi.util.registry.RegistryKeyBean.overrides for more details.
-2026-11-30 21:36:39,708 [    491]   WARN - #c.i.u.n.s.ConfirmingTrustManager - Received an empty list of custom trusted root certificates from the system. Check log above for possible errors, enable debug logging in category 'org.jetbrains.nativecerts' for more information
-2026-11-30 21:36:39,720 [    503]   WARN - #c.i.i.s.p.i.BundledSharedIndexProvider - Bundled shared index is not found at: /private/tmp/takt-750-gradle/caches/9.7.0/transforms/f3d23d337e502c1bafe8d445772fc84b/transformed/ideaIC-2024.2.5-aarch64/jdk-shared-indexes
-2026-11-30 21:36:40,275 [   1058]   WARN - #c.i.s.ComponentManagerImpl - `preload=NOT_HEADLESS` must be used only for core services (service=org.jetbrains.kotlin.idea.search.refIndex.KotlinCompilerReferenceIndexService, plugin=org.jetbrains.kotlin)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=NOT_HEADLESS` must be used only for core services (service=com.jetbrains.rdserver.toolWindow.BackendServerToolWindowManager, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendCWMUserFocusHost, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendProjectViewSync, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendFollowMeEditorsHost, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendFollowMeDebuggerHost, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,276 [   1059]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeLookupSynchronizer, plugin=com.jetbrains.codeWithMe)
-2026-11-30 21:36:40,976 [   1759]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
-2026-11-30 21:36:40,992 [   1775]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
-2026-11-30 21:36:40,992 [   1775]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
-2026-11-30 21:36:41,647 [   2430] SEVERE - #c.i.u.SlowOperations - Slow operations are prohibited on EDT. See SlowOperations.assertSlowOperationsAreAllowed javadoc.
+2026-11-30 21:42:04,066 [    352]   WARN - #c.i.u.x.Binding - No accessors for com.intellij.platform.experiment.ab.impl.experiment.ABExperimentGroupStorage. This means that state class cannot be serialized properly. Please see https://jb.gg/ij-psoc
+2026-11-30 21:42:04,206 [    492]   WARN - c.i.o.u.r.overrides - Conflicting registry key definition for key kotlin.mpp.tests.force.gradle: it was defined by plugin org.jetbrains.kotlin but redefined by plugin org.jetbrains.kotlin. Consider adding overrides="true" for one of the plugins, see the documentation for com.intellij.openapi.util.registry.RegistryKeyBean.overrides for more details.
+2026-11-30 21:42:04,340 [    626]   WARN - #c.i.u.n.s.ConfirmingTrustManager - Received an empty list of custom trusted root certificates from the system. Check log above for possible errors, enable debug logging in category 'org.jetbrains.nativecerts' for more information
+2026-11-30 21:42:04,350 [    636]   WARN - #c.i.i.s.p.i.BundledSharedIndexProvider - Bundled shared index is not found at: /private/tmp/takt-750-gradle/caches/9.7.0/transforms/f3d23d337e502c1bafe8d445772fc84b/transformed/ideaIC-2024.2.5-aarch64/jdk-shared-indexes
+2026-11-30 21:42:05,040 [   1326]   WARN - #c.i.s.ComponentManagerImpl - `preload=NOT_HEADLESS` must be used only for core services (service=org.jetbrains.kotlin.idea.search.refIndex.KotlinCompilerReferenceIndexService, plugin=org.jetbrains.kotlin)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.project.MavenProjectsManagerEx, plugin=org.jetbrains.idea.maven)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.navigator.MavenProjectsNavigator, plugin=org.jetbrains.idea.maven)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=org.jetbrains.idea.maven.tasks.MavenShortcutsManager, plugin=org.jetbrains.idea.maven)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=NOT_HEADLESS` must be used only for core services (service=com.jetbrains.rdserver.toolWindow.BackendServerToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendUserManager, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.ports.CwmPortForwardingToolWindowManager, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.users.BackendCWMUserFocusHost, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeManagerService, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendProjectViewSync, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendFollowMeEditorsHost, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.BackendFollowMeDebuggerHost, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,041 [   1327]   WARN - #c.i.s.ComponentManagerImpl - `preload=TRUE` must be used only for core services (service=com.intellij.cwm.plugin.following.FollowMeLookupSynchronizer, plugin=com.jetbrains.codeWithMe)
+2026-11-30 21:42:05,694 [   1980]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
+2026-11-30 21:42:05,736 [   2022]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
+2026-11-30 21:42:05,737 [   2023]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
+2026-11-30 21:42:06,718 [   3004] SEVERE - #c.i.u.SlowOperations - Slow operations are prohibited on EDT. See SlowOperations.assertSlowOperationsAreAllowed javadoc.
 java.lang.Throwable: Slow operations are prohibited on EDT. See SlowOperations.assertSlowOperationsAreAllowed javadoc.
 	at com.intellij.openapi.diagnostic.Logger.error(Logger.java:376)
 	at com.intellij.util.SlowOperations.assertSlowOperationsAreAllowed(SlowOperations.java:106)
@@ -127,12 +127,12 @@ java.lang.Throwable: Slow operations are prohibited on EDT. See SlowOperations.a
 	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:113)
 	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:105)
 	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:92)
-2026-11-30 21:36:41,654 [   2437] SEVERE - #c.i.u.SlowOperations - IntelliJ IDEA 2024.2.5  Build #IC-242.24807.4
-2026-11-30 21:36:41,654 [   2437] SEVERE - #c.i.u.SlowOperations - JDK: 21.0.5; VM: OpenJDK 64-Bit Server VM; Vendor: JetBrains s.r.o.
-2026-11-30 21:36:41,654 [   2437] SEVERE - #c.i.u.SlowOperations - OS: Mac OS X
-2026-11-30 21:36:41,655 [   2438] SEVERE - #c.i.u.SlowOperations - Plugin to blame: Takt isolated IDE scenario version: 1
-2026-11-30 21:36:41,655 [   2438] SEVERE - #c.i.u.SlowOperations - Last Action: 
-2026-11-30 21:36:42,414 [   3197]   WARN - #o.j.p.g.j.IdeVersionedDataUpdater - Could not download new IDE versioned data for org.jetbrains.plugins.gradle.jvmcompat.GradleCompatibilitySupportUpdater
+2026-11-30 21:42:06,727 [   3013] SEVERE - #c.i.u.SlowOperations - IntelliJ IDEA 2024.2.5  Build #IC-242.24807.4
+2026-11-30 21:42:06,727 [   3013] SEVERE - #c.i.u.SlowOperations - JDK: 21.0.5; VM: OpenJDK 64-Bit Server VM; Vendor: JetBrains s.r.o.
+2026-11-30 21:42:06,727 [   3013] SEVERE - #c.i.u.SlowOperations - OS: Mac OS X
+2026-11-30 21:42:06,727 [   3013] SEVERE - #c.i.u.SlowOperations - Plugin to blame: Takt isolated IDE scenario version: 1
+2026-11-30 21:42:06,727 [   3013] SEVERE - #c.i.u.SlowOperations - Last Action:
+2026-11-30 21:42:07,437 [   3723]   WARN - #o.j.p.g.j.IdeVersionedDataUpdater - Could not download new IDE versioned data for org.jetbrains.plugins.gradle.jvmcompat.GradleCompatibilitySupportUpdater
 java.lang.IllegalArgumentException: 25
 	at com.intellij.util.lang.JavaVersion.parse(JavaVersion.java:308)
 	at org.jetbrains.plugins.gradle.jvmcompat.GradleJvmSupportMatrix$getCompatibilityRanges$1$javaRange$1.invoke(GradleJvmSupportMatrix.kt:44)
@@ -163,87 +163,10 @@ java.lang.IllegalArgumentException: 25
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:873)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:763)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:750)
-2026-11-30 21:36:43,701 [   4484] SEVERE - #c.i.e.p.OSProcessHandler - Synchronous execution on EDT: /private/tmp/takt-750-real-ide-final/good/taktc --capabilities, see com.intellij.execution.process.OSProcessHandler#checkEdtAndReadAction() Javadoc for resolutions
-java.lang.Throwable: Synchronous execution on EDT: /private/tmp/takt-750-real-ide-final/good/taktc --capabilities, see com.intellij.execution.process.OSProcessHandler#checkEdtAndReadAction() Javadoc for resolutions
-	at com.intellij.openapi.diagnostic.Logger.error(Logger.java:376)
-	at com.intellij.execution.process.OSProcessHandler.checkEdtAndReadAction(OSProcessHandler.java:165)
-	at com.intellij.execution.process.OSProcessHandler.waitFor(OSProcessHandler.java:102)
-	at com.intellij.execution.process.CapturingProcessRunner.runProcess(CapturingProcessRunner.java:61)
-	at com.intellij.execution.process.CapturingProcessHandler.runProcess(CapturingProcessHandler.java:62)
-	at org.takt.intellij.tools.TaktToolCompatibility.check$lambda$1(TaktToolCompatibility.kt:47)
-	at org.takt.intellij.tools.TaktToolCompatibility.inspect(TaktToolCompatibility.kt:59)
-	at org.takt.intellij.tools.TaktToolCompatibility.check(TaktToolCompatibility.kt:35)
-	at org.takt.intellij.tools.TaktToolCompatibility.check$default(TaktToolCompatibility.kt:32)
-	at org.takt.intellij.run.TaktRunConfiguration$getState$1.startProcess(TaktRunConfiguration.kt:93)
-	at com.intellij.execution.configurations.CommandLineState.execute(CommandLineState.java:61)
-	at com.intellij.execution.runners.DefaultRunProgramRunner$execute$1.invoke(DefaultRunProgramRunner.kt:29)
-	at com.intellij.execution.runners.DefaultRunProgramRunner$execute$1.invoke(DefaultRunProgramRunner.kt:18)
-	at com.intellij.execution.impl.ExecutionManagerImpl$startRunProfile$1.invoke(ExecutionManagerImpl.kt:225)
-	at com.intellij.execution.impl.ExecutionManagerImpl$startRunProfile$1.invoke(ExecutionManagerImpl.kt:222)
-	at com.intellij.execution.impl.ExecutionManagerImpl.doStartRunProfile$lambda$2(ExecutionManagerImpl.kt:289)
-	at com.intellij.util.concurrency.ContextRunnable.run(ContextRunnable.java:27)
-	at com.intellij.openapi.application.TransactionGuardImpl.runWithWritingAllowed(TransactionGuardImpl.java:229)
-	at com.intellij.openapi.application.TransactionGuardImpl.access$100(TransactionGuardImpl.java:22)
-	at com.intellij.openapi.application.TransactionGuardImpl$1.run(TransactionGuardImpl.java:191)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runIntendedWriteActionOnCurrentThread$lambda$1(AnyThreadWriteThreadingSupport.kt:184)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runWriteIntentReadAction(AnyThreadWriteThreadingSupport.kt:84)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runIntendedWriteActionOnCurrentThread(AnyThreadWriteThreadingSupport.kt:183)
-	at com.intellij.openapi.application.impl.ApplicationImpl.runIntendedWriteActionOnCurrentThread(ApplicationImpl.java:836)
-	at com.intellij.openapi.application.impl.ApplicationImpl$2.run(ApplicationImpl.java:424)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runWithImplicitRead(AnyThreadWriteThreadingSupport.kt:122)
-	at com.intellij.openapi.application.impl.ApplicationImpl.runWithImplicitRead(ApplicationImpl.java:1162)
-	at com.intellij.openapi.application.impl.FlushQueue.doRun(FlushQueue.java:78)
-	at com.intellij.openapi.application.impl.FlushQueue.runNextEvent(FlushQueue.java:119)
-	at com.intellij.openapi.application.impl.FlushQueue.flushNow(FlushQueue.java:41)
-	at java.desktop/java.awt.event.InvocationEvent.dispatch(InvocationEvent.java:318)
-	at java.desktop/java.awt.EventQueue.dispatchEventImpl(EventQueue.java:781)
-	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:728)
-	at java.desktop/java.awt.EventQueue$4.run(EventQueue.java:722)
-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
-	at java.base/java.security.ProtectionDomain$JavaSecurityAccessImpl.doIntersectionPrivilege(ProtectionDomain.java:87)
-	at java.desktop/java.awt.EventQueue.dispatchEvent(EventQueue.java:750)
-	at com.intellij.ide.IdeEventQueue.defaultDispatchEvent(IdeEventQueue.kt:696)
-	at com.intellij.ide.IdeEventQueue._dispatchEvent$lambda$16(IdeEventQueue.kt:590)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runWithoutImplicitRead(AnyThreadWriteThreadingSupport.kt:117)
-	at com.intellij.ide.IdeEventQueue._dispatchEvent(IdeEventQueue.kt:590)
-	at com.intellij.ide.IdeEventQueue.access$_dispatchEvent(IdeEventQueue.kt:73)
-	at com.intellij.ide.IdeEventQueue$dispatchEvent$processEventRunnable$1$1$1$1.compute(IdeEventQueue.kt:357)
-	at com.intellij.ide.IdeEventQueue$dispatchEvent$processEventRunnable$1$1$1$1.compute(IdeEventQueue.kt:356)
-	at com.intellij.openapi.progress.impl.CoreProgressManager.computePrioritized(CoreProgressManager.java:843)
-	at com.intellij.ide.IdeEventQueue$dispatchEvent$processEventRunnable$1$1$1.invoke(IdeEventQueue.kt:356)
-	at com.intellij.ide.IdeEventQueue$dispatchEvent$processEventRunnable$1$1$1.invoke(IdeEventQueue.kt:351)
-	at com.intellij.ide.IdeEventQueueKt$performActivity$runnableWithWIL$1.invoke$lambda$0(IdeEventQueue.kt:1035)
-	at com.intellij.openapi.application.WriteIntentReadAction.lambda$run$0(WriteIntentReadAction.java:24)
-	at com.intellij.openapi.application.impl.AnyThreadWriteThreadingSupport.runWriteIntentReadAction(AnyThreadWriteThreadingSupport.kt:84)
-	at com.intellij.openapi.application.impl.ApplicationImpl.runWriteIntentReadAction(ApplicationImpl.java:910)
-	at com.intellij.openapi.application.WriteIntentReadAction.compute(WriteIntentReadAction.java:55)
-	at com.intellij.openapi.application.WriteIntentReadAction.run(WriteIntentReadAction.java:23)
-	at com.intellij.ide.IdeEventQueueKt$performActivity$runnableWithWIL$1.invoke(IdeEventQueue.kt:1035)
-	at com.intellij.ide.IdeEventQueueKt$performActivity$runnableWithWIL$1.invoke(IdeEventQueue.kt:1035)
-	at com.intellij.ide.IdeEventQueueKt.performActivity$lambda$1(IdeEventQueue.kt:1036)
-	at com.intellij.openapi.application.TransactionGuardImpl.performActivity(TransactionGuardImpl.java:106)
-	at com.intellij.ide.IdeEventQueueKt.performActivity(IdeEventQueue.kt:1036)
-	at com.intellij.ide.IdeEventQueue.dispatchEvent$lambda$10(IdeEventQueue.kt:351)
-	at com.intellij.ide.IdeEventQueue.dispatchEvent(IdeEventQueue.kt:397)
-	at java.desktop/java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:207)
-	at java.desktop/java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:128)
-	at java.desktop/java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:117)
-	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:113)
-	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:105)
-	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:92)
-2026-11-30 21:36:43,702 [   4485] SEVERE - #c.i.e.p.OSProcessHandler - IntelliJ IDEA 2024.2.5  Build #IC-242.24807.4
-2026-11-30 21:36:43,702 [   4485] SEVERE - #c.i.e.p.OSProcessHandler - JDK: 21.0.5; VM: OpenJDK 64-Bit Server VM; Vendor: JetBrains s.r.o.
-2026-11-30 21:36:43,702 [   4485] SEVERE - #c.i.e.p.OSProcessHandler - OS: Mac OS X
-2026-11-30 21:36:43,702 [   4485] SEVERE - #c.i.e.p.OSProcessHandler - Plugin to blame: Takt version: 0.7.0
-2026-11-30 21:36:43,702 [   4485] SEVERE - #c.i.e.p.OSProcessHandler - Last Action: 
-2026-11-30 21:36:44,189 [   4972]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home
-2026-11-30 21:36:44,235 [   5018]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/Cellar/openjdk@25/25.0.5.1/libexec/openjdk.jdk/Contents/Home
-2026-11-30 21:36:44,277 [   5060]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
-2026-11-30 21:36:45,133 [   5916]   WARN - #c.i.u.x.Binding - No accessors for org.jetbrains.kotlin.cli.common.arguments.InternalArgument. This means that state class cannot be serialized properly. Please see https://jb.gg/ij-psoc
-2026-11-30 21:36:45,446 [   6229]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
-2026-11-30 21:36:45,448 [   6231]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
-2026-11-30 21:36:45,448 [   6231]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
-2026-11-30 21:36:45,775 [   6558]   WARN - #c.i.d.MemorySizeConfigurator - The IDE is not configured for using custom VM options (jb.vmOptionsFile=null)
+2026-11-30 21:42:09,613 [   5899]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home
+2026-11-30 21:42:09,666 [   5952]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/Cellar/openjdk@25/25.0.5.1/libexec/openjdk.jdk/Contents/Home
+2026-11-30 21:42:09,806 [   6092]   WARN - #c.i.o.r.u.c.SdkDetector - No version is returned for detected SDK JavaSDK at /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
+2026-11-30 21:42:10,615 [   6901]   WARN - #c.i.d.MemorySizeConfigurator - The IDE is not configured for using custom VM options (jb.vmOptionsFile=null)
 java.io.IOException: The IDE is not configured for using custom VM options (jb.vmOptionsFile=null)
 	at com.intellij.diagnostic.VMOptions.setOptions(VMOptions.java:202)
 	at com.intellij.diagnostic.VMOptions.setOption(VMOptions.java:193)
@@ -256,16 +179,20 @@ java.io.IOException: The IDE is not configured for using custom VM options (jb.v
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:873)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:763)
 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:750)
-2026-11-30 21:36:47,557 [   8340]   WARN - #c.i.e.p.OSProcessHandler - Process has been already terminated: /private/tmp/takt-750-real-ide-final/good/takt-lsp
-2026-11-30 21:36:47,643 [   8426]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
-2026-11-30 21:36:47,644 [   8427]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
-2026-11-30 21:36:47,645 [   8428]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
-2026-11-30 21:36:55,372 [  16155]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
-2026-11-30 21:36:55,374 [  16157]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
-2026-11-30 21:36:55,374 [  16157]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
-2026-11-30 21:36:57,047 [  17830]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
-2026-11-30 21:36:57,048 [  17831]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
-2026-11-30 21:36:57,048 [  17831]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
+2026-11-30 21:42:10,990 [   7276]   WARN - #c.i.u.x.Binding - No accessors for org.jetbrains.kotlin.cli.common.arguments.InternalArgument. This means that state class cannot be serialized properly. Please see https://jb.gg/ij-psoc
+2026-11-30 21:42:11,123 [   7409]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
+2026-11-30 21:42:11,125 [   7411]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
+2026-11-30 21:42:11,125 [   7411]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
+2026-11-30 21:42:13,414 [   9700]   WARN - #c.i.e.p.OSProcessHandler - Process has been already terminated: /private/tmp/takt-750-real-ide-edt-final/good/takt-lsp
+2026-11-30 21:42:13,521 [   9807]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
+2026-11-30 21:42:13,523 [   9809]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
+2026-11-30 21:42:13,523 [   9809]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
+2026-11-30 21:42:21,307 [  17593]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
+2026-11-30 21:42:21,308 [  17594]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
+2026-11-30 21:42:21,308 [  17594]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
+2026-11-30 21:42:22,983 [  19269]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - ignore deprecated groupId: language for id: preferences.language.Kotlin.scripting
+2026-11-30 21:42:22,985 [  19271]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - use other group instead of unexpected one: debugger
+2026-11-30 21:42:22,985 [  19271]   WARN - #c.i.o.o.e.ConfigurableExtensionPointUtil - Use <groupConfigurable> to specify custom configurable group: other
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -273,5 +200,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 27s
+BUILD SUCCESSFUL in 30s
 9 actionable tasks: 2 executed, 7 up-to-date

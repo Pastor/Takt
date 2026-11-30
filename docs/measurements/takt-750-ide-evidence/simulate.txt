@@ -1,4 +1,4 @@
-/private/tmp/takt-750-real-ide-final/good/takt-sim -n 2 /private/tmp/takt-750-real-ide-final/project/model.takt
+/private/tmp/takt-750-real-ide-edt-final/good/takt-sim -n 2 /private/tmp/takt-750-real-ide-edt-final/project/model.takt
 Шаг   1:  [Idle]
 Завершено: модель достигла терминального состояния за 1 шагов.
 

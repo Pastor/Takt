@@ -10,9 +10,11 @@ Worktree: `/Users/pastor/.codex/worktrees/43d7/Takt`.
 ## Результат
 
 Обязательный настоящий IDE-сценарий выполнен полностью. Последний запуск
-`/private/tmp/takt-750-real-ide-final`: код сценария **0**, код пускателя
+`/private/tmp/takt-750-real-ide-edt-final`: код сценария **0**, код пускателя
 **0**, `BUILD SUCCESSFUL`. Предшествующий полный запуск `real-ide-8`
-тоже завершился кодом 0. Проверка готова для координатора.
+тоже завершился кодом 0. После просмотра журнала дополнительно исправлен
+вызов проверки CLI с UI-потока; последняя проверка включает этот случай.
+Проверка готова для координатора.
 
 Это обычная IntelliJ IDEA Community 2024.2.5, build IC-242.24807.4,
 JBR 21.0.5. Внутри процесса проверены `unitTestMode=false`,
@@ -26,7 +28,7 @@ LSP4IJ 0.20.1 загружен как настоящий плагин.
 Это интеграционный тест запущенной IDE, без подмены её сервисов.
 
 Профиль, кеши, плагины и журнал находятся в
-`/private/tmp/takt-750-real-ide-final/sandbox/`. Импорт настроек отключён.
+`/private/tmp/takt-750-real-ide-edt-final/sandbox/`. Импорт настроек отключён.
 Пользовательская `com.jetbrains.intellij` с `sier4-camunda` не выбиралась,
 не закрывалась и не менялась. Стенд не использовался.
 
@@ -85,7 +87,7 @@ init-script. Версии платформы, диапазон IDE и Plugin Ver
 ```sh
 sh /private/tmp/takt-750-review-gradle.sh prepareSandbox test --rerun-tasks
 python3 extensions/intellij-takt/ide-scenario/run.py \
-  --root /private/tmp/takt-750-real-ide-final \
+  --root /private/tmp/takt-750-real-ide-edt-final \
   --ide-home /private/tmp/takt-750-gradle/caches/9.7.0/transforms/f7989f4ea60a9978e76f6709ee9c5fd5/transformed/ideaIC-2024.2.5-aarch64 \
   --java-home /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home \
   --gradle-runner /private/tmp/takt-750-review-gradle.sh \
@@ -106,6 +108,36 @@ python3 docs/measurements/takt-750-ide-evidence/checks.py
 слишком раннее Apply и поиск причины только в верхнем исключении LSP4IJ.
 В сценарий добавлено адресное событие своего поля, ожидание штатного Apply
 и проверка полной цепочки исключения. Ворота и требования не ослаблялись.
+
+## Проверка UI-потока
+
+Просмотр первого успешного IDE-журнала обнаружил реальный дефект:
+`DefaultRunProgramRunner` вызывает `startProcess` на EDT, и синхронный
+`--capabilities` приводил к `Synchronous execution on EDT`. Проверка
+процессов и результатов сама по себе этот дефект не выявляла.
+Теперь `TaktToolCompatibility.check` при вызове с EDT использует штатный
+`ProgressManager`: subprocess ожидается рабочим потоком прогресса,
+цикл событий остаётся доступным. Фоновым потребителям дополнительный
+переход не нужен. Контракт и точки повторной проверки сохранены.
+
+Регрессия воспроизводится на сохранённом журнале до исправления:
+
+```sh
+python3 extensions/intellij-takt/ide-scenario/check_log.py \
+  /private/tmp/takt-750-real-ide-final/launcher.log \
+  /private/tmp/takt-750-real-ide-final
+```
+
+Результат — код **1**, [журнал регрессии](takt-750-ide-evidence/edt-regression-before.txt).
+Та же команда для `/private/tmp/takt-750-real-ide-edt-final/launcher.log`
+и соответствующего корня даёт код **0**. Эта проверка включена в `run.py`:
+успешные CLI больше не маскируют диагностику блокировки UI.
+После изменения весь IDE-сценарий и 110 plugin/unit tests выполнены повторно.
+
+В журнале остаётся диагностика встроенного Kotlin при построении списка
+Settings: `SlowOperations` из `ScriptTemplatesFromDependenciesProvider`.
+Она не относится к ожиданию CLI Takt; полный журнал сохранён. Выводы
+логов нормализованы только по хвостовым пробелам и пустым строкам в конце.
 
 ## Проверки и ограничения
 

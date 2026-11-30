@@ -34,6 +34,8 @@ for index, command in enumerate(checks):
     log = evidence / f'check-{index:02}.log'
     with log.open('w') as output:
         result = subprocess.run(command, cwd=root, stdout=output, stderr=subprocess.STDOUT)
+    content = '\n'.join(line.rstrip() for line in log.read_text().splitlines()).rstrip('\n')
+    log.write_text(content + '\n' if content else '')
     results.append({'command': command, 'exit': result.returncode, 'log': log.name})
     (evidence / 'checks.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n')
     print(index, result.returncode, ' '.join(command), flush=True)
