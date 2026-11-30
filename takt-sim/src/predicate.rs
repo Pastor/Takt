@@ -31,10 +31,49 @@ use takt_lang::semantic::type_node::TypeNode;
 pub(crate) fn create_predicate(cond: &ConditionNode) -> Predicate {
     let name = condition_label(cond);
     let cond = cond.clone();
-    Predicate::new(name, move |c: &mut dyn Context| {
+    let preview_safe = !contains_call(&cond);
+    let mut predicate = Predicate::new(name, move |c: &mut dyn Context| {
         let value = eval_condition(&cond, c)?;
         ops::to_bool(&value).map_err(|e| e.to_diagnostic(loc_of(&cond)))
-    })
+    });
+    predicate.preview_safe = preview_safe;
+    predicate
+}
+
+// Прогноз запрещает вызовы и чтения оборудования; не пропускает неизвестный guard.
+fn contains_call(cond: &ConditionNode) -> bool {
+    match cond {
+        ConditionNode::None
+        | ConditionNode::Bool(_)
+        | ConditionNode::Number(_)
+        | ConditionNode::Rational(..)
+        | ConditionNode::Duration(_)
+        | ConditionNode::After(_)
+        | ConditionNode::AfterTicks(_)
+        | ConditionNode::Variable(..)
+        | ConditionNode::EnumVariant(..)
+        | ConditionNode::State(..)
+        | ConditionNode::Model(..) => false,
+        ConditionNode::Not(c)
+        | ConditionNode::Parenthesis(c)
+        | ConditionNode::AfterExpr(c)
+        | ConditionNode::BitAccess(c, _) => contains_call(c),
+        ConditionNode::Add(l, r)
+        | ConditionNode::Subtract(l, r)
+        | ConditionNode::And(l, r)
+        | ConditionNode::Or(l, r)
+        | ConditionNode::Less(l, r)
+        | ConditionNode::More(l, r)
+        | ConditionNode::LessEqual(l, r)
+        | ConditionNode::MoreEqual(l, r)
+        | ConditionNode::Equal(l, r)
+        | ConditionNode::NotEqual(l, r)
+        | ConditionNode::ArraySubscript(l, r) => contains_call(l) || contains_call(r),
+        ConditionNode::Function(..)
+        | ConditionNode::AnonPort(..)
+        | ConditionNode::String(_)
+        | ConditionNode::Unresolved(_) => true,
+    }
 }
 
 /// Возвращает короткое текстовое представление условия для отображения на ребре графа.
@@ -165,6 +204,14 @@ pub(crate) fn eval_condition(
     cond: &ConditionNode,
     ctx: &mut dyn Context,
 ) -> Result<Value, Diagnostic> {
+    let result = eval_condition_inner(cond, ctx);
+    if let Ok(value) = &result {
+        crate::guard_trace::value(|| condition_label(cond), value);
+    }
+    result
+}
+
+fn eval_condition_inner(cond: &ConditionNode, ctx: &mut dyn Context) -> Result<Value, Diagnostic> {
     match cond {
         // -- Литералы ---------------------------------------------------------
         // Длительность и выдержка. `after` истинно, когда с входа в текущее состояние

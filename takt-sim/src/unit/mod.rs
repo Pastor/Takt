@@ -7,6 +7,7 @@ mod context_model;
 mod every;
 mod initial;
 pub(crate) mod instance;
+mod observation;
 pub(crate) mod statement;
 mod tick;
 
@@ -37,6 +38,7 @@ fn describe(diagnostic: &Diagnostic) -> String {
 #[allow(clippy::type_complexity)]
 pub(crate) struct Predicate {
     pub(crate) name: String,
+    pub(crate) preview_safe: bool,
     func: Rc<dyn Fn(&mut dyn Context) -> Result<bool, Diagnostic>>,
 }
 
@@ -48,6 +50,7 @@ impl Predicate {
         Self {
             name: name.into(),
             func: Rc::new(f),
+            preview_safe: false,
         }
     }
 
@@ -172,6 +175,7 @@ pub(crate) enum UnitKind {
         invariant_violations: Vec<String>,
         /// Последний сработавший переход: (из, в, имя_предиката).
         last_transition: Option<(String, String, String)>,
+        transition_checks: Vec<crate::guard_trace::TransitionCheck>,
         /// Модельное время (наносекунды) - виртуальные часы.
         ///
         /// Ставит `runner` перед каждым тактом (`set_time_ns`), поэтому часов реального

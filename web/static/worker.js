@@ -1,5 +1,6 @@
 // Прогон модели в отдельном потоке.
 
+import { compileStop, matchesStop, signalsOf } from "./debug-stop.js";
 import { Bridge } from "./bridge.js";
 
 let bridge = null;
@@ -15,6 +16,8 @@ let sessionKey = null;
 let done = 0;
 let stopped = false;
 let scenarioText = null;
+let debugInstances = [];
+let debugSignals = [];
 
 self.onmessage = async (event) => {
   const message = event.data ?? {};
@@ -65,7 +68,7 @@ self.onmessage = async (event) => {
  *
  * @returns {Promise<boolean>} сессия готова к тактам
  */
-async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps, lang, editScenario, recordId, signalEpoch }) {
+async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps, lang, editScenario, recordId, signalEpoch, debugEpoch }) {
   if (!bridge) bridge = await Bridge.load(wasmUrl);
   // Язык - не часть ключа сессии: модель от него не меняется, а каждый такт несёт
   // язык сам.
@@ -84,10 +87,12 @@ async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps,
     return false;
   }
   scenarioText = scenario;
+  debugInstances = opened.instances ?? [];
+  debugSignals = signalsOf(opened.signals);
   session = opened.id;
   sessionKey = key;
   done = 0;
-  post({ type: "opened", signalEpoch, editScenario, recordId, tickHz, ports: opened.ports ?? [], values: opened.values ?? {}, signals: opened.signals ?? {} });
+  post({ type: "opened", debugEpoch, signalEpoch, editScenario, recordId, tickHz, instances: debugInstances, ports: opened.ports ?? [], values: opened.values ?? {}, signals: opened.signals ?? {} });
   if (opened.warnings?.length) post({ type: "warnings", items: opened.warnings });
   return true;
 }
@@ -98,6 +103,14 @@ async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps,
  * @returns {{ok: boolean, finished: boolean}} исход порции
  */
 function advance(count, message) {
+  let stop;
+  try { stop = compileStop(message.breakpoint, debugInstances, debugSignals); }
+  catch {
+    post({ type: "halted", key: "debugStop.invalid" });
+    return { ok: false, finished: false };
+  }
+  // Условие проверяется на каждой границе, поэтому ни одна скрытая порция не перескакивает совпадение.
+  if (stop) count = 1;
   const scenario = message.editScenario && message.scenario !== scenarioText
     ? message.scenario
     : undefined;
@@ -115,11 +128,13 @@ function advance(count, message) {
   if (ticked.output?.length) post({ type: "output", lines: ticked.output });
   post({
     type: "lines",
+    debugEpoch: message.debugEpoch,
     signalEpoch: message.signalEpoch,
     lines: ticked.lines,
     frames: ticked.frames ?? [],
     states: ticked.states ?? [],
     next: ticked.next ?? [],
+    checks: ticked.checks ?? [],
     active: ticked.active ?? [],
     manual: ticked.manual ?? [],
     recorded: ticked.recorded ?? [],
@@ -129,6 +144,15 @@ function advance(count, message) {
     signals: ticked.signals ?? {}, previousSignals: ticked.previous_signals ?? {},
     done,
   });
+  debugSignals = signalsOf(ticked.signals);
+  if (stop && ticked.lines.length && matchesStop(stop, ticked.active?.at(-1) ?? [], debugSignals)) {
+    const signal = debugSignals.find((s) => s.id === stop.signal);
+    const instance = debugInstances.find((s) => JSON.stringify(s.path.map(({owner,step,model}) => [owner,step,model])) === stop.instance);
+    const path = instance.path.map((s) => `${s.owner}[${s.step}]:${s.model}`).join(" / ") || "/";
+    const reason = [stop.state ? `${path}: ${stop.state}` : "", signal ? `${signal.name} ${stop.op} ${stop.literal} (${signal.edit_value})` : ""].filter(Boolean).join("; ");
+    post({ type: "halted", debugEpoch: message.debugEpoch, key: "debugStop.hit", params: { step: done, reason }, steps: done });
+    return { ok: true, finished: true };
+  }
   if (ticked.failure) {
     post({ type: "failed", message: ticked.failure, key: "trace.tickFailed" });
     close_();

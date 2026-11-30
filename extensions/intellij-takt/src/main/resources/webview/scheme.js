@@ -216,6 +216,7 @@ export class Scheme {
     this.reachable = new Set();
     this.nextEdges = new Set();
     this.firedEdges = new Set();
+    this.checkedEdges = new Set();
     this.counts = new Map();
     this.squares = new Map();
     this.fitPending = true;
@@ -321,8 +322,8 @@ export class Scheme {
    * @param {object[]} active адреса активных состояний такта (`{path, model, state, done}`)
    * @param {string[][]} next ожидаемые переходы парами "из, в"
    */
-  setRunning(active = [], next = [], transitions = []) {
-    this.run = { active: active ?? [], next: next ?? [], transitions };
+  setRunning(active = [], next = [], transitions = [], checks = []) {
+    this.run = { active: active ?? [], next: next ?? [], transitions: transitions ?? [], checks: checks ?? [] };
     const sheet = this.current();
     this.computeRun(sheet);
     for (const node of this.dom.sheet.querySelectorAll(".node")) {
@@ -338,6 +339,7 @@ export class Scheme {
       const next = this.nextEdges.has(group.dataset.key);
       group.classList.toggle("next", next);
       group.classList.toggle("taken", this.firedEdges.has(group.dataset.key));
+      group.classList.toggle("fired", this.checkedEdges.has(group.dataset.key));
       group.querySelector(".edge")?.setAttribute("marker-end", `url(#${markerOf(group.dataset.kind, group.dataset.key === this.selectedEdge, next)})`);
     }
     this.paintCounts(sheet);
@@ -352,6 +354,7 @@ export class Scheme {
     this.reachable = lit.reachable;
     this.nextEdges = lit.nextEdges;
     this.firedEdges = lit.firedEdges;
+    this.checkedEdges = lit.checkedEdges;
     this.counts = lit.counts;
   }
 
@@ -838,7 +841,7 @@ export class Scheme {
     const next = this.nextEdges.has(edge.key);
     const taken = this.firedEdges.has(edge.key);
     const group = mk("g", {
-      class: `edge-group${taken ? " taken" : ""}${selected ? " selected" : ""}${next ? " next" : ""}`,
+      class: `edge-group${taken ? " taken" : ""}${selected ? " selected" : ""}${next ? " next" : ""}${this.checkedEdges.has(edge.key) ? " fired" : ""}`,
       "data-key": edge.key,
       "data-kind": edge.kind,
       tabindex: 0,

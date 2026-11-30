@@ -136,6 +136,12 @@ impl Context for ModelNodeContext {
                             .map_or_else(|| name.clone(), |owner| format!("{owner}::{name}"))
                     }),
                     field: input,
+                    condition_field: crate::port_fields::field_of(
+                        &model,
+                        format!("@{context_id}:{name}"),
+                        variable.ty(),
+                        direction.unwrap_or(takt_lang::parser::ast::PortDirection::In),
+                    ),
                 })
             })
             .collect()

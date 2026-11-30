@@ -105,6 +105,7 @@ pub fn open(
     #[derive(Serialize)]
     struct Reply {
         id: u32,
+        instances: Vec<takt_sim::guard_trace::DebugInstance>,
         warnings: Vec<RunWarningJson>,
         /// Порты модели с родом поля: панель прогона строит по ним поля ввода и
         /// список наблюдения, не зная языка.
@@ -181,11 +182,13 @@ pub fn open(
         *next = next.wrapping_add(1).max(1);
         id
     });
+    let instances = runner.unit().debug_instances();
     let values = runner.port_values();
     let signals = runner.signal_values();
     SESSIONS.with(|sessions| sessions.borrow_mut().insert(id, runner));
     reply::ok(Reply {
         id,
+        instances,
         warnings,
         ports,
         values,
@@ -203,6 +206,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
     struct Frame {
         active: Vec<ActiveJson>,
         transitions: Vec<takt_sim::TakenTransition>,
+        checks: Vec<takt_sim::guard_trace::TransitionCheck>,
         next: Vec<(String, String)>,
         values: std::collections::BTreeMap<String, String>,
         signals: takt_sim::signals::SignalValues,
@@ -225,6 +229,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
         /// Ожидаемые переходы после каждого такта порции парами "из, в": схема
         /// показывает, куда автомат уйдёт при нынешних значениях.
         next: Vec<Vec<(String, String)>>,
+        checks: Vec<Vec<takt_sim::guard_trace::TransitionCheck>>,
         /// Те же активные состояния с адресом экземпляра, по списку на строку: имя не
         /// различает экземпляры одной модели на листе композиции, адрес различает.
         active: Vec<Vec<ActiveJson>>,
@@ -259,6 +264,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
         let mut output = Vec::new();
         let mut states = Vec::new();
         let mut next = Vec::new();
+        let mut checks = Vec::new();
         let mut active = Vec::new();
         let mut manual = Vec::new();
         let mut recorded = Vec::new();
@@ -274,6 +280,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                         frames.push(Frame {
                             active: step.active.iter().cloned().map(ActiveJson::from).collect(),
                             transitions: step.transitions,
+                            checks: step.checks.clone(),
                             next: step.next.clone(),
                             values: runner.port_values(),
                             signals: runner.signal_values(),
@@ -283,6 +290,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                         lines.push(line);
                         states.push(step.states);
                         next.push(step.next);
+                        checks.push(step.checks);
                         active.push(step.active.into_iter().map(ActiveJson::from).collect());
                         if record {
                             recorded.push(
@@ -304,6 +312,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
                             output,
                             states,
                             next,
+                            checks,
                             active,
                             manual,
                             recorded,
@@ -334,6 +343,7 @@ pub fn tick(id: u32, budget: u32, record: bool, scenario: Option<&str>) -> Strin
             output,
             states,
             next,
+            checks,
             active,
             manual,
             recorded,
@@ -577,6 +587,75 @@ mod tests {
         assert!(reply["error"]["code"].as_str().is_some(), "{reply}");
     }
 
+    #[test]
+    fn function_guard_is_never_called_again_by_observation() {
+        let source = "var n: u8 := 0; fn read() -> u8 { n := n + 1; return n; } start A { ref A: read() > 0; }";
+        let opened = json(&open(source, "", 0, 0, Default::default(), None));
+        assert_eq!(opened["ok"], true, "{opened}");
+        let id = opened["id"].as_u64().unwrap() as u32;
+        for expected in 1..=3 {
+            let expected_text = expected.to_string();
+            let reply = json(&tick(id, 1, false, None));
+            assert_eq!(
+                reply["signals"]["variables"][0]["edit_value"],
+                expected.to_string(),
+                "{reply}"
+            );
+            assert_eq!(reply["checks"][0].as_array().unwrap().len(), 1);
+            assert!(
+                reply["checks"][0][0]["values"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|v| v["expression"] == "read()" && v["value"] == expected_text),
+                "{reply}"
+            );
+            assert!(
+                reply["next"][0].as_array().unwrap().is_empty(),
+                "нет опасного прогноза"
+            );
+        }
+        json(&close(id));
+    }
+
+    #[test]
+    fn checks_preserve_actual_values_and_instance_addresses() {
+        let source = "model E { var n: u8 := 0; start A { always { n := n + 1; } ref C: n = 0; ref B: n > 0; ref C: n > 0; } state B { enter { n := 99; } } state C; } start Main = E | E;";
+        let opened = json(&open(source, "", 0, 0, Default::default(), None));
+        assert_eq!(opened["ok"], true, "{opened}");
+        assert_eq!(opened["instances"].as_array().unwrap().len(), 2);
+        let id = opened["id"].as_u64().unwrap() as u32;
+        let reply = json(&tick(id, 1, false, None));
+        assert_eq!(
+            reply["frames"][0]["checks"], reply["checks"][0],
+            "исторический кадр хранит тот же журнал"
+        );
+        let checks = reply["checks"][0].as_array().unwrap();
+        assert_eq!(
+            checks.len(),
+            4,
+            "два проверенных guard на каждый E: {reply}"
+        );
+        assert_eq!(checks[0]["result"], false);
+        assert_eq!(checks[1]["result"], true);
+        assert_ne!(checks[0]["path"], checks[2]["path"]);
+        assert!(
+            checks[1]["values"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v["expression"] == "n" && v["value"] == "1"),
+            "значение до enter, не позднее 99: {reply}"
+        );
+        assert!(
+            reply["signals"]["variables"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v["edit_value"] == "99")
+        );
+        json(&close(id));
+    }
     /// Неоткрытый прогон - отказ, а не пустая трасса.
     #[test]
     fn unknown_session_is_refused() {
