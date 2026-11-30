@@ -120,6 +120,41 @@ try {
  await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2).catch(async error=>{console.log('state',await page.locator('#trace').textContent(),await page.locator('.scenario-value-error').allTextContents(),errors);throw error;});
  assert.equal(await page.locator('#trace').textContent(),trace,'сброс и повтор дают прежнюю трассу');
  await page.locator('#signals-close').click();
+ // Общая страница сохраняет формы, живую сессию и историю при проверке свойств.
+ await page.locator('#scenario-edit').click();
+ const debug = page.locator('#debug-stop');
+ await debug.locator('summary').click();
+ const instance = await debug.locator('[data-debug="instance"] option').evaluateAll(options => options.find(option => option.textContent.includes('Meter')).value);
+ await debug.locator('[data-debug="instance"]').selectOption(instance);
+ await debug.locator('[data-debug="state"]').selectOption('Run');
+ await debug.locator('[data-debug="arm"]').click();
+ assert.match(await debug.locator('[data-debug="status"]').textContent(), /включён/);
+ await page.locator('#scenario-edit').click();
+ await row(exact).waitFor();
+ await page.locator('[data-run="step"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2);
+ const scenarioBeforeVerify = await page.locator('#scenario').innerText();
+ const historyBeforeVerify = await page.locator('#history-tick option').count();
+ const stopBeforeVerify = await debug.locator('[data-debug="status"]').textContent();
+ assert.match(stopBeforeVerify, /Условный останов после такта 1/);
+ await page.locator('#showverify').click();
+ const verify = page.locator('#verify-panel');
+ await verify.getByRole('button', {name:'Проверить',exact:true}).click();
+ await verify.locator('.verify-summary').waitFor();
+ assert.match(await verify.innerText(), /свойств нет.*Доказательство не установлено/s);
+ await verify.getByRole('button', {name:'Закрыть',exact:true}).click();
+ assert.equal(await page.locator('#scenario').innerText(), scenarioBeforeVerify);
+ assert.equal(await page.locator('#history-tick option').count(), historyBeforeVerify);
+ assert.equal(await row(exact).locator('.sim-io-field').inputValue(),'18446744073709551615');
+ assert.equal(await debug.locator('[data-debug="status"]').textContent(), stopBeforeVerify);
+ await page.locator('#history-tick').selectOption('1');
+ assert.equal(await page.locator('#history-live').isDisabled(), false);
+ await page.locator('#history-live').click();
+ assert.equal(await page.locator('#history-live').isDisabled(), true);
+ await page.locator('#scenario-edit').click();
+ await debug.locator('[data-debug="clear"]').click();
+ await page.locator('#scenario-edit').click();
+ await row(exact).waitFor();
  await page.setViewportSize({width:390,height:844});
  await row(exact).scrollIntoViewIfNeeded();
  await page.screenshot({path:path.join(artifacts,'narrow.png'),fullPage:true});
@@ -133,5 +168,5 @@ try {
  await page.waitForSelector('.scenario-value[data-port="wide"]');
  assert.equal(await row(exact).locator('.sim-io-field').inputValue(),'18446744073709551615');
  assert.deepEqual(errors,[]);
- console.log('PASS full client, Worker/WASM, exact bounds, enum/JSON, nested fields, modes, instances, time/order, reset/replay, import/export, desktop/narrow');
+ console.log('PASS full client, Worker/WASM, exact bounds, enum/JSON, nested fields, modes, instances, time/order, reset/replay, import/export, verify/history/stop coexistence, desktop/narrow');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
