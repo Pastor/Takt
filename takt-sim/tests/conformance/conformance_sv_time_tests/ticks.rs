@@ -120,6 +120,12 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
         driver.push_str(&format!("@(negedge clk); time_ms=8'({i}); rst_n={}; en={}; @(posedge clk); #1 $display(\"TICK %0d %0d\", result, pulse);\n", u8::from(!reset), u8::from(en)));
     }
     let dir = build_dir("ticks_matrix");
+    std::fs::write(dir.join("ticks.takt"), &source).unwrap();
+    std::fs::write(
+        dir.join("expected.json"),
+        serde_json::to_vec_pretty(&expected).unwrap(),
+    )
+    .unwrap();
     let mut options = GenerateOptions::default();
     options.tick_hz = clock.then_some(1000);
     options.fsm = if table {

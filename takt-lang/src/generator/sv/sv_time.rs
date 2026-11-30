@@ -114,6 +114,11 @@ pub(crate) fn dwell_reg(model: &Name) -> String {
     format!("{}_takt_dwell", model.unique_lowercase_snakecase())
 }
 
+/// Признак завершённого первого вызова счётчика уровня.
+fn dwell_started_reg(model: &Name) -> String {
+    format!("{}_takt_dwell_started", model.unique_lowercase_snakecase())
+}
+
 /// Имя регистра метки времени входа уровня (профиль "часы").
 pub(crate) fn entry_reg(model: &Name) -> String {
     format!("{}_takt_entry", model.unique_lowercase_snakecase())
@@ -170,8 +175,6 @@ pub(crate) struct TimeLevel {
     model: Name,
     /// Имя регистра состояния этого уровня.
     state_reg: String,
-    /// Сентинел предыдущего состояния до первого вызова уровня.
-    end_state: String,
     /// Нужен ли счётчик тактов (`<lvl>_takt_dwell`).
     dwell: bool,
     /// Нужна ли метка времени входа (`<lvl>_takt_entry`, профиль "часы").
@@ -220,6 +223,11 @@ pub(crate) fn push_time_regs(
     };
     if dwell {
         push(dwell_reg(name), word.clone(), "'0".to_string());
+        push(
+            dwell_started_reg(name),
+            "logic".to_string(),
+            "1'b0".to_string(),
+        );
     }
     if entry {
         push(entry_reg(name), word.clone(), "'0".to_string());
@@ -241,7 +249,6 @@ pub(crate) fn push_time_regs(
     time_levels.push(TimeLevel {
         model: name.clone(),
         state_reg: state_reg.to_string(),
-        end_state: end_var.to_string(),
         dwell,
         entry,
         bits,
@@ -270,9 +277,10 @@ pub(crate) fn emit_time_updates(
         p.ident(&format!("{}_next = {};", prev, state)).nl();
         if lvl.dwell {
             let dwell = dwell_reg(&lvl.model);
+            let started = dwell_started_reg(&lvl.model);
+            p.ident(&format!("{started}_next = 1'b1;")).nl();
             p.ident(&format!(
-                "{dwell}_next = ({prev} == {end}) ? '0 : (({entered}) ? {b}'d1 : {dwell} + {b}'d1);",
-                end = lvl.end_state,
+                "{dwell}_next = (!{started}) ? '0 : (({entered}) ? {b}'d1 : {dwell} + {b}'d1);",
                 b = lvl.bits
             ))
             .nl();
