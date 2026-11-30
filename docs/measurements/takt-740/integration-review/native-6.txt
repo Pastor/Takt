@@ -1,0 +1,74 @@
+   Compiling takt-lang v0.64.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.27s
+     Running tests/verify/main.rs (target/precheck/debug/deps/verify-56a69a8f31cad12c)
+
+running 66 tests
+test contract_tests::json_flags_do_not_mix_machine_output_with_graphs_or_traces ... ok
+test contract_tests::missing_start_is_not_checked_and_not_an_empty_proof ... ok
+test contract_tests::true_and_false_are_scoped_to_the_control_abstraction ... ok
+test contract_tests::external_obligations_and_runtime_guards_are_not_proven ... ok
+test bit_vector_domain_tests::wide_bit_vector_stays_outside_subset ... ok
+test contract_tests::external_obligations_survive_functions_loops_and_nested_models ... ok
+test contract_tests::nested_declarations_have_unambiguous_paths_but_are_not_expanded ... ok
+test contract_tests::guarded_transition_does_not_claim_a_concrete_counterexample ... ok
+test contract_tests::serialized_scope_reports_import_exclusions_and_state_scope ... ok
+test enum_predicate_tests::float_predicate_is_still_unsupported ... ok
+test enum_predicate_tests::enum_predicate_can_be_violated ... ok
+test contract_tests::data_unsupported_and_budget_have_distinct_statuses ... ok
+test ltl_tests::ltl_state_name_is_valid_atom ... ok
+test ltl_tests::ltl_in_block_is_not_silently_dropped ... ok
+test ltl_tests::ltl_se055_from_all_three_levels ... ok
+test ltl_tests::test_parse_guard_formula ... ok
+test ltl_tests::no_ltl_no_warnings ... ok
+test ltl_tests::test_parse_mixed_formulas ... ok
+test enum_predicate_tests::enum_predicate_is_verified ... ok
+test ltl_tests::test_parse_ltl_formula ... ok
+test ltl_tests::ltl_unknown_atom_is_se056 ... ok
+test parameter_domain_tests::mutated_parameter_stays_a_variable ... ok
+test unsupported_reason_tests::arithmetic_predicate_is_outside_subset ... ok
+test unsupported_reason_tests::extern_call_initializer_is_rejected_before_verification ... ok
+test unsupported_reason_tests::checkable_property_has_no_reason ... ok
+test unsupported_reason_tests::reason_texts_are_distinct_and_nonempty ... ok
+test unsupported_reason_tests::float_predicate_is_outside_subset ... ok
+test unsupported_reason_tests::three_u8_is_size_over_limit ... ok
+test unsupported_reason_tests::typo_in_atom_is_unknown_atom ... ok
+test verify_tests::malformed_property_is_an_error_not_a_panic ... ok
+test verify_tests::data_atom_is_reported_as_unsupported ... ok
+test verify_tests::formula_in_state_named_block_is_scoped_to_the_state ... ok
+test verify_tests::model_without_formulas_yields_no_results ... ok
+test verify_tests::model_level_formula_is_not_scoped ... ok
+test verify_tests::imported_subtree_is_cut_entirely ... ok
+test verify_tests::property_list_is_rejected ... ok
+test verify_tests::local_nested_model_is_always_verified ... ok
+test verify_tests::nested_model_formula_is_verified_against_its_own_states ... ok
+test verify_tests::property_string_parses_multi_char_atoms ... ok
+test verify_tests::property_with_semicolon_is_rejected_not_truncated ... ok
+test verify_tests::plain_import_is_verified_with_scope_all ... ok
+test verify_tests::reachability_holds ... ok
+test verify_tests::plain_import_is_out_of_scope_by_default ... ok
+test verify_tests::property_from_string_is_verified ... ok
+test verify_tests::reachability_violated_when_state_is_unreachable ... ok
+test verify_tests::readme_no_starvation ... ok
+test verify_tests::readme_order_invariant ... ok
+test verify_tests::response_property_holds ... ok
+test verify_tests::rename_import_is_out_of_scope_by_default ... ok
+test verify_tests::response_property_violated_with_lasso ... ok
+test verify_tests::state_scoped_formula_violated_when_state_can_stick ... ok
+test verify_tests::state_scoped_formula_holds_when_return_is_guaranteed ... ok
+test verify_tests::state_scoped_formula_is_reported_desugared ... ok
+test verify_tests::verdicts_agree_with_brute_force_oracle ... ok
+test verify_tests::verify_all_defaults_to_file_scope ... ok
+test verify_tests::verdicts_are_deterministic ... ok
+test verify_tests::verification_terminates_on_examples_corpus ... ok
+test bit_vector_domain_tests::packed_bit_vector_predicate_is_verified ... ok
+test parameter_domain_tests::parameter_predicate_is_verified ... ok
+test bit_vector_domain_tests::bit_vector_predicate_can_be_violated ... ok
+test contract_tests::explicit_cli_property_describes_its_root_scope ... ok
+test contract_tests::external_obligation_cannot_hide_behind_ltl_success ... ok
+test parameter_domain_tests::verdict_is_meaningful ... ok
+test bit_vector_domain_tests::domain_follows_declared_width ... ok
+test contract_tests::empty_selection_is_not_success_and_cli_json_is_clean ... ok
+test parameter_domain_tests::parameter_matches_const ... ok
+
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+

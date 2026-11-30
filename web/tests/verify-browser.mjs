@@ -30,7 +30,8 @@ const server = createServer(async (request,response) => {
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true, ...(process.env.TAKT_CHROMIUM ? {executablePath:process.env.TAKT_CHROMIUM}:{})});
 try {
-  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  // Сценарий проверяет русские подписи: язык контекста не зависит от сборки Chromium.
+  const page=await browser.newPage({viewport:{width:1440,height:1000},locale:'ru-RU'});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('takt.session.v1',JSON.stringify({access:'local',refresh:'local',login:'local-test',role:'user'})));

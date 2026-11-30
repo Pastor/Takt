@@ -1,0 +1,18 @@
+   Compiling takt-lang v0.64.0 (/Users/pastor/.codex/worktrees/a477/Takt/takt-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.80s
+     Running unittests src/lib.rs (target/precheck/debug/deps/takt_lang-185afad508c7446f)
+
+running 10 tests
+test semantic::bit_vector::tests::layout_scalar_and_words ... ok
+test layout::tests::unparsable_source_yields_a_diagnostic ... ok
+test layout::tests::model_level_implement_is_a_sheet_property ... ok
+test layout::tests::condition_quote_is_taken_from_source ... ok
+test layout::tests::order_follows_predecessors_then_names ... ok
+test layout::tests::self_loop_ordinals_and_unreachable_rank ... ok
+test layout::tests::implements_resolve_upwards_and_imports_stay_unresolved ... ok
+test layout::tests::body_keeps_a_state_from_being_an_end ... ok
+test layout::tests::elevator_has_engine_sheet_with_ranks ... ok
+test layout::tests::corpus_graphs_count_states_and_edges_deterministically ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1267 filtered out; finished in 0.02s
+
