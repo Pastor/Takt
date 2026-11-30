@@ -59,6 +59,8 @@ pub(crate) fn compile_sv_mmio_texts(
         input.options,
     );
 
+    apply_float_lowering(&unit.model, options, false)?;
+
     // Порт составного типа разворачивается в скалярные: у регистрового файла поле
     // ложится в своё слово, и `SV-002` о "ширине, не определённой в битах" становится
     // недостижим.
@@ -72,6 +74,13 @@ pub(crate) fn compile_sv_mmio_texts(
     let mut resolution =
         address_map::resolve_addresses(std::rc::Rc::clone(&unit.model), external, env);
 
+    resolution
+        .diagnostics
+        .extend(address_map::physical_address_diagnostics(
+            &unit.model,
+            &resolution,
+            address_map::AddressLayout::SvMmio,
+        ));
     // `SE-052` ("used-порт без адреса") для `sv-mmio` - Не ошибка: порт без адреса
     // штатно становится портом модуля, в отличие от `c-hal`, где адрес обязателен
     // каждому порту. Поэтому `SE-052` снимается - и из фатальной проверки, и из
@@ -86,15 +95,11 @@ pub(crate) fn compile_sv_mmio_texts(
         .iter()
         .find(|d| d.level == diagnostics::Level::Error)
     {
-        return Err(err.clone());
+        return Err(unit.stamp(err.clone()));
     }
 
     let mut mmio_options = options.clone();
     mmio_options.address_map = resolution.map;
-
-    // `float -> q(m, n)` при `--float-as-q` - как у `sv` (без `--float-embedded`,
-    // третий аргумент `false`).
-    apply_float_lowering(&unit.model, options, false)?;
 
     // Предупреждения генератора (`SV-009`) присоединяются к адресным.
     let mut output = unit.emit_texts(generator::Language::SvMmio, &mmio_options)?;

@@ -88,6 +88,8 @@ pub fn collect_diagnostics_at(
         return lsp_diags;
     }
 
+    lsp_diags.extend(super::address_overlap::collect(&model, source, &files));
+
     // Шаг 3: Дополнительные предупреждения
     lsp_diags.extend(style);
 

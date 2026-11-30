@@ -1,0 +1,3 @@
+out first: u8 at 0x100;
+out second: u8 at 0x100;
+start S { always { first := 1; second := 2; } }
