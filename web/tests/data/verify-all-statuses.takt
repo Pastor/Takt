@@ -1,0 +1,10 @@
+var x: float := 0.0;
+var a: u8 := 0;
+var b: u8 := 0;
+var c: u8 := 0;
+cond P = x <= 1.0;
+cond Q = a <= b & b <= c;
+: [LTL] G A, F B, G P, G Q;
+start A;
+state B;
+formula "smt" { reachable(A) }

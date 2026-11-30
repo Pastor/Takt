@@ -23,6 +23,7 @@ import * as flags from "./flags.js";
 import * as project from "./project.js";
 import * as layoutFile from "./layout.js";
 import { Scheme } from "./scheme.js";
+import { VerifyPanel } from "./verify-panel.js";
 import { SignalPanel } from "./signal-panel.js";
 import { DebugStop } from "./debug-stop.js";
 import { RunHistory, HistoryPanel } from "./run-history.js";
@@ -265,6 +266,23 @@ export async function main() {
     updateScenario(text, false);
   });
   wire();
+  state.verifyPanel = new VerifyPanel(dom["verify-panel"], {
+    t,
+    snapshot: () => ({ source: state.editor.value(), filename: state.file || PLAYGROUND, kind: state.kind, files: projectFiles() }),
+    wasmUrl: () => state.build?.wasm ?? new URL(WASM_DEFAULT, location.href).href,
+    lang: () => i18n.language(),
+    navigate: ({ position, path, state: name, scheme }) => {
+      showSource(scheme ? 'scheme' : 'code');
+      if (scheme) state.scheme.showDeclaration(path, name);
+      else jump(position.line, position.character);
+    },
+  });
+  dom.showverify.addEventListener("click", event => {
+    if (!state.verifyPanel.root.hidden) { state.verifyPanel.close(); return; }
+    if (!dom.help.hidden) state.help.close();
+    state.verifyPanel.open(event.currentTarget);
+  });
+  dom.showhelp.addEventListener("click", () => state.verifyPanel.close(), { capture: true });
   state.scheme = new Scheme(
     {
       scheme: dom.scheme,
@@ -619,6 +637,7 @@ async function useLanguage(lang) {
  * переписать его задним числом значило бы соврать о том, что было напечатано.
  */
 function redraw() {
+  state.verifyPanel?.render();
   // Журнал диагностик - история случившегося, и переписывать его задним числом
   // нельзя (то же правило, что у трассы). Строка "ошибок нет" историей не
   // является: это заглушка пустого журнала, и язык у неё сегодняшний.
@@ -783,7 +802,7 @@ function docks() {
 
 function cache() {
   for (const id of [
-    "editor", "diagnostics", "output", "trace", "version", "target", "args",
+    "verify-panel", "showverify", "editor", "diagnostics", "output", "trace", "version", "target", "args",
     "scenario", "budget", "tickdelay", "tickhz", "share", "format", "say", "modes",
     "gentitle", "gensummary", "gentools", "buildsettings", "copyout", "saveout", "genfiles",
     "build-modal", "build-tabs", "build-target", "build-flags", "build-line", "build-save", "build-cancel",
@@ -1173,6 +1192,7 @@ function onEdit() {
 }
 
 function refresh() {
+  state.verifyPanel?.observe();
   const source = state.editor.value();
   const sourceKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
   const epoch = state.signalPanel?.epoch;

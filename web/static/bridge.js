@@ -76,6 +76,11 @@ export class Bridge {
     return this.call("takt_compile", { target, args, source, filename, files });
   }
 
+  /** Полный контракт verify; ok означает доставку отчёта, а не доказательство. */
+  verify(request) {
+    return this.call("takt_verify", request);
+  }
+
   diagnostics(source, files = {}) {
     return this.call("takt_diagnostics", { source, files });
   }

@@ -33,6 +33,7 @@ pub mod graph;
 pub mod highlight;
 pub mod project;
 pub mod sim;
+pub mod verify;
 
 /// Форма ответа - общая с модулем экспорта.
 pub use takt_wasm_io::reply;
@@ -248,6 +249,12 @@ pub extern "C" fn takt_completion(len: u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn takt_graph(len: u32) -> u32 {
     call(len, |r: SourceRequest| graph::graph(&r.source))
+}
+
+/// Полный отчёт проверки свойств в области текущего файла.
+#[unsafe(no_mangle)]
+pub extern "C" fn takt_verify(len: u32) -> u32 {
+    call(len, verify::verify)
 }
 
 /// Запрос открытия прогона.
