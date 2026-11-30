@@ -417,27 +417,73 @@ fn state_implementation_timers_use_the_same_user_path() {
 }
 
 #[test]
-fn a_tick_profile_refuses_irregular_clock_instead_of_comparing_different_inputs() {
+fn a_tick_profile_after_two_ticks_matches_every_target() {
     let source = "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }";
-    for target in ["c", "rust", "st"] {
-        let (_, output) = compare(source, "[{},{},{},{}]", target, None);
-        assert!(
-            output.status.success(),
+    // Эталон до правки теста: переход на третьем такте, запись Done на четвёртом.
+    let expected: Vec<_> = [0, 0, 0, 1]
+        .into_iter()
+        .enumerate()
+        .map(|(index, value)| {
+            serde_json::json!({
+                "tick": index + 1,
+                "now_ns": index * 1_000_000,
+                "ports": {"1:result": {
+                    "instance": "scenario[1]", "source": "scenario::result",
+                    "port": "result", "type": "bit", "signed": false, "value": value
+                }}
+            })
+        })
+        .collect();
+    for target in ["c", "rust", "st", "sv"] {
+        let (dir, output) = compare(source, "[{},{},{},{}]", target, None);
+        assert_eq!(
+            output.status.code(),
+            Some(0),
             "{target}: {}",
             String::from_utf8_lossy(&output.stderr)
         );
+        let read = |path: &str| -> serde_json::Value {
+            serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("report").join(path)).unwrap(),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            read("report.json"),
+            serde_json::json!([{
+                "target": target, "status": "matched", "error": null, "difference": null
+            }]),
+            "{target}"
+        );
+        let reference = read("reference.json");
+        assert_eq!(reference, serde_json::json!(expected), "{target}");
+        assert_eq!(read(&format!("{target}/trace.json")), reference, "{target}");
     }
-    let (dir, output) = compare(source, "[{},{},{},{}]", "sv", None);
-    assert!(!output.status.success());
-    let report: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(dir.path().join("report/report.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(report[0]["status"], "different");
-    assert_eq!(report[0]["difference"]["tick"], 3);
-    let (_, output) = compare(source, r#"[{},{"time_ms":2}]"#, "c", None);
-    assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("time_ms"));
+}
+
+#[test]
+fn a_tick_profile_refuses_irregular_clock_instead_of_comparing_different_inputs() {
+    let source = "clock 1kHz; out result: bit; start Waiting { ref Done: after 2t; } state Done { always { result := 1; } ref Done; }";
+    for target in ["c", "rust", "st", "sv"] {
+        for scenario in [r#"[{},{"time_ms":2}]"#, r#"[{},{"time_ms":0}]"#] {
+            let (dir, output) = compare(source, scenario, target, Some(("TAKT_LANG", "ru")));
+            assert_eq!(output.status.code(), Some(1), "{target}: {scenario}");
+            let report: serde_json::Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("report/report.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(report["status"], "error", "{target}: {report}");
+            let error = report["error"].as_str().unwrap();
+            assert!(
+                error.contains("time_ms не соответствует периоду профиля такты"),
+                "{target}: {report}"
+            );
+            assert!(String::from_utf8_lossy(&output.stderr).contains(error));
+            // Отказ профиля до сравнения: эталон и трасса цели не создаются.
+            assert!(!dir.path().join("report/reference.json").exists());
+            assert!(!dir.path().join("report").join(target).exists());
+        }
+    }
 }
 
 #[test]
