@@ -2,10 +2,7 @@
 use super::*;
 use takt_lang::generator::GenerateOptions;
 
-#[test]
-fn initial_after_two_ticks_matches_sv_and_mmio() {
-    let source =
-        include_str!("../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt");
+fn check_initial_source(source: &str) {
     let (ast, _) = takt_lang::parse(source, 0).unwrap();
     let model = construct_model(&ast, None, &[]).unwrap();
     let mut unit = build_unit(model).unwrap();
@@ -78,7 +75,7 @@ fn initial_after_two_ticks_matches_sv_and_mmio() {
 }
 
 /// Сравнивает выходы после каждого разрешённого фронта, включая сброс с en=0.
-fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool) {
+fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
     let body = format!(
         "out result: u16; out pulse: u16; var r: u16 := 0; var p: u16 := 0;\n\
          start Waiting {{ every 1ms {{ p := p + 1; pulse := p; }} ref Done: after {ticks}t; }}\n\
@@ -91,6 +88,11 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool) {
         )
     } else {
         format!("clock 1kHz; {body}")
+    };
+    let source = if clock {
+        source
+    } else {
+        source.replace("clock 1kHz;", "")
     };
     let (ast, _) = takt_lang::parse(&source, 0).unwrap();
     let model = construct_model(&ast, None, &[]).unwrap();
@@ -115,11 +117,11 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool) {
             }
         }
         expected.push(held);
-        driver.push_str(&format!("@(negedge clk); rst_n={}; en={}; @(posedge clk); #1 $display(\"TICK %0d %0d\", result, pulse);\n", u8::from(!reset), u8::from(en)));
+        driver.push_str(&format!("@(negedge clk); time_ms=8'({i}); rst_n={}; en={}; @(posedge clk); #1 $display(\"TICK %0d %0d\", result, pulse);\n", u8::from(!reset), u8::from(en)));
     }
     let dir = build_dir("ticks_matrix");
     let mut options = GenerateOptions::default();
-    options.tick_hz = Some(1000);
+    options.tick_hz = clock.then_some(1000);
     options.fsm = if table {
         takt_lang::generator::FsmForm::Table
     } else {
@@ -139,14 +141,16 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool) {
     } else {
         takt_lang::compile_to_sv("ticks", &source, dir.to_str().unwrap(), &[], &options).unwrap();
     }
+    let time_connection = if clock { "" } else { ",.time_ms(time_ms)" };
     std::fs::write(
         dir.join("tb.sv"),
         format!(
             r#"module tb;
 logic clk=0, rst_n=0, en=0;
 logic [15:0] result, pulse;
+logic [7:0] time_ms=0;
 logic is_done;
-ticks dut(.clk(clk),.rst_n(rst_n),.en(en),.result(result),.pulse(pulse),.is_done(is_done));
+ticks dut(.clk(clk),.rst_n(rst_n),.en(en),.result(result),.pulse(pulse),.is_done(is_done){time_connection});
 always #5 clk=~clk;
 initial begin
 @(posedge clk); #1;
@@ -227,7 +231,7 @@ fn check_matrix(boundaries: &[u16]) {
         for nested in [false, true] {
             for mmio in [false, true] {
                 for table in [false, true] {
-                    check_ticks(ticks, nested, mmio, table);
+                    check_ticks(ticks, nested, mmio, table, true);
                 }
             }
         }
@@ -242,4 +246,30 @@ fn tick_boundaries_reset_enable_every_and_reentry() {
 #[test]
 fn wide_tick_boundaries_match_sv() {
     check_matrix(&[255, 256]);
+}
+
+#[test]
+fn clock_profile_tick_timer_matches_sv() {
+    for nested in [false, true] {
+        for mmio in [false, true] {
+            for table in [false, true] {
+                check_ticks(2, nested, mmio, table, false);
+            }
+        }
+    }
+}
+
+#[test]
+fn initial_after_two_ticks_matches_sv_and_mmio() {
+    check_initial_source(include_str!(
+        "../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt"
+    ));
+}
+
+#[test]
+fn initial_timer_does_not_depend_on_start_state_name() {
+    check_initial_source(
+        &include_str!("../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt")
+            .replace("Waiting", "End"),
+    );
 }
