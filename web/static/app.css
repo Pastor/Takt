@@ -3185,3 +3185,5 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
   max-width: calc(100% - var(--h-control) - var(--gap) * 3);
 }
 .signal-panel:has(.signal-explorer) { box-sizing: border-box; }
+.signal-named-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); color: var(--on-surface); }
+.signal-named-table thead { position: sticky; top: 0; z-index: 2; }

@@ -80,6 +80,9 @@ try {
  await packets.nth(2).locator('button').click();
  assert.match(await packets.nth(3).textContent(),/trail\[0\].*8/);
  await packets.nth(3).locator('input').check();
+ await packets.first().locator('input').check();
+ await filter.fill('::on');
+ await rows.first().locator('input').check();
  await page.locator('.signal-explorer-tools select').selectOption('instance');
  await filter.fill('::packet');
  await page.locator('[data-signal-column="variables"]').click();
@@ -89,7 +92,11 @@ try {
  await step.click();
  await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===3);
  await view.selectOption('waves');
- assert.equal(await rows.count(),2,'только выбранные сигналы, включая член агрегата');
+ assert.equal(await rows.count(),4,'выбранные сигналы, агрегат и отдельный член');
+ for (const group of ['inputs','outputs','variables']) await page.locator(`[data-signal-column="${group}"]`).click();
+ assert.equal(await rows.count(),0,'все группы скрыты');
+ for (const group of ['inputs','outputs','variables']) await page.locator(`[data-signal-column="${group}"]`).click();
+ assert.equal(await rows.count(),4,'возврат групп сохраняет выбор');
  const trail=rows.filter({hasText:'trail[0]'});
  assert.deepEqual(await trail.locator('.signal-wave-value').allTextContents(),['8','9']);
  // Нажатие значения выбирает тот же сохранённый кадр, не посылая ввод.
@@ -101,8 +108,10 @@ try {
  await view.selectOption('table');
  await filter.fill('packet.trail[0]');
  assert.match(await rows.first().textContent(),/8/);
+ await filter.fill('::packet');
  await page.screenshot({path:path.join(artifacts,'table-desktop.png')});
  await view.selectOption('waves');
+ await filter.fill('');
  await page.screenshot({path:path.join(artifacts,'waves-desktop.png')});
  await page.setViewportSize({width:375,height:812});
  await filter.fill('');
@@ -125,6 +134,8 @@ try {
  assert.deepEqual(await rows.locator('td:nth-child(2)').allTextContents(),['0','7']);
  await view.selectOption('waves');
  await filter.fill('');
+ const digital=rows.filter({hasText:'::on'});
+ assert.deepEqual(await digital.locator('.signal-wave-value').evaluateAll(nodes=>nodes.map(node=>node.dataset.level)),['high','high','low']);
  const scenarioBefore=await page.locator('#scenario').textContent();
  await page.locator('#history-tick').selectOption('1');
  await page.locator('#budget').fill('520');
@@ -136,6 +147,10 @@ try {
  assert.ok(Number(firstTick)>1,'ограничение объёма/числа кадров вытеснило начало');
  assert.equal(await page.locator('#history-tick').inputValue(),'live');
  assert.equal(await rows.first().locator('.signal-wave-value').count(),retained);
+ const nameX=(await rows.first().locator('td').first().boundingBox()).x;
+ await page.locator('.signal-explorer').evaluate(node=>{node.scrollLeft=node.scrollWidth;});
+ assert.ok(Math.abs((await rows.first().locator('td').first().boundingBox()).x-nameX)<1,'имя закреплено при прокрутке тактов');
+ await page.locator('.signal-explorer').evaluate(node=>{node.scrollLeft=0;});
  await rows.first().locator('.signal-wave-value').first().click();
  assert.equal(await page.locator('#history-tick').inputValue(),firstTick);
  console.log('History retained',retained,'first tick',firstTick);
@@ -147,7 +162,7 @@ try {
  await step.click();
  await page.waitForFunction(()=>document.querySelectorAll('#history-tick option').length===2);
  await page.locator('#signals').click();
- assert.equal(await rows.count(),2,'выбор сигналов переживает reload');
+ assert.equal(await rows.count(),4,'выбор сигналов переживает reload');
  await view.selectOption('table');
  await page.screenshot({path:path.join(artifacts,'table-narrow.png')});
  assert.deepEqual(errors,[]);
