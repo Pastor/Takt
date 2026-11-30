@@ -805,6 +805,14 @@
       </div>
     </section>
   </section>
+  <section class="case" data-control=".notice">
+    <div class="pane-head">Конфликт ревизии · TAKT-748</div>
+    <div class="notice conflict revision-conflict">
+      <span>model.takt · проект изменился: у вас ревизия 1, у проекта 2</span>
+      <div class="controls"><button type="button">Скачать локальный файл</button><button type="button">Отмена</button><button type="button">Обновить сравнение</button><button type="button">Перечитать</button><button type="button">Перезаписать</button></div>
+      <div id="demo-revision-comparison"></div>
+    </div>
+  </section>
 </main>
 
 <script type="module">
@@ -814,6 +822,12 @@
   import { t, use } from "../static/i18n.js";
   const dictionary = await (await fetch("../static/i18n/ru.json")).json();
   use("ru", dictionary, dictionary);
+  import { RevisionComparison } from "../static/revision-diff.js";
+  const revisions = new RevisionComparison(document.getElementById("demo-revision-comparison"), {
+    t, read: async () => ({text: "value := 2;\n", revision: 2}),
+    download: () => {},
+  });
+  await revisions.open({project: "demo", file: "model.takt", seen: 1, local: "value := 1;\n"});
   const demo = document.getElementById("demo-signals");
   const groups = demo.querySelectorAll(".signal-list");
   const signals = new SignalPanel({root: demo, inputs: groups[0], outputs: groups[1], variables: groups[2], sort: demo.querySelector("[data-demo-sort]"), empty: demo.querySelector(".demo-signals-empty"), detail: demo.querySelector("output")}, {t});

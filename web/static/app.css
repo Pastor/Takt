@@ -3157,3 +3157,30 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 #history-events { flex-basis: 100%; overflow-wrap: anywhere; }
 #history-events[hidden] { display: none; }
 #simio-inputs input[hidden], #simio-inputs select[hidden] { display: none; }
+
+/* Сравнение ревизий: поверхности и шкалы книги, узкая область переносит колонки. */
+.revision-conflict {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  min-height: 0;
+  max-height: 50vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.revision-conflict .controls { flex-wrap: wrap; }
+.revision-columns { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.revision-columns section { flex: 1 1 24ch; min-width: 0; }
+.revision-conflict h3 { font-size: var(--text-sm); margin: var(--gap-half) 0; }
+.revision-conflict pre {
+  background: var(--surface-field);
+  color: var(--on-surface-field);
+  font-family: var(--font-code);
+  font-size: var(--text-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: var(--gap-half);
+  margin: 0;
+}
+.revision-lines .revision-local { background: var(--surface-warn); color: var(--on-surface-warn); }
+.revision-lines .revision-server { background: var(--surface-yes); color: var(--on-surface-yes); }

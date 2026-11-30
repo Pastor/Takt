@@ -12,6 +12,7 @@
 // автором: "перечитать" либо "перезаписать". Молчаливого выбора нет ни в одну сторону:
 // перезаписать чужую работу и потерять свою - одинаково плохо.
 
+import { RevisionComparison } from "./revision-diff.js";
 import { pickScenario } from "./project.js";
 import { FILE_KINDS, accept, uploadRefusal } from "./file-kinds.js";
 import * as api from "./api.js";
@@ -90,6 +91,7 @@ const state = {
 /** Узлы страницы и обратные вызовы, которые даёт `app.js`. */
 let dom = null;
 let host = null;
+let comparison = null;
 
 /**
  * Подключает панель.
@@ -101,6 +103,12 @@ let host = null;
 export function attach(nodes, callbacks) {
   dom = nodes;
   host = callbacks;
+  comparison = new RevisionComparison(dom["revision-comparison"], {
+    read: api.file, t, download: host.download,
+  });
+  dom["conflict-export"].addEventListener("click", () => comparison.exportLocal());
+  dom["conflict-cancel"].addEventListener("click", hideConflict);
+  dom["conflict-retry"].addEventListener("click", () => showConflict(dom.conflicttext.textContent));
   // Список проектов - часть панели, а не окна: он рисуется сразу, и без входа
   // говорит, что для списка нужен вход.
   list();
@@ -1405,7 +1413,7 @@ export async function chooseScenario(name) {
       if (kept.revision !== body.revision) {
         scenarioConflict(body.revision, t("account.draftDiffers", {
           saved: when(kept.savedAt), revision: body.revision,
-        }));
+        }), kept.source);
       }
     }
     host.openScenario(kept?.source ?? state.scenarioRead, name);
@@ -1551,17 +1559,20 @@ async function openFile(id, name) {
     if (kept && kept.source !== body.text) {
       state.conflict = {
         kind: "draft",
+        local: kept.source,
         seen: kept.revision,
         actual: body.revision,
         text: body.text,
         draft: kept,
       };
+      state.revision = kept.revision;
       showConflict(
         t("account.draftDiffers", {
           saved: when(kept.savedAt),
           revision: body.revision,
         }),
       );
+      delete state.conflict.local;
       // Черновик сильнее проекта: он и есть незавершённая работа автора.
       host.open({
         source: kept.source,
@@ -1647,9 +1658,10 @@ export async function saveScenario() {
   }
 }
 
-function scenarioConflict(actual, message) {
-  state.conflict = { scenario: state.scenarioFile, actual };
+function scenarioConflict(actual, message, local = host.scenario()) {
+  state.conflict = { scenario: state.scenarioFile, seen: state.scenarioRevision, actual, local };
   showConflict(`${state.scenarioFile} · ${message}`);
+  delete state.conflict.local;
 }
 
 /**
@@ -1810,6 +1822,10 @@ async function save() {
     host.say(t("account.readOnly"), "warning");
     return;
   }
+  if (state.conflict) {
+    showConflict(dom.conflicttext.textContent);
+    return;
+  }
   if (state.scenarioFile && !await saveScenario()) return;
   try {
     const seen = state.revision;
@@ -1843,6 +1859,7 @@ async function save() {
     // перечитывается, иначе он остался бы вчерашним.
     await openProjectFiles(state.project.id);
     refresh();
+    return true;
   } catch (error) {
     if (error?.code === "revision_conflict" && typeof error.revision === "number") {
       // Числа взяты полями ответа, а не разобраны из текста: текст отказа переводится и
@@ -1854,64 +1871,87 @@ async function save() {
       return;
     }
     fail(error);
+    return false;
   }
 }
 
-/** Разрешает конфликт выбором автора. */
+/** Разрешает только тот снимок, который автор прочитал в сравнении. */
 async function resolveConflict(choice) {
-  if (!state.conflict || !editing()) return;
-  if (state.conflict.scenario) {
+  const conflict = state.conflict;
+  const snapshot = comparison.current;
+  if (!conflict || !snapshot || snapshot.status !== "ready" || !editing()) return;
+  const scenario = Boolean(conflict.scenario);
+  const file = scenario ? state.scenarioFile : state.file;
+  const local = scenario ? host.scenario() : host.source();
+  if (snapshot.project !== state.project.id || snapshot.file !== file) return;
+  if (snapshot.local !== local) {
+    showConflict(dom.conflicttext.textContent);
+    return;
+  }
+  dom.reread.disabled = dom.overwrite.disabled = true;
+  try {
     if (choice === "reread") {
-      const id = state.project.id;
-      const file = state.scenarioFile;
-      try {
-        const body = await api.file(id, file);
-        if (state.project?.id !== id || state.scenarioFile !== file) return;
-        draft.clearFile(localStorage, id, file);
+      // Читаем заново: права могли отозвать после открытия сравнения.
+      const body = await api.file(snapshot.project, file);
+      if (state.conflict !== conflict || comparison.current !== snapshot) return;
+      if ((scenario ? host.scenario() : host.source()) !== snapshot.local) {
+        showConflict(dom.conflicttext.textContent);
+        return;
+      }
+      draft.clearFile(localStorage, snapshot.project, file);
+      if (scenario) {
         state.scenarioRead = body.text;
         state.scenarioRevision = body.revision;
         host.openScenario(body.text, file);
-        hideConflict();
-        host.say(t("account.rereadDone", { revision: body.revision }), "ok");
-      } catch (error) {
-        fail(error);
+      } else {
+        state.revision = body.revision;
+        host.open({ source: body.text, file, kind: kindOf(file) });
       }
-    } else {
-      state.scenarioRevision = state.conflict.actual;
       hideConflict();
-      await saveScenario();
-    }
-    return;
-  }
-  try {
-    if (choice === "reread") {
-      const body = await api.file(state.project.id, state.file);
-      state.revision = body.revision;
-      draft.clearFile(localStorage, state.project.id, state.file);
-      host.open({ source: body.text, file: state.file, kind: kindOf(state.file) });
       host.say(t("account.rereadDone", { revision: body.revision }), "ok");
+      refresh();
     } else {
-      // Перезаписать - это записать поверх той ревизии, что у сервера сейчас: автор
-      // увидел оба числа и решил.
-      state.revision = state.conflict.actual;
+      // Не подставляем свежую ревизию молча: PUT проверяет именно показанную.
+      if (scenario) state.scenarioRevision = snapshot.actual;
+      else state.revision = snapshot.actual;
+      const message = dom.conflicttext.textContent;
       hideConflict();
-      await save();
-      return;
+      const saved = scenario ? await saveScenario() : await save();
+      if (!saved && !state.conflict && state.project?.id === snapshot.project
+          && (scenario ? state.scenarioFile : state.file) === file) {
+        state.conflict = conflict;
+        showConflict(message);
+      }
     }
-    hideConflict();
-    refresh();
   } catch (error) {
+    if (state.conflict !== conflict) return;
+    showConflict(dom.conflicttext.textContent);
     fail(error);
   }
 }
 
-function showConflict(message) {
+async function showConflict(message) {
+  const conflict = state.conflict;
+  if (!conflict) return;
   dom.conflict.hidden = false;
   dom.conflicttext.textContent = message;
+  dom.reread.disabled = dom.overwrite.disabled = true;
+  const scenario = Boolean(conflict.scenario);
+  await comparison.open({
+    project: state.project.id,
+    file: scenario ? conflict.scenario : state.file,
+    seen: conflict.seen,
+    local: conflict.local ?? (scenario ? host.scenario() : host.source()),
+  });
+  if (state.conflict !== conflict) return;
+  const ready = comparison.current?.status === "ready";
+  dom.reread.disabled = !ready;
+  dom.overwrite.disabled = !ready || !canWrite();
 }
 
 function hideConflict() {
   state.conflict = null;
+  comparison?.clear();
   dom.conflict.hidden = true;
   dom.conflicttext.textContent = "";
 }
