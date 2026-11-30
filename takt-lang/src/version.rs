@@ -30,6 +30,24 @@ pub const LANGUAGE_VERSION: &str = "0.19.0";
 /// Версия крейта компилятора Takt.
 pub const COMPILER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Машинный контракт возможностей редактора; добавление возможностей совместимо.
+/// Версии языка и пакета служат диагностике, а не проверке полного равенства.
+pub fn tool_capabilities(tool: &str, version: &str) -> serde_json::Value {
+    let capabilities: &[&str] = match tool {
+        "taktc" => &["compile-v1"],
+        "takt-sim" => &["simulate-v1", "scheme-export-v1"],
+        "takt-lsp" => &["lsp-3.17", "takt-graph-v1"],
+        _ => &[],
+    };
+    serde_json::json!({
+        "contract": 1,
+        "tool": tool,
+        "version": version,
+        "languageVersion": LANGUAGE_VERSION,
+        "capabilities": capabilities,
+    })
+}
+
 /// Печать версий инструмента - подкоманда `taktc version`.
 ///
 /// **Логика здесь, а не в бинарнике** - образец `address-map`: так проверяется
@@ -91,6 +109,10 @@ fn run_version_subcommand_for(tool: &str) -> i32 {
 pub fn handle_server_args(args: &[String]) -> Option<i32> {
     let first = args.first()?;
     match first.as_str() {
+        "--capabilities" => {
+            println!("{}", tool_capabilities("takt-lsp", COMPILER_VERSION));
+            Some(0)
+        }
         "version" | "--version" | "-V" => Some(run_version_subcommand_for("takt-lsp")),
         "--help" | "-h" | "help" => {
             println!("{}", server_help_text());
@@ -118,6 +140,29 @@ mod tests {
     use super::{
         LANGUAGE_VERSION, handle_server_args, server_help_text, version_text, version_text_for,
     };
+
+    #[test]
+    fn editor_contract_names_tools_and_capabilities() {
+        for (tool, expected) in [
+            ("taktc", "compile-v1"),
+            ("takt-sim", "simulate-v1"),
+            ("takt-lsp", "lsp-3.17"),
+        ] {
+            let value = super::tool_capabilities(tool, "91.2.3");
+            assert_eq!(value["contract"], 1);
+            assert_eq!(value["tool"], tool);
+            assert_eq!(value["version"], "91.2.3");
+            assert_eq!(value["languageVersion"], LANGUAGE_VERSION);
+            assert!(
+                value["capabilities"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|v| v == expected)
+            );
+        }
+        assert_eq!(handle_server_args(&["--capabilities".into()]), Some(0));
+    }
 
     /// сервер называет своё имя, а не имя компилятора.
     ///

@@ -5,6 +5,10 @@ import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import java.awt.GridBagConstraints
 import java.awt.GridBagLayout
 import java.awt.Insets
+import javax.swing.JButton
+import javax.swing.SwingUtilities
+import com.intellij.util.concurrency.AppExecutorUtil
+import org.takt.intellij.tools.TaktToolCompatibility
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JPanel
@@ -28,6 +32,8 @@ import javax.swing.JTextField
  */
 class TaktLspConfigurable : Configurable {
 
+    private var compatibilityArea: JTextArea? = null
+    private var checkGeneration = 0
     private var serverPathField: TextFieldWithBrowseButton? = null
     private var compilerPathField: TextFieldWithBrowseButton? = null
     private var simulatorPathField: TextFieldWithBrowseButton? = null
@@ -55,6 +61,16 @@ class TaktLspConfigurable : Configurable {
         addComponentRow(panel, row++, "Доп. параметры компилятора: ", argsField)
 
         outputDirField = addPathRow(panel, row++, "Выходная директория генерации: ")
+
+        val checkButton = JButton("Проверить совместимость инструментов")
+        checkButton.addActionListener { checkTools() }
+        addComponentRow(panel, row++, "Контракт инструментов: ", checkButton)
+        compatibilityArea = JTextArea(7, 45).apply {
+            isEditable = false
+            lineWrap = true
+            wrapStyleWord = true
+        }
+        addAreaRow(panel, row++, "Результат проверки: ", compatibilityArea!!)
 
         // Растягивающая "пружина" снизу - прижимает строки к верху.
         val filler = GridBagConstraints().apply {
@@ -122,6 +138,7 @@ class TaktLspConfigurable : Configurable {
         s.includeDirs = TaktInitOptions.parseDirs(includeDirsArea?.text.orEmpty()).toMutableList()
         s.compilerArgs = compilerArgsField?.text?.trim().orEmpty()
         s.outputDir = text(outputDirField)
+        checkTools()
     }
 
     override fun reset() {
@@ -132,9 +149,27 @@ class TaktLspConfigurable : Configurable {
         includeDirsArea?.text = TaktInitOptions.joinDirs(s.includeDirs)
         compilerArgsField?.text = s.compilerArgs
         outputDirField?.text = s.outputDir
+        checkTools()
+    }
+
+    private fun checkTools() {
+        val generation = ++checkGeneration
+        val area = compatibilityArea ?: return
+        val paths = listOf(text(compilerPathField), text(simulatorPathField), text(serverPathField))
+        area.text = "Проверка локальных инструментов…"
+        AppExecutorUtil.getAppExecutorService().execute {
+            val results = paths.zip(TaktToolCompatibility.Tool.entries).map { (path, tool) ->
+                TaktToolCompatibility.check(path, tool).message
+            }.joinToString("\n\n")
+            SwingUtilities.invokeLater {
+                if (generation == checkGeneration && compatibilityArea === area) area.text = results
+            }
+        }
     }
 
     override fun disposeUIResources() {
+        ++checkGeneration
+        compatibilityArea = null
         serverPathField = null
         compilerPathField = null
         simulatorPathField = null
