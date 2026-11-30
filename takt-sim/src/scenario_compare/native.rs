@@ -72,9 +72,10 @@ fn slot(variant: &str, cells: &BTreeMap<String, Cell>, rust: bool) -> Result<usi
         .collect::<Vec<_>>();
     match found.as_slice() {
         [index] => Ok(*index),
-        _ => Err(format!(
-            "Неподдержанное отображение порта HAL {variant}: {} ячеек",
-            found.len()
+        _ => Err(msg!(
+            keys::SCENARIO_COMPARE_HAL_MAPPING,
+            variant = variant,
+            count = found.len()
         )),
     }
 }
@@ -116,7 +117,7 @@ fn print_values(run: &Run, cells: &BTreeMap<String, Cell>, rust: bool) -> Result
         let index = cells
             .keys()
             .position(|id| id == key)
-            .ok_or("Нет ячейки вывода")?;
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_OUTPUT_CELL))?;
         let signed = cell.signed;
         if rust {
             result.push_str(&format!(
@@ -252,14 +253,16 @@ pub(super) fn rust(run: &Run, dir: &Path) -> Result<String, String> {
         let (enum_name, ty) = if write {
             let (en, rest) = rest
                 .split_once(", value: ")
-                .ok_or("Неверная сигнатура HAL")?;
+                .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_HAL_SIGNATURE))?;
             (en, rest.trim_end_matches(");"))
         } else {
             rest.split_once(") -> ")
                 .map(|(en, ty)| (en, ty.trim_end_matches(';')))
-                .ok_or("Неверная сигнатура HAL")?
+                .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_HAL_SIGNATURE))?
         };
-        let variants = groups.get(enum_name).ok_or("Нет перечисления HAL")?;
+        let variants = groups
+            .get(enum_name)
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_HAL_ENUM))?;
         methods.push_str(&format!(
             "{} {{ match port {{\n",
             line.trim_end_matches(';')

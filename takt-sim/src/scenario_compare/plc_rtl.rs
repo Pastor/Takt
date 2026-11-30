@@ -60,11 +60,11 @@ fn st_path(
     let paths = field_path(types, "SCENARIO", &cell.port, "fb", 0);
     match paths.as_slice() {
         [path] => Ok(path.clone()),
-        _ => Err(format!(
-            "Неподдержанное отображение ST порта {} экземпляра {}: {} полей",
-            cell.port,
-            cell.instance,
-            paths.len()
+        _ => Err(msg!(
+            keys::SCENARIO_COMPARE_ST_MAPPING,
+            port = cell.port,
+            instance = cell.instance,
+            count = paths.len()
         )),
     }
 }
@@ -89,7 +89,7 @@ pub(super) fn st(run: &Run, dir: &Path) -> Result<String, String> {
         "transpile",
     )?;
     let header = std::fs::read_to_string(dir.join("POUS.h"))
-        .map_err(|e| format!("Нет интерфейса MatIEC POUS.h: {e}"))?;
+        .map_err(|e| msg!(keys::SCENARIO_COMPARE_ST_INTERFACE, error = e))?;
     let types = st_fields(&header);
     let mut steps = String::new();
     for frame in &run.inputs {
@@ -193,12 +193,15 @@ pub(super) fn sv(run: &Run, dir: &Path) -> Result<String, String> {
         let name = declaration
             .split_whitespace()
             .last()
-            .ok_or("Нет имени порта SV")?;
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_SV_PORT_NAME))?;
         if declaration.contains('{')
             || declaration.contains("struct")
             || declaration.contains(" [0:")
         {
-            return Err(format!("Неподдержанный интерфейс SV: {declaration}"));
+            return Err(msg!(
+                keys::SCENARIO_COMPARE_SV_INTERFACE,
+                declaration = declaration
+            ));
         }
         declarations.push_str(&format!("{declaration};\n"));
         connections.push(format!(".{name}({name})"));
@@ -206,7 +209,10 @@ pub(super) fn sv(run: &Run, dir: &Path) -> Result<String, String> {
     }
     for required in ["clk", "rst_n", "is_done"] {
         if !port_names.contains(required) {
-            return Err(format!("Неподдержанный интерфейс SV: нет {required}"));
+            return Err(msg!(
+                keys::SCENARIO_COMPARE_SV_REQUIRED,
+                required = required
+            ));
         }
     }
     let mut setup = String::from("clk=0; rst_n=0;\n");
@@ -218,7 +224,7 @@ pub(super) fn sv(run: &Run, dir: &Path) -> Result<String, String> {
     }
     for cell in run.inputs[0].ports.values() {
         if !port_names.contains(&cell.port) {
-            return Err(format!("Неподдержанный вход SV {}", cell.port));
+            return Err(msg!(keys::SCENARIO_COMPARE_SV_INPUT, port = cell.port));
         }
         setup.push_str(&format!("{} = 0;\n", cell.port));
     }
@@ -237,7 +243,7 @@ pub(super) fn sv(run: &Run, dir: &Path) -> Result<String, String> {
     let mut args = String::from("tick");
     for cell in run.initial.values() {
         if !port_names.contains(&cell.port) {
-            return Err(format!("Неподдержанный выход SV {}", cell.port));
+            return Err(msg!(keys::SCENARIO_COMPARE_SV_OUTPUT, port = cell.port));
         }
         for path in sv_leaves(&cell.value, &cell.port)? {
             format.push_str(" %0d");
@@ -311,7 +317,7 @@ fn st_print(path: &str, value: &serde_json::Value) -> Result<String, String> {
             }
             Ok(result)
         }
-        serde_json::Value::Array(_) => Err("Массив внутри составного порта ST не поддержан".into()),
+        serde_json::Value::Array(_) => Err(msg!(keys::SCENARIO_COMPARE_ST_ARRAY)),
         _ => Ok(format!(
             "if (((__typeof__({path}))-1) < 0) printf(\" %lld\", (signed long long){path}); else printf(\" %llu\", (unsigned long long){path});\n"
         )),
@@ -327,7 +333,7 @@ fn sv_leaves(value: &serde_json::Value, path: &str) -> Result<Vec<String>, Strin
             }
             Ok(result)
         }
-        serde_json::Value::Array(_) => Err("Массив внутри составного порта SV не поддержан".into()),
+        serde_json::Value::Array(_) => Err(msg!(keys::SCENARIO_COMPARE_SV_ARRAY)),
         _ => Ok(vec![path.to_owned()]),
     }
 }
