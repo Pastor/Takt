@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.73s
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 268 filtered out; finished in 229.60s

@@ -1,0 +1,70 @@
+[
+  {
+    "target": "sv",
+    "form": "case",
+    "first": 1,
+    "actual": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "target": "sv",
+    "form": "table",
+    "first": 1,
+    "actual": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "target": "sv-mmio",
+    "form": "case",
+    "first": 1,
+    "actual": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "target": "sv-mmio",
+    "form": "table",
+    "first": 1,
+    "actual": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected": [
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+]
