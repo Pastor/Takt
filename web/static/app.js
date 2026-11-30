@@ -24,6 +24,7 @@ import * as project from "./project.js";
 import * as layoutFile from "./layout.js";
 import { Scheme } from "./scheme.js";
 import { SignalPanel } from "./signal-panel.js";
+import { DebugStop } from "./debug-stop.js";
 import { RunHistory, HistoryPanel } from "./run-history.js";
 import { SimPanel } from "./sim-panel.js";
 import { NAME_CHARS } from "./file-kinds.js";
@@ -333,6 +334,7 @@ export async function main() {
     },
   );
   // Входы и выходы прогона: поля по портам модуля, ввод уходит в поток прогона.
+  state.debugStop = new DebugStop(document.getElementById("debug-stop"), { t });
   state.simPanel = new SimPanel(
     {
       root: dom["panel-io"],
@@ -628,6 +630,7 @@ function redraw() {
   // сборка без моста отвечает пустым списком диагностик. Ранний выход написан
   // для перерисовок, которым нужен мост, и заглушка к ним не относится.
   state.signalPanel?.render();
+  state.debugStop?.render();
   state.historyPanel?.render();
   const empty = dom.diagnostics?.querySelector(".row-none .row-text");
   if (empty) empty.textContent = t("diagnostics.none");
@@ -1176,6 +1179,7 @@ function refresh() {
   const sourceKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
   const epoch = state.signalPanel?.epoch;
   state.signalPanel?.invalidate(sourceKey);
+  if (state.debugStop?.invalidate(sourceKey) && state.running) state.worker?.postMessage({ type: "stop" });
   if (epoch !== state.signalPanel?.epoch) {
     clearHistory();
     state.scenarioPanel?.invalidate();
@@ -1799,6 +1803,8 @@ function session() {
     editScenario: editor?.open ? state.scenarioEpoch : null,
     recordId: take?.id ?? null,
     record: Boolean(state.recording?.active),
+    breakpoint: state.debugStop?.armed ?? null,
+    debugEpoch: state.debugStop?.epoch ?? 0,
 
     wasmUrl: state.build?.wasm ?? new URL(WASM_DEFAULT, location.href).href,
     source: state.editor.value(),
@@ -2004,6 +2010,7 @@ function onWorker(message) {
       state.scheme.setRunning([]);
       state.simPanel.setPorts(message.ports, message.values, watchedNow());
       state.scenarioPanel.setPorts(message.ports, message.signals);
+      if (message.debugEpoch === state.debugStop.epoch) state.debugStop.setData(message.instances ?? [], message.signals ?? {});
       state.signalPanel.receive(message, true);
       break;
     case "inputsSet":
@@ -2057,7 +2064,9 @@ function onWorker(message) {
       if (message.frames?.length) paintHistory();
       else if (!state.history.historical) {
         const last = message.active?.length - 1;
-        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? []);
+        const checks = message.debugEpoch === state.debugStop.epoch ? message.checks?.[last] ?? [] : [];
+        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? [], [], checks);
+        state.debugStop.explain(checks);
         state.simPanel.setValues(message.values);
         state.signalPanel.receive(message);
       }
@@ -2083,9 +2092,11 @@ function onWorker(message) {
       if (!state.history.current) state.scheme.setRunning([]);
       break;
     case "halted":
+      if (message.key === "debugStop.hit" && message.debugEpoch !== state.debugStop.epoch) { finish(); break; }
       // Останов называется словами - и по бюджету, и по просьбе автора: молчаливо
       // оборванный прогон неотличим от завершившегося.
       dom.trace.appendChild(row(t(message.key, message.params), "warning"));
+      if (message.key === "debugStop.hit") state.debugStop.report(message.key, message.params);
       finish();
       break;
     case "failed":
@@ -2121,10 +2132,13 @@ function paintHistory() {
   }
   const frame = history.current;
   if (frame) {
-    state.scheme.setRunning(frame.active, history.historical ? [] : frame.next, history.historical ? frame.transitions : []);
+    state.scheme.setRunning(frame.active, history.historical ? [] : frame.next, history.historical ? frame.transitions : [], frame.checks ?? []);
+    state.debugStop.explain(frame.checks ?? []);
     state.signalPanel.setSnapshot(frame.signals, frame.previous_signals);
     state.simPanel.values = frame.values;
     state.simPanel.setValues(frame.values);
+  } else {
+    state.debugStop?.explain([]);
   }
   for (const node of dom.trace.querySelectorAll("[data-tick]")) {
     node.setAttribute("aria-selected", String(history.selectedTick === Number(node.dataset.tick)));
@@ -2466,6 +2480,7 @@ function alarm(error) {
  * @param {{run: boolean, step: boolean, stop: boolean}} off какие погасить
  */
 function setRunButtons(off) {
+  state.debugStop?.setBusy(state.running);
   dom["scenario-edit"].disabled = state.running;
   dom["scenario-import-open"].disabled = state.running;
   paintRecording();

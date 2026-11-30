@@ -19,6 +19,7 @@ impl Unit {
     /// порождённом C. Публичный контракт; через него идут все потактовые сверки с C и
     /// корпус.
     pub fn tick(&mut self) -> TickResult {
+        self.take_transition_checks();
         self.tick_mode(false)
     }
 
@@ -28,6 +29,7 @@ impl Unit {
     /// сверки с C у него нет (C бы уже упал). Нарушения сливает `runner`
     /// (`take_invariant_violations`).
     pub fn tick_soft(&mut self) -> TickResult {
+        self.take_transition_checks();
         self.tick_mode(true)
     }
 
@@ -155,6 +157,9 @@ impl Unit {
                     _ => unreachable!(),
                 };
                 for (name, pred) in &transitions {
+                    if !pred.preview_safe {
+                        return Vec::new();
+                    }
                     match pred.evaluate(self) {
                         Ok(true) => return vec![(state_name, name.clone())],
                         Ok(false) => {}
@@ -269,7 +274,28 @@ impl Unit {
         // означает "условие ложно".
         let mut fired = None;
         for (name, pred) in &transitions {
-            match pred.evaluate(self) {
+            crate::guard_trace::begin();
+            let result = pred.evaluate(self);
+            let (values, truncated) = crate::guard_trace::end();
+            if let UnitKind::Node {
+                transition_checks,
+                path,
+                model_name,
+                ..
+            } = &mut self.0
+            {
+                transition_checks.push(crate::guard_trace::TransitionCheck {
+                    path: path.clone(),
+                    model: model_name.clone(),
+                    from: state_name.clone(),
+                    to: name.clone(),
+                    guard: pred.name.clone(),
+                    result: result.as_ref().ok().copied(),
+                    values,
+                    truncated,
+                });
+            }
+            match result {
                 Ok(true) => {
                     fired = Some((name.clone(), pred.name.clone()));
                     break;
