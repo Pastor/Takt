@@ -488,87 +488,151 @@ fn explicit_tick_frequency_keeps_cli_exit_contract() {
 #[test]
 fn scenario_comparison_messages_follow_ru_en_catalogues() {
     let source = "out result: u64; start Run { always { result := 9007199254740993; } ref Run; }";
-    for (lang, matched, unsupported, missing) in [
+    for explicit_flag in [false, true] {
+        for (lang, matched, unsupported, missing) in [
+            (
+                "ru",
+                "Сценарий совпал",
+                "Неподдержанный тип порта",
+                "инструмент обязателен",
+            ),
+            (
+                "en",
+                "Scenario matched",
+                "Unsupported port type",
+                "tool is required",
+            ),
+        ] {
+            for (model, target, tool, expected, code) in [
+                (source, "c", None, matched, 0),
+                (
+                    "out result: float; start Run { always { result := 1.0; } ref Run; }",
+                    "c",
+                    None,
+                    unsupported,
+                    1,
+                ),
+                (source, "c", Some("CC"), missing, 1),
+                (source, "rust", Some("RUSTC"), missing, 1),
+                (source, "st", Some("IEC2C"), missing, 1),
+                (source, "sv", Some("VERILATOR"), missing, 1),
+            ] {
+                let dir = tempfile::tempdir().unwrap();
+                let model_path = dir.path().join("probe.takt");
+                let scenario = dir.path().join("scenario.json");
+                std::fs::write(&model_path, model).unwrap();
+                std::fs::write(&scenario, "[{},{}]").unwrap();
+                let mut cmd = Command::new(env!("CARGO_BIN_EXE_takt-sim"));
+                cmd.arg("compare-scenario")
+                    .arg(&model_path)
+                    .arg("-s")
+                    .arg(&scenario)
+                    .args(["--target", target, "--output"])
+                    .arg(dir.path().join("report"))
+                    .env("TAKT_LANG", if explicit_flag { "ru" } else { lang });
+                if explicit_flag {
+                    cmd.args(["--lang", lang]);
+                }
+                if let Some(tool) = tool {
+                    cmd.env(tool, "/no/such/takt-744-localized-tool");
+                }
+                let output = cmd.output().unwrap();
+                assert_eq!(
+                    output.status.code(),
+                    Some(code),
+                    "{lang}: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                let text = format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&output.stdout),
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                assert!(text.contains(expected), "{lang}: {text}");
+                let report: serde_json::Value = serde_json::from_slice(
+                    &std::fs::read(dir.path().join("report/report.json")).unwrap(),
+                )
+                .unwrap();
+                assert_eq!(
+                    report[0]["status"],
+                    if code == 0 { "matched" } else { "error" }
+                );
+                if code == 0 {
+                    let frames: serde_json::Value = serde_json::from_slice(
+                        &std::fs::read(dir.path().join("report/c/trace.json")).unwrap(),
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        frames[0]["ports"]
+                            .as_object()
+                            .unwrap()
+                            .values()
+                            .next()
+                            .unwrap()["value"],
+                        serde_json::json!(9007199254740993_u64)
+                    );
+                } else {
+                    assert!(report[0]["error"].as_str().unwrap().contains(expected));
+                    if let Some(tool) = tool {
+                        assert!(
+                            report[0]["error"]
+                                .as_str()
+                                .unwrap()
+                                .contains("/no/such/takt-744-localized-tool")
+                        );
+                        assert!(
+                            dir.path()
+                                .join(format!(
+                                    "report/{target}/{}.command.json",
+                                    if tool == "IEC2C" {
+                                        "transpile"
+                                    } else {
+                                        "build"
+                                    }
+                                ))
+                                .is_file()
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn scenario_comparison_profile_errors_follow_ru_en_catalogues() {
+    let clocked = "clock 1kHz; out result: bit; start Run { always { result := 1; } ref Run; }";
+    for (lang, header, profile, target_error) in [
         (
             "ru",
-            "Сценарий совпал",
-            "Неподдержанный тип порта",
-            "инструмент обязателен",
+            "Ошибка сверки:",
+            "time_ms не соответствует периоду профиля",
+            "Неподдержанные цели",
         ),
         (
             "en",
-            "Scenario matched",
-            "Unsupported port type",
-            "tool is required",
+            "Comparison error:",
+            "time_ms does not match the tick profile period",
+            "Unsupported targets",
         ),
     ] {
-        for (model, tool, expected, code) in [
-            (source, None, matched, 0),
-            (
-                "out result: float; start Run { always { result := 1.0; } ref Run; }",
-                None,
-                unsupported,
-                1,
-            ),
-            (source, Some("/no/such/takt-744-localized-tool"), missing, 1),
+        for (source, steps, target, expected) in [
+            (clocked, r#"[{},{"time_ms":2}]"#, "c", profile),
+            (clocked, "[{}]", "unknown-target", target_error),
         ] {
-            let dir = tempfile::tempdir().unwrap();
-            let model_path = dir.path().join("probe.takt");
-            let scenario = dir.path().join("scenario.json");
-            std::fs::write(&model_path, model).unwrap();
-            std::fs::write(&scenario, "[{},{}]").unwrap();
-            let mut cmd = Command::new(env!("CARGO_BIN_EXE_takt-sim"));
-            cmd.arg("compare-scenario")
-                .arg(&model_path)
-                .arg("-s")
-                .arg(&scenario)
-                .args(["--target", "c", "--output"])
-                .arg(dir.path().join("report"))
-                .env("TAKT_LANG", lang);
-            if let Some(tool) = tool {
-                cmd.env("CC", tool);
-            }
-            let output = cmd.output().unwrap();
-            assert_eq!(
-                output.status.code(),
-                Some(code),
-                "{lang}: {}",
-                String::from_utf8_lossy(&output.stderr)
+            let (dir, output) = compare(source, steps, target, Some(("TAKT_LANG", lang)));
+            assert_eq!(output.status.code(), Some(1));
+            let text = String::from_utf8_lossy(&output.stderr);
+            assert!(
+                text.contains(header) && text.contains(expected),
+                "{lang}: {text}"
             );
-            let text = format!(
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            );
-            assert!(text.contains(expected), "{lang}: {text}");
             let report: serde_json::Value = serde_json::from_slice(
                 &std::fs::read(dir.path().join("report/report.json")).unwrap(),
             )
             .unwrap();
-            assert_eq!(
-                report[0]["status"],
-                if code == 0 { "matched" } else { "error" }
-            );
-            if code == 0 {
-                let frames: serde_json::Value = serde_json::from_slice(
-                    &std::fs::read(dir.path().join("report/c/trace.json")).unwrap(),
-                )
-                .unwrap();
-                assert_eq!(
-                    frames[0]["ports"]
-                        .as_object()
-                        .unwrap()
-                        .values()
-                        .next()
-                        .unwrap()["value"],
-                    serde_json::json!(9007199254740993_u64)
-                );
-            } else {
-                assert!(report[0]["error"].as_str().unwrap().contains(expected));
-                if let Some(tool) = tool {
-                    assert!(report[0]["error"].as_str().unwrap().contains(tool));
-                }
-            }
+            assert_eq!(report["status"], "error");
+            assert!(report["error"].as_str().unwrap().contains(expected));
         }
     }
 }

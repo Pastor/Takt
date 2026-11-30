@@ -10,6 +10,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use takt_lang::{diagnostics::lang::keys, msg};
 
 /// Параметры воспроизводимой сверки. Каталог вывода должен ещё не существовать.
 #[derive(Debug)]
@@ -43,12 +44,13 @@ struct Run {
 /// `Ok(false)` означает найденное расхождение либо отказ цели.
 pub fn compare(request: &Request) -> Result<bool, String> {
     if request.targets.is_empty() {
-        return Err("Выберите хотя бы одну цель: c, rust, st, sv".into());
+        return Err(msg!(keys::SCENARIO_COMPARE_SELECT_TARGET));
     }
     std::fs::create_dir(&request.output).map_err(|e| {
-        format!(
-            "{}: {e}; нужен новый каталог отчёта",
-            request.output.display()
+        msg!(
+            keys::SCENARIO_COMPARE_NEW_DIRECTORY,
+            path = request.output.display(),
+            error = e
         )
     })?;
     let output = request.output.canonicalize().map_err(|e| e.to_string())?;
@@ -62,7 +64,10 @@ pub fn compare(request: &Request) -> Result<bool, String> {
         .filter(|target| !matches!(target.as_str(), "c" | "rust" | "st" | "sv"))
         .collect();
     if !unsupported.is_empty() {
-        let error = format!("Неподдержанные цели {unsupported:?}; поддержаны c, rust, st, sv");
+        let error = msg!(
+            keys::SCENARIO_COMPARE_TARGETS_UNSUPPORTED,
+            targets = format!("{unsupported:?}")
+        );
         write_json(
             &output.join("report.json"),
             &serde_json::json!({"status":"error", "error":error}),
@@ -85,8 +90,9 @@ pub fn compare(request: &Request) -> Result<bool, String> {
     for target in request.targets.iter().collect::<BTreeSet<_>>() {
         let dir = output.join(target);
         let result = if !matches!(target.as_str(), "c" | "rust" | "st" | "sv") {
-            Err(format!(
-                "Неподдержанная цель '{target}'; поддержаны c, rust, st, sv"
+            Err(msg!(
+                keys::SCENARIO_COMPARE_TARGET_UNSUPPORTED,
+                target = target
             ))
         } else {
             std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
@@ -124,14 +130,11 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     let source = std::fs::read_to_string(&request.model).map_err(|e| e.to_string())?;
     let steps = crate::json_input::load_sim_steps(&request.scenario)?;
     if steps.is_empty() {
-        return Err("Пустой сценарий: нет тактов для сверки".into());
+        return Err(msg!(keys::SCENARIO_COMPARE_EMPTY));
     }
     for (index, step) in steps.iter().enumerate() {
         if step.time_ms.is_some_and(|ms| ms < 0) {
-            return Err(format!(
-                "Такт {}: отрицательное time_ms не поддержано",
-                index + 1
-            ));
+            return Err(msg!(keys::SCENARIO_COMPARE_NEGATIVE_TIME, tick = index + 1));
         }
         for ports in [&step.in_ports, &step.inout].into_iter().flatten() {
             let values: Vec<_> = match ports {
@@ -142,15 +145,12 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
                 .iter()
                 .any(|value| (!value.is_i64() && !value.is_u64()) && !value.is_boolean())
             {
-                return Err(format!(
-                    "Такт {}: неподдержанное значение входа; требуется скалярное число либо bool",
-                    index + 1
-                ));
+                return Err(msg!(keys::SCENARIO_COMPARE_INPUT_VALUE, tick = index + 1));
             }
         }
     }
     if steps.iter().any(|step| step.extern_stubs.is_some()) {
-        return Err("Сверка extern не поддержана: внешние реализации исключены".into());
+        return Err(msg!(keys::SCENARIO_COMPARE_EXTERN_STUBS));
     }
     let mut includes = vec![
         request
@@ -158,7 +158,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
             .canonicalize()
             .map_err(|e| e.to_string())?
             .parent()
-            .ok_or("Нет каталога модели")?
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_MODEL_DIRECTORY))?
             .to_string_lossy()
             .into_owned(),
     ];
@@ -200,20 +200,18 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     options.tick_hz = request.tick_hz.or(clock_hz);
     if let Some(hz) = request.tick_hz.or(clock_hz) {
         if hz == 0 {
-            return Err("Частота должна быть больше нуля".into());
+            return Err(msg!(keys::SCENARIO_COMPARE_FREQUENCY_ZERO));
         }
-        let period = 1_000_000_000 / i64::try_from(hz).map_err(|_| "Слишком большая частота")?;
+        let period = 1_000_000_000
+            / i64::try_from(hz).map_err(|_| msg!(keys::SCENARIO_COMPARE_FREQUENCY_LARGE))?;
         if period <= 0 {
-            return Err("Частота выше наносекундного разрешения".into());
+            return Err(msg!(keys::SCENARIO_COMPARE_FREQUENCY_RESOLUTION));
         }
         if steps.iter().skip(1).any(|step| {
             step.time_ms
                 .is_some_and(|ms| ms.checked_mul(1_000_000) != Some(period))
         }) {
-            return Err(
-                "time_ms не соответствует периоду профиля такты: цели считают фиксированные такты"
-                    .into(),
-            );
+            return Err(msg!(keys::SCENARIO_COMPARE_TIME_PROFILE));
         }
     }
     if model.borrow().name.is_none() {
@@ -223,7 +221,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
     let unit = crate::build_unit(model).map_err(|e| format!("{e:?}"))?;
     let initial = crate::signals::typed_ports(&unit, false);
     if initial.is_empty() {
-        return Err("Нет наблюдаемых выходных портов для сверки".into());
+        return Err(msg!(keys::SCENARIO_COMPARE_NO_OUTPUTS));
     }
     let mut runner = SimulationRunner::new(unit, steps, None, names);
     if let Some(hz) = request.tick_hz.or(clock_hz) {
@@ -250,12 +248,12 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
         for warning in &step.warnings {
             let text = crate::trace::warning_line(warning);
             if warning.code == "SIM-032" {
-                return Err(format!("Неполные позиционные входы сценария: {text}"));
+                return Err(msg!(keys::SCENARIO_COMPARE_POSITIONAL_INPUTS, text = text));
             }
             scenario_warnings.push(text);
         }
         if step.line.is_some() {
-            let input = input.ok_or("Отсутствуют входы выполненного такта")?;
+            let input = input.ok_or_else(|| msg!(keys::SCENARIO_COMPARE_MISSING_INPUTS))?;
             run.reference.push(Frame {
                 tick: input.tick,
                 now_ns: input.now_ns,
@@ -266,12 +264,17 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
         if let Some(result) = step.result {
             match result {
                 RunResult::Terminated { .. } | RunResult::StepsReached { .. } => break,
-                other => return Err(format!("Эталон завершился с ошибкой: {other:?}")),
+                other => {
+                    return Err(msg!(
+                        keys::SCENARIO_COMPARE_REFERENCE_FAILED,
+                        result = format!("{other:?}")
+                    ));
+                }
             }
         }
     }
     if run.reference.is_empty() {
-        return Err("Эталон не выполнил ни одного такта".into());
+        return Err(msg!(keys::SCENARIO_COMPARE_REFERENCE_EMPTY));
     }
     write_json(&output.join("scenario-warnings.json"), &scenario_warnings)?;
     Ok(run)
@@ -284,10 +287,10 @@ fn reject_external(source: &str) -> Result<(), String> {
     for token in Lexer::new(source, 0, &mut comments, &mut errors) {
         match token.1 {
             Token::Extern => {
-                return Err("Сверка extern не поддержана: нужна внешняя реализация".into());
+                return Err(msg!(keys::SCENARIO_COMPARE_EXTERN));
             }
             Token::Assembly => {
-                return Err("Сверка assembly исключена: блок может менять поведение цели".into());
+                return Err(msg!(keys::SCENARIO_COMPARE_ASSEMBLY));
             }
             _ => {}
         }
@@ -297,13 +300,15 @@ fn reject_external(source: &str) -> Result<(), String> {
 
 fn backend(run: &Run, target: &str, dir: &Path) -> Result<Vec<Frame>, String> {
     validate_ports(run, target)?;
-    let out = dir.to_str().ok_or("Каталог вывода должен быть UTF-8")?;
+    let out = dir
+        .to_str()
+        .ok_or(msg!(keys::SCENARIO_COMPARE_OUTPUT_UTF8))?;
     let compile = match target {
         "c" => takt_lang::compile_to_c,
         "rust" => takt_lang::compile_to_rust,
         "st" => takt_lang::compile_to_st,
         "sv" => takt_lang::compile_to_sv,
-        _ => return Err(format!("Неподдержанная цель {target}")),
+        _ => return Err(msg!(keys::SCENARIO_COMPARE_UNKNOWN_TARGET, target = target)),
     };
     let warnings = compile(
         "scenario.takt",
@@ -322,8 +327,9 @@ fn backend(run: &Run, target: &str, dir: &Path) -> Result<Vec<Frame>, String> {
     )?;
     // Предупреждение цели может означать потерю семантики, например ST-022.
     if !warnings.is_empty() {
-        return Err(format!(
-            "Цель выдала предупреждения; гарантия сверки не предоставлена: {warnings:?}"
+        return Err(msg!(
+            keys::SCENARIO_COMPARE_WARNINGS,
+            warnings = format!("{warnings:?}")
         ));
     }
     let stdout = match target {
@@ -341,24 +347,23 @@ fn validate_ports(run: &Run, target: &str) -> Result<(), String> {
         let mut seen = BTreeSet::new();
         for cell in ports.values() {
             if !seen.insert(cell.port.clone()) {
-                return Err(format!(
-                    "Неподдержанная форма: повторные экземпляры/имена порта {}; HAL не различает их",
-                    cell.port
-                ));
+                return Err(msg!(keys::SCENARIO_COMPARE_REPEATED_PORT, port = cell.port));
             }
             if !cell.value.is_number()
                 && !cell.value.is_boolean()
                 && !(matches!(target, "st" | "sv") && output && cell.value.is_object())
             {
-                return Err(format!(
-                    "Неподдержанная форма составного порта {}: {}; структуры внутри модели допустимы",
-                    cell.port, cell.ty
+                return Err(msg!(
+                    keys::SCENARIO_COMPARE_COMPOUND_PORT,
+                    port = cell.port,
+                    ty = cell.ty
                 ));
             }
             if cell.ty == "float" || cell.ty.starts_with('q') || cell.ty == "duration" {
-                return Err(format!(
-                    "Неподдержанный тип порта {}: {}; представления целей требуют отдельного адаптера",
-                    cell.port, cell.ty
+                return Err(msg!(
+                    keys::SCENARIO_COMPARE_PORT_TYPE,
+                    port = cell.port,
+                    ty = cell.ty
                 ));
             }
         }
@@ -372,17 +377,18 @@ fn parse_trace(run: &Run, stdout: &str) -> Result<Vec<Frame>, String> {
         let mut fields = line.split_whitespace();
         let tick: usize = fields
             .next()
-            .ok_or("Нет номера такта")?
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_TICK_MISSING))?
             .parse()
-            .map_err(|e| format!("Неверный номер такта: {e}"))?;
+            .map_err(|e| msg!(keys::SCENARIO_COMPARE_TICK_INVALID, error = e))?;
         let template = run
             .reference
             .get(result.len())
-            .ok_or("Цель вернула лишний такт")?;
+            .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_EXTRA_TICK))?;
         if tick != template.tick {
-            return Err(format!(
-                "Неверный порядок тактов: {tick}, ожидался {}",
-                template.tick
+            return Err(msg!(
+                keys::SCENARIO_COMPARE_TICK_ORDER,
+                tick = tick,
+                expected = template.tick
             ));
         }
         let mut frame = template.clone();
@@ -390,15 +396,15 @@ fn parse_trace(run: &Run, stdout: &str) -> Result<Vec<Frame>, String> {
             parse_value(&mut cell.value, &mut fields)?;
         }
         if fields.next().is_some() {
-            return Err("Цель вернула лишние значения порта".into());
+            return Err(msg!(keys::SCENARIO_COMPARE_EXTRA_VALUES));
         }
         result.push(frame);
     }
     if result.len() != run.reference.len() {
-        return Err(format!(
-            "Неполная трасса: {} тактов вместо {}",
-            result.len(),
-            run.reference.len()
+        return Err(msg!(
+            keys::SCENARIO_COMPARE_TRACE_INCOMPLETE,
+            actual = result.len(),
+            expected = run.reference.len()
         ));
     }
     Ok(result)
@@ -422,19 +428,19 @@ fn parse_value<'a>(
         _ => {
             let raw = fields
                 .next()
-                .ok_or("Цель не вернула значение каждого выходного порта")?;
+                .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_MISSING_VALUES))?;
             *value = if value.is_boolean() {
                 match raw {
                     "0" | "false" => false.into(),
                     "1" | "true" => true.into(),
-                    _ => return Err(format!("Неверное bool: {raw}")),
+                    _ => return Err(msg!(keys::SCENARIO_COMPARE_BOOL_INVALID, raw = raw)),
                 }
             } else {
-                let number: i128 = raw
-                    .parse()
-                    .map_err(|e| format!("Неверное целое '{raw}': {e}"))?;
+                let number: i128 = raw.parse().map_err(|e| {
+                    msg!(keys::SCENARIO_COMPARE_INTEGER_INVALID, raw = raw, error = e)
+                })?;
                 serde_json::Number::from_i128(number)
-                    .ok_or("Целое за диапазоном трассы")?
+                    .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_INTEGER_RANGE))?
                     .into()
             };
         }
@@ -478,8 +484,10 @@ fn execute(command: &mut Command, dir: &Path, label: &str) -> Result<String, Str
             String::from_utf8(output.stdout).map_err(|e| e.to_string())
         }
         Err(error) => {
-            let message = format!(
-                "Не удалось запустить {description}: {error}; инструмент обязателен, сверка не выполнена"
+            let message = msg!(
+                keys::SCENARIO_COMPARE_TOOL_MISSING,
+                description = description,
+                error = error
             );
             write_json(
                 &dir.join(format!("{label}.command.json")),

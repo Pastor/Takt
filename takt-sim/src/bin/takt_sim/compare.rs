@@ -2,13 +2,16 @@
 use clap::Parser;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use takt_lang::{diagnostics::lang::keys, msg};
 
 #[derive(Parser)]
 #[command(
     name = "takt-sim compare-scenario",
-    about = "Сверить сценарий с эталоном и порождённым кодом"
+    about = msg!(keys::SCENARIO_COMPARE_ABOUT)
 )]
 struct Args {
+    #[arg(long, help = msg!(keys::CLI_SIM_ARG_LANG))]
+    lang: Option<String>,
     model: PathBuf,
     #[arg(short = 's', long = "sim-file")]
     scenario: PathBuf,
@@ -40,15 +43,21 @@ pub(super) fn dispatch(args: &[std::ffi::OsString]) -> Option<ExitCode> {
     Some(match takt_sim::scenario_compare::compare(&request) {
         Ok(true) => {
             println!(
-                "Сценарий совпал на всех выбранных целях. Отчёт: {}",
-                request.output.join("report.json").display()
+                "{}",
+                msg!(
+                    keys::SCENARIO_COMPARE_MATCHED,
+                    path = request.output.join("report.json").display()
+                )
             );
             ExitCode::SUCCESS
         }
         Ok(false) => {
             eprintln!(
-                "Сверка обнаружила расхождение или отказ цели. Отчёт: {}",
-                request.output.join("report.json").display()
+                "{}",
+                msg!(
+                    keys::SCENARIO_COMPARE_FAILED,
+                    path = request.output.join("report.json").display()
+                )
             );
             if let Ok(report) = std::fs::read_to_string(request.output.join("report.json")) {
                 eprintln!("{report}");
@@ -56,7 +65,7 @@ pub(super) fn dispatch(args: &[std::ffi::OsString]) -> Option<ExitCode> {
             ExitCode::FAILURE
         }
         Err(error) => {
-            eprintln!("Ошибка сверки: {error}");
+            eprintln!("{}", msg!(keys::SCENARIO_COMPARE_ERROR, error = error));
             ExitCode::FAILURE
         }
     })
