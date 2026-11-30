@@ -530,5 +530,12 @@
   "verify.reason.runtime_guard_not_model_checked": "Guard or invariant is checked only at runtime",
   "verify.kind.ltl": "LTL",
   "verify.kind.external": "External obligation",
-  "verify.kind.guard": "Runtime guard"
+  "verify.kind.guard": "Runtime guard",
+  "history.live": "Current frame",
+  "history.tick": "Tick {tick}",
+  "history.viewing": "History · tick {tick}",
+  "history.choose": "Tick",
+  "history.return": "Return to current",
+  "history.retained": "Retained: {count} · removed: {dropped}",
+  "history.noTransitions": "No transitions in this tick"
 }

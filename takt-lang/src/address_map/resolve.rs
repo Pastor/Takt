@@ -184,7 +184,7 @@ pub fn resolve_addresses(
 /// `minimap::unique_model_name`: обход `upper` вверх до корня, разделитель `:`.
 /// Согласие с потребителем `c-hal` (он берёт `Name::unique()`) - критический инвариант
 /// ключа карты (драйвер 3 ): продюсер и потребитель строят одну и ту же строку.
-fn model_unique_name(model: &Rc<RefCell<ModelNode>>) -> String {
+pub(super) fn model_unique_name(model: &Rc<RefCell<ModelNode>>) -> String {
     let name = model.borrow().name.clone().unwrap_or_default();
     if let Some(upper) = model.borrow().upper.as_ref()
         && let Some(parent) = upper.upgrade()

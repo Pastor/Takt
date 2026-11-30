@@ -433,6 +433,8 @@ fn write_output(
     Ok(())
 }
 
+pub(crate) use sv::address_scalar_width;
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -25,6 +25,7 @@ import * as layoutFile from "./layout.js";
 import { Scheme } from "./scheme.js";
 import { VerifyPanel } from "./verify-panel.js";
 import { SignalPanel } from "./signal-panel.js";
+import { RunHistory, HistoryPanel } from "./run-history.js";
 import { SimPanel } from "./sim-panel.js";
 import { NAME_CHARS } from "./file-kinds.js";
 import { ScenarioPanel } from "./scenario-panel.js";
@@ -68,6 +69,7 @@ const state = {
   bridge: null,
   /** Панель входов и выходов прогона (`sim-panel.js`). */
   simPanel: null,
+  history: new RunHistory(),
   scenarioPanel: null,
   scenarioEpoch: 0,
   recording: null,
@@ -356,7 +358,7 @@ export async function main() {
     {
       t,
       say,
-      send: (request) => worker().postMessage({ type: "inputs", ...session(), ...request }),
+      send: (request) => { if (!state.history.historical) worker().postMessage({ type: "inputs", ...session(), ...request }); },
       onWatch: (names) => {
         state.simWatch = names;
         // Набор - свойство модели: в проект он ложится под её файлом.
@@ -370,7 +372,7 @@ export async function main() {
     variables: dom["signals-variables"], sort: dom["signals-sort"],
     detail: dom["signals-detail"], empty: dom["signals-empty"],
   }, { t, height: state.signalHeight, storage: localStorage,
-    send: (request, inputId) => worker().postMessage({ type: "inputs", ...session(), ...request, inputId }),
+    send: (request, inputId) => { if (!state.history.historical) worker().postMessage({ type: "inputs", ...session(), ...request, inputId }); },
   });
   dom.signals.addEventListener("click", () => {
     const open = dom.signals.getAttribute("aria-pressed") !== "true";
@@ -382,6 +384,14 @@ export async function main() {
     dom.signals.setAttribute("aria-pressed", "false");
     state.scheme.panels?.setOpen("signals", false);
   });
+  state.historyPanel = new HistoryPanel({
+    root: document.getElementById("run-history"),
+    select: document.getElementById("history-tick"),
+    events: document.getElementById("history-events"),
+    live: document.getElementById("history-live"),
+    status: document.getElementById("history-status"),
+    limit: document.getElementById("history-limit"),
+  }, { history: state.history, t, onChange: paintHistory });
   dom.simio.addEventListener("click", toggleSimPanel);
   state.scenarioPanel = new ScenarioPanel(dom, {
     t,
@@ -629,6 +639,7 @@ function redraw() {
   // сборка без моста отвечает пустым списком диагностик. Ранний выход написан
   // для перерисовок, которым нужен мост, и заглушка к ним не относится.
   state.signalPanel?.render();
+  state.historyPanel?.render();
   const empty = dom.diagnostics?.querySelector(".row-none .row-text");
   if (empty) empty.textContent = t("diagnostics.none");
   // Зовётся и до того, как страница собрана: язык выбирается первым делом, раньше
@@ -923,7 +934,7 @@ function wire() {
   for (const list of [dom.trace, dom.diagnostics]) {
     list.addEventListener("click", (event) => {
       const line = event.target.closest(".row");
-      if (line && list.contains(line)) markRow(list, line);
+      if (line && list.contains(line) && !line.dataset.tick) markRow(list, line);
     });
   }
   // Журнал прогона убирается со схемы кнопкой: лист и журнал читают вместе, но
@@ -1174,7 +1185,10 @@ function onEdit() {
 function refresh() {
   state.verifyPanel?.observe();
   const source = state.editor.value();
-  state.signalPanel?.invalidate(JSON.stringify([state.file, state.kind, source, projectFiles()]));
+  const sourceKey = JSON.stringify([state.file, state.kind, source, projectFiles()]);
+  const epoch = state.signalPanel?.epoch;
+  state.signalPanel?.invalidate(sourceKey);
+  if (epoch !== state.signalPanel?.epoch) clearHistory();
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.
@@ -1962,8 +1976,8 @@ function toggleSimPanel() {
 /**
  * Сброс: автомат возвращается в начальное состояние.
  *
- * Трасса при этом остаётся: прежний прогон стоит рядом с новым,
- * и их можно сличить. Подсветка со схемы снимается - активных состояний больше нет,
+ * Кадры и их строки снимаются; сообщения инструмента остаются в журнале.
+ * Подсветка со схемы снимается - активных состояний больше нет,
  * а оставленная подсветка говорила бы о ходе, которого не идёт.
  */
 function resetRun() {
@@ -1972,6 +1986,7 @@ function resetRun() {
   state.scenarioPanel.reset();
   state.worker?.postMessage({ type: "reset" });
   state.signalPanel?.invalidate();
+  clearHistory();
   state.scheme?.setRunning([]);
 }
 
@@ -1985,6 +2000,8 @@ function onWorker(message) {
       state.exports.delete(message.id);
       break;
     case "opened":
+      if (message.signalEpoch !== state.signalPanel.epoch) break;
+      clearHistory();
       if (state.recording?.active && message.recordId === state.recording.id) {
         if (state.recording.steps.length) stopRecording();
         else state.recording.hz = message.tickHz;
@@ -2016,6 +2033,7 @@ function onWorker(message) {
       say(t("trace.wasReset"), "ok");
       break;
     case "lines":
+      if (message.signalEpoch !== state.signalPanel.epoch) break;
       if (state.recording?.active && message.recordId === state.recording.id) {
         for (const step of message.recorded) state.recording.steps.push(step);
         paintRecording();
@@ -2023,16 +2041,34 @@ function onWorker(message) {
       if (state.scenarioPanel.open && message.editScenario === state.scenarioEpoch) {
         state.scenarioPanel.progress(message.done, message.lines.length > 0);
       }
-      for (const line of message.lines) dom.trace.appendChild(row(line, "trace"));
-      dom.trace.scrollTop = dom.trace.scrollHeight;
-      // Схема подсвечивает активные состояния последнего такта порции: список приходит
-      // от эталона, разбирать строку трассы страница не вправе.
-      if (message.states?.length) {
-        const last = message.states.length - 1;
-        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? []);
+      for (const [index, line] of message.lines.entries()) {
+        const tick = message.done - message.lines.length + index + 1;
+        const frame = message.frames?.[index];
+        if (frame) state.history.append({ ...frame, tick }, message.signalEpoch);
+        const node = row(line, "trace");
+        if (frame) {
+          node.dataset.tick = tick;
+          node.tabIndex = 0;
+          node.setAttribute("role", "button");
+          const select = () => { if (state.history.select(tick)) paintHistory(); };
+          node.addEventListener("click", select);
+          node.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); }
+          });
+        }
+        dom.trace.appendChild(node);
       }
-      state.simPanel.setValues(message.values);
-      state.signalPanel.receive(message);
+      for (const node of dom.trace.querySelectorAll("[data-tick]")) {
+        if (!state.history.get(Number(node.dataset.tick))) node.remove();
+      }
+      dom.trace.scrollTop = dom.trace.scrollHeight;
+      if (message.frames?.length) paintHistory();
+      else if (!state.history.historical) {
+        const last = message.active?.length - 1;
+        state.scheme.setRunning(message.active?.[last] ?? [], message.next?.[last] ?? []);
+        state.simPanel.setValues(message.values);
+        state.signalPanel.receive(message);
+      }
       break;
     case "warnings":
       // Код показывается отдельно от текста - как у предупреждений компиляции.
@@ -2050,11 +2086,9 @@ function onWorker(message) {
       stopRecording();
       for (const line of message.info ?? []) dom.trace.appendChild(row(line, "ok"));
       for (const line of message.errors ?? []) dom.trace.appendChild(row(line, "error"));
-      // По завершении подсветка прогона снимается: узел "в прогоне" говорит о текущем
-      // такте, а текущего такта больше нет. Остановленный прогон подсветку держит: его
-      // продолжают шагами.
+      // Завершённая сессия сохраняет последний кадр для просмотра.
       finish();
-      state.scheme.setRunning([]);
+      if (!state.history.current) state.scheme.setRunning([]);
       break;
     case "halted":
       // Останов называется словами - и по бюджету, и по просьбе автора: молчаливо
@@ -2068,10 +2102,40 @@ function onWorker(message) {
       // "такт не выполнен", и это его язык, а не наш.
       dom.trace.appendChild(row(message.message ?? t(message.key, message.params), "error"));
       finish();
-      state.scheme.setRunning([]);
+      if (!state.history.current) state.scheme.setRunning([]);
       break;
     default:
       break;
+  }
+}
+
+function clearHistory() {
+  state.history.clear(state.signalPanel?.epoch);
+  state.scheme?.setRunning([]);
+  for (const node of dom.trace.querySelectorAll("[data-tick]")) {
+    node.remove();
+  }
+  paintHistory();
+}
+
+function paintHistory() {
+  const history = state.history;
+  state.historyPanel?.render();
+  if (state.signalPanel.readOnly !== history.historical) state.signalPanel.closeInput(false);
+  state.signalPanel.readOnly = history.historical;
+  for (const control of dom["simio-inputs"].querySelectorAll("input, select")) {
+    control.disabled = history.historical;
+    control.hidden = history.historical;
+  }
+  const frame = history.current;
+  if (frame) {
+    state.scheme.setRunning(frame.active, history.historical ? [] : frame.next, history.historical ? frame.transitions : []);
+    state.signalPanel.setSnapshot(frame.signals, frame.previous_signals);
+    state.simPanel.values = frame.values;
+    state.simPanel.setValues(frame.values);
+  }
+  for (const node of dom.trace.querySelectorAll("[data-tick]")) {
+    node.setAttribute("aria-selected", String(history.selectedTick === Number(node.dataset.tick)));
   }
 }
 

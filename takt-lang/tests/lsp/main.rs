@@ -17,3 +17,5 @@ mod lsp_workspace_tests;
 mod semantic_tokens_tests;
 mod style_naming_lsp_tests;
 mod type_highlighting_tests;
+
+mod physical_address_overlap_tests;

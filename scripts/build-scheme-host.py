@@ -68,6 +68,9 @@ def block(html: str, opening: str) -> str:
 def build(static: Path) -> str:
     html = (static / "index.html").read_text(encoding="utf-8")
     scheme = block(html, '<div data-panel="scheme"')
+    # Панель редактора не содержит симулятора и не показывает его управление.
+    history = block(scheme, '<div id="run-history"')
+    scheme = "\n".join(line.rstrip() for line in scheme.replace(history, "").split("\n"))
     modal = block(html, '<div id="scheme-modal"')
     # Область схемы на странице скрыта до выбора вкладки; в панели она одна.
     scheme = scheme.replace('class="panel panel-scheme" hidden', 'class="panel panel-scheme"', 1)

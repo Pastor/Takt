@@ -530,5 +530,12 @@
   "verify.reason.runtime_guard_not_model_checked": "Условие или инвариант проверяется только во время исполнения",
   "verify.kind.ltl": "LTL",
   "verify.kind.external": "Внешнее обязательство",
-  "verify.kind.guard": "Условие времени исполнения"
+  "verify.kind.guard": "Условие времени исполнения",
+  "history.live": "Текущий кадр",
+  "history.tick": "Такт {tick}",
+  "history.viewing": "История · такт {tick}",
+  "history.choose": "Такт",
+  "history.return": "К текущему",
+  "history.retained": "Сохранено: {count} · удалено: {dropped}",
+  "history.noTransitions": "В этом такте переходов не было"
 }
