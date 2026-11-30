@@ -6,7 +6,8 @@ Worktree: `/Users/pastor/.codex/worktrees/8667/Takt`.
 Ветка: `codex/takt-742`, база согласованной `v2` — `fe248b86`,
 включающая `bb1b5295`. Реализация сохранена коммитом `ca85cc7`.
 По дополнительному поручению координатора в собственную ветку включена
-`v2` `35756de7` с TAKT-741. В общие ветки слияния, push и выкатки не выполнялись.
+`v2` `35756de7` с TAKT-741, затем актуальный снимок `1831648c` с TAKT-739.
+В общие ветки слияния, push и выкатки не выполнялись.
 
 ## Поведение и точка проверки
 
@@ -144,7 +145,7 @@ CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/Users/pastor/.codex/worktrees/8667/Takt/tar
 |---|---:|---|
 | `cargo fmt --check` | 0 | Формат Rust |
 | `CARGO_BUILD_JOBS=2 cargo clippy -p takt-sim -p takt-wasm --all-targets --all-features -- -D warnings` | 0 | Без предупреждений |
-| `CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=2 cargo test -p takt-sim -p takt-wasm --all-features` | 0 | 828 тестов после интеграции TAKT-741, один прежний ignored doctest |
+| `CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=2 cargo test -p takt-sim -p takt-wasm --all-features` | 0 | 829 тестов на итоговом снимке 1831648c, один прежний ignored doctest |
 | `CARGO_BUILD_JOBS=2 cargo build --all-features --bin taktc --bin takt-sim` | 0 | Инструменты для сверки |
 | `CARGO_BUILD_JOBS=2 cargo build --all-features --bin takt-lsp` | 0 | Редакторский бинарник |
 | `CARGO_BUILD_JOBS=2 cargo build -p takt-wasm -p takt-wasm-export --profile wasm --target wasm32-unknown-unknown` | 0 | Оба настоящих WASM; ядро ниже 3700 КиБ |
@@ -186,6 +187,12 @@ fixed, наносекунды, диапазоны, недопустимые оп
 
 ## Совместная проверка с TAKT-741
 
+Слияние `git merge --no-ff --no-commit 35756de7` вернуло 1 из-за ожидаемых
+конфликтов общих UI/документных файлов. Они разрешены с сохранением обоих
+контрактов, проверены и зафиксированы merge-коммитом `0a42fcf`.
+Слияние `git merge --no-ff --no-commit 1831648c` вернуло 0: TAKT-739 вошла
+без кодовых конфликтов. Общие ветки и чужие worktree исполнителем не менялись.
+
 После включения `35756de7` полностью повторены команды таблицы для native,
 Clippy, WASM, клиента и UI. Совместный native: 227 + 317 + 219 + 65 = **828**,
 код 0; клиент **167/167**, код 0, без пропусков. Оба настоящих WASM пересобраны.
@@ -206,6 +213,13 @@ TAKT_UI_ARTIFACTS=/private/tmp/takt742-history-ui \
 node web/tests/run-history-browser.mjs \
   target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm
 ```
+
+Итоговый снимок `1831648c` повторно прошёл все применимые команды таблицы:
+**829 native** (227 + 317 + 219 + 66), **167/167 клиентских**, Clippy,
+format/design/size/diff, оба настоящих WASM, сверку 84/6/0/6, контракт кадров
+и оба браузерных сценария на 1440/375. Все коды завершения — **0**.
+Один ignored doctest — прежний пример библиотеки. Размер итогового ядра —
+3 250 979 байт, ниже ворот 3700 КиБ. Скриншоты обновлены с итогового WASM.
 
 ## Приёмка и ограничения
 

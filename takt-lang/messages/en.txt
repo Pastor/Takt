@@ -1359,3 +1359,9 @@ cli.verify.no-boundary = analyzer not executed
 cli.verify.unexecuted = NOT CHECKED: {formula}; reason: {reason}
 cli.verify.budget-exhausted = PROPERTY NOT CHECKED (BUDGET EXHAUSTED){scope}: {formula}
 cli.verify.unsupported = PROPERTY NOT CHECKED (UNSUPPORTED){scope}: {formula}
+
+SE_139_PHYSICAL_OVERLAP=Physical output overlap: {first} and {second}
+SE_139_DECLARATION=Output declaration {port}
+SE_139_INSTANCE=Instance {port}
+SE_139_MAPPING=Address source of {port}: {source}
+SE_139_LAYOUT_DEPENDENT=Overlap depends on the target, external map or byte order; check the final hardware layout.
