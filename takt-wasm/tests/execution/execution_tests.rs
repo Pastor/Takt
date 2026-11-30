@@ -3,7 +3,7 @@ use serde_json::Value as Json;
 use takt_lang::layout;
 use takt_sim::{TickResult, Unit, Value, build_unit};
 
-const SOURCE: &str = include_str!("fixtures/execution-order.takt");
+const SOURCE: &str = include_str!("../data/execution/execution-order.takt");
 fn report(source: &str) -> Json {
     let graph = layout::graph_of(source).unwrap();
     let json = serde_json::to_value(layout::json::graph_json(graph, source)).unwrap();
@@ -95,7 +95,7 @@ fn execution_reverse_order_reads_previous_value_and_state() {
 
 #[test]
 fn execution_nested_mixed_and_repeated_leaf_addresses_match_trace() {
-    let source = include_str!("fixtures/execution-nested.takt");
+    let source = include_str!("../data/execution/execution-nested.takt");
     let r = report(source);
     assert_eq!(
         ids(&r),
@@ -202,7 +202,7 @@ fn execution_repeated_state_name_does_not_claim_a_unique_instance() {
 fn execution_help_example_is_the_regression_source() {
     assert_eq!(
         SOURCE,
-        include_str!("../../book/src/11-execution/examples/neighbour-order.takt")
+        include_str!("../../../book/src/11-execution/examples/neighbour-order.takt")
     );
 }
 
