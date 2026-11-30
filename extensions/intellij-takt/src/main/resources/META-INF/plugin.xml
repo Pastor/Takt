@@ -4,13 +4,13 @@
     <vendor url="https://github.com/Pastor/Takt">Takt</vendor>
 
     <description><![CDATA[
-        Takt (Typed, Automata, Known Timing) language support for IntelliJ IDEA:
+        Takt (Typed Automata Kernel and Toolchain) language support for IntelliJ IDEA:
         <code>.takt</code> file type, syntax highlighting, go to declaration and
         <code>import</code> navigation.<br/>
         Takt is an educational language: its main purpose is to demonstrate the
         principles of the automata-based approach to development.<br/>
         <br/>
-        Поддержка языка <b>Takt</b> (Typed, Automata, Known Timing) в IntelliJ IDEA:
+        Поддержка языка <b>Takt</b> (Typed Automata Kernel and Toolchain) в IntelliJ IDEA:
         распознавание файлов <code>.takt</code>, подсветка синтаксиса, переход к
         декларации и навигация по директивам <code>import</code>. Базовая
         подсветка лексическая (работает офлайн, в т.ч. в Community).<br/>
