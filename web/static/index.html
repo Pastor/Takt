@@ -203,10 +203,16 @@
 
     <!-- Конфликт: обе стороны названы числами и датой, выбор делает автор.
          Молчаливого выбора нет ни в одну сторону. -->
-    <div id="conflict" class="notice conflict" hidden>
-      <span id="conflicttext"></span>
-      <button id="reread" type="button" data-i18n="account.reread">Перечитать</button>
-      <button id="overwrite" type="button" data-i18n="account.overwrite">Перезаписать</button>
+    <div id="conflict" class="notice conflict revision-conflict" role="region" aria-labelledby="conflicttext" hidden>
+      <span id="conflicttext" aria-live="polite"></span>
+      <div class="controls">
+        <button id="conflict-export" type="button" data-i18n="account.compareExport">Скачать локальный файл</button>
+        <button id="conflict-cancel" type="button" data-i18n="account.compareCancel">Отмена</button>
+        <button id="conflict-retry" type="button" data-i18n="account.compareRetry">Обновить сравнение</button>
+        <button id="reread" type="button" data-i18n="account.reread">Перечитать</button>
+        <button id="overwrite" type="button" data-i18n="account.overwrite">Перезаписать</button>
+      </div>
+      <div id="revision-comparison"></div>
     </div>
     <div id="editor" class="editor" data-i18n-attr="aria-label:source.editor" aria-label="Исходный текст модели"></div>
     <div id="scenario" class="editor scenario" data-i18n-attr="aria-label:trace.scenario"

@@ -46,6 +46,7 @@ import * as project from "../static/project.js";
 import * as api from "../static/api.js";
 
 // Файл раскладки и граф модуля - своим набором.
+import "./revision-diff-tests.mjs";
 import "./diagnostics-tests.mjs";
 import "./layout-tests.mjs";
 import "./execution-tests.mjs";
@@ -609,7 +610,7 @@ test("язык: порядок выбора — сохранённый, брау
  */
 const PAGE_SCRIPTS = [
   "verify-panel.js", "verify-worker.js",
-  "account.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
+  "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
   "diagnostics.js", "draft.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "run-history.js",
   "scheme-settings.js",

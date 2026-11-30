@@ -436,6 +436,7 @@ export async function main() {
 
   // Учётная запись и проекты; клиент API настроен в начале запуска.
   account.attach(dom, {
+    download,
     source: () => state.editor.value(),
     scenario: () => state.scenario,
     // Цель и ключи берутся у проекта, а не у читателя: проект задаёт умолчание,
@@ -803,6 +804,7 @@ function cache() {
     "whoami-bar",
     "signin-modal", "signin-cancel", "login", "password", "signin", "signup", "signout", "newname", "newproject",
     "projects", "conflict", "conflicttext", "reread", "overwrite",
+    "revision-comparison", "conflict-export", "conflict-cancel", "conflict-retry",
     "oauth", "pick", "picklogin", "pickok", "profile", "usage", "links", "newpass",
     "setpass", "download", "upload", "doc", "sourcetitle", "openfilename",
     "scheme-notice", "scheme-notice-text", "scheme-drop",
