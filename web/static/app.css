@@ -3143,3 +3143,31 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 #history-events { flex-basis: 100%; overflow-wrap: anywhere; }
 #history-events[hidden] { display: none; }
 #simio-inputs input[hidden], #simio-inputs select[hidden] { display: none; }
+
+/* Именованное наблюдение использует шкалы панели; компактные блоки прежние. */
+.signal-panel:not([data-signal-view="compact"]):has(.signal-explorer) { width: 34rem; }
+.signal-view { flex: none; width: 100%; }
+.signal-explorer-tools { display: flex; flex-wrap: wrap; gap: var(--gap-half); flex: none; }
+.signal-explorer-tools input { min-width: 0; width: 100%; }
+.signal-explorer-tools select { max-width: 100%; }
+.signal-explorer { min-height: 0; flex: 1; overflow: auto; }
+.signal-explorer[hidden], .signal-explorer-tools[hidden] { display: none; }
+.signal-named-table { border-collapse: collapse; font-size: var(--text-xs); width: 100%; }
+.signal-named-table :is(th, td) { padding: var(--gap-half); text-align: start; vertical-align: top; border-bottom: 1px solid var(--border); }
+.signal-named-table th { background: var(--surface-sunken); color: var(--on-surface-sunken); }
+.signal-named-table td { overflow-wrap: anywhere; }
+.signal-named-table td:first-child { min-width: 10rem; }
+.signal-named-table td input { vertical-align: middle; margin-inline-end: var(--gap-half); }
+.signal-named-table button { font-size: inherit; margin-inline-end: var(--gap-half); }
+.signal-named-table [data-changed="true"] { background: var(--surface-warn); color: var(--on-surface-warn); }
+.signal-named-table td[data-selected="true"] { background: var(--surface-yes); color: var(--on-surface-yes); }
+.signal-wave-value { position: relative; white-space: nowrap; padding-bottom: var(--gap); }
+.signal-wave-value::after { content: ""; position: absolute; inset-inline: 0; bottom: var(--gap-quarter); border-top: 1px solid currentColor; }
+.signal-wave-value[data-level="high"]::after { bottom: var(--gap); }
+.signal-wave-value[data-level="bus"]::after { border-top: 3px double currentColor; }
+.signal-wave-value[data-changed="true"]::after { border-inline-start: 1px solid currentColor; padding-top: var(--gap-half); }
+.tool-dock-tr:has(> .signal-panel:not([data-signal-view="compact"])) {
+  width: calc(100% - var(--h-control) - var(--gap) * 3);
+  max-width: calc(100% - var(--h-control) - var(--gap) * 3);
+}
+.signal-panel:has(.signal-explorer) { box-sizing: border-box; }

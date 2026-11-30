@@ -11,6 +11,8 @@ pub struct Signal {
     pub id: String,
     pub name: String,
     pub value: String,
+    /// Точное дерево наблюдения; компактная трасса сохраняет прежний формат.
+    pub observation: Observation,
     /// Обратимое значение для поля: формат трассы вправе округлять и ставить единицы.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub edit_value: Option<String>,
@@ -22,6 +24,68 @@ pub struct Signal {
     /// Имя владельца нужно записи алиасов; подпись сигнала для этого не разбирается.
     #[serde(skip)]
     pub(crate) source_name: Option<String>,
+}
+
+/// Составное значение передаётся деревом, без разбора текста языка в клиенте.
+#[derive(Clone, Serialize)]
+pub struct Observation {
+    pub value: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub members: Vec<SignalMember>,
+}
+
+/// Имя поля структуры либо индекс массива и его точное значение.
+#[derive(Clone, Serialize)]
+pub struct SignalMember {
+    pub name: String,
+    #[serde(flatten)]
+    pub observation: Observation,
+}
+
+/// Числа остаются строками, включая u64, дроби и вложенные агрегаты.
+pub(crate) fn observation(value: &Value) -> Observation {
+    let members: Vec<_> = match value {
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .map(|(index, value)| SignalMember {
+                name: format!("[{index}]"),
+                observation: observation(value),
+            })
+            .collect(),
+        Value::Struct { fields, .. } => fields
+            .iter()
+            .map(|(name, value)| SignalMember {
+                name: name.clone(),
+                observation: observation(value),
+            })
+            .collect(),
+        _ => vec![],
+    };
+    let text = match value {
+        Value::Array(_) => format!(
+            "[{}]",
+            members
+                .iter()
+                .map(|member| member.observation.value.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Struct { name, .. } => format!(
+            "{name}{{{}}}",
+            members
+                .iter()
+                .map(|member| format!("{}={}", member.name, member.observation.value))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Duration(ns) => format!("{ns} ns"),
+        _ => edit_value(value).unwrap_or_else(|| crate::trace::format_value(value)),
+    };
+    Observation {
+        value: text,
+        members,
+    }
 }
 
 /// Три группы панели. Двунаправленный порт присутствует в двух группах.
@@ -121,4 +185,42 @@ fn decimal(value: i128, denominator: i128) -> String {
         remainder %= denominator;
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn observation_keeps_exact_nested_values_and_field_order() {
+        let value = Value::Struct {
+            name: "Sample".into(),
+            fields: vec![
+                ("wide".into(), Value::Number(i128::from(u64::MAX))),
+                (
+                    "items".into(),
+                    Value::Array(vec![Value::Real(0.123456789), Value::Duration(1)]),
+                ),
+            ],
+        };
+        let tree = observation(&value);
+        assert_eq!(
+            tree.value,
+            "Sample{wide=18446744073709551615, items=[0.123456789, 1 ns]}"
+        );
+        assert_eq!(tree.members[0].name, "wide");
+        assert_eq!(tree.members[1].observation.members[1].name, "[1]");
+        assert_eq!(
+            tree.members[1].observation.members[1].observation.value,
+            "1 ns"
+        );
+        let fixed = observation(&Value::Fixed {
+            repr: 1,
+            m: 8,
+            n: 8,
+            sat: false,
+        });
+        assert_eq!(fixed.value, "0.00390625");
+        assert!(fixed.members.is_empty());
+    }
 }

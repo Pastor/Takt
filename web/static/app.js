@@ -361,6 +361,7 @@ export async function main() {
     variables: dom["signals-variables"], sort: dom["signals-sort"],
     detail: dom["signals-detail"], empty: dom["signals-empty"],
   }, { t, height: state.signalHeight, storage: localStorage,
+    history: state.history, onSelect: paintHistory,
     send: (request, inputId) => { if (!state.history.historical) worker().postMessage({ type: "inputs", ...session(), ...request, inputId }); },
   });
   dom.signals.addEventListener("click", () => {

@@ -128,6 +128,7 @@ impl Context for ModelNodeContext {
                         |owner| format!("{owner}[{context_id}]::{name}"),
                     ),
                     value: crate::trace::format_value(&value),
+                    observation: crate::signals::observation(&value),
                     edit_value: crate::signals::edit_value(&value),
                     source_name: direction.map(|_| {
                         model

@@ -124,6 +124,11 @@ export function sheetRun(sheet, run, place) {
     (!place.instancePath || samePath(event.path, place.instancePath)));
   const firedEdges = new Set(sheet.path === null ? [] : sheet.edges.filter(edge =>
     taken.some(event => event.from === edge.from && event.to === edge.to)).map(edge => edge.key));
+  const checked = (run?.checks ?? []).filter(check => check.result === true &&
+    (place.root ? check.path.length === 0 : check.model === place.model) &&
+    (!place.instancePath || samePath(check.path, place.instancePath)));
+  const checkedEdges = new Set(sheet.path === null ? [] : sheet.edges.filter(edge =>
+    checked.some(check => check.from === edge.from && check.to === edge.to && (!edge.cond || check.guard === edge.cond))).map(edge => edge.key));
   const running = new Set(counts.keys());
   const reachable = new Set(
     sheet.edges
@@ -131,7 +136,7 @@ export function sheetRun(sheet, run, place) {
       .map((e) => e.to)
       .filter((name) => !running.has(name) && !expected.has(name)),
   );
-  return { running, expected, reachable, nextEdges, firedEdges, counts };
+  return { running, expected, reachable, nextEdges, firedEdges, checkedEdges, counts };
 }
 
 /**
