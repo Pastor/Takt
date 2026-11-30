@@ -1,0 +1,143 @@
+{
+  "candidate": "a896fb950528697917b893568673dcba325e1897",
+  "branch": "codex/takt-sv-release-gates-2",
+  "date": "2026-11-30",
+  "precheck": {
+    "command": "PRECHECK_STRICT=1 CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 TAKT_WEB_TEST_DB=postgresql://pastor@127.0.0.1:57452/takt_release_test ./scripts/precheck.sh",
+    "exit": 1,
+    "log_sha256": "ba31b9f15807dd4d1087dc8eae7232f745d379f5ad9ddc2fa7e9051df83db441",
+    "first_failure": "scripts/test-check-generated-comments.sh:32–35: target/precheck/debug/taktc absent; called at precheck.sh:361 before cargo test at 425 and cargo build at 437",
+    "product_tests_reached": false,
+    "skips_before_failure": 0
+  },
+  "checks": {
+    "fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    "test-targets": {
+      "command": [
+        "python3",
+        "scripts/check-test-targets.py"
+      ],
+      "exit": 0,
+      "output": "Устройство тестов: 10 тем, разобрано 399 — наборы интеграционных тестов — лишних целей нет, все наборы объявлены.\n"
+    },
+    "docs-style": {
+      "command": [
+        "python3",
+        "scripts/check-docs-style.py"
+      ],
+      "exit": 0,
+      "output": "  стиль документов: разобрано 101 — просмотренные файлы документов, нарушений нет\n"
+    },
+    "links": {
+      "command": [
+        "python3",
+        "scripts/check-links.py"
+      ],
+      "exit": 0,
+      "output": "Битых ссылок нет: разобрано 493 — проверенные относительные ссылки (правило 14)\n"
+    },
+    "language": {
+      "command": [
+        "bash",
+        "scripts/check-language-version.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт версии языка: LANGUAGE_VERSION ↔ README ↔ CLAUDE.md (фичи 0085, 0149)...\n  OK: версия языка = 0.19.0 (константа, README и CLAUDE.md согласованы)\n"
+    },
+    "version-tag": {
+      "command": [
+        "bash",
+        "scripts/check-version-tag.sh"
+      ],
+      "exit": 0,
+      "output": "Гейт метки версии языка: тег v<версия> на коммите подъёма (фича 0162, правило 22)...\n  OK: v0.19.0 → 47df481d (аннотированный, достижим из HEAD)\n"
+    },
+    "book-code-langs": {
+      "command": [
+        "python3",
+        "scripts/check-book-code-langs.py"
+      ],
+      "exit": 0,
+      "output": "Блоки кода документа: разобрано 10 — языки блоков кода (3 своих определений); подсветка объявлена у всех.\n"
+    },
+    "precheck-comments": {
+      "command": [
+        "python3",
+        "scripts/check-precheck-comments.py"
+      ],
+      "exit": 0,
+      "output": "Комментарии шагов precheck: разобрано 66 — шаги предкоммита, пересказов нет.\n"
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    "metadata": {
+      "command": [
+        "cargo",
+        "metadata",
+        "--offline",
+        "--locked",
+        "--format-version",
+        "1"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  },
+  "remote_v2_before": "a896fb950528697917b893568673dcba325e1897",
+  "remote_v2_after": "a896fb950528697917b893568673dcba325e1897",
+  "local_postgres": {
+    "host": "127.0.0.1",
+    "port": 57452,
+    "database": "takt_release_test",
+    "state": "stopped",
+    "initial_sandbox_initdb_failure": "shmget Operation not permitted; штатный повтор initdb вне sandbox = 0; соединение проверено до серверных тестов"
+  },
+  "stand_touched": false,
+  "rollback": "not required: no deployment",
+  "excluded_todo": [
+    "TAKT-752",
+    "TAKT-754"
+  ],
+  "publish_task_ids": [
+    2012,
+    2013,
+    2015,
+    2031,
+    2032,
+    2009,
+    2014,
+    1972,
+    2010,
+    2011,
+    2027,
+    2029,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2026,
+    2025,
+    2033,
+    2034
+  ]
+}
