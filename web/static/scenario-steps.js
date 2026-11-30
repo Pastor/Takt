@@ -45,3 +45,9 @@ export function writeFields(fields) {
 export function writeSteps(steps) {
   return steps.length ? `[\n  ${steps.join(",\n  ")}\n]\n` : "[]\n";
 }
+
+/** Значения массива как исходные JSON-срезы. */
+export function readItems(text) {
+  if (!Array.isArray(JSON.parse(text))) throw new Error("Expected array");
+  return split(text.trim().slice(1, -1), ",");
+}

@@ -3175,3 +3175,13 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 #history-events { flex-basis: 100%; overflow-wrap: anywhere; }
 #history-events[hidden] { display: none; }
 #simio-inputs input[hidden], #simio-inputs select[hidden] { display: none; }
+
+.scenario-values { display: grid; gap: var(--gap); min-width: 0; }
+.scenario-value { min-width: 0; margin: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--gap); }
+.scenario-value legend { max-width: 100%; overflow-wrap: anywhere; }
+.scenario-value .sim-io-field { width: 100%; min-width: 0; }
+.scenario-value-child { margin: var(--gap) 0 0 var(--gap); display: grid; gap: var(--gap-half); }
+.scenario-value-error { color: var(--alarm); display: block; overflow-wrap: anywhere; }
+.scenario-value[aria-invalid="true"] { border-color: var(--alarm); }
+
+#scenario-fields [hidden] { display: none; }
