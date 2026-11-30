@@ -202,7 +202,7 @@ fn execution_repeated_state_name_does_not_claim_a_unique_instance() {
 fn execution_help_example_is_the_regression_source() {
     assert_eq!(
         SOURCE,
-        include_str!("../../../book/src/11-execution/examples/neighbour-order.takt")
+        include_str!("../../../book/src/11-execution/examples/neighbour_order.takt")
     );
 }
 
