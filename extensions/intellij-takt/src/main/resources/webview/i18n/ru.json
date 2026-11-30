@@ -470,5 +470,12 @@
   "signals.variables.show": "Показать переменные",
   "simPanel.notBoolean": "Порт {name}: введите true или false.",
   "signals.editValue": "Значение входа {name} ({type})",
-  "signals.editing": "{name} ({type}): корректные значения действуют сразу. Enter — завершить, Escape — закрыть."
+  "signals.editing": "{name} ({type}): корректные значения действуют сразу. Enter — завершить, Escape — закрыть.",
+  "history.live": "Текущий кадр",
+  "history.tick": "Такт {tick}",
+  "history.viewing": "История · такт {tick}",
+  "history.choose": "Такт",
+  "history.return": "К текущему",
+  "history.retained": "Сохранено: {count} · удалено: {dropped}",
+  "history.noTransitions": "В этом такте переходов не было"
 }
