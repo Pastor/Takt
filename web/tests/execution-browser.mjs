@@ -11,7 +11,8 @@ const { chromium } = require(process.env.TAKT_PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.argv[2]);
 const webRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const artifacts = path.resolve(process.env.TAKT_UI_ARTIFACTS || '/tmp/takt-740-ui');
-const source = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-order.takt', import.meta.url)), 'utf8');
+const source = (await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-order.takt', import.meta.url)), 'utf8'))
+  .replace('model A {', 'model A {\n    : [LTL] F Done;');
 const nestedSource = await readFile(fileURLToPath(new URL('../../takt-wasm/tests/fixtures/execution-nested.takt', import.meta.url)), 'utf8');
 await mkdir(artifacts,{recursive:true});
 const server = createServer(async(req,res)=>{
@@ -68,6 +69,24 @@ try {
  assert.equal(await analysis.textContent(),desktopText);
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'history-desktop.png'),fullPage:true,animations:"disabled"});
+ async function verifyWithHistory(size) {
+   const table = await analysis.textContent();
+   const events = await page.locator('#history-events').textContent();
+   const selected = await page.locator('#history-tick').inputValue();
+   await page.locator('#showverify').click();
+   const panel = page.locator('#verify-panel');
+   await panel.getByRole('button',{name:'Проверить',exact:true}).click();
+   await panel.locator('.verify-summary').waitFor();
+   assert.equal(await panel.locator('[data-status=proven]').count(),1);
+   assert.match(await panel.innerText(),/F Done/);
+   assert.ok(await panel.evaluate(node=>node.scrollWidth <= node.clientWidth));
+   await page.screenshot({path:path.join(artifacts,`verify-history-${size}.png`),fullPage:true,animations:"disabled"});
+   await panel.getByRole('button',{name:'Закрыть',exact:true}).click();
+   assert.equal(await analysis.textContent(),table);
+   assert.equal(await page.locator('#history-events').textContent(),events);
+   assert.equal(await page.locator('#history-tick').inputValue(),selected);
+ }
+ await verifyWithHistory('desktop');
  await page.setViewportSize({width:375,height:900});
  await page.waitForFunction(()=>document.querySelector(".execution")?.getBoundingClientRect().width <= 375);
  await page.locator("[data-act=fit]").click();
@@ -79,6 +98,7 @@ try {
  assert.equal(await page.locator('.execution th[scope="col"]').count(),3);
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'narrow.png'),fullPage:true,animations:"disabled"});
+ await verifyWithHistory('narrow');
  await page.emulateMedia({colorScheme:'dark'});
  await page.mouse.move(0,0);
  await page.screenshot({path:path.join(artifacts,'narrow-dark.png'),fullPage:true,animations:"disabled"});
@@ -183,5 +203,5 @@ try {
  assert.ok((await page.locator('#demo-execution').boundingBox()).width <= 375);
  await page.locator('#demo-execution').screenshot({path:path.join(artifacts,'showcase-narrow.png'),animations:"disabled"});
  assert.deepEqual(errors,[]);
- console.log('TAKT-740: full client / WASM / Worker / 1440 / 375 / dark / semantic table / history / conditional stop interoperability — PASS');
+ console.log('TAKT-740: full client / WASM / Worker / 1440 / 375 / dark / semantic table / history / verify / conditional stop interoperability — PASS');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

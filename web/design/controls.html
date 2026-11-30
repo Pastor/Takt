@@ -17,6 +17,7 @@
      живёт внутри областей. Витрина длиннее экрана, и без этой строки она не
      прокручивалась вовсе (нашлось её же прогоном). */
   body { display: block; height: auto; overflow: visible; }
+  .case-verify .verify-panel { position: static; }
   .shelf { padding: var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
   .case { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .case > .pane-head { border-bottom: 1px solid var(--border); }
@@ -797,6 +798,18 @@
     <div class="case-body"><div id="demo-execution" style="width: 100%"></div></div>
   </section>
 
+  <section class="case case-verify" data-control=".verify-panel">
+    <div class="pane-head">Проверка свойств</div>
+    <section class="help verify-panel">
+      <div class="help-head"><span class="help-title">Проверка свойств</span><button type="button" class="pair">Закрыть</button></div>
+      <div class="verify-body">
+        <div class="modal-actions"><button type="button" class="pair">Проверить</button></div>
+        <p class="verify-summary">Проверка неполна · model.takt · Ревизия model:1 · Версия контракта 1</p>
+        <p class="notice">Контрпример — абстрактное лассо, а не исполнимый сценарий.</p>
+        <section class="verify-property"><h3>Нарушено в абстракции · F B</h3><p>Декларация модели: / · LTL</p><p>Цикл (повторяется бесконечно)</p><div class="verify-step"><span>A</span><span class="verify-navigation"><button type="button" class="pair">В исходник</button><button type="button" class="pair">На схему</button></span></div></section>
+      </div>
+    </section>
+  </section>
 </main>
 
 <script type="module">

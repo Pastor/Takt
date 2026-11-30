@@ -3141,6 +3141,19 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
   .scheme-stage:has(.execution) > .legend { max-height: 30dvh; }
   .scheme-stage:has(.execution) > .scheme { min-height: 25dvh; }
 }
+/* Проверка свойств: окно рабочего поля, как справка; карточки не сжимаются. */
+.verify-panel { z-index: 5; }
+.verify-body { overflow: auto; padding: var(--gap); display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
+.verify-body > * { flex-shrink: 0; margin: 0; }
+.verify-property { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); overflow-wrap: anywhere; }
+.verify-property h3, .verify-property h4 { font-size: var(--text-md); margin: 0; }
+.verify-property p { margin-block: var(--gap-half); }
+.verify-navigation, .verify-step { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-half); }
+.verify-navigation { margin-block: var(--gap-half); }
+.verify-status, .verify-summary { font-weight: 700; }
+
+.verify-index { display: flex; flex-wrap: wrap; gap: var(--gap-half); }
+.verify-index button { height: auto; min-height: var(--h-control); white-space: normal; text-align: start; }
 
 /* Условие останова внутри панели: те же поля и шкалы, перенос на узком экране. */
 .debug-stop { max-width: 100%; overflow-wrap: anywhere; }

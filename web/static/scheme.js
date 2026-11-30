@@ -565,6 +565,20 @@ export class Scheme {
     return { kind: "composition", sheetPath: sheet.path, node: node.name, via: node.name, instancePath: prefix };
   }
 
+  /** Показывает декларацию из результата verify, без выбора экземпляра прогона. */
+  showDeclaration(path, name) {
+    const key = path.length ? path.join('/') : '/';
+    const sheet = this.graphSheet(key);
+    if (!sheet?.nodes.some(node => node.name === name)) return false;
+    this.focusEdge(null);
+    this.trail = [{ kind: 'model', path: '/' }];
+    if (key !== '/') this.trail.push({ kind: 'model', path: key, via: path.join('/') });
+    this.selected = name;
+    this.fitPending = true;
+    this.draw();
+    return true;
+  }
+
   /** Вход в композицию узла активного листа. */
   enter(name) {
     const sheet = this.current();
