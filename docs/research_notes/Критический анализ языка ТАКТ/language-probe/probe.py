@@ -4,7 +4,7 @@ import os
 import shutil
 import tempfile
 base=Path(__file__).resolve().parent
-repo=base.parents[2]
+repo=base.parents[3]
 prefix=Path(os.environ.get('IEC2C_PREFIX',str(Path.home()/'.local')))
 lib=prefix/'share/matiec/lib'
 iec2c=str(prefix/'bin/iec2c')

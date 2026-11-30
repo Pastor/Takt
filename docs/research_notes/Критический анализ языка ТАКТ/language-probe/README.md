@@ -3,7 +3,7 @@
 Из корня репозитория:
 
 ```sh
-python3 "research_notes/Критический анализ языка ТАКТ/language-probe/probe.py"
+python3 "docs/research_notes/Критический анализ языка ТАКТ/language-probe/probe.py"
 CARGO_TARGET_DIR=target/precheck cargo test --offline --locked --all-features -p takt-sim --test conformance time_implementation -- --nocapture
 ```
 
