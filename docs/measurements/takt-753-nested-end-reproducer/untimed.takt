@@ -1,0 +1,1 @@
+model Child { out pulse: u16; var p: u16 := 0; start End { always { p := p + 1; pulse := p; } ref End; } } start Main = Child;

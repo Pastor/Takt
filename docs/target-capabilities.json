@@ -631,7 +631,7 @@
         "sim": "эталон"
       },
       "diagnostics": [],
-      "guarantee": "После исправлений вложенных реализаций after/every трассы исходных моделей совпадают с эталоном: C/Rust/ST на 20 тактах, SV на 32 отсчётах; ST и SV проверены в формах case/table. Дополнительно проверены повторный вход, фаза every при пропуске сроков ST и reset/enable SV. Это не покрывает все профили времени. Контроль C/Rust исходных моделей начинается в 0 мс; при начале часов в 1234 мс известен отдельный ранний after в C. Отдельная корневая модель every при внешних часах сохраняет расхождение после повторного входа с en=0; оно одинаково воспроизводится на исходной базе и текущей ветке. Самостоятельный контроль docs/measurements/takt-751-clock-enable-reproducer/check.py возвращает 1, пока этот отдельный дефект не исправлен.",
+      "guarantee": "После исправлений вложенных реализаций after/every трассы исходных моделей совпадают с эталоном: C/Rust/ST на 20 тактах, SV на 32 отсчётах; ST и SV проверены в формах case/table. Дополнительно проверены повторный вход, фаза every при пропуске сроков ST и reset/enable SV. Это не покрывает все профили времени. Контроль C/Rust исходных моделей начинается в 0 мс; при начале часов в 1234 мс известен отдельный ранний after в C. В профиле внешних часов SV/SV-MMIO сохраняют время фактического перехода: строгий контроль docs/measurements/takt-751-clock-enable-reproducer/check.py совпадает на всех 54 отсчётах в case/table. Проверены повторный вход, reset с en=0, паузы, смешанный after Nt, самопереход и фаза every при пропуске сроков, включая начало в 123 мс и корневой start End. Вложенный пользовательский End сохраняет отдельную прежнюю коллизию с признаком завершения, воспроизводимую и без таймеров; это сочетание не входит в гарантию.",
       "evidence": [
         {
           "path": "takt-sim/tests/conformance/conformance_time_implementation_tests.rs",
@@ -652,6 +652,22 @@
         {
           "path": "docs/measurements/takt-734-st-time-implementation.md",
           "symbol": "1234"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "clock_profile_tick_timer_matches_sv"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "clock_profile_every_enable_entry_matches_sv"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "clock_entry_preserves_phase_with_skipped_deadlines"
+        },
+        {
+          "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",
+          "symbol": "clock_entry_start_named_end_has_zero_initial_elapsed"
         }
       ],
       "examples": [

@@ -756,6 +756,7 @@ pub(crate) fn emit_model_body(
     if map.fsm_table() {
         super::sv_table::emit_dispatcher(p, map, fsm, model, &ready)?;
     }
+    sv_time::emit_entry_commit(p, &fsm.time_levels, model);
     Ok(())
 }
 

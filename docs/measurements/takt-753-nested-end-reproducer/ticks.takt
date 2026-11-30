@@ -1,0 +1,4 @@
+model Child { out result: u16; out pulse: u16; var p: u16 := 0;
+                    start End { every 5ms { p := p + 1; pulse := p; }
+                        ref End: p < 3; ref Done: after 12ms; }
+                    state Done { always { result := 1; } ref End: after 2ms; } } start Main = Child;

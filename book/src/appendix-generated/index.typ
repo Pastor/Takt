@@ -221,24 +221,31 @@ module fan (
     input  logic [7:0] time_ms,
     output logic       is_done
 );
-    // метка времени входа в состояние
     always_comb begin
-        waiting_takt_prev_state_next = waiting_state;
-        waiting_takt_entry_next =
-            (waiting_state != waiting_takt_prev_state) ? time_ms
-                                                       : waiting_takt_entry;
-        if ((time_ms - waiting_takt_entry_next) >= 5) begin
-            state_next = ...;
+        waiting_takt_entry_started_next = 1'b1;
+        waiting_takt_entry_next = !waiting_takt_entry_started
+            ? time_ms : waiting_takt_entry;
+        if ((time_ms - (!waiting_takt_entry_started
+            ? time_ms : waiting_takt_entry)) >= 5) begin
+            waiting_state_next = ...;
+        end
+        if (waiting_state_next != waiting_state) begin
+            waiting_takt_entry_next = time_ms;
         end
     end
 ```
 
-Метка `takt_entry` защёлкивает `time_ms` в момент входа в состояние
-(вход — `state != prev_state`, оба #strong[регистры]: чтение
-`state_next` дало бы комбинационную петлю `UNOPTFLAT`), а условие
-сравнивает #strong[разность] и читает `_next` — оно уже учло текущий
-такт. Профиль «такты» (объявлена частота) даёт тот же счётчик тактов,
-что на прочих целях, без входа `time_ms`.
+Первый активный вызов запоминает `time_ms` и проверяет нулевой
+отсчёт. При смене состояния метка `takt_entry` получает время
+#strong[текущего перехода], даже если следующий вызов задержится
+из-за `en`. Аккумуляторы `every` на переходе сбрасываются.
+Самопереход сохраняет метку и фазу периода.
+
+Условия используют сохранённую метку регистра, а запись новой метки
+выполняется после выбора перехода. Это разрывает зависимость условий
+от `state_next` и предотвращает комбинационную петлю `UNOPTFLAT`.
+Профиль «такты» (объявлена частота) использует счётчик тактов
+без входа `time_ms`.
 
 Физического времени — `#`-задержек, `$time` — порождённый RTL не
 несёт #strong[никогда]: синтезатор их пропускает молча, а в железе они

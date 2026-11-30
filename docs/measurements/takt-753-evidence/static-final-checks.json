@@ -1,0 +1,102 @@
+[
+  {
+    "check": "fmt",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "messages",
+    "command": [
+      "python3",
+      "scripts/check-messages.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "literals",
+    "command": [
+      "python3",
+      "scripts/check-message-literals.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "comments",
+    "command": [
+      "python3",
+      "scripts/check-comments.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "size",
+    "command": [
+      "sh",
+      "scripts/check-module-size.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "links",
+    "command": [
+      "python3",
+      "scripts/check-links.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "messages-self",
+    "command": [
+      "sh",
+      "scripts/test-check-messages.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "literals-self",
+    "command": [
+      "sh",
+      "scripts/test-check-message-literals.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "comments-self",
+    "command": [
+      "sh",
+      "scripts/test-check-comments.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "docs-style-self",
+    "command": [
+      "sh",
+      "scripts/test-check-docs-style.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "links-self",
+    "command": [
+      "python3",
+      "scripts/check-links.py",
+      "--self-test"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "test-targets-self",
+    "command": [
+      "python3",
+      "scripts/check-test-targets.py",
+      "--self-test"
+    ],
+    "exit": 0
+  }
+]

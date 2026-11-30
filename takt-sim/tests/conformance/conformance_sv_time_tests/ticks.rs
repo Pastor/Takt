@@ -94,21 +94,43 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
     } else {
         source.replace("clock 1kHz;", "")
     };
-    let (ast, _) = takt_lang::parse(&source, 0).unwrap();
+    check_timed_source(
+        &source,
+        usize::from(ticks).max(8) * 3 + 30,
+        mmio,
+        table,
+        clock,
+        false,
+    );
+}
+
+fn check_timed_source(
+    source: &str,
+    count: usize,
+    mmio: bool,
+    table: bool,
+    clock: bool,
+    skip: bool,
+) {
+    let (ast, _) = takt_lang::parse(source, 0).unwrap();
     let model = construct_model(&ast, None, &[]).unwrap();
     let mut unit = build_unit(model.clone()).unwrap();
-    let count = usize::from(ticks).max(8) * 3 + 30;
     let mut expected = Vec::new();
     let mut driver = String::new();
     let mut held = [0i128; 2];
     for i in 0..count {
+        let time = if skip {
+            123 + i * 2 + usize::from(i > 9) * 11
+        } else {
+            i
+        };
         let reset = i == 17;
         let en = !matches!(i, 0 | 5 | 6 | 17 | 22);
         if reset {
             unit = build_unit(model.clone()).unwrap();
             held = [0, 0];
         } else if en {
-            unit.set_time_ns(i64::try_from(i).unwrap() * 1_000_000);
+            unit.set_time_ns(i64::try_from(time).unwrap() * 1_000_000);
             assert!(!matches!(unit.tick(), TickResult::Failed(_)));
             for (slot, port) in held.iter_mut().zip(["result", "pulse"]) {
                 if let Some(Value::Number(value)) = unit.variable(port) {
@@ -117,10 +139,10 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
             }
         }
         expected.push(held);
-        driver.push_str(&format!("@(negedge clk); time_ms=8'({i}); rst_n={}; en={}; @(posedge clk); #1 $display(\"TICK %0d %0d\", result, pulse);\n", u8::from(!reset), u8::from(en)));
+        driver.push_str(&format!("@(negedge clk); time_ms=8'({time}); rst_n={}; en={}; @(posedge clk); #1 $display(\"TICK %0d %0d\", result, pulse);\n", u8::from(!reset), u8::from(en)));
     }
     let dir = build_dir("ticks_matrix");
-    std::fs::write(dir.join("ticks.takt"), &source).unwrap();
+    std::fs::write(dir.join("ticks.takt"), source).unwrap();
     std::fs::write(
         dir.join("expected.json"),
         serde_json::to_vec_pretty(&expected).unwrap(),
@@ -136,7 +158,7 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
     if mmio {
         takt_lang::compile_to_sv_mmio(
             "ticks",
-            &source,
+            source,
             dir.to_str().unwrap(),
             &[],
             &[],
@@ -145,7 +167,7 @@ fn check_ticks(ticks: u16, nested: bool, mmio: bool, table: bool, clock: bool) {
         )
         .unwrap();
     } else {
-        takt_lang::compile_to_sv("ticks", &source, dir.to_str().unwrap(), &[], &options).unwrap();
+        takt_lang::compile_to_sv("ticks", source, dir.to_str().unwrap(), &[], &options).unwrap();
     }
     let time_connection = if clock { "" } else { ",.time_ms(time_ms)" };
     std::fs::write(
@@ -226,7 +248,7 @@ endmodule
     assert_eq!(actual.len(), expected.len());
     assert!(
         difference.is_none(),
-        "after {ticks}t, nested={nested}, mmio={mmio}, table={table}, first={difference:?}: actual={:?}, expected={:?}",
+        "source={source}, mmio={mmio}, table={table}, first={difference:?}: actual={:?}, expected={:?}",
         difference.map(|i| actual[i]),
         difference.map(|i| expected[i])
     );
@@ -255,6 +277,17 @@ fn wide_tick_boundaries_match_sv() {
 }
 
 #[test]
+fn clock_profile_tick_timer_matches_sv() {
+    for nested in [false, true] {
+        for mmio in [false, true] {
+            for table in [false, true] {
+                check_ticks(2, nested, mmio, table, false);
+            }
+        }
+    }
+}
+
+#[test]
 fn initial_after_two_ticks_matches_sv_and_mmio() {
     check_initial_source(include_str!(
         "../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt"
@@ -267,4 +300,45 @@ fn initial_timer_does_not_depend_on_start_state_name() {
         &include_str!("../../../../docs/measurements/takt-736-sync-reproducer/scenario.takt")
             .replace("Waiting", "End"),
     );
+}
+
+#[test]
+fn clock_profile_every_enable_entry_matches_sv() {
+    for mmio in [false, true] {
+        for table in [false, true] {
+            check_ticks(0, false, mmio, table, false);
+        }
+    }
+}
+
+fn check_clock_phase(nested: bool, named_end: bool) {
+    let start = if named_end { "End" } else { "Waiting" };
+    let body = format!(
+        "out result: u16; out pulse: u16; var p: u16 := 0;
+        start {start} {{ every 5ms {{ p := p + 1; pulse := p; }}
+            ref {start}: p < 3; ref Done: after 12ms; }}
+        state Done {{ always {{ result := 1; }} ref {start}: after 2ms; }}"
+    );
+    let source = if nested {
+        format!("model Child {{ {body} }} start Main = Child;")
+    } else {
+        body
+    };
+    for mmio in [false, true] {
+        for table in [false, true] {
+            check_timed_source(&source, 54, mmio, table, false, true);
+        }
+    }
+}
+
+#[test]
+fn clock_entry_preserves_phase_with_skipped_deadlines() {
+    for nested in [false, true] {
+        check_clock_phase(nested, false);
+    }
+}
+
+#[test]
+fn clock_entry_start_named_end_has_zero_initial_elapsed() {
+    check_clock_phase(false, true);
 }
