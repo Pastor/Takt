@@ -1,0 +1,43 @@
+// Повторный вход родителя сохраняет завершённый экземпляр реализации.
+model Heater {
+    out h: u8;
+
+    start W {
+        enter {
+            h := 1;
+        }
+        ref D: after 5ms;
+    }
+
+    state D {
+        enter {
+            h := 2;
+        }
+    }
+}
+
+model Host {
+    out o: u8;
+    var visits: u8 := 1;
+
+    start Idle {
+        enter {
+            o := 1;
+        }
+        ref Work;
+    }
+
+    state Work = Heater {
+        next Done;
+    }
+
+    state Done {
+        enter {
+            visits := visits + 1;
+            o := visits;
+        }
+        ref Work: visits < 4;
+    }
+}
+
+start Main = Host;

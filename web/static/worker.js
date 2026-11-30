@@ -131,6 +131,7 @@ function advance(count, message) {
     debugEpoch: message.debugEpoch,
     signalEpoch: message.signalEpoch,
     lines: ticked.lines,
+    frames: ticked.frames ?? [],
     states: ticked.states ?? [],
     next: ticked.next ?? [],
     checks: ticked.checks ?? [],

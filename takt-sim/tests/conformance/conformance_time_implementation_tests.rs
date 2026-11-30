@@ -9,23 +9,29 @@ use std::process::Command;
 use takt_lang::semantic::tree::construct_model;
 use takt_sim::{TickResult, Value, build_unit};
 
-const TICKS: usize = 12;
+pub(super) const TICKS: usize = 20;
+pub(super) const TIMES: [u64; TICKS] = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+];
 
 /// Фикстура, имя модуля C, выходные порты по порядку наблюдения: имя в эталоне и
 /// перечислитель порта в порождённом C (без префикса модуля).
-struct Case {
-    fixture: &'static str,
-    module: &'static str,
-    ports: [(&'static str, &'static str); 2],
+pub(super) struct Case {
+    pub(super) times: [u64; TICKS],
+    pub(super) fixture: &'static str,
+    pub(super) module: &'static str,
+    pub(super) ports: [(&'static str, &'static str); 2],
 }
 
-const AFTER: Case = Case {
+pub(super) const AFTER: Case = Case {
+    times: TIMES,
     fixture: "tests/data/eval/time_in_implementation.takt",
     module: "impl_after",
     ports: [("h", "HEATER_PORT_H"), ("o", "HOST_PORT_O")],
 };
 
-const EVERY: Case = Case {
+pub(super) const EVERY: Case = Case {
+    times: TIMES,
     fixture: "tests/data/eval/every_in_implementation.takt",
     module: "impl_every",
     ports: [("t", "TICKER_PORT_T"), ("o", "HOST_PORT_O")],
@@ -41,7 +47,7 @@ fn cc_available() -> bool {
 
 /// Трасса эталона: значения портов после каждого такта. Порт неактивной
 /// под-модели держит последнее значение - как выход порождённого C.
-fn simulate(case: &Case) -> Vec<[i128; 2]> {
+pub(super) fn simulate(case: &Case) -> Vec<[i128; 2]> {
     let source = std::fs::read_to_string(case.fixture).expect("фикстура");
     let (ast, _) = takt_lang::parse(&source, 0).expect("разбор");
     let model = construct_model(&ast, None, &[]).expect("семантика");
@@ -49,7 +55,7 @@ fn simulate(case: &Case) -> Vec<[i128; 2]> {
     let mut held = [0i128; 2];
     let mut trace = Vec::new();
     for step in 0..TICKS {
-        unit.set_time_ns(i64::try_from(step).expect("такт") * 1_000_000);
+        unit.set_time_ns(i64::try_from(case.times[step]).expect("время") * 1_000_000);
         let result = unit.tick();
         assert!(
             !matches!(result, TickResult::Failed(_)),
@@ -66,7 +72,7 @@ fn simulate(case: &Case) -> Vec<[i128; 2]> {
 }
 
 /// Трасса порождённого C при том же ходе времени.
-fn generated_c(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
+pub(super) fn generated_c(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
     let source = std::fs::read_to_string(case.fixture).expect("фикстура");
     takt_lang::compile_to_c(
         case.module,
@@ -90,6 +96,7 @@ fn generated_c(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
     let upper = case.module.to_ascii_uppercase();
     let [(_, first), (_, second)] = case.ports;
     let module = case.module;
+    let times = case.times.map(|t| t.to_string()).join(", ");
     let harness = format!(
         r#"#include <stdio.h>
 #include "{module}.h"
@@ -107,10 +114,11 @@ int main(void) {{
     {camel} m = {{0}};
     m.now_ms = clk;
     m.write_numeric = wr;
-    fake_now = 0;
+    const uint64_t times[] = {{{times}}};
+    fake_now = times[0];
     {camel}_init(&m);
     for (int tick = 1; tick <= {TICKS}; tick++) {{
-        fake_now = (uint64_t)(tick - 1);
+        fake_now = times[tick - 1];
         {camel}_tick(&m);
         printf("TICK %lld %lld\n", (long long)first, (long long)second);
     }}
@@ -140,7 +148,7 @@ int main(void) {{
     parse_trace(&run.stdout)
 }
 
-fn generated_rust(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
+pub(super) fn generated_rust(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
     let source = std::fs::read_to_string(case.fixture).expect("фикстура");
     takt_lang::compile_to_rust(
         "impl_time",
@@ -152,6 +160,7 @@ fn generated_rust(case: &Case, dir: &Path) -> Vec<[i128; 2]> {
     .expect("порождение Rust");
 
     let [first, second] = case.ports.map(|(name, _)| name.to_ascii_uppercase());
+    let times = case.times.map(|t| t.to_string()).join(", ");
     let driver = format!(
         r#"#[path = "impl_time.rs"]
 mod generated;
@@ -178,10 +187,12 @@ impl Hal for &Probe {{
 
 fn main() {{
     let probe = Probe::default();
+    let times: [u64; {TICKS}] = [{times}];
+    probe.now.set(times[0]);
     let mut model = ImplTime::new(&probe);
     model.init();
-    for step in 0..{TICKS} {{
-        probe.now.set(step);
+    for now in times {{
+        probe.now.set(now);
         model.tick();
         println!("TICK {{}} {{}}", probe.first.get(), probe.second.get());
     }}
@@ -206,7 +217,7 @@ fn main() {{
     parse_trace(&run.stdout)
 }
 
-fn parse_trace(stdout: &[u8]) -> Vec<[i128; 2]> {
+pub(super) fn parse_trace(stdout: &[u8]) -> Vec<[i128; 2]> {
     String::from_utf8_lossy(stdout)
         .lines()
         .map(|line| {
@@ -256,7 +267,8 @@ fn after_in_state_implementation_matches_generated_c() {
 /// `every 2ms` в реализации: `t` = 1, 2, 3, 4 на тактах 4, 6, 8, 10, `o = 3` на 11.
 #[test]
 fn every_in_state_implementation_matches_generated_c() {
-    let t = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4];
+    let mut t = vec![0, 0, 0, 1, 1, 2, 2, 3, 3, 4];
+    t.resize(TICKS, 4);
     let expected: Vec<[i128; 2]> = t
         .iter()
         .enumerate()

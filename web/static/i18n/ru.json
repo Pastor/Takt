@@ -489,5 +489,12 @@
   "debugStop.hit": "Условный останов после такта {step}: {reason}",
   "debugStop.first": "Первый истинный guard; последующие не проверялись.",
   "debugStop.false": "Переход не выбран.",
-  "debugStop.truncated": "Показаны первые 64 значения; остальные опущены."
+  "debugStop.truncated": "Показаны первые 64 значения; остальные опущены.",
+  "history.live": "Текущий кадр",
+  "history.tick": "Такт {tick}",
+  "history.viewing": "История · такт {tick}",
+  "history.choose": "Такт",
+  "history.return": "К текущему",
+  "history.retained": "Сохранено: {count} · удалено: {dropped}",
+  "history.noTransitions": "В этом такте переходов не было"
 }

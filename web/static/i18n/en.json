@@ -489,5 +489,12 @@
   "debugStop.hit": "Conditional stop after tick {step}: {reason}",
   "debugStop.first": "First true guard; later guards were not evaluated.",
   "debugStop.false": "Transition not selected.",
-  "debugStop.truncated": "Showing the first 64 values; remaining values omitted."
+  "debugStop.truncated": "Showing the first 64 values; remaining values omitted.",
+  "history.live": "Current frame",
+  "history.tick": "Tick {tick}",
+  "history.viewing": "History · tick {tick}",
+  "history.choose": "Tick",
+  "history.return": "Return to current",
+  "history.retained": "Retained: {count} · removed: {dropped}",
+  "history.noTransitions": "No transitions in this tick"
 }

@@ -80,9 +80,16 @@ try {
  await widget.locator('[data-debug="explanation"]').scrollIntoViewIfNeeded();
  await page.screenshot({path:path.join(artifacts,'narrow-explanation.png')});
  const box=await widget.boundingBox(); assert.ok(box && box.width<=375,'панель умещается');
+ // История показывает сохранённые guard, а Worker продолжает живую сессию.
+ await page.locator('#history-tick').selectOption('1');
+ assert.match(await widget.locator('[data-debug="explanation"]').textContent(),/n = 1/);
  await page.locator('#simio').click();
  await step.click();
  await page.waitForFunction(()=>document.querySelectorAll('#trace .row-trace').length===6);
+ assert.equal(await page.locator('#history-tick').inputValue(),'1');
+ assert.match(await widget.locator('[data-debug="explanation"]').textContent(),/n = 1/,'новый такт не подменяет выбранный исторический guard');
+ await page.locator('#history-live').click();
+ assert.equal(await page.locator('#history-live').isDisabled(),true);
  await page.locator('[data-run="run"]').click();
  await page.waitForFunction(()=>document.querySelector('#trace').textContent.includes('Условный останов после такта 7'));
  // Несовпадающая точка не обрывает auto-run и не меняет канонические строки.
@@ -106,5 +113,5 @@ try {
  await page.locator('#editor').fill(source+'\n');
  await page.waitForFunction(()=>document.querySelector('#debug-stop [data-debug="status"]').textContent.includes('Модель изменена'));
  assert.deepEqual(errors,[]);
- console.log('Реальный UI 1440/375: bad condition, auto-run tick5/7, guard values, highlight, step/resume, unmatched trace equality, invalidation: PASS');
+ console.log('Реальный UI 1440/375: bad condition, auto-run tick5/7, guard values, highlight, step/resume, unmatched trace equality, saved guard history/live isolation, invalidation: PASS');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

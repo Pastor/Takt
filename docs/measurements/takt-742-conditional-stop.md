@@ -4,7 +4,9 @@
 Постановка: aNaL, проект 22, дело 2018.
 Worktree: `/Users/pastor/.codex/worktrees/8667/Takt`.
 Ветка: `codex/takt-742`, база согласованной `v2` — `fe248b86`,
-включающая `bb1b5295`. Слияния, push и выкатки не выполнялись.
+включающая `bb1b5295`. Реализация сохранена коммитом `ca85cc7`.
+По дополнительному поручению координатора в собственную ветку включена
+`v2` `35756de7` с TAKT-741. В общие ветки слияния, push и выкатки не выполнялись.
 
 ## Поведение и точка проверки
 
@@ -63,22 +65,28 @@ Worktree: `/Users/pastor/.codex/worktrees/8667/Takt`.
 - WASM open `instances: {path,model,states}[]` — каталог всех экземпляров.
 - `Signal.condition_field` — тип для сравнения, включая переменные.
   Он не даёт права ручной записи: существующее поле `field` не меняет смысла.
-- `Scheme.setRunning(active, next, checks = [])` сохраняет прежние два
-  аргумента; `sheetRun` возвращает дополнительный набор `firedEdges`.
+- После совместной интеграции `Scheme.setRunning(active, next, transitions = [], checks = [])`
+  сохраняет контракт TAKT-741 с третьим аргументом. `firedEdges` и класс `taken`
+  относятся к историческим событиям, `checkedEdges` и класс `fired` — к guard.
+  WASM Frame содержит собственное поле `checks` вместе с остальным снимком.
 - `debug-stop.js` содержит чистую типизированную проверку и отдельный виджет;
   Worker только останавливает порции на нужной границе и пересылает журнал.
 
-Исторические кадры TAKT-741 и порядок зависимостей TAKT-740 не менялись.
-При слиянии общие места — `Step`, WASM reply, `worker.js`, передача текущего
-кадра в `app.js`/`setRunning`; поля истории и guard следует сохранить вместе.
-Контракт объявлен в комментариях дела aNaL.
+История TAKT-741 включена из `35756de7`; поля `transitions`, `frames`,
+`checks` сохранены совместно. Исторический кадр хранит уже вычисленные guard
+и отображает их без исполнения модели. При просмотре кадра 1 шаг живого
+прогона до 6 не меняет выбранное объяснение; возврат к текущему восстанавливает
+кадр 6, а продолжение останавливается на 7. Ограничения 500 кадров/16 МиБ
+считают также сериализованные guard. Порядок зависимостей TAKT-740 не менялся.
+Обновлённый контракт объявлен в комментариях дела aNaL.
 
 ## Стоимость, жизненный цикл и границы
 
 Одновременно действует одна точка; литерал ограничен 256 знаками. На границе
 выполняются поиск по готовым каталогам/сигналам/активным адресам и максимум
-одно скалярное сравнение. Стоимость — O(I + S + A·P + L), где I — экземпляры,
-S — сигналы, A — активные адреса, P — длина пути, L ≤ 256. Чтение снимка не
+одно скалярное сравнение. Стоимость — O((I + A)·P + T + S + V + L), где I — экземпляры,
+A — активные адреса, P — длина пути, T — состояния выбранного экземпляра,
+S — сигналы, V — варианты выбранного enum, L ≤ 256. Чтение снимка не
 исполняет код модели. Общая подготовка снимка зависит от размера модели.
 
 При включённой точке Worker запрашивает один такт вместо порции до 256:
@@ -136,12 +144,12 @@ CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/Users/pastor/.codex/worktrees/8667/Takt/tar
 |---|---:|---|
 | `cargo fmt --check` | 0 | Формат Rust |
 | `CARGO_BUILD_JOBS=2 cargo clippy -p takt-sim -p takt-wasm --all-targets --all-features -- -D warnings` | 0 | Без предупреждений |
-| `CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=2 cargo test -p takt-sim -p takt-wasm --all-features` | 0 | 818 тестов, один прежний ignored doctest |
+| `CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=2 cargo test -p takt-sim -p takt-wasm --all-features` | 0 | 828 тестов после интеграции TAKT-741, один прежний ignored doctest |
 | `CARGO_BUILD_JOBS=2 cargo build --all-features --bin taktc --bin takt-sim` | 0 | Инструменты для сверки |
 | `CARGO_BUILD_JOBS=2 cargo build --all-features --bin takt-lsp` | 0 | Редакторский бинарник |
 | `CARGO_BUILD_JOBS=2 cargo build -p takt-wasm -p takt-wasm-export --profile wasm --target wasm32-unknown-unknown` | 0 | Оба настоящих WASM; ядро ниже 3700 КиБ |
 | `node scripts/check-wasm-identity.mjs target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm target/precheck/debug/taktc target/precheck/debug/takt-sim target/precheck/wasm32-unknown-unknown/wasm/takt_wasm_export.wasm` | 0 | 84 компиляции / 6 трасс / 6 экспортных файлов; отдельный корпус редакторских проб не выгружался |
-| `CARGO_BUILD_JOBS=2 scripts/check-web.sh` | 0 | Полный клиент: 163/163, без пропусков |
+| `CARGO_BUILD_JOBS=2 scripts/check-web.sh` | 0 | Совместный клиент TAKT-741/742: 167/167, без пропусков |
 | `CARGO_BUILD_JOBS=2 scripts/test-check-web.sh` | 0 | Мутации B1–B8 |
 | `scripts/check-design.py` | 0 | Проектные токены, контролы и пары |
 | `scripts/check-module-size.sh` | 0 | Размеры модулей без ослабления эталона |
@@ -176,6 +184,29 @@ fixed, наносекунды, диапазоны, недопустимые оп
 Панель прокручивается внутри своего места на холсте; поля не выходят за
 ширину 375 px. Область схемы можно освободить закрытием панели.
 
+## Совместная проверка с TAKT-741
+
+После включения `35756de7` полностью повторены команды таблицы для native,
+Clippy, WASM, клиента и UI. Совместный native: 227 + 317 + 219 + 65 = **828**,
+код 0; клиент **167/167**, код 0, без пропусков. Оба настоящих WASM пересобраны.
+Код 0 также у `node web/tests/run-history-wasm.mjs
+target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm`: кадры каждой
+порции, раздельные экземпляры, переходы, запись и последний снимок.
+
+Основной браузерный тест дополнен выбором кадра 1 при живом останове на 5:
+шаг до 6 оставляет историческое объяснение `n=1`, возврат к текущему и
+продолжение дают останов на 7. Браузерный набор TAKT-741 также выполнен целиком
+на общем WASM, с кодом 0, включая разные состояния и переходы двух экземпляров,
+порции, read-only, возврат, продолжение записи, инвалидирование и reset:
+
+```sh
+TAKT_CHROMIUM='/Users/pastor/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' \
+TAKT_PLAYWRIGHT_PATH=/Users/pastor/.npm/_npx/2334a3ea0ef73d73/node_modules/playwright \
+TAKT_UI_ARTIFACTS=/private/tmp/takt742-history-ui \
+node web/tests/run-history-browser.mjs \
+  target/precheck/wasm32-unknown-unknown/wasm/takt_wasm.wasm
+```
+
 ## Приёмка и ограничения
 
 После интеграции открыть панель входов/выходов симуляции, выбрать экземпляр,
@@ -185,5 +216,5 @@ fixed, наносекунды, диапазоны, недопустимые оп
 но сохранённое объяснение фактически выполненного перехода.
 
 Это одна составная точка, а не произвольный язык запросов или набор точек.
-Исторические кадры добавляет TAKT-741. Авторизованный стенд, развёртывание
+Исторические кадры TAKT-741 включены и проверены совместно. Авторизованный стенд, развёртывание
 и взаимодействие с серверной БД в область работы не входили.

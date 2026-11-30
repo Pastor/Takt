@@ -13,9 +13,8 @@
 //!
 //! Синтетического `INIT`-состояния нет вовсе - его роль исполняет цепь сброса: ветвь
 //! `if (!rst_n)` кладёт в регистры стартовые состояния всех уровней одним фронтом.
-//! Поэтому первый же такт после снятия `rst_n` исполняет тело стартового состояния, и
-//! сдвиг равен нулю на любой глубине; у цели `c`, где уровни входят последовательно, то
-//! же правило приходится держать особой ветвью диспетчера.
+//! `enter` корня выполняется при сбросе, а вложенного уровня - при его первом
+//! вызове из активного состояния родителя, перед телом того же такта.
 //!
 //! Отсюда же [`SV-008`]: `enter` стартового состояния обязан быть
 //! **константным**. Ветвь сброса синтезируется в цепь сброса триггеров и
@@ -316,9 +315,18 @@ impl Fsm {
             let Some(Element::Model { start, states, .. }) = map.model_element_of(name) else {
                 continue;
             };
-            // Регистр состояния уровня. Сбрасывается в стартовое состояние - никакого
-            // INIT: все уровни сбрасываются одним фронтом, отсюда сдвиг = 0 на любой
-            // глубине.
+            // Состояние готово к первому вызову; enter вложенного уровня отложен.
+            if name.unique() != root.unique() {
+                fsm.regs.push(Reg {
+                    name: initial_reg(name),
+                    prefix: "logic".to_string(),
+                    suffix: String::new(),
+                    reset: "1'b0".to_string(),
+                    declare_reg: true,
+                    leaves: Vec::new(),
+                    default: None,
+                });
+            }
             let reg = state_reg_name(name, root);
             fsm.state_reg.insert(name.unique().to_string(), reg.clone());
             fsm.registered.insert(reg.clone());
@@ -589,7 +597,6 @@ pub(crate) fn emit_comb(
     let mut body_text = String::new();
     {
         let mut buffer = p.fork(&mut body_text);
-        sv_time::emit_time_updates(&mut buffer, &fsm.time_levels)?;
         emit_model_body(&mut buffer, map, fsm, root)?;
     }
     // Объявления первыми: в SystemVerilog они обязаны предшествовать операторам блока.
@@ -645,6 +652,20 @@ pub(crate) fn emit_model_body(
         .state_reg
         .get(model.unique())
         .ok_or_else(|| sv002(&msg!(keys::SV_WHAT_MODEL_STATE_REGISTER, name = model)))?;
+
+    // Таймеры продвигаются только при вызове уровня, как у эталона.
+    sv_time::emit_time_updates(p, &fsm.time_levels, model)?;
+    if model.unique() != map.root_name().unique() {
+        let initial = initial_reg(model);
+        p.ident(&format!("if (!{initial}) begin")).nl().up();
+        let Some(Element::Model { start, .. }) = map.model_element_of(model) else {
+            unreachable!("модель проверена выше");
+        };
+        let raw = map.raw_state_at(start)?;
+        emit_named_blocks(p, &raw.borrow(), fsm, "enter")?;
+        p.ident(&format!("{initial}_next = 1'b1;")).nl();
+        p.down().ident("end").nl();
+    }
 
     // model-level `always` (вне состояния) - каждый такт до `unique case`, безусловно
     // по состоянию (эталон - шаг 2 `execution("always")` симулятора). В `always_comb`
@@ -835,6 +856,7 @@ pub(crate) fn emit_ff(
         };
         let raw = map.raw_state_at(start.clone())?;
         let raw = &*raw.borrow();
+        let mut level_resets = Vec::new();
         for b in raw.get_named_blocks("enter") {
             if let Some(stmt) = b.statement() {
                 sv_const::constant_enter_assignments(
@@ -842,9 +864,12 @@ pub(crate) fn emit_ff(
                     start.local(),
                     raw.loc(),
                     &fsm.scope(),
-                    &mut enter_resets,
+                    &mut level_resets,
                 )?;
             }
+        }
+        if name.unique() == map.root_name().unique() {
+            enter_resets.extend(level_resets);
         }
     }
 
@@ -867,7 +892,7 @@ pub(crate) fn emit_ff(
     for (signal, value) in array_consts {
         p.ident(&format!("{signal} <= {value};")).nl();
     }
-    // Блоки `enter` стартовых состояний - после умолчаний: они их уточняют.
+    // Только enter корня уточняет reset. Вложенный enter ждёт вызова уровня.
     for (signal, value) in &enter_resets {
         p.ident(&format!("{} <= {};", signal, value)).nl();
     }
@@ -894,4 +919,9 @@ pub(crate) fn emit_is_done(p: &mut Printer, root: &Name) {
         end_variant(root)
     ))
     .nl();
+}
+
+/// Вложенная модель входит ровно один раз; повторный вход родителя её не пересоздаёт.
+fn initial_reg(model: &Name) -> String {
+    format!("{}_takt_initialized", model.unique_lowercase_snakecase())
 }

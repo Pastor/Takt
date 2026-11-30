@@ -363,25 +363,22 @@ fn run_verify(options: &VerifyOptions) -> i32 {
                     return 1;
                 }
             };
-            let (verdict, trace) =
-                takt_lang::verification::verify::verify_model_traced(&model.borrow(), &phi);
-            // Свойство из строки проверяется против корневой модели файла и области не
-            // касается: пропускать тут нечего.
+            // Свойство CLI проверяется только против корневой модели.
             takt_lang::VerifyOutcome {
-                results: vec![takt_lang::PropertyResult {
-                    model: String::new(),
-                    loc: takt_lang::diagnostics::Location::Implicit,
-                    verdict,
-                    formula: phi,
-                    trace: options.trace.then_some(trace),
-                }],
-                skipped: Vec::new(),
+                results: vec![takt_lang::PropertyResult::check(
+                    &model.borrow(),
+                    &phi,
+                    options.trace,
+                )],
+                root_property: true,
+                scope: options.scope,
+                ..Default::default()
             }
         }
         None => takt_lang::verify_all_scoped(Rc::clone(&model), options.trace, options.scope),
     };
 
-    if outcome.results.is_empty() && outcome.skipped.is_empty() {
+    if !options.json && outcome.results.is_empty() && outcome.unchecked.is_empty() {
         eprintln!(
             "{}",
             msg!(keys::CLI_VERIFY_NO_FORMULAS, path = options.input_file)
@@ -389,6 +386,17 @@ fn run_verify(options: &VerifyOptions) -> i32 {
         return 1;
     }
 
+    if options.json {
+        let report = outcome.report();
+        match serde_json::to_string_pretty(&report) {
+            Ok(json) => println!("{json}"),
+            Err(error) => {
+                eprintln!("{error}");
+                return 1;
+            }
+        }
+        return i32::from(report.summary != takt_lang::verification::report::Summary::Proven);
+    }
     print_verify_results(&outcome)
 }
 
@@ -407,6 +415,7 @@ fn print_verify_results(outcome: &takt_lang::VerifyOutcome) -> i32 {
         } else {
             format!(" {}", msg!(keys::CLI_VERIFY_SCOPE, model = result.model))
         };
+        print_verify_boundary(&result.boundary);
         match &result.verdict {
             Verdict::Holds => {
                 println!(
@@ -439,7 +448,13 @@ fn print_verify_results(outcome: &takt_lang::VerifyOutcome) -> i32 {
                 println!(
                     "{}",
                     msg!(
-                        keys::CLI_VERIFY_NOT_CHECKED,
+                        match reason {
+                            takt_lang::verification::verify::UnsupportedReason::SizeOverLimit => keys::CLI_VERIFY_BUDGET_EXHAUSTED,
+                            takt_lang::verification::verify::UnsupportedReason::InitialValueUnknown => keys::CLI_VERIFY_NOT_CHECKED,
+                            takt_lang::verification::verify::UnsupportedReason::UnknownAtom
+                            | takt_lang::verification::verify::UnsupportedReason::PredicateOutsideSubset
+                            | takt_lang::verification::verify::UnsupportedReason::DomainNotEnumerable => keys::CLI_VERIFY_UNSUPPORTED,
+                        },
                         scope = scope,
                         formula = result.formula
                     )
@@ -473,6 +488,19 @@ fn print_verify_results(outcome: &takt_lang::VerifyOutcome) -> i32 {
         }
     }
 
+    for property in &outcome.unchecked {
+        failures += 1;
+        print_verify_boundary(&property.boundary);
+        println!(
+            "{}",
+            msg!(
+                keys::CLI_VERIFY_UNEXECUTED,
+                formula = property.formula,
+                reason = property.reason.as_deref().unwrap_or("not_checked")
+            )
+        );
+    }
+
     // Сужение области - не тишина: пропущенное перечисляется, иначе "все держатся"
     // читалось бы как "проверено всё".
     if !outcome.skipped.is_empty() {
@@ -489,12 +517,12 @@ fn print_verify_results(outcome: &takt_lang::VerifyOutcome) -> i32 {
 
     // Итог печатается в stdout вместе с вердиктами: разведи их по потокам - и в
     // терминале итог всплывёт выше вердиктов из-за буферизации.
-    if failures > 0 {
+    if failures > 0 || results.is_empty() {
         println!(
             "\n{}",
             msg!(
                 keys::CLI_VERIFY_SUMMARY_FAILED,
-                count = results.len(),
+                count = results.len() + outcome.unchecked.len(),
                 failures = failures
             )
         );
@@ -505,6 +533,29 @@ fn print_verify_results(outcome: &takt_lang::VerifyOutcome) -> i32 {
         msg!(keys::CLI_VERIFY_SUMMARY_OK, count = results.len())
     );
     0
+}
+
+/// Границы печатаются и при успехе: вердикт относится к абстракции, не к прошивке.
+fn print_verify_boundary(boundary: &takt_lang::verification::report::Boundary) {
+    use takt_lang::verification::report::Abstraction;
+    let abstraction = match boundary.abstraction {
+        Abstraction::ControlKripke => msg!(keys::CLI_VERIFY_CONTROL_BOUNDARY),
+        Abstraction::DataKripke => msg!(keys::CLI_VERIFY_DATA_BOUNDARY),
+        Abstraction::None => msg!(keys::CLI_VERIFY_NO_BOUNDARY),
+    };
+    println!(
+        "{}",
+        msg!(
+            keys::CLI_VERIFY_BOUNDARY,
+            model = if boundary.model_path.is_empty() {
+                "<root>".into()
+            } else {
+                boundary.model_path.join("::")
+            },
+            abstraction = abstraction,
+            state = boundary.state.as_deref().unwrap_or("-")
+        )
+    );
 }
 
 /// Выводит справку по использованию утилиты в stderr.

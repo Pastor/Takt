@@ -120,3 +120,52 @@ impl Owner<'_> {
         path
     }
 }
+
+/// Сработавший переход с точным адресом экземпляра.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct TakenTransition {
+    pub path: Vec<Segment>,
+    pub model: Option<String>,
+    pub from: String,
+    pub to: String,
+    pub predicate: String,
+}
+
+impl Unit {
+    /// Забирает события всех экземпляров, включая завершившиеся шаги цепочки.
+    /// Сброс при чтении исключает повтор события неактивного потомка.
+    pub fn take_transition_instances(&mut self) -> Vec<TakenTransition> {
+        let mut out = Vec::new();
+        match &mut self.0 {
+            UnitKind::Node {
+                last_transition,
+                path,
+                model_name,
+                state_impls,
+                ..
+            } => {
+                if let Some((from, to, predicate)) = last_transition.take() {
+                    out.push(TakenTransition {
+                        path: path.clone(),
+                        model: model_name.clone(),
+                        from,
+                        to,
+                        predicate,
+                    });
+                }
+                let mut children: Vec<_> = state_impls.iter().collect();
+                children.sort_by_key(|(name, _)| *name);
+                for (_, child) in children {
+                    out.extend(child.borrow_mut().take_transition_instances());
+                }
+            }
+            UnitKind::Parallel { units, .. } | UnitKind::Sequential { units, .. } => {
+                for child in units {
+                    out.extend(child.borrow_mut().take_transition_instances());
+                }
+            }
+            UnitKind::None => {}
+        }
+        out
+    }
+}

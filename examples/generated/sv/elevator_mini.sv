@@ -72,8 +72,12 @@ module elevator_mini (
         ELEVATOR_MINI_END = 1'd1
     } elevator_mini_state_e;
 
+    logic elevator_mini_cabin_takt_initialized;
+    logic elevator_mini_cabin_takt_initialized_next;
     elevator_mini_cabin_state_e elevator_mini_cabin_state;
     elevator_mini_cabin_state_e elevator_mini_cabin_state_next;
+    logic elevator_mini_motor_takt_initialized;
+    logic elevator_mini_motor_takt_initialized_next;
     elevator_mini_motor_state_e elevator_mini_motor_state;
     elevator_mini_motor_state_e elevator_mini_motor_state_next;
     elevator_mini_state_e state;
@@ -90,7 +94,9 @@ module elevator_mini (
     logic elevator_motor_up_next;
 
     always_comb begin
+        elevator_mini_cabin_takt_initialized_next = elevator_mini_cabin_takt_initialized;
         elevator_mini_cabin_state_next = elevator_mini_cabin_state;
+        elevator_mini_motor_takt_initialized_next = elevator_mini_motor_takt_initialized;
         elevator_mini_motor_state_next = elevator_mini_motor_state;
         state_next = state;
         elevator_mini_command_next = elevator_mini_command;
@@ -103,6 +109,10 @@ module elevator_mini (
 
         unique case (state)
             ELEVATOR_MINI_MAIN: begin
+                if (!elevator_mini_cabin_takt_initialized) begin
+                    elevator_mini_command_next = COMMAND_STOP;
+                    elevator_mini_cabin_takt_initialized_next = 1'b1;
+                end
                 unique case (elevator_mini_cabin_state)
                     ELEVATOR_MINI_CABIN_AT_FLOOR: begin
                         door_open_next = 1'b1;
@@ -240,6 +250,10 @@ module elevator_mini (
                     end
                     ELEVATOR_MINI_CABIN_END: begin end
                 endcase
+                if (!elevator_mini_motor_takt_initialized) begin
+                    elevator_motor_stop_next = 1'b1;
+                    elevator_mini_motor_takt_initialized_next = 1'b1;
+                end
                 unique case (elevator_mini_motor_state)
                     ELEVATOR_MINI_MOTOR_DOWN: begin
                         elevator_motor_down_next = 1'b1;
@@ -283,7 +297,9 @@ module elevator_mini (
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            elevator_mini_cabin_takt_initialized <= 1'b0;
             elevator_mini_cabin_state <= ELEVATOR_MINI_CABIN_IDLE;
+            elevator_mini_motor_takt_initialized <= 1'b0;
             elevator_mini_motor_state <= ELEVATOR_MINI_MOTOR_IDLE;
             state <= ELEVATOR_MINI_MAIN;
             elevator_mini_command <= COMMAND_STOP;
@@ -293,10 +309,10 @@ module elevator_mini (
             elevator_motor_down <= '0;
             elevator_motor_stop <= '0;
             elevator_motor_up <= '0;
-            elevator_mini_command <= COMMAND_STOP;
-            elevator_motor_stop <= 1'b1;
         end else if (en) begin
+            elevator_mini_cabin_takt_initialized <= elevator_mini_cabin_takt_initialized_next;
             elevator_mini_cabin_state <= elevator_mini_cabin_state_next;
+            elevator_mini_motor_takt_initialized <= elevator_mini_motor_takt_initialized_next;
             elevator_mini_motor_state <= elevator_mini_motor_state_next;
             state <= state_next;
             elevator_mini_command <= elevator_mini_command_next;

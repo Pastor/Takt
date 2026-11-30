@@ -43,14 +43,20 @@ module batch_cycle (
         BATCH_CYCLE_CYCLE_STEP_2 = 2'd2
     } batch_cycle_cycle_step_e;
 
+    logic batch_cycle_dose_takt_initialized;
+    logic batch_cycle_dose_takt_initialized_next;
     batch_cycle_dose_state_e batch_cycle_dose_state;
     batch_cycle_dose_state_e batch_cycle_dose_state_next;
     logic [7:0] batch_cycle_dose_dosed;
     logic [7:0] batch_cycle_dose_dosed_next;
+    logic batch_cycle_drain_takt_initialized;
+    logic batch_cycle_drain_takt_initialized_next;
     batch_cycle_drain_state_e batch_cycle_drain_state;
     batch_cycle_drain_state_e batch_cycle_drain_state_next;
     logic [7:0] batch_cycle_drain_drained;
     logic [7:0] batch_cycle_drain_drained_next;
+    logic batch_cycle_mix_takt_initialized;
+    logic batch_cycle_mix_takt_initialized_next;
     batch_cycle_mix_state_e batch_cycle_mix_state;
     batch_cycle_mix_state_e batch_cycle_mix_state_next;
     logic [7:0] batch_cycle_mix_stirred;
@@ -64,10 +70,13 @@ module batch_cycle (
     logic ready_next;
 
     always_comb begin
+        batch_cycle_dose_takt_initialized_next = batch_cycle_dose_takt_initialized;
         batch_cycle_dose_state_next = batch_cycle_dose_state;
         batch_cycle_dose_dosed_next = batch_cycle_dose_dosed;
+        batch_cycle_drain_takt_initialized_next = batch_cycle_drain_takt_initialized;
         batch_cycle_drain_state_next = batch_cycle_drain_state;
         batch_cycle_drain_drained_next = batch_cycle_drain_drained;
+        batch_cycle_mix_takt_initialized_next = batch_cycle_mix_takt_initialized;
         batch_cycle_mix_state_next = batch_cycle_mix_state;
         batch_cycle_mix_stirred_next = batch_cycle_mix_stirred;
         state_next = state;
@@ -79,6 +88,9 @@ module batch_cycle (
             BATCH_CYCLE_CYCLE: begin
                 unique case (batch_cycle_cycle_step)
                     BATCH_CYCLE_CYCLE_STEP_0: begin
+                        if (!batch_cycle_dose_takt_initialized) begin
+                            batch_cycle_dose_takt_initialized_next = 1'b1;
+                        end
                         unique case (batch_cycle_dose_state)
                             BATCH_CYCLE_DOSE_FILL: begin
                                 batch_cycle_stage_next = 1;
@@ -97,6 +109,9 @@ module batch_cycle (
                         end
                     end
                     BATCH_CYCLE_CYCLE_STEP_1: begin
+                        if (!batch_cycle_mix_takt_initialized) begin
+                            batch_cycle_mix_takt_initialized_next = 1'b1;
+                        end
                         unique case (batch_cycle_mix_state)
                             BATCH_CYCLE_MIX_BLENDED: begin
                                 batch_cycle_mix_state_next = BATCH_CYCLE_MIX_END;
@@ -115,6 +130,9 @@ module batch_cycle (
                         end
                     end
                     BATCH_CYCLE_CYCLE_STEP_2: begin
+                        if (!batch_cycle_drain_takt_initialized) begin
+                            batch_cycle_drain_takt_initialized_next = 1'b1;
+                        end
                         unique case (batch_cycle_drain_state)
                             BATCH_CYCLE_DRAIN_DRY: begin
                                 batch_cycle_drain_state_next = BATCH_CYCLE_DRAIN_END;
@@ -143,10 +161,13 @@ module batch_cycle (
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
+            batch_cycle_dose_takt_initialized <= 1'b0;
             batch_cycle_dose_state <= BATCH_CYCLE_DOSE_FILL;
             batch_cycle_dose_dosed <= 0;
+            batch_cycle_drain_takt_initialized <= 1'b0;
             batch_cycle_drain_state <= BATCH_CYCLE_DRAIN_EMPTY;
             batch_cycle_drain_drained <= 0;
+            batch_cycle_mix_takt_initialized <= 1'b0;
             batch_cycle_mix_state <= BATCH_CYCLE_MIX_STIR;
             batch_cycle_mix_stirred <= 0;
             state <= BATCH_CYCLE_CYCLE;
@@ -154,10 +175,13 @@ module batch_cycle (
             batch_cycle_cycle_step <= BATCH_CYCLE_CYCLE_STEP_0;
             ready <= '0;
         end else if (en) begin
+            batch_cycle_dose_takt_initialized <= batch_cycle_dose_takt_initialized_next;
             batch_cycle_dose_state <= batch_cycle_dose_state_next;
             batch_cycle_dose_dosed <= batch_cycle_dose_dosed_next;
+            batch_cycle_drain_takt_initialized <= batch_cycle_drain_takt_initialized_next;
             batch_cycle_drain_state <= batch_cycle_drain_state_next;
             batch_cycle_drain_drained <= batch_cycle_drain_drained_next;
+            batch_cycle_mix_takt_initialized <= batch_cycle_mix_takt_initialized_next;
             batch_cycle_mix_state <= batch_cycle_mix_state_next;
             batch_cycle_mix_stirred <= batch_cycle_mix_stirred_next;
             state <= state_next;

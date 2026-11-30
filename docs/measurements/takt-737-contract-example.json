@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "scope": "file",
+  "summary": "incomplete",
+  "properties": [
+    {
+      "kind": "ltl",
+      "dialect": null,
+      "formula": "G A",
+      "source": {
+        "file": 0,
+        "start": 114,
+        "end": 141
+      },
+      "status": "proven",
+      "reason": null,
+      "unsupported_atoms": [],
+      "boundary": {
+        "model_path": [],
+        "state": null,
+        "abstraction": "control_kripke",
+        "atoms": [
+          "A"
+        ],
+        "limitations": [
+          "guards_ignored",
+          "nested_implementations_not_expanded",
+          "local_model_graph_only",
+          "not_firmware_verification",
+          "counterexample_may_be_spurious",
+          "terminal_states_stutter"
+        ],
+        "data_edge_limit": null
+      },
+      "counterexample": null
+    },
+    {
+      "kind": "ltl",
+      "dialect": null,
+      "formula": "F B",
+      "source": {
+        "file": 0,
+        "start": 114,
+        "end": 141
+      },
+      "status": "violated",
+      "reason": null,
+      "unsupported_atoms": [],
+      "boundary": {
+        "model_path": [],
+        "state": null,
+        "abstraction": "control_kripke",
+        "atoms": [
+          "B"
+        ],
+        "limitations": [
+          "guards_ignored",
+          "nested_implementations_not_expanded",
+          "local_model_graph_only",
+          "not_firmware_verification",
+          "counterexample_may_be_spurious",
+          "terminal_states_stutter"
+        ],
+        "data_edge_limit": null
+      },
+      "counterexample": {
+        "prefix": [],
+        "cycle": [
+          "A"
+        ]
+      }
+    },
+    {
+      "kind": "ltl",
+      "dialect": null,
+      "formula": "G P",
+      "source": {
+        "file": 0,
+        "start": 114,
+        "end": 141
+      },
+      "status": "unsupported",
+      "reason": "predicate_outside_subset",
+      "unsupported_atoms": [
+        "P"
+      ],
+      "boundary": {
+        "model_path": [],
+        "state": null,
+        "abstraction": "data_kripke",
+        "atoms": [
+          "P"
+        ],
+        "limitations": [
+          "guards_ignored",
+          "nested_implementations_not_expanded",
+          "local_model_graph_only",
+          "not_firmware_verification",
+          "counterexample_may_be_spurious",
+          "terminal_states_stutter",
+          "assignments_not_executed",
+          "data_nondeterministic_each_step",
+          "predicate_subset_only",
+          "parameters_use_declaration_defaults"
+        ],
+        "data_edge_limit": 1000000
+      },
+      "counterexample": null
+    },
+    {
+      "kind": "ltl",
+      "dialect": null,
+      "formula": "G Q",
+      "source": {
+        "file": 0,
+        "start": 114,
+        "end": 141
+      },
+      "status": "budget_exhausted",
+      "reason": "data_edge_limit",
+      "unsupported_atoms": [
+        "Q"
+      ],
+      "boundary": {
+        "model_path": [],
+        "state": null,
+        "abstraction": "data_kripke",
+        "atoms": [
+          "Q"
+        ],
+        "limitations": [
+          "guards_ignored",
+          "nested_implementations_not_expanded",
+          "local_model_graph_only",
+          "not_firmware_verification",
+          "counterexample_may_be_spurious",
+          "terminal_states_stutter",
+          "assignments_not_executed",
+          "data_nondeterministic_each_step",
+          "predicate_subset_only",
+          "parameters_use_declaration_defaults"
+        ],
+        "data_edge_limit": 1000000
+      },
+      "counterexample": null
+    },
+    {
+      "kind": "external",
+      "dialect": "smt",
+      "formula": "formula smt",
+      "source": {
+        "file": 0,
+        "start": 160,
+        "end": 190
+      },
+      "status": "not_checked",
+      "reason": "external_analyzer_not_run",
+      "unsupported_atoms": [],
+      "boundary": {
+        "model_path": [],
+        "state": null,
+        "abstraction": "none",
+        "atoms": [],
+        "limitations": [
+          "not_executed_by_verify"
+        ],
+        "data_edge_limit": null
+      },
+      "counterexample": null
+    }
+  ],
+  "excluded_models": []
+}

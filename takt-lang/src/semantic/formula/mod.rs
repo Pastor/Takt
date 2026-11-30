@@ -155,3 +155,6 @@ pub fn inline_formula_loc(inline: &crate::parser::ast::InlineFormulaDefine) -> L
         | crate::parser::ast::InlineFormulaDefine::Ltl { loc, .. } => *loc,
     }
 }
+
+/// Места обязательств внешним анализаторам.
+pub mod external;

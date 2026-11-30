@@ -219,6 +219,13 @@
       <div class="scheme-bar">
         <nav id="crumbs" class="crumbs" data-i18n-attr="aria-label:scheme.level" aria-label="Уровень схемы"></nav>
       </div>
+        <div id="run-history" class="run-history" data-history="false">
+          <output id="history-status" aria-live="polite" data-i18n="history.live">Текущий кадр</output>
+          <select id="history-tick" data-i18n-attr="aria-label:history.choose" aria-label="Такт"></select>
+          <button id="history-live" type="button" data-i18n="history.return">К текущему</button>
+          <span id="history-limit"></span>
+          <output id="history-events" hidden></output>
+        </div>
       <div id="stage" class="scheme-stage legend-side-bottom">
         <div id="scheme" class="scheme" tabindex="0" data-i18n-attr="aria-label:scheme.canvas" aria-label="Схема состояний модели">
           <svg id="sheet" class="sheet" role="img"></svg>
