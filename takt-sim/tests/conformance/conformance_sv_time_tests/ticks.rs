@@ -279,3 +279,8 @@ fn initial_timer_does_not_depend_on_start_state_name() {
             .replace("Waiting", "End"),
     );
 }
+
+#[test]
+fn clock_profile_every_enable_entry_matches_sv() {
+    check_ticks(0, false, false, false, false);
+}

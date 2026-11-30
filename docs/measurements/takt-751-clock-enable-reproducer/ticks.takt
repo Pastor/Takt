@@ -1,0 +1,3 @@
+ out result: u16; out pulse: u16; var r: u16 := 0; var p: u16 := 0;
+start Waiting { every 1ms { p := p + 1; pulse := p; } ref Done: after 0t; }
+state Done { always { r := r + 1; result := r; } ref Waiting: after 1t; }
