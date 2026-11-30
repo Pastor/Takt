@@ -520,3 +520,5 @@ mod tests {
         }
     }
 }
+
+pub(crate) use sv::address_scalar_width;

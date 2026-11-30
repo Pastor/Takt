@@ -12,7 +12,10 @@ fn compile(source: &str, target: &str, map: Option<&str>) -> std::process::Outpu
         std::fs::write(&path, map).unwrap();
         command.arg("--address-map").arg(path);
     }
-    command.arg(&input).arg("-o").arg(directory.path().join("out"));
+    command
+        .arg(&input)
+        .arg("-o")
+        .arg(directory.path().join("out"));
     command.output().unwrap()
 }
 
@@ -23,9 +26,15 @@ fn physical_overlap_exact_outputs_refused_by_address_targets() {
     for target in ["c-hal", "st-at", "sv-mmio"] {
         let result = compile(source, target, None);
         let stderr = String::from_utf8_lossy(&result.stderr);
-        assert!(!result.status.success(), "{target} accepted overlapping outputs: {stderr}");
+        assert!(
+            !result.status.success(),
+            "{target} accepted overlapping outputs: {stderr}"
+        );
         assert!(stderr.contains("SE-139"), "{target}: {stderr}");
-        assert!(stderr.contains("first") && stderr.contains("second"), "{stderr}");
+        assert!(
+            stderr.contains("first") && stderr.contains("second"),
+            "{stderr}"
+        );
     }
 }
 
@@ -35,5 +44,8 @@ fn physical_overlap_partial_byte_range_is_refused() {
                   start S { always { wide := 1; narrow := 2; } }";
     let result = compile(source, "c-hal", None);
     let stderr = String::from_utf8_lossy(&result.stderr);
-    assert!(!result.status.success() && stderr.contains("SE-139"), "{stderr}");
+    assert!(
+        !result.status.success() && stderr.contains("SE-139"),
+        "{stderr}"
+    );
 }

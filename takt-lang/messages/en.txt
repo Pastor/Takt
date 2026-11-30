@@ -1350,3 +1350,9 @@ sy-009.port-operator-chain = Chained port operations are forbidden: each arrow i
 
 se-134.port-operator-port-required = The left operand of a port arrow must be a declared port or its field, element, or bit
 se-135.port-read-variable-required = The right operand of -> must be a writable variable place; ports, constants, and anonymous addresses are not allowed
+
+SE_139_PHYSICAL_OVERLAP=Physical output overlap: {first} and {second}
+SE_139_DECLARATION=Output declaration {port}
+SE_139_INSTANCE=Instance {port}
+SE_139_MAPPING=Address source of {port}: {source}
+SE_139_LAYOUT_DEPENDENT=Overlap depends on the target, external map or byte order; check the final hardware layout.

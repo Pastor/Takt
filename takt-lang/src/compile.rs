@@ -222,11 +222,24 @@ fn with_addresses(
     unit.lower_for_target(split, !matches!(language, Language::C))?;
 
     let default_env = AddressEnv::default();
-    let resolution = crate::address_map::resolve_addresses(
+    let mut resolution = crate::address_map::resolve_addresses(
         std::rc::Rc::clone(&unit.model),
         input.external,
         input.env.unwrap_or(&default_env),
     );
+    let layout = if matches!(language, Language::C) {
+        crate::address_map::AddressLayout::CHal(input.options.float_width)
+    } else {
+        crate::address_map::AddressLayout::StAt
+    };
+    resolution
+        .diagnostics
+        .extend(crate::address_map::physical_address_diagnostics(
+            &unit.model,
+            &resolution,
+            input.external,
+            layout,
+        ));
     // Путь файла ставит тип, а не вызов: иначе `SE-052` придёт без координаты.
     if let Some(err) = pipeline::first_error(&resolution.diagnostics) {
         return Err(unit.stamp(err));

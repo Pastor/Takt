@@ -632,3 +632,5 @@ mod tests {
         }
     }
 }
+
+pub(crate) use sv_type::scalar_width as address_scalar_width;
