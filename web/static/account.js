@@ -255,7 +255,7 @@ export function attach(nodes, callbacks) {
         ? pageDrafts.load(login, state.project.id, state.file) !== null
         : recoveredPersonal === login;
       if (problem || scenarioProblem || hasReserve) {
-        // Снимок берём ДО detach, с личностью прежнего автора. Storage уже B.
+        // Снимок берём до detach, с личностью прежнего автора. Storage уже B.
         pageDrafts.keep(login, {
           project: editing() ? state.project.id : `account:${login}`,
           projectName: state.project?.name ?? "", file: state.file ?? "",
