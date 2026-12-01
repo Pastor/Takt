@@ -231,10 +231,19 @@ fn contract_standard_blocks_are_contextual_keywords() {
 #[test]
 fn contract_standard_block_spelling_preserves_other_entities() {
     for name in ["always", "enter", "exit"] {
-        let src = format!("fn {name}({name}: u8) -> u8 {{ return {name}; }} model M {{ var {name}: u8 := 0; start S {{ always {{ {name} := 1; }} custom {{}} }} }} start Main = M;");
+        let src = format!(
+            "fn {name}({name}: u8) -> u8 {{ return {name}; }} model M {{ var {name}: u8 := 0; start S {{ always {{ {name} := 1; }} custom {{}} }} }} start Main = M;"
+        );
         assert!(crate::parse(&src, 0).is_ok());
-        let mut expected = vec![("function".into(), 1), ("parameter".into(), 1), ("parameter".into(), 0), ("variable".into(), 1)];
-        if name == "always" { expected.push(("keyword".into(), 0)); }
+        let mut expected = vec![
+            ("function".into(), 1),
+            ("parameter".into(), 1),
+            ("parameter".into(), 0),
+            ("variable".into(), 1),
+        ];
+        if name == "always" {
+            expected.push(("keyword".into(), 0));
+        }
         expected.push(("variable".into(), 0));
         assert_eq!(roles(&src, name), expected, "{name}");
         assert_eq!(roles(&src, "custom"), vec![("variable".into(), 0)]);
@@ -243,10 +252,16 @@ fn contract_standard_block_spelling_preserves_other_entities() {
 
 #[test]
 fn contract_standard_blocks_do_not_guess_without_ast() {
-    for src in ["model M { always {} fn broken(", "model M { enter", "model M { exit"] {
+    for src in [
+        "model M { always {} fn broken(",
+        "model M { enter",
+        "model M { exit",
+    ] {
         assert!(crate::parse(src, 0).is_err());
         for name in ["always", "enter", "exit"] {
-            for role in roles(src, name) { assert_eq!(role, ("variable".into(), 0)); }
+            for role in roles(src, name) {
+                assert_eq!(role, ("variable".into(), 0));
+            }
         }
     }
 }

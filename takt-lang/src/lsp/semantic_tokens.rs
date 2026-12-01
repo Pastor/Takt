@@ -14,7 +14,7 @@
 
 use super::*;
 use crate::semantic::usages::{SymbolKind, UsageKind, UsageTable};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Семантический вид определяется конкретным вхождением, а не глобальным именем.
 /// Не используем inclusive `usage_at`: смежная позиция не принадлежит идентификатору.
@@ -83,6 +83,39 @@ fn port_directions(model: &crate::ast::Model, directions: &mut HashMap<u32, u32>
     }
 }
 
+/// Только позиции имён стандартных блоков, подтверждённые AST. Реестр общий
+/// с SE-045; совпадение текста в иной позиции не делает имя ключевым словом.
+fn block_keywords(model: &crate::ast::Model, positions: &mut HashSet<(u32, u32)>) {
+    use crate::ast::{ModelElement, StateElement};
+    use crate::diagnostics::Location;
+    let mut note = |def: &crate::ast::NamedBlockCodeDefine| {
+        if let Some(name) = &def.name
+            && crate::ast_lints::KNOWN_NAMED_BLOCKS.contains(&name.name.as_str())
+            && let Location::Source(_, start, end) = name.loc
+        {
+            positions.insert((start, end));
+        }
+    };
+    for element in &model.elements {
+        match element {
+            ModelElement::NamedBlockCode(def) => note(def),
+            ModelElement::State(state) => {
+                for element in &state.elements {
+                    if let StateElement::NamedBlockCode(def) = element {
+                        note(def);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    for element in &model.elements {
+        if let ModelElement::Model(child) = element {
+            block_keywords(child, positions);
+        }
+    }
+}
+
 /// Генерирует семантические токены для подсветки синтаксиса документа.
 ///
 /// Использует лексер Takt для токенизации и семантическую модель для уточнения типов
@@ -98,8 +131,10 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
         .as_ref()
         .map(|(ast, _)| semantic::usages::collect_usages(ast));
     let mut directions = HashMap::new();
+    let mut blocks = HashSet::new();
     if let Some((ast, _)) = &parsed {
         port_directions(ast, &mut directions);
+        block_keywords(ast, &mut blocks);
     }
 
     // Собираем токены и комментарии через лексер
@@ -112,7 +147,11 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
     for (start, token, end) in token_results {
         let tt = match token {
             Token::Identifier(_) => {
-                let (ty, mut modifiers) = identifier_role(refs.as_ref(), start as u32, end as u32);
+                let (ty, mut modifiers) = if blocks.contains(&(start as u32, end as u32)) {
+                    (TT_KEYWORD, 0)
+                } else {
+                    identifier_role(refs.as_ref(), start as u32, end as u32)
+                };
                 if let Some(usage) = refs.as_ref().and_then(|r| r.usages().iter().find(|u| u.start == start as u32 && u.end == end as u32))
                     && usage.symbol_kind == SymbolKind::Port
                 {
