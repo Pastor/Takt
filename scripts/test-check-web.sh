@@ -59,7 +59,11 @@ cp -R "$ROOT/web/static" "$ROOT/web/tests" "$TREE/web/"
 mkdir -p "$TREE/web/server/src/oauth"
 cp "$ROOT/web/server/src/oauth/api.rs" "$TREE/web/server/src/oauth/"
 cp "$ROOT/scripts/check-web.sh" "$ROOT/scripts/build-web.sh" "$ROOT/scripts/target-dir.sh" \
-   "$ROOT/scripts/build-scheme-host.py" "$ROOT/scripts/gatelib.sh" "$TREE/scripts/"
+   "$ROOT/scripts/build-scheme-host.py" "$ROOT/scripts/build-syntax-palettes.py" \
+   "$ROOT/scripts/gatelib.sh" "$TREE/scripts/"
+# Палитры читает сборщик ресурсов и сверка общего контракта в веб-тестах.
+mkdir -p "$TREE/editor"
+cp "$ROOT/editor/syntax-palettes.json" "$TREE/editor/"
 cp "$ROOT/takt-lang/Cargo.toml" "$TREE/takt-lang/"
 # Версия языка для описи сборки берётся из константы, а не повторяется.
 # Живёт она в `version.rs`; `lib.rs` её только реэкспортирует. Пока сборка
@@ -168,19 +172,9 @@ rm "$TREE/web/static/words.js"
 # стороны, - это документ и редактор, разошедшиеся глазами; сличить их может
 # только человек, и только положив две картинки рядом.
 cp "$TREE/web/static/app.css" "$WORK/app.css.bak"
-# Роль дописывается после строки с любым значением: мутация, привязанная к
-# конкретному цвету, перестаёт мутировать при первой же правке палитры - и
-# тест начинает докладывать об успехе, ничего не проверив (нашлось правкой
-# палитры 2026-09-04).
-python3 - "$TREE/web/static/app.css" <<'PYEOF'
-import sys
-from pathlib import Path
-p = Path(sys.argv[1])
-lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
-at = next(i for i, l in enumerate(lines) if l.strip().startswith("--tok-comment:"))
-lines.insert(at + 1, "  --tok-macro: #123456;\n")
-p.write_text("".join(lines), encoding="utf-8")
-PYEOF
+# Роль добавляется вне создаваемого сборщиком блока палитр: сборка должна
+# сохранить мутацию до сверки с темой документа.
+printf '\n:root { --tok-macro: #123456; }\n' >> "$TREE/web/static/app.css"
 if out="$(run_gate)"; then
   echo "  ПРОВАЛ: B6 роль вне темы документа не поймана"
   exit 1
