@@ -1,0 +1,5 @@
+{
+  "/private/tmp/takt-784/target/debug/takt-lsp": "78dbae57a2c0ff9c2aaa401066842a47fb4c7328d7ba7359df57d4bd7abeb73e",
+  "/private/tmp/takt-784/target/wasm32-unknown-unknown/debug/takt_wasm.wasm": "29a84f9855468eb913fa585a59b70ebb4429d11e812550986399364639950796",
+  "takt-lang/tests/data/lsp/token_fallback.takt": "8d91648f3b58b24fa39ec0d5ccd2743a56b288274a71c920ef3f65ec0b106c3e"
+}

@@ -6,7 +6,7 @@
 //! - переменная, названная именем типа (`var bit: u8 := 1;` - законный вход),
 //!   типом не считается: имя совпадает, позиция - нет;
 //! - тип параметра функции (грамматика разбирает его выражением, а не `Type`);
-//! - на неразобранном файле работает описанный запасной путь по имени.
+//! - при отказе разбора идентификаторы нейтральны, лексические роли сохраняются.
 //!
 //! Тесты пишутся на классификацию, а не на факт "не паникует": подсветка начинает врать
 //! молча, и сборка при этом зелёная.
@@ -22,6 +22,7 @@ struct Tok {
     col: u32,
     ty: String,
     text: String,
+    modifiers: u32,
 }
 
 /// Инверсия дельта-кодирования из `lsp/semantic_tokens.rs`.
@@ -55,6 +56,7 @@ fn decode(source: &str) -> Vec<Tok> {
             col,
             ty,
             text,
+            modifiers: t.token_modifiers_bitset,
         });
     }
     out
@@ -188,23 +190,82 @@ fn function_parameter_type_is_a_type() {
     assert_eq!(nth_kind(FUNCTION_PARAM, "u8", 1), "type", "тип возврата");
 }
 
-// Неразобранный файл: запасной путь по имени --------------------------
+// Отказ разбора: нейтральные идентификаторы -------------------------
 
-const BROKEN: &str = "\
-model M {
-    var t: u8 := ;;;
-    start S {
-";
+const BROKEN: &str = "model M { var t: u8 := ;;; start S {";
+const FALLBACK_ROLES: &str = include_str!("../data/lsp/token_fallback.takt");
+
+fn roles(source: &str, name: &str) -> Vec<(String, u32)> {
+    decode(source)
+        .into_iter()
+        .filter(|t| t.text == name)
+        .map(|t| (t.ty, t.modifiers))
+        .collect()
+}
 
 #[test]
-fn unparseable_file_falls_back_to_name_table() {
-    // Дерева нет - позиций тоже; классификация обязана продолжать работать по имени, а
-    // не исчезать: при наборе текста файл не разбирается почти всегда.
-    let toks = decode(BROKEN);
-    assert!(!toks.is_empty(), "на битом входе токены не выдаются вовсе");
+fn complete_file_distinguishes_types_collisions_ports_and_parameters() {
+    assert!(takt_lang::parse(FALLBACK_ROLES, 0).is_ok());
+    assert_eq!(roles(FALLBACK_ROLES, "u8"), vec![("type".into(), 0); 7]);
     assert_eq!(
-        kind(BROKEN, "u8"),
-        "type",
-        "встроенное имя остаётся типом и без дерева — это и есть запасной путь"
+        roles(FALLBACK_ROLES, "Level"),
+        vec![
+            ("type".into(), 1),
+            ("type".into(), 0),
+            ("variable".into(), 1),
+            ("variable".into(), 0)
+        ]
     );
+    assert_eq!(
+        roles(FALLBACK_ROLES, "sensor"),
+        vec![("variable".into(), 13), ("variable".into(), 12)]
+    );
+    assert_eq!(
+        roles(FALLBACK_ROLES, "step"),
+        vec![("parameter".into(), 1), ("parameter".into(), 0)]
+    );
+    assert_eq!(
+        roles(FALLBACK_ROLES, "value"),
+        vec![("parameter".into(), 1), ("parameter".into(), 0)]
+    );
+    assert_eq!(
+        roles(FALLBACK_ROLES, "bit"),
+        vec![("variable".into(), 1), ("variable".into(), 0)]
+    );
+}
+
+#[test]
+fn unparseable_file_keeps_identifiers_neutral_and_lexical_roles() {
+    // Проверяем настоящий Err, а не частичное дерево с узлом ошибки.
+    // Без AST имя u8 столь же нейтрально, как bit и пользовательский Level.
+    let unfinished = format!("{FALLBACK_ROLES}\nfn unfinished(");
+    for source in [BROKEN, unfinished.as_str()] {
+        assert!(takt_lang::parse(source, 0).is_err());
+        let tokens = decode(source);
+        assert!(!tokens.is_empty());
+        for token in &tokens {
+            assert_eq!(token.modifiers, 0, "{token:?}");
+        }
+        for name in ["u8", "M"] {
+            let actual = roles(source, name);
+            assert!(!actual.is_empty(), "{name}");
+            assert!(
+                actual.iter().all(|role| role == &("variable".into(), 0)),
+                "{name}: {actual:?}"
+            );
+        }
+        assert_eq!(kind(source, "model"), "keyword");
+        assert_eq!(kind(source, ":="), "operator");
+    }
+    for name in ["Level", "bit", "sensor", "step", "value", "compute", "S"] {
+        let actual = roles(&unfinished, name);
+        assert!(!actual.is_empty(), "{name}");
+        assert!(
+            actual.iter().all(|role| role == &("variable".into(), 0)),
+            "{name}: {actual:?}"
+        );
+    }
+    assert_eq!(kind(&unfinished, "1"), "number");
+    assert_eq!(kind(&unfinished, "\"ok\""), "string");
+    assert_eq!(kind(&unfinished, "// fallback control"), "comment");
 }
