@@ -151,11 +151,63 @@ mod navigation_regressions {
         let source = "import \"lib.takt\";\nvar point: Point;\nvar count: u8 := 0;\nstart Idle { always { count := LIMIT; } }";
         for (needle, name) in [("Point;", "Point"), ("LIMIT;", "LIMIT")] {
             let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find(needle).unwrap()), &[]).expect(needle);
-            assert_eq!(found.uri, format!("file://{}", lib.display()));
+            assert_eq!(found.uri, format!("file://{}", lib.canonicalize().unwrap().display()));
             let start = library.find(name).unwrap();
             assert_eq!(found.range, offset_to_range(library, start, start + name.len()));
         }
         let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("lib.takt").unwrap()), &[]).expect("import path");
-        assert_eq!(found.uri, format!("file://{}", lib.display()));
+        assert_eq!(found.uri, format!("file://{}", lib.canonicalize().unwrap().display()));
+    }
+}
+
+#[cfg(feature = "lsp")]
+mod navigation_import_controls {
+    use takt_lang::lsp::{goto_declaration_at, offset_to_position, offset_to_range, definitions_with_overlays};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn named_model_condition_alias_and_original_have_exact_targets() {
+        let root = tempfile::tempdir().unwrap();
+        let lib = root.path().join("lib.takt");
+        let library = "model Worker { start Ready; }\ncond Allowed = true;\nconst LIMIT: u8 := 5;\nstart Root = Worker;";
+        std::fs::write(&lib, library).unwrap();
+        let path = root.path().join("main.takt");
+        let source = "import { Worker as Engine, Allowed, LIMIT as CAP } from \"lib.takt\";\nvar count: u8 := 0;\nstart Idle = Engine { always { count := CAP; } ref Idle: Allowed; }";
+        for (needle, name) in [("Worker as", "Worker"), ("Engine {", "Worker"), ("CAP;", "LIMIT"), ("Allowed;", "Allowed")] {
+            let target = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find(needle).unwrap()), &[]).expect(needle);
+            assert!(target.uri.ends_with("/lib.takt"));
+            let start = library.find(name).unwrap();
+            assert_eq!(target.range, offset_to_range(library, start, start + name.len()), "{needle}");
+        }
+    }
+
+    #[test]
+    fn namespace_nested_import_and_unsaved_import_overlay() {
+        let root = tempfile::tempdir().unwrap();
+        let lib = root.path().join("lib.takt");
+        let library = "type Same = u8;\nvar Same: u8 := 2;\nstart Ready;";
+        std::fs::write(&lib, library).unwrap();
+        let path = root.path().join("main.takt");
+        let source = "model Inner { import \"lib.takt\"; var x: Same := 0; start S { always { x := Same; } } }\nstart Root = Inner;";
+        let overlay = "// unsaved library\n\ntype Same = u8;\nvar Same: u8 := 2;\nstart Ready;";
+        let overlays = BTreeMap::from([(lib.to_string_lossy().into_owned(), overlay.to_string())]);
+        let results = definitions_with_overlays(path.to_str().unwrap(), source, &[], &overlays);
+        for (needle, declaration) in [("Same :=", "type Same"), ("Same;", "var Same")] {
+            let offset = source.find(needle).unwrap();
+            let pos = offset_to_position(source, offset);
+            let (_, target) = results.iter().find(|(range,_)| range.start == pos).expect(needle);
+            let start = overlay.find(declaration).unwrap() + declaration.find("Same").unwrap();
+            assert_eq!(target.range, offset_to_range(overlay, start, start + 4), "{needle}");
+        }
+        let outside = "model Inner { import \"lib.takt\"; start S; }\nstart Root { always { Same := 1; } }";
+        assert!(goto_declaration_at(path.to_str().unwrap(), outside, offset_to_position(outside, outside.find("Same :=").unwrap()), &[]).is_none());
+    }
+
+    #[test]
+    fn unknown_names_and_trivia_do_not_target_enclosing_declarations() {
+        let source = "var count: u8 := 0;\nstart Idle { always { unknown := 1; /* count */ } }";
+        for needle in ["unknown", "always", "/* count", " := 0"] {
+            assert!(goto_declaration_at("main.takt", source, offset_to_position(source, source.find(needle).unwrap()), &[]).is_none(), "{needle}");
+        }
     }
 }
