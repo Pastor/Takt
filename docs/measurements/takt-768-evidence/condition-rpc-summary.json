@@ -1,0 +1,676 @@
+{
+  "model": "/Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt",
+  "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt",
+  "tools": {
+    "condition-local": {
+      "sha256": "bb25fa965fb997513388370392ec655d6584e7d79012f7633023525d0601de93",
+      "version": {
+        "argv": [
+          "/Users/pastor/.local/bin/takt-lsp",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "takt-lsp 0.65.0\nязык Takt 0.19.0\n",
+        "stderr": ""
+      },
+      "contract": {
+        "argv": [
+          "/Users/pastor/.local/bin/takt-lsp",
+          "--capabilities"
+        ],
+        "exit": 0,
+        "stdout": "{\"capabilities\":[\"lsp-3.17\",\"takt-graph-v1\"],\"contract\":1,\"languageVersion\":\"0.19.0\",\"tool\":\"takt-lsp\",\"version\":\"0.65.0\"}\n",
+        "stderr": ""
+      },
+      "graph_cli": {
+        "argv": [
+          "/Users/pastor/.local/bin/takt-lsp",
+          "--graph",
+          "/Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+        ],
+        "exit": 0,
+        "stdout": "{\"execution\":{\"instances\":[{\"id\":\"/\",\"path\":[],\"model\":\"\",\"when\":[],\"reads\":[],\"writes\":[],\"observes\":[],\"unknown\":[]},{\"id\":\"Main[1]:Probe\",\"path\":[{\"owner\":\"Main\",\"step\":1,\"model\":\"Probe\"}],\"model\":\"Probe\",\"when\":[{\"kind\":\"state\",\"owner\":\"/\",\"value\":\"Main\"}],\"reads\":[\"Main[1]:Probe::count\",\"Main[1]:Probe::sensor\"],\"writes\":[],\"observes\":[],\"unknown\":[]}],\"dependencies\":[],\"unavailable\":null},\"sheets\":[{\"path\":\"/\",\"name\":\"\",\"range\":{\"start_line\":0,\"start_character\":0,\"end_line\":8,\"end_character\":19},\"name_range\":null,\"start\":\"Main\",\"implements\":null,\"implementation_owner\":null,\"nodes\":[{\"name\":\"Main\",\"kind\":\"composition\",\"start\":true,\"range\":{\"start_line\":8,\"start_character\":0,\"end_line\":8,\"end_character\":19},\"name_range\":{\"start_line\":8,\"start_character\":6,\"end_line\":8,\"end_character\":10},\"implements\":{\"model\":{\"name\":\"Probe\",\"path\":\"Probe\",\"range\":{\"start_line\":8,\"start_character\":13,\"end_line\":8,\"end_character\":18}}},\"rank\":0,\"order\":0}],\"edges\":[]},{\"path\":\"Probe\",\"name\":\"Probe\",\"range\":{\"start_line\":0,\"start_character\":0,\"end_line\":7,\"end_character\":1},\"name_range\":{\"start_line\":0,\"start_character\":6,\"end_line\":0,\"end_character\":11},\"start\":\"Idle\",\"implements\":null,\"implementation_owner\":null,\"nodes\":[{\"name\":\"Idle\",\"kind\":\"start\",\"start\":true,\"range\":{\"start_line\":3,\"start_character\":4,\"end_line\":5,\"end_character\":5},\"name_range\":{\"start_line\":3,\"start_character\":10,\"end_line\":3,\"end_character\":14},\"implements\":null,\"rank\":0,\"order\":0},{\"name\":\"Done\",\"kind\":\"end\",\"start\":false,\"range\":{\"start_line\":6,\"start_character\":4,\"end_line\":6,\"end_character\":15},\"name_range\":{\"start_line\":6,\"start_character\":10,\"end_line\":6,\"end_character\":14},\"implements\":null,\"rank\":1,\"order\":0}],\"edges\":[{\"from\":\"Idle\",\"to\":\"Done\",\"ordinal\":0,\"kind\":\"ref\",\"condition\":\"sensor > count\",\"range\":{\"start_line\":4,\"start_character\":8,\"end_line\":4,\"end_character\":33}}]}]}\n",
+        "stderr": ""
+      },
+      "compile": {
+        "argv": [
+          "/Users/pastor/.local/bin/taktc",
+          "compile",
+          "/Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt",
+          "-o",
+          "/private/tmp/takt-768-condition-local-c"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "Скомпилировано: /Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt → /private/tmp/takt-768-condition-local-c/ (путей поиска: 0)\n"
+      },
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "completionProvider": {
+              "resolveProvider": false,
+              "triggerCharacters": [
+                " ",
+                ".",
+                ":"
+              ]
+            },
+            "declarationProvider": true,
+            "definitionProvider": true,
+            "documentFormattingProvider": true,
+            "documentSymbolProvider": true,
+            "hoverProvider": true,
+            "referencesProvider": true,
+            "renameProvider": {
+              "prepareProvider": true
+            },
+            "semanticTokensProvider": {
+              "full": true,
+              "legend": {
+                "tokenModifiers": [],
+                "tokenTypes": [
+                  "keyword",
+                  "variable",
+                  "function",
+                  "type",
+                  "enumMember",
+                  "string",
+                  "number",
+                  "comment",
+                  "operator",
+                  "class"
+                ]
+              }
+            },
+            "textDocumentSync": {
+              "change": 1,
+              "openClose": true,
+              "save": true
+            }
+          },
+          "serverInfo": {
+            "name": "takt-lsp",
+            "version": "0.65.0"
+          }
+        }
+      },
+      "definitions": [
+        {
+          "kind": "port-condition",
+          "params": {
+            "textDocument": {
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            },
+            "position": {
+              "line": 4,
+              "character": 20
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "range": {
+                "end": {
+                  "character": 24,
+                  "line": 2
+                },
+                "start": {
+                  "character": 4,
+                  "line": 2
+                }
+              },
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            }
+          }
+        },
+        {
+          "kind": "variable-condition",
+          "params": {
+            "textDocument": {
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            },
+            "position": {
+              "line": 4,
+              "character": 29
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "range": {
+                "end": {
+                  "character": 22,
+                  "line": 1
+                },
+                "start": {
+                  "character": 4,
+                  "line": 1
+                }
+              },
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            }
+          }
+        }
+      ],
+      "graph_rpc": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "execution": {
+            "dependencies": [],
+            "instances": [
+              {
+                "id": "/",
+                "model": "",
+                "observes": [],
+                "path": [],
+                "reads": [],
+                "unknown": [],
+                "when": [],
+                "writes": []
+              },
+              {
+                "id": "Main[1]:Probe",
+                "model": "Probe",
+                "observes": [],
+                "path": [
+                  {
+                    "model": "Probe",
+                    "owner": "Main",
+                    "step": 1
+                  }
+                ],
+                "reads": [
+                  "Main[1]:Probe::count",
+                  "Main[1]:Probe::sensor"
+                ],
+                "unknown": [],
+                "when": [
+                  {
+                    "kind": "state",
+                    "owner": "/",
+                    "value": "Main"
+                  }
+                ],
+                "writes": []
+              }
+            ],
+            "unavailable": null
+          },
+          "sheets": [
+            {
+              "edges": [],
+              "implementation_owner": null,
+              "implements": null,
+              "name": "",
+              "name_range": null,
+              "nodes": [
+                {
+                  "implements": {
+                    "model": {
+                      "name": "Probe",
+                      "path": "Probe",
+                      "range": {
+                        "end_character": 18,
+                        "end_line": 8,
+                        "start_character": 13,
+                        "start_line": 8
+                      }
+                    }
+                  },
+                  "kind": "composition",
+                  "name": "Main",
+                  "name_range": {
+                    "end_character": 10,
+                    "end_line": 8,
+                    "start_character": 6,
+                    "start_line": 8
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 19,
+                    "end_line": 8,
+                    "start_character": 0,
+                    "start_line": 8
+                  },
+                  "rank": 0,
+                  "start": true
+                }
+              ],
+              "path": "/",
+              "range": {
+                "end_character": 19,
+                "end_line": 8,
+                "start_character": 0,
+                "start_line": 0
+              },
+              "start": "Main"
+            },
+            {
+              "edges": [
+                {
+                  "condition": "sensor > count",
+                  "from": "Idle",
+                  "kind": "ref",
+                  "ordinal": 0,
+                  "range": {
+                    "end_character": 33,
+                    "end_line": 4,
+                    "start_character": 8,
+                    "start_line": 4
+                  },
+                  "to": "Done"
+                }
+              ],
+              "implementation_owner": null,
+              "implements": null,
+              "name": "Probe",
+              "name_range": {
+                "end_character": 11,
+                "end_line": 0,
+                "start_character": 6,
+                "start_line": 0
+              },
+              "nodes": [
+                {
+                  "implements": null,
+                  "kind": "start",
+                  "name": "Idle",
+                  "name_range": {
+                    "end_character": 14,
+                    "end_line": 3,
+                    "start_character": 10,
+                    "start_line": 3
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 5,
+                    "end_line": 5,
+                    "start_character": 4,
+                    "start_line": 3
+                  },
+                  "rank": 0,
+                  "start": true
+                },
+                {
+                  "implements": null,
+                  "kind": "end",
+                  "name": "Done",
+                  "name_range": {
+                    "end_character": 14,
+                    "end_line": 6,
+                    "start_character": 10,
+                    "start_line": 6
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 15,
+                    "end_line": 6,
+                    "start_character": 4,
+                    "start_line": 6
+                  },
+                  "rank": 1,
+                  "start": false
+                }
+              ],
+              "path": "Probe",
+              "range": {
+                "end_character": 1,
+                "end_line": 7,
+                "start_character": 0,
+                "start_line": 0
+              },
+              "start": "Idle"
+            }
+          ]
+        }
+      },
+      "shutdown": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": null
+      },
+      "exit": 0,
+      "stderr": ""
+    },
+    "condition-cargo": {
+      "sha256": "787f28b8052bc8734cadc417306fe34cfe7cfb5d7c538412716de4187ef78234",
+      "version": {
+        "argv": [
+          "/Users/pastor/.cargo/bin/takt-lsp",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "takt-lsp 0.65.0\nязык Takt 0.19.0\n",
+        "stderr": ""
+      },
+      "contract": {
+        "argv": [
+          "/Users/pastor/.cargo/bin/takt-lsp",
+          "--capabilities"
+        ],
+        "exit": 0,
+        "stdout": "{\"capabilities\":[\"lsp-3.17\",\"takt-graph-v1\"],\"contract\":1,\"languageVersion\":\"0.19.0\",\"tool\":\"takt-lsp\",\"version\":\"0.65.0\"}\n",
+        "stderr": ""
+      },
+      "graph_cli": {
+        "argv": [
+          "/Users/pastor/.cargo/bin/takt-lsp",
+          "--graph",
+          "/Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+        ],
+        "exit": 0,
+        "stdout": "{\"execution\":{\"instances\":[{\"id\":\"/\",\"path\":[],\"model\":\"\",\"when\":[],\"reads\":[],\"writes\":[],\"observes\":[],\"unknown\":[]},{\"id\":\"Main[1]:Probe\",\"path\":[{\"owner\":\"Main\",\"step\":1,\"model\":\"Probe\"}],\"model\":\"Probe\",\"when\":[{\"kind\":\"state\",\"owner\":\"/\",\"value\":\"Main\"}],\"reads\":[\"Main[1]:Probe::count\",\"Main[1]:Probe::sensor\"],\"writes\":[],\"observes\":[],\"unknown\":[]}],\"dependencies\":[],\"unavailable\":null},\"sheets\":[{\"path\":\"/\",\"name\":\"\",\"range\":{\"start_line\":0,\"start_character\":0,\"end_line\":8,\"end_character\":19},\"name_range\":null,\"start\":\"Main\",\"implements\":null,\"implementation_owner\":null,\"nodes\":[{\"name\":\"Main\",\"kind\":\"composition\",\"start\":true,\"range\":{\"start_line\":8,\"start_character\":0,\"end_line\":8,\"end_character\":19},\"name_range\":{\"start_line\":8,\"start_character\":6,\"end_line\":8,\"end_character\":10},\"implements\":{\"model\":{\"name\":\"Probe\",\"path\":\"Probe\",\"range\":{\"start_line\":8,\"start_character\":13,\"end_line\":8,\"end_character\":18}}},\"rank\":0,\"order\":0}],\"edges\":[]},{\"path\":\"Probe\",\"name\":\"Probe\",\"range\":{\"start_line\":0,\"start_character\":0,\"end_line\":7,\"end_character\":1},\"name_range\":{\"start_line\":0,\"start_character\":6,\"end_line\":0,\"end_character\":11},\"start\":\"Idle\",\"implements\":null,\"implementation_owner\":null,\"nodes\":[{\"name\":\"Idle\",\"kind\":\"start\",\"start\":true,\"range\":{\"start_line\":3,\"start_character\":4,\"end_line\":5,\"end_character\":5},\"name_range\":{\"start_line\":3,\"start_character\":10,\"end_line\":3,\"end_character\":14},\"implements\":null,\"rank\":0,\"order\":0},{\"name\":\"Done\",\"kind\":\"end\",\"start\":false,\"range\":{\"start_line\":6,\"start_character\":4,\"end_line\":6,\"end_character\":15},\"name_range\":{\"start_line\":6,\"start_character\":10,\"end_line\":6,\"end_character\":14},\"implements\":null,\"rank\":1,\"order\":0}],\"edges\":[{\"from\":\"Idle\",\"to\":\"Done\",\"ordinal\":0,\"kind\":\"ref\",\"condition\":\"sensor > count\",\"range\":{\"start_line\":4,\"start_character\":8,\"end_line\":4,\"end_character\":33}}]}]}\n",
+        "stderr": ""
+      },
+      "compile": {
+        "argv": [
+          "/Users/pastor/.cargo/bin/taktc",
+          "compile",
+          "/Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt",
+          "-o",
+          "/private/tmp/takt-768-condition-cargo-c"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": "Скомпилировано: /Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt → /private/tmp/takt-768-condition-cargo-c/ (путей поиска: 0)\n"
+      },
+      "initialize": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "capabilities": {
+            "completionProvider": {
+              "resolveProvider": false,
+              "triggerCharacters": [
+                " ",
+                ".",
+                ":"
+              ]
+            },
+            "declarationProvider": true,
+            "definitionProvider": true,
+            "documentFormattingProvider": true,
+            "documentSymbolProvider": true,
+            "hoverProvider": true,
+            "referencesProvider": true,
+            "renameProvider": {
+              "prepareProvider": true
+            },
+            "semanticTokensProvider": {
+              "full": true,
+              "legend": {
+                "tokenModifiers": [],
+                "tokenTypes": [
+                  "keyword",
+                  "variable",
+                  "function",
+                  "type",
+                  "enumMember",
+                  "string",
+                  "number",
+                  "comment",
+                  "operator",
+                  "class"
+                ]
+              }
+            },
+            "textDocumentSync": {
+              "change": 1,
+              "openClose": true,
+              "save": true
+            }
+          },
+          "serverInfo": {
+            "name": "takt-lsp",
+            "version": "0.65.0"
+          }
+        }
+      },
+      "definitions": [
+        {
+          "kind": "port-condition",
+          "params": {
+            "textDocument": {
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            },
+            "position": {
+              "line": 4,
+              "character": 20
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "range": {
+                "end": {
+                  "character": 24,
+                  "line": 2
+                },
+                "start": {
+                  "character": 4,
+                  "line": 2
+                }
+              },
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            }
+          }
+        },
+        {
+          "kind": "variable-condition",
+          "params": {
+            "textDocument": {
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            },
+            "position": {
+              "line": 4,
+              "character": 29
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "range": {
+                "end": {
+                  "character": 22,
+                  "line": 1
+                },
+                "start": {
+                  "character": 4,
+                  "line": 1
+                }
+              },
+              "uri": "file:///Users/pastor/.codex/worktrees/ee40/Takt/docs/measurements/takt-768-evidence/models/condition.takt"
+            }
+          }
+        }
+      ],
+      "graph_rpc": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "execution": {
+            "dependencies": [],
+            "instances": [
+              {
+                "id": "/",
+                "model": "",
+                "observes": [],
+                "path": [],
+                "reads": [],
+                "unknown": [],
+                "when": [],
+                "writes": []
+              },
+              {
+                "id": "Main[1]:Probe",
+                "model": "Probe",
+                "observes": [],
+                "path": [
+                  {
+                    "model": "Probe",
+                    "owner": "Main",
+                    "step": 1
+                  }
+                ],
+                "reads": [
+                  "Main[1]:Probe::count",
+                  "Main[1]:Probe::sensor"
+                ],
+                "unknown": [],
+                "when": [
+                  {
+                    "kind": "state",
+                    "owner": "/",
+                    "value": "Main"
+                  }
+                ],
+                "writes": []
+              }
+            ],
+            "unavailable": null
+          },
+          "sheets": [
+            {
+              "edges": [],
+              "implementation_owner": null,
+              "implements": null,
+              "name": "",
+              "name_range": null,
+              "nodes": [
+                {
+                  "implements": {
+                    "model": {
+                      "name": "Probe",
+                      "path": "Probe",
+                      "range": {
+                        "end_character": 18,
+                        "end_line": 8,
+                        "start_character": 13,
+                        "start_line": 8
+                      }
+                    }
+                  },
+                  "kind": "composition",
+                  "name": "Main",
+                  "name_range": {
+                    "end_character": 10,
+                    "end_line": 8,
+                    "start_character": 6,
+                    "start_line": 8
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 19,
+                    "end_line": 8,
+                    "start_character": 0,
+                    "start_line": 8
+                  },
+                  "rank": 0,
+                  "start": true
+                }
+              ],
+              "path": "/",
+              "range": {
+                "end_character": 19,
+                "end_line": 8,
+                "start_character": 0,
+                "start_line": 0
+              },
+              "start": "Main"
+            },
+            {
+              "edges": [
+                {
+                  "condition": "sensor > count",
+                  "from": "Idle",
+                  "kind": "ref",
+                  "ordinal": 0,
+                  "range": {
+                    "end_character": 33,
+                    "end_line": 4,
+                    "start_character": 8,
+                    "start_line": 4
+                  },
+                  "to": "Done"
+                }
+              ],
+              "implementation_owner": null,
+              "implements": null,
+              "name": "Probe",
+              "name_range": {
+                "end_character": 11,
+                "end_line": 0,
+                "start_character": 6,
+                "start_line": 0
+              },
+              "nodes": [
+                {
+                  "implements": null,
+                  "kind": "start",
+                  "name": "Idle",
+                  "name_range": {
+                    "end_character": 14,
+                    "end_line": 3,
+                    "start_character": 10,
+                    "start_line": 3
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 5,
+                    "end_line": 5,
+                    "start_character": 4,
+                    "start_line": 3
+                  },
+                  "rank": 0,
+                  "start": true
+                },
+                {
+                  "implements": null,
+                  "kind": "end",
+                  "name": "Done",
+                  "name_range": {
+                    "end_character": 14,
+                    "end_line": 6,
+                    "start_character": 10,
+                    "start_line": 6
+                  },
+                  "order": 0,
+                  "range": {
+                    "end_character": 15,
+                    "end_line": 6,
+                    "start_character": 4,
+                    "start_line": 6
+                  },
+                  "rank": 1,
+                  "start": false
+                }
+              ],
+              "path": "Probe",
+              "range": {
+                "end_character": 1,
+                "end_line": 7,
+                "start_character": 0,
+                "start_line": 0
+              },
+              "start": "Idle"
+            }
+          ]
+        }
+      },
+      "shutdown": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": null
+      },
+      "exit": 0,
+      "stderr": ""
+    }
+  }
+}

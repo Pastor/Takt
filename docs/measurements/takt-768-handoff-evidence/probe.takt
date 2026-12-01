@@ -1,0 +1,7 @@
+struct PidState { field_only: u8 }
+type Level := u8;
+var loop_pid: PidState := {0};
+fn sample(arg_only: u8) -> u8 {
+    return arg_only + loop_pid.field_only;
+}
+start Run { always { loop_pid.field_only := sample(1); } }

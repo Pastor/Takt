@@ -1,0 +1,2 @@
+import {Helper} from "helper.takt";
+start Entry = Helper;

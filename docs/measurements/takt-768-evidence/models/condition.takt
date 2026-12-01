@@ -1,0 +1,9 @@
+model Probe {
+    var count: u8 := 0;
+    in sensor: u8 at 256;
+    start Idle {
+        ref Done: sensor > count;
+    }
+    state Done;
+}
+start Main = Probe;
