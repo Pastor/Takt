@@ -1,0 +1,24 @@
+   Compiling takt-lang v0.65.0 (/Users/pastor/.codex/worktrees/acd6/Takt/takt-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.13s
+     Running unittests src/lib.rs (target/precheck/debug/deps/takt_lang-749e804c88cd40da)
+
+running 1 test
+test lsp::semantic_tokens::tests::contract_state_of_model_builtin_is_a_function ... FAILED
+
+failures:
+
+---- lsp::semantic_tokens::tests::contract_state_of_model_builtin_is_a_function stdout ----
+
+thread 'lsp::semantic_tokens::tests::contract_state_of_model_builtin_is_a_function' (12518297) panicked at takt-lang/src/lsp/semantic_tokens/tests.rs:216:5:
+assertion `left == right` failed
+  left: [("variable", 0)]
+ right: [("function", 0)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    lsp::semantic_tokens::tests::contract_state_of_model_builtin_is_a_function
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1289 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p takt-lang --lib`
