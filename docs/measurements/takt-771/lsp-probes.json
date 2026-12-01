@@ -1,0 +1,1967 @@
+{
+  "legend": {
+    "tokenModifiers": [
+      "declaration",
+      "readonly",
+      "port",
+      "input",
+      "output",
+      "inout"
+    ],
+    "tokenTypes": [
+      "keyword",
+      "variable",
+      "function",
+      "type",
+      "enumMember",
+      "string",
+      "number",
+      "comment",
+      "operator",
+      "class",
+      "parameter"
+    ]
+  },
+  "probes": {
+    "roles": {
+      "source": "// Модель дозатора: порты, данные и переход.\nmodel Demo {\n    type Level = u8;\n    enum Mode { Idle, Work = 4 }\n    parameter step: u8 := 1;\n    const LIMIT: Level := 20;\n    in sensor: u8;\n    out valve: u8;\n    inout bus: u8;\n    var count: Level := 0;\n    var mode: Mode := Idle;\n    fn clamp(value: u8) -> u8 { return value; }\n    start Ready {\n        always {\n            count := clamp(sensor) + step;\n            valve <- count;\n            bus -> count;\n            mode := Work;\n            debug(\"готово\");\n        }\n        ref Done: count >= LIMIT;\n    }\n    state Done {}\n}\n",
+      "data": [
+        0,
+        0,
+        44,
+        7,
+        0,
+        1,
+        0,
+        5,
+        0,
+        0,
+        0,
+        6,
+        4,
+        9,
+        1,
+        1,
+        4,
+        4,
+        0,
+        0,
+        0,
+        5,
+        5,
+        3,
+        1,
+        0,
+        6,
+        1,
+        8,
+        0,
+        0,
+        2,
+        2,
+        3,
+        0,
+        1,
+        4,
+        4,
+        0,
+        0,
+        0,
+        5,
+        4,
+        3,
+        1,
+        0,
+        7,
+        4,
+        4,
+        1,
+        0,
+        6,
+        4,
+        4,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0,
+        0,
+        2,
+        1,
+        6,
+        0,
+        1,
+        4,
+        9,
+        0,
+        0,
+        0,
+        10,
+        4,
+        10,
+        1,
+        0,
+        6,
+        2,
+        3,
+        0,
+        0,
+        3,
+        2,
+        8,
+        0,
+        0,
+        3,
+        1,
+        6,
+        0,
+        1,
+        4,
+        5,
+        0,
+        0,
+        0,
+        6,
+        5,
+        1,
+        3,
+        0,
+        7,
+        5,
+        3,
+        0,
+        0,
+        6,
+        2,
+        8,
+        0,
+        0,
+        3,
+        2,
+        6,
+        0,
+        1,
+        4,
+        2,
+        0,
+        0,
+        0,
+        3,
+        6,
+        1,
+        13,
+        0,
+        8,
+        2,
+        3,
+        0,
+        1,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        5,
+        1,
+        21,
+        0,
+        7,
+        2,
+        3,
+        0,
+        1,
+        4,
+        5,
+        0,
+        0,
+        0,
+        6,
+        3,
+        1,
+        37,
+        0,
+        5,
+        2,
+        3,
+        0,
+        1,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        5,
+        1,
+        1,
+        0,
+        7,
+        5,
+        3,
+        0,
+        0,
+        6,
+        2,
+        8,
+        0,
+        0,
+        3,
+        1,
+        6,
+        0,
+        1,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        1,
+        1,
+        0,
+        6,
+        4,
+        3,
+        0,
+        0,
+        5,
+        2,
+        8,
+        0,
+        0,
+        3,
+        4,
+        4,
+        0,
+        1,
+        4,
+        2,
+        0,
+        0,
+        0,
+        3,
+        5,
+        2,
+        1,
+        0,
+        6,
+        5,
+        10,
+        1,
+        0,
+        7,
+        2,
+        3,
+        0,
+        0,
+        4,
+        2,
+        8,
+        0,
+        0,
+        3,
+        2,
+        3,
+        0,
+        0,
+        5,
+        6,
+        0,
+        0,
+        0,
+        7,
+        5,
+        10,
+        0,
+        1,
+        4,
+        5,
+        0,
+        0,
+        0,
+        6,
+        5,
+        9,
+        1,
+        1,
+        8,
+        6,
+        1,
+        0,
+        1,
+        12,
+        5,
+        1,
+        0,
+        0,
+        6,
+        2,
+        8,
+        0,
+        0,
+        3,
+        5,
+        2,
+        0,
+        0,
+        6,
+        6,
+        1,
+        12,
+        0,
+        8,
+        1,
+        8,
+        0,
+        0,
+        2,
+        4,
+        10,
+        0,
+        1,
+        12,
+        5,
+        1,
+        20,
+        0,
+        6,
+        2,
+        8,
+        0,
+        0,
+        3,
+        5,
+        1,
+        0,
+        1,
+        12,
+        3,
+        1,
+        36,
+        0,
+        4,
+        2,
+        8,
+        0,
+        0,
+        3,
+        5,
+        1,
+        0,
+        1,
+        12,
+        4,
+        1,
+        0,
+        0,
+        5,
+        2,
+        8,
+        0,
+        0,
+        3,
+        4,
+        4,
+        0,
+        1,
+        12,
+        5,
+        2,
+        0,
+        0,
+        6,
+        8,
+        5,
+        0,
+        2,
+        8,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        9,
+        0,
+        0,
+        6,
+        5,
+        1,
+        0,
+        0,
+        6,
+        2,
+        8,
+        0,
+        0,
+        3,
+        5,
+        1,
+        2,
+        2,
+        4,
+        5,
+        0,
+        0,
+        0,
+        6,
+        4,
+        9,
+        1
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "// Модель дозатора: порты, данные и переход.",
+          "type": "comment",
+          "modifiers": []
+        },
+        {
+          "line": 2,
+          "col": 0,
+          "text": "model",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 2,
+          "col": 6,
+          "text": "Demo",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 3,
+          "col": 4,
+          "text": "type",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 3,
+          "col": 9,
+          "text": "Level",
+          "type": "type",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 3,
+          "col": 15,
+          "text": "=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 3,
+          "col": 17,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 4,
+          "col": 4,
+          "text": "enum",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 4,
+          "col": 9,
+          "text": "Mode",
+          "type": "type",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 4,
+          "col": 16,
+          "text": "Idle",
+          "type": "enumMember",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 4,
+          "col": 22,
+          "text": "Work",
+          "type": "enumMember",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 4,
+          "col": 27,
+          "text": "=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 4,
+          "col": 29,
+          "text": "4",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 5,
+          "col": 4,
+          "text": "parameter",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 5,
+          "col": 14,
+          "text": "step",
+          "type": "parameter",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 5,
+          "col": 20,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 5,
+          "col": 23,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 5,
+          "col": 26,
+          "text": "1",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 6,
+          "col": 4,
+          "text": "const",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 6,
+          "col": 10,
+          "text": "LIMIT",
+          "type": "variable",
+          "modifiers": [
+            "declaration",
+            "readonly"
+          ]
+        },
+        {
+          "line": 6,
+          "col": 17,
+          "text": "Level",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 6,
+          "col": 23,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 6,
+          "col": 26,
+          "text": "20",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 7,
+          "col": 4,
+          "text": "in",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 7,
+          "col": 7,
+          "text": "sensor",
+          "type": "variable",
+          "modifiers": [
+            "declaration",
+            "port",
+            "input"
+          ]
+        },
+        {
+          "line": 7,
+          "col": 15,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 8,
+          "col": 4,
+          "text": "out",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 8,
+          "col": 8,
+          "text": "valve",
+          "type": "variable",
+          "modifiers": [
+            "declaration",
+            "port",
+            "output"
+          ]
+        },
+        {
+          "line": 8,
+          "col": 15,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 9,
+          "col": 4,
+          "text": "inout",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 9,
+          "col": 10,
+          "text": "bus",
+          "type": "variable",
+          "modifiers": [
+            "declaration",
+            "port",
+            "inout"
+          ]
+        },
+        {
+          "line": 9,
+          "col": 15,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 10,
+          "col": 4,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 10,
+          "col": 8,
+          "text": "count",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 10,
+          "col": 15,
+          "text": "Level",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 10,
+          "col": 21,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 10,
+          "col": 24,
+          "text": "0",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 11,
+          "col": 4,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 11,
+          "col": 8,
+          "text": "mode",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 11,
+          "col": 14,
+          "text": "Mode",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 11,
+          "col": 19,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 11,
+          "col": 22,
+          "text": "Idle",
+          "type": "enumMember",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 4,
+          "text": "fn",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 7,
+          "text": "clamp",
+          "type": "function",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 12,
+          "col": 13,
+          "text": "value",
+          "type": "parameter",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 12,
+          "col": 20,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 24,
+          "text": "->",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 27,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 32,
+          "text": "return",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 12,
+          "col": 39,
+          "text": "value",
+          "type": "parameter",
+          "modifiers": []
+        },
+        {
+          "line": 13,
+          "col": 4,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 13,
+          "col": 10,
+          "text": "Ready",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 14,
+          "col": 8,
+          "text": "always",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 15,
+          "col": 12,
+          "text": "count",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 15,
+          "col": 18,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 15,
+          "col": 21,
+          "text": "clamp",
+          "type": "function",
+          "modifiers": []
+        },
+        {
+          "line": 15,
+          "col": 27,
+          "text": "sensor",
+          "type": "variable",
+          "modifiers": [
+            "port",
+            "input"
+          ]
+        },
+        {
+          "line": 15,
+          "col": 35,
+          "text": "+",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 15,
+          "col": 37,
+          "text": "step",
+          "type": "parameter",
+          "modifiers": []
+        },
+        {
+          "line": 16,
+          "col": 12,
+          "text": "valve",
+          "type": "variable",
+          "modifiers": [
+            "port",
+            "output"
+          ]
+        },
+        {
+          "line": 16,
+          "col": 18,
+          "text": "<-",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 16,
+          "col": 21,
+          "text": "count",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 17,
+          "col": 12,
+          "text": "bus",
+          "type": "variable",
+          "modifiers": [
+            "port",
+            "inout"
+          ]
+        },
+        {
+          "line": 17,
+          "col": 16,
+          "text": "->",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 17,
+          "col": 19,
+          "text": "count",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 18,
+          "col": 12,
+          "text": "mode",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 18,
+          "col": 17,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 18,
+          "col": 20,
+          "text": "Work",
+          "type": "enumMember",
+          "modifiers": []
+        },
+        {
+          "line": 19,
+          "col": 12,
+          "text": "debug",
+          "type": "function",
+          "modifiers": []
+        },
+        {
+          "line": 19,
+          "col": 18,
+          "text": "\"готово\"",
+          "type": "string",
+          "modifiers": []
+        },
+        {
+          "line": 21,
+          "col": 8,
+          "text": "ref",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 21,
+          "col": 12,
+          "text": "Done",
+          "type": "class",
+          "modifiers": []
+        },
+        {
+          "line": 21,
+          "col": 18,
+          "text": "count",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 21,
+          "col": 24,
+          "text": ">=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 21,
+          "col": 27,
+          "text": "LIMIT",
+          "type": "variable",
+          "modifiers": [
+            "readonly"
+          ]
+        },
+        {
+          "line": 23,
+          "col": 4,
+          "text": "state",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 23,
+          "col": 10,
+          "text": "Done",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "source": "// Подключение модели из соседнего файла.\nimport { Demo } from \"roles.takt\";\nstart Main = Demo;\n",
+      "data": [
+        0,
+        0,
+        41,
+        7,
+        0,
+        1,
+        0,
+        6,
+        0,
+        0,
+        0,
+        9,
+        4,
+        1,
+        1,
+        0,
+        7,
+        4,
+        0,
+        0,
+        0,
+        5,
+        12,
+        5,
+        0,
+        1,
+        0,
+        5,
+        0,
+        0,
+        0,
+        6,
+        4,
+        9,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0,
+        0,
+        2,
+        4,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "// Подключение модели из соседнего файла.",
+          "type": "comment",
+          "modifiers": []
+        },
+        {
+          "line": 2,
+          "col": 0,
+          "text": "import",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 2,
+          "col": 9,
+          "text": "Demo",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 2,
+          "col": 16,
+          "text": "from",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 2,
+          "col": 21,
+          "text": "\"roles.takt\"",
+          "type": "string",
+          "modifiers": []
+        },
+        {
+          "line": 3,
+          "col": 0,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 3,
+          "col": 6,
+          "text": "Main",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 3,
+          "col": 11,
+          "text": "=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 3,
+          "col": 13,
+          "text": "Demo",
+          "type": "variable",
+          "modifiers": []
+        }
+      ]
+    },
+    "shadow": {
+      "source": "fn same(x: u8) -> u8 { return x; } model M { var same: u8 := 0; start S { always { same := 1; } } } start Main = M;",
+      "data": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        3,
+        4,
+        2,
+        1,
+        0,
+        5,
+        1,
+        10,
+        1,
+        0,
+        3,
+        2,
+        3,
+        0,
+        0,
+        4,
+        2,
+        8,
+        0,
+        0,
+        3,
+        2,
+        3,
+        0,
+        0,
+        5,
+        6,
+        0,
+        0,
+        0,
+        7,
+        1,
+        10,
+        0,
+        0,
+        5,
+        5,
+        0,
+        0,
+        0,
+        6,
+        1,
+        9,
+        1,
+        0,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        4,
+        1,
+        1,
+        0,
+        6,
+        2,
+        3,
+        0,
+        0,
+        3,
+        2,
+        8,
+        0,
+        0,
+        3,
+        1,
+        6,
+        0,
+        0,
+        3,
+        5,
+        0,
+        0,
+        0,
+        6,
+        1,
+        9,
+        1,
+        0,
+        4,
+        6,
+        1,
+        0,
+        0,
+        9,
+        4,
+        1,
+        0,
+        0,
+        5,
+        2,
+        8,
+        0,
+        0,
+        3,
+        1,
+        6,
+        0,
+        0,
+        9,
+        5,
+        0,
+        0,
+        0,
+        6,
+        4,
+        9,
+        1,
+        0,
+        5,
+        1,
+        8,
+        0,
+        0,
+        2,
+        1,
+        9,
+        0
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "fn",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 3,
+          "text": "same",
+          "type": "function",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 8,
+          "text": "x",
+          "type": "parameter",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 11,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 15,
+          "text": "->",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 18,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 23,
+          "text": "return",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 30,
+          "text": "x",
+          "type": "parameter",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 35,
+          "text": "model",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 41,
+          "text": "M",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 45,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 49,
+          "text": "same",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 55,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 58,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 61,
+          "text": "0",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 64,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 70,
+          "text": "S",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 74,
+          "text": "always",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 83,
+          "text": "same",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 88,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 91,
+          "text": "1",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 100,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 106,
+          "text": "Main",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 111,
+          "text": "=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 113,
+          "text": "M",
+          "type": "class",
+          "modifiers": []
+        }
+      ]
+    },
+    "types": {
+      "source": "struct Pair { field: u8 } type Alias = u8; enum Mode { Idle } var p: Pair; start S;",
+      "data": [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        7,
+        4,
+        3,
+        1,
+        0,
+        7,
+        5,
+        1,
+        0,
+        0,
+        7,
+        2,
+        3,
+        0,
+        0,
+        5,
+        4,
+        0,
+        0,
+        0,
+        5,
+        5,
+        3,
+        1,
+        0,
+        6,
+        1,
+        8,
+        0,
+        0,
+        2,
+        2,
+        3,
+        0,
+        0,
+        4,
+        4,
+        0,
+        0,
+        0,
+        5,
+        4,
+        3,
+        1,
+        0,
+        7,
+        4,
+        4,
+        1,
+        0,
+        7,
+        3,
+        0,
+        0,
+        0,
+        4,
+        1,
+        1,
+        1,
+        0,
+        3,
+        4,
+        3,
+        0,
+        0,
+        6,
+        5,
+        0,
+        0,
+        0,
+        6,
+        1,
+        9,
+        1
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "struct",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 7,
+          "text": "Pair",
+          "type": "type",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 14,
+          "text": "field",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 21,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 26,
+          "text": "type",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 31,
+          "text": "Alias",
+          "type": "type",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 37,
+          "text": "=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 39,
+          "text": "u8",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 43,
+          "text": "enum",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 48,
+          "text": "Mode",
+          "type": "type",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 55,
+          "text": "Idle",
+          "type": "enumMember",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 62,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 66,
+          "text": "p",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 69,
+          "text": "Pair",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 75,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 81,
+          "text": "S",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        }
+      ]
+    },
+    "import": {
+      "source": "import { clamp as remote, Level } from \"roles.takt\"; var x: Level; start S { always { remote(x); } }",
+      "data": [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        9,
+        5,
+        1,
+        0,
+        0,
+        6,
+        2,
+        0,
+        0,
+        0,
+        3,
+        6,
+        1,
+        1,
+        0,
+        8,
+        5,
+        1,
+        1,
+        0,
+        8,
+        4,
+        0,
+        0,
+        0,
+        5,
+        12,
+        5,
+        0,
+        0,
+        14,
+        3,
+        0,
+        0,
+        0,
+        4,
+        1,
+        1,
+        1,
+        0,
+        3,
+        5,
+        3,
+        0,
+        0,
+        7,
+        5,
+        0,
+        0,
+        0,
+        6,
+        1,
+        9,
+        1,
+        0,
+        4,
+        6,
+        1,
+        0,
+        0,
+        9,
+        6,
+        1,
+        0,
+        0,
+        7,
+        1,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "import",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 9,
+          "text": "clamp",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 15,
+          "text": "as",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 18,
+          "text": "remote",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 26,
+          "text": "Level",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 34,
+          "text": "from",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 39,
+          "text": "\"roles.takt\"",
+          "type": "string",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 53,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 57,
+          "text": "x",
+          "type": "variable",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 60,
+          "text": "Level",
+          "type": "type",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 67,
+          "text": "start",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 73,
+          "text": "S",
+          "type": "class",
+          "modifiers": [
+            "declaration"
+          ]
+        },
+        {
+          "line": 1,
+          "col": 77,
+          "text": "always",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 86,
+          "text": "remote",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 93,
+          "text": "x",
+          "type": "variable",
+          "modifiers": []
+        }
+      ]
+    },
+    "incomplete": {
+      "source": "model M { var bit: u8 := 1; fn foo(",
+      "data": [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        6,
+        1,
+        1,
+        0,
+        0,
+        4,
+        3,
+        0,
+        0,
+        0,
+        4,
+        3,
+        1,
+        0,
+        0,
+        5,
+        2,
+        1,
+        0,
+        0,
+        3,
+        2,
+        8,
+        0,
+        0,
+        3,
+        1,
+        6,
+        0,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        3,
+        3,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "line": 1,
+          "col": 0,
+          "text": "model",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 6,
+          "text": "M",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 10,
+          "text": "var",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 14,
+          "text": "bit",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 19,
+          "text": "u8",
+          "type": "variable",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 22,
+          "text": ":=",
+          "type": "operator",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 25,
+          "text": "1",
+          "type": "number",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 28,
+          "text": "fn",
+          "type": "keyword",
+          "modifiers": []
+        },
+        {
+          "line": 1,
+          "col": 31,
+          "text": "foo",
+          "type": "variable",
+          "modifiers": []
+        }
+      ]
+    }
+  }
+}

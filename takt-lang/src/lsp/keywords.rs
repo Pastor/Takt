@@ -17,7 +17,20 @@ pub const SEMANTIC_TOKEN_TYPES: &[SemanticTokenType] = &[
     SemanticTokenType::COMMENT,     // 7
     SemanticTokenType::OPERATOR,    // 8
     SemanticTokenType::CLASS,       // 9 (состояния и модели)
+    SemanticTokenType::PARAMETER,   // 10
 ];
+
+/// Порядок битов общего контракта editor/syntax-palettes.json.
+pub const SEMANTIC_TOKEN_MODIFIERS: &[SemanticTokenModifier] = &[
+    SemanticTokenModifier::DECLARATION,
+    SemanticTokenModifier::READONLY,
+    SemanticTokenModifier::new("port"),
+    SemanticTokenModifier::new("input"),
+    SemanticTokenModifier::new("output"),
+    SemanticTokenModifier::new("inout"),
+];
+
+pub(super) const TT_PARAMETER: u32 = 10;
 
 pub(super) const TT_KEYWORD: u32 = 0;
 

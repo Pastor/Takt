@@ -44,7 +44,7 @@ pub use formatting::formatting_edits;
 pub use goto::{Location, goto_declaration, goto_declaration_at, goto_declaration_with_paths};
 pub use hover::{hover_info, word_at_position};
 pub use init_options::{lang_from_options, search_paths_from_options};
-pub use keywords::SEMANTIC_TOKEN_TYPES;
+pub use keywords::{SEMANTIC_TOKEN_MODIFIERS, SEMANTIC_TOKEN_TYPES};
 /// Типы протокола - Тот же крейт, которым живёт слой.
 ///
 /// Реэкспорт нужен потребителю вне `takt-lang` (мост WebAssembly): объяви он свою
@@ -63,7 +63,7 @@ pub use workspace::{Occurrence, Resolution, Workspace};
 // Внутреннее: словари и помощники, которые зовут соседние подмодули.
 use keywords::{
     TAKT_BUILTIN_TYPES, TAKT_KEYWORDS, TT_CLASS, TT_COMMENT, TT_ENUM_MEMBER, TT_FUNCTION,
-    TT_KEYWORD, TT_NUMBER, TT_OPERATOR, TT_STRING, TT_TYPE, TT_VARIABLE,
+    TT_KEYWORD, TT_NUMBER, TT_OPERATOR, TT_PARAMETER, TT_STRING, TT_TYPE, TT_VARIABLE,
 };
 use position::utf16_to_byte_offset;
 
