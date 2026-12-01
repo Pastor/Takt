@@ -50,7 +50,7 @@ class TaktPaletteTest : BasePlatformTestCase() {
         val manager = EditorColorsManager.getInstance()
         val original = manager.globalScheme
         val old = settings.paletteId
-        val scheme = EditorColorsSchemeImpl(null)
+        val scheme = EditorColorsSchemeImpl(original).apply { name = "TAKT-773 isolated test" }
         scheme.setColor(com.intellij.openapi.editor.colors.EditorColors.CARET_ROW_COLOR, Color.WHITE)
         try {
             manager.setGlobalScheme(scheme)

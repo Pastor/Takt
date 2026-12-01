@@ -52,6 +52,9 @@ class TaktColorSettingsPage : ColorSettingsPage {
             // имени типа: ключ есть, цвет наследуется от платформенной
             // категории без собственного значения, а в панели его нет - то
             // есть подсветка типов существует только на бумаге.
+            AttributesDescriptor("Параметр", TaktHighlighterColors.PARAMETER),
+            AttributesDescriptor("Константа", TaktHighlighterColors.CONSTANT),
+            AttributesDescriptor("Порт (направление задаётся объявлением)", TaktHighlighterColors.PORT),
             AttributesDescriptor("Имя типа", TaktHighlighterColors.TYPE),
             AttributesDescriptor("Имя функции", TaktHighlighterColors.FUNCTION),
             AttributesDescriptor("Имя модели или состояния", TaktHighlighterColors.CLASS),

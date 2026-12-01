@@ -25,7 +25,7 @@ class TaktSemanticTokensColorsProvider : SemanticTokensColorsProvider {
         tokenType: String,
         tokenModifiers: List<String>,
         file: PsiFile,
-    ): TextAttributesKey? = keyFor(tokenType)
+    ): TextAttributesKey? = keyFor(tokenType, tokenModifiers)
 
     companion object {
         /**
@@ -33,7 +33,11 @@ class TaktSemanticTokensColorsProvider : SemanticTokensColorsProvider {
          * `lsp_types::SemanticTokenType`). `null` - тип вне легенды (цвет не
          * навязывается).
          */
-        fun keyFor(tokenType: String): TextAttributesKey? = when (tokenType) {
+        fun keyFor(tokenType: String, modifiers: List<String> = emptyList()): TextAttributesKey? = when {
+            tokenType == "variable" && "port" in modifiers -> TaktHighlighterColors.PORT
+            tokenType == "variable" && "readonly" in modifiers -> TaktHighlighterColors.CONSTANT
+            else -> when (tokenType) {
+            "parameter" -> TaktHighlighterColors.PARAMETER
             "keyword" -> TaktHighlighterColors.KEYWORD
             "variable" -> TaktHighlighterColors.IDENTIFIER
             "function" -> TaktHighlighterColors.FUNCTION
@@ -45,6 +49,7 @@ class TaktSemanticTokensColorsProvider : SemanticTokensColorsProvider {
             "operator" -> TaktHighlighterColors.OPERATOR
             "class" -> TaktHighlighterColors.CLASS
             else -> null
+            }
         }
     }
 }
