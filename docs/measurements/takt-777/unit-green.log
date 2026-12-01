@@ -1,0 +1,17 @@
+✔ late successful project/list/write responses cannot resume the previous session (14.286458ms)
+✔ idempotent configure does not invalidate in-flight work or notify subscribers (0.884625ms)
+✔ session changes while decoding a body invalidate project/import/archive results (2.166542ms)
+✔ stale 204, 401 and revision conflicts cannot change the new account UI (1.740541ms)
+✔ palette defaults and account reads discard stale responses and local edits win (0.747375ms)
+✔ palette serializes rapid choices and ignores old queued writes after logout (0.092916ms)
+✔ an old 401 or refresh cannot retry a write as the next account (14.674292ms)
+✔ shared contract is packaged exactly and renderer handles modifiers and older payloads (2.614708ms)
+✔ a late login response cannot restore an account after logout (1.20125ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.969583
