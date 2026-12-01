@@ -1,3 +1,0 @@
-// Подключение модели из соседнего файла.
-import { Demo } from "roles.takt";
-start Main = Demo;

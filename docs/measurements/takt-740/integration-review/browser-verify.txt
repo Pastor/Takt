@@ -1,1 +1,0 @@
-PASS: real client/WASM, five statuses, source/diagram, desktop/narrow, empty/success, edit during worker load, spurious lasso, nested declaration, RU/EN, diagnostic, unsupported schema, cancellation; no page errors

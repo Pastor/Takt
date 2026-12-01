@@ -1,6 +1,0 @@
-taktc --capabilities 0 {"capabilities":["compile-v1"],"contract":1,"languageVersion":"0.19.0","tool":"taktc","version":"0.64.0"}
-taktc --version 0 'taktc 0.64.0\nязык Takt 0.19.0'
-takt-sim --capabilities 0 {"capabilities":["simulate-v1","scheme-export-v1"],"contract":1,"languageVersion":"0.19.0","tool":"takt-sim","version":"0.17.0"}
-takt-sim --version 0 'takt-sim 0.17.0'
-takt-lsp --capabilities 0 {"capabilities":["lsp-3.17","takt-graph-v1"],"contract":1,"languageVersion":"0.19.0","tool":"takt-lsp","version":"0.64.0"}
-takt-lsp --version 0 'takt-lsp 0.64.0\nязык Takt 0.19.0'

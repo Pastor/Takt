@@ -1,2 +1,0 @@
-typst compile --root /Users/pastor/.codex/worktrees/a477/Takt/book --no-pdf-tags src/main.typ book/pdf/takt-language.pdf
-Готово: book/book/pdf/takt-language.pdf

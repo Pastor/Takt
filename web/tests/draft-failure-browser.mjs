@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.TAKT_PLAYWRIGHT_PATH || '/Users/pastor/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base = process.env.TAKT_UI_URL || 'http://127.0.0.1:58779/';
 assert.equal(new URL(base).hostname, '127.0.0.1', 'only own loopback backend');
-const artifacts = process.env.TAKT_UI_ARTIFACTS || new URL('../../docs/measurements/takt-779/', import.meta.url).pathname;
+const artifacts = process.env.TAKT_UI_ARTIFACTS || new URL('../../target/ui-artifacts/takt-779/', import.meta.url).pathname;
 await mkdir(artifacts, {recursive:true});
 const browser = await chromium.launch({headless:true, executablePath:process.env.TAKT_CHROMIUM || '/Users/pastor/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell'});
 const context = await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});

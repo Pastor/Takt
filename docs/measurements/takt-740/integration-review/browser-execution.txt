@@ -1,1 +1,0 @@
-TAKT-740: full client / WASM / Worker / 1440 / 375 / dark / semantic table / history / verify / conditional stop interoperability — PASS

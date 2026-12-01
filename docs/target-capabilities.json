@@ -650,8 +650,8 @@
           "symbol": "nested_time_reentry_reset_enable_matches_sv"
         },
         {
-          "path": "docs/measurements/takt-734-st-time-implementation.md",
-          "symbol": "1234"
+          "path": "takt-sim/tests/conformance/conformance_time_implementation_st_tests.rs",
+          "symbol": "clock_origin_does_not_change_nested_time"
         },
         {
           "path": "takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs",

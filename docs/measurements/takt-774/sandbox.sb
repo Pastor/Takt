@@ -1,7 +1,0 @@
-(version 1)
-(allow default)
-(deny file-write*)
-(allow file-write* (subpath "/private/tmp/takt774-runtime") (subpath "/private/var/folders") (literal "/dev/null"))
-
-(deny network*)
-(deny mach-lookup (global-name "com.apple.securityd"))

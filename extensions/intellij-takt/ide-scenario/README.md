@@ -10,7 +10,7 @@
 Нужны извлечённая платформа IC 2024.2.5, JDK 21+ с `javac`, Gradle-пускатель
 для текущего worktree и каталог настоящих старых CLI без `--capabilities`.
 Проверенный запуск и окружение приведены в
-[отчёте TAKT-750](../../../docs/measurements/takt-750-ide-review.md).
+[отчёте TAKT-750](https://pastor.axatel.ru/anal/#task/2026).
 
 ```sh
 python3 extensions/intellij-takt/ide-scenario/run.py \
