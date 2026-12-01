@@ -69,6 +69,7 @@ fn walk_model(model: &ast::Model, scopes: &mut Scopes, table: &mut UsageTable) {
     if let Some(implements) = &model.implements {
         // `model M = A | B;` - имена под-моделей.
         walk_expression(implements, scopes, table);
+        note_model_expression(implements, scopes, table);
     }
     scopes.pop_model();
 }
@@ -228,6 +229,7 @@ fn walk_element(element: &ast::ModelElement, scopes: &mut Scopes, table: &mut Us
 fn walk_state(state: &ast::StateDefine, scopes: &mut Scopes, table: &mut UsageTable) {
     if let Some(implements) = &state.implements {
         walk_expression(implements, scopes, table);
+        note_model_expression(implements, scopes, table);
     }
     for element in &state.elements {
         match element {
@@ -388,6 +390,7 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
         ast::Expression::Variable(name) => reference(name, VALUE_SPACES, scopes, table),
         ast::Expression::Function(_, name, args) => {
             reference(name, &[Namespace::Callable], scopes, table);
+            note_builtin_call(name, scopes, table);
             for arg in args {
                 walk_expression(arg, scopes, table);
             }
@@ -483,6 +486,36 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
     }
 }
 
+/// Модельное выражение уже разобрано AST; подсветка дополняет только позиции,
+/// которые существующий однофайловый usages оставляет unresolved. Его поведение
+/// для rename/references/definition намеренно остаётся прежним.
+fn note_model_expression(expr: &ast::Expression, scopes: &Scopes, table: &mut UsageTable) {
+    if let ast::Expression::Variable(name) | ast::Expression::Function(_, name, _) = expr {
+        if let Some(symbol) = scopes.resolve(&name.name, Namespace::Model)
+            && symbol.kind == SymbolKind::Model
+        {
+            table.push_syntax_ref(name, SymbolKind::Model);
+        }
+    } else if let ast::Expression::NamedFunction(_, callee, _) = expr {
+        note_model_expression(callee, scopes, table);
+    } else {
+        let (left, right) = expr.components();
+        for child in left.into_iter().chain(right) {
+            note_model_expression(child, scopes, table);
+        }
+    }
+}
+
+/// Только вызов, известный общему registry. Одноимённая переменная в иной
+/// позиции не становится функцией; импортированный callable не угадывается.
+fn note_builtin_call(name: &ast::Identifier, scopes: &Scopes, table: &mut UsageTable) {
+    if scopes.resolve(&name.name, Namespace::Callable).is_none()
+        && crate::semantic::builtin::builtin_function(&name.name).is_ok()
+    {
+        table.push_syntax_ref(name, SymbolKind::Function);
+    }
+}
+
 /// Условие перехода.
 ///
 /// Отличается от выражения одним местом: `S(Модель) = Состояние` - встроенная
@@ -523,6 +556,7 @@ fn walk_condition(cond: &ast::Condition, scopes: &mut Scopes, table: &mut UsageT
                 return;
             }
             reference(name, &[Namespace::Callable], scopes, table);
+            note_builtin_call(name, scopes, table);
             for arg in args {
                 walk_condition(arg, scopes, table);
             }

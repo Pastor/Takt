@@ -13,68 +13,73 @@
 #![deny(clippy::wildcard_enum_match_arm)]
 
 use super::*;
-use crate::semantic::ModelNode;
-use std::cell::RefCell;
-use std::collections::HashSet;
-use std::rc::Rc;
+use crate::semantic::usages::{SymbolKind, UsageKind, UsageTable};
+use std::collections::HashMap;
 
-/// Имена, объявленные во **всём** дереве моделей файла, сгруппированные по категории
-/// подсветки (исправление []: классификация обязана видеть члены под-моделей, а не только
-/// корня).
-///
-/// Функции `ModelNode::search_*` ищут в текущей модели и идут **вверх** по `upper` -
-/// это верно для разрешения области видимости из вложенной точки, но `semantic_tokens`
-/// строит **корневую** модель файла, и "вверх" от неё ничего не находит. Поэтому здесь
-/// собираем имена спуском **вниз** по `models`.
-#[derive(Default)]
-struct DeclNames {
-    /// Имена функций (`fn`).
-    functions: HashSet<String>,
-    /// Имена типов: псевдонимы (`type`) и перечисления (`enum`).
-    types: HashSet<String>,
-    /// Имена вариантов перечислений.
-    variants: HashSet<String>,
-    /// Имена состояний и моделей (категория `CLASS`).
-    classes: HashSet<String>,
-}
-
-/// Собирает имена деклараций всего дерева моделей (корень + все под-модели).
-/// Разделяемые под-модели (композиция) обходятся однократно (набор посещённых по
-/// указателю) - защита от повторной работы и от циклов.
-fn collect_decl_names(root: &Rc<RefCell<ModelNode>>) -> DeclNames {
-    let mut names = DeclNames::default();
-    let mut visited: HashSet<*const RefCell<ModelNode>> = HashSet::new();
-    walk_decls(root, &mut names, &mut visited);
-    names
-}
-
-fn walk_decls(
-    model: &Rc<RefCell<ModelNode>>,
-    names: &mut DeclNames,
-    visited: &mut HashSet<*const RefCell<ModelNode>>,
-) {
-    if !visited.insert(Rc::as_ptr(model)) {
-        return;
-    }
-    let m = model.borrow();
-    for k in m.functions.keys() {
-        names.functions.insert(k.clone());
-    }
-    for k in m.types.keys() {
-        names.types.insert(k.clone());
-    }
-    for (k, e) in &m.enums {
-        names.types.insert(k.clone());
-        for (variant, _) in &e.variants {
-            names.variants.insert(variant.clone());
+/// Семантический вид определяется конкретным вхождением, а не глобальным именем.
+/// Не используем inclusive `usage_at`: смежная позиция не принадлежит идентификатору.
+fn identifier_role(refs: Option<&UsageTable>, start: u32, end: u32) -> (u32, u32) {
+    let Some(refs) = refs else {
+        return (TT_VARIABLE, 0);
+    };
+    let usage = refs
+        .usages()
+        .iter()
+        .find(|u| u.start == start && u.end == end);
+    let declaration = usage.is_some_and(|u| u.kind == UsageKind::Declaration);
+    let mut modifiers = u32::from(declaration);
+    let ty = if refs.is_type_position(start, end) {
+        TT_TYPE
+    } else if let Some(kind) = refs
+        .syntax_kind_at(start, end)
+        .or_else(|| usage.map(|u| u.symbol_kind))
+    {
+        match kind {
+            SymbolKind::Variable | SymbolKind::Local | SymbolKind::Imported => TT_VARIABLE,
+            SymbolKind::Const => {
+                modifiers |= 1 << 1;
+                TT_VARIABLE
+            }
+            SymbolKind::Port => {
+                modifiers |= 1 << 2;
+                TT_VARIABLE
+            }
+            SymbolKind::Parameter | SymbolKind::ModelParameter => TT_PARAMETER,
+            SymbolKind::Function => TT_FUNCTION,
+            SymbolKind::State | SymbolKind::Model => TT_CLASS,
+            SymbolKind::TypeAlias | SymbolKind::Enum | SymbolKind::Struct => TT_TYPE,
+            SymbolKind::EnumVariant => TT_ENUM_MEMBER,
+            SymbolKind::Condition => TT_VARIABLE,
         }
-    }
-    for k in m.states.keys() {
-        names.classes.insert(k.clone());
-    }
-    for (k, child) in &m.models {
-        names.classes.insert(k.clone());
-        walk_decls(child, names, visited);
+    } else {
+        TT_VARIABLE
+    };
+    (ty, modifiers)
+}
+
+/// Только недостающий в usages атрибут порта. Грамматику не повторяет;
+/// индекс по позиции объявления не смешивает одноимённые порты разных моделей.
+fn port_directions(model: &crate::ast::Model, directions: &mut HashMap<u32, u32>) {
+    use crate::ast::{ModelElement, PortDirection, VariableDefine};
+    use crate::diagnostics::Location;
+    for element in &model.elements {
+        if let ModelElement::Model(child) = element {
+            port_directions(child, directions);
+        } else if let ModelElement::Variable(def) = element
+            && let VariableDefine::Port {
+                name: Some(name),
+                direction,
+                ..
+            } = def.as_ref()
+            && let Location::Source(_, start, _) = name.loc
+        {
+            let bit = match direction {
+                PortDirection::In => 3,
+                PortDirection::Out => 4,
+                PortDirection::InOut => 5,
+            };
+            directions.insert(start, 1 << bit);
+        }
     }
 }
 
@@ -88,69 +93,33 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
     use crate::diagnostics::Location;
     use crate::parser::lexer::{Lexer, Token};
 
-    // Строим семантическую модель для обогащения идентификаторов и собираем имена
-    // деклараций всего дерева (корень + под-модели). Заодно берём позиции имён, стоящих
-    // в позиции типа - обход АСД у них общий со слоем использований, второго не
-    // заводим.
     let parsed = crate::parse(source, 0).ok();
-    let type_refs = parsed
+    let refs = parsed
         .as_ref()
         .map(|(ast, _)| semantic::usages::collect_usages(ast));
-    let model_opt = parsed
-        .as_ref()
-        .and_then(|(ast, _)| semantic::tree::construct_model(ast, None, &[]).ok());
-    let decl_names = model_opt.as_ref().map(collect_decl_names);
+    let mut directions = HashMap::new();
+    if let Some((ast, _)) = &parsed {
+        port_directions(ast, &mut directions);
+    }
 
     // Собираем токены и комментарии через лексер
     let mut comments: Vec<Comment> = Vec::new();
     let mut lex_errors = Vec::new();
     let token_results: Vec<_> = Lexer::new(source, 0, &mut comments, &mut lex_errors).collect();
 
-    let mut raw: Vec<(usize, usize, u32)> = Vec::new();
+    let mut raw: Vec<(usize, usize, u32, u32)> = Vec::new();
 
     for (start, token, end) in token_results {
         let tt = match token {
-            Token::Identifier(name) => {
-                // Два пути, и они взаимоисключающие.
-                //
-                // Файл разобран -> тип определяется позицией. Так подсвечивается `q(8,
-                // 8)` (ключевым словом `q` намеренно не является и в таблице имён не
-                // значится) и так не выдаётся за тип переменная, названная именем типа:
-                // `var bit: u8 := 1;` - законный вход, и `bit` там имя переменной.
-                // Обращаться после этого к таблице имён нельзя - она вернёт "тип"
-                // именно в том случае, ради которого всё и затевалось.
-                //
-                // Файл не разобран (при наборе текста - почти всегда) -> дерева нет,
-                // позиций тоже; работает запасной путь по имени. Он не точнее прежнего,
-                // но теперь это названное ограничение, а не умолчание.
-                match type_refs {
-                    Some(ref refs) => {
-                        if refs.is_type_position(start as u32, end as u32) {
-                            TT_TYPE
-                        } else if let Some(ref n) = decl_names {
-                            // Имена типов здесь не проверяются: их место знает позиция.
-                            // Остальные категории разбираются по имени.
-                            if n.functions.contains(name) {
-                                TT_FUNCTION
-                            } else if n.variants.contains(name) {
-                                TT_ENUM_MEMBER
-                            } else if n.classes.contains(name) {
-                                TT_CLASS
-                            } else {
-                                TT_VARIABLE
-                            }
-                        } else {
-                            TT_VARIABLE
-                        }
-                    }
-                    None => {
-                        if TAKT_BUILTIN_TYPES.iter().any(|(t, _)| *t == name) {
-                            TT_TYPE
-                        } else {
-                            TT_VARIABLE
-                        }
-                    }
+            Token::Identifier(_) => {
+                let (ty, mut modifiers) = identifier_role(refs.as_ref(), start as u32, end as u32);
+                if let Some(usage) = refs.as_ref().and_then(|r| r.usages().iter().find(|u| u.start == start as u32 && u.end == end as u32))
+                    && usage.symbol_kind == SymbolKind::Port
+                {
+                    modifiers |= directions.get(&usage.symbol.start).copied().unwrap_or(0);
                 }
+                raw.push((start, end, ty, modifiers));
+                continue;
             }
             Token::Model
             | Token::State
@@ -262,7 +231,7 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
             | Token::OpenBracket
             | Token::CloseBracket => continue,
         };
-        raw.push((start, end, tt));
+        raw.push((start, end, tt, 0));
     }
 
     // Добавляем комментарии (лексер накапливает их отдельно, не как токены)
@@ -271,19 +240,19 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
             Comment::Line(loc, _) | Comment::DocLine(loc, _) | Comment::Block(loc, _) => loc,
         };
         if let Location::Source(_, start, end) = loc {
-            raw.push((*start as usize, *end as usize, TT_COMMENT));
+            raw.push((*start as usize, *end as usize, TT_COMMENT, 0));
         }
     }
 
     // Сортируем по байтовому смещению
-    raw.sort_unstable_by_key(|&(s, _, _)| s);
+    raw.sort_unstable_by_key(|&(s, _, _, _)| s);
 
     // Кодируем в дельта-формат LSP SemanticTokens
     let mut data = Vec::with_capacity(raw.len());
     let mut prev_line = 0u32;
     let mut prev_start = 0u32;
 
-    for (start, end, tt) in raw {
+    for (start, end, tt, modifiers) in raw {
         // LSP требует длину токена в кодовых единицах UTF-16, а не в байтах. Для ASCII
         // (большинство идентификаторов Takt) оба значения совпадают; различие возникает
         // для кириллицы, CJK и прочих многобайтовых символов.
@@ -314,7 +283,7 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
             delta_start,
             length,
             token_type: tt,
-            token_modifiers_bitset: 0,
+            token_modifiers_bitset: modifiers,
         });
         prev_line = pos.line;
         prev_start = pos.character;
