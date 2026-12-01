@@ -67,6 +67,23 @@ def overrides(palette, light, dark):
             for appearance, name in [('light', light), ('dark', dark)]}
 
 
+def canonical_profile(profile, palette):
+    """Recognize only the exact generated shape and colors, under any two theme names."""
+    if not isinstance(profile, dict):
+        return False
+    settings = profile.get('settings')
+    if not isinstance(settings, dict):
+        return False
+    themes = settings.get('theme_overrides')
+    if not isinstance(themes, dict) or len(themes) != 2:
+        return False
+    light, dark = themes
+    if not all(isinstance(name, str) and name for name in (light, dark)):
+        return False
+    return any(profile == {'base': 'user', 'settings': {'theme_overrides': overrides(palette, first, second)}}
+               for first, second in [(light, dark), (dark, light)])
+
+
 def install(settings, contract, choice, light, dark):
     result = copy.deepcopy(settings)
     if not isinstance(result, dict):
@@ -89,7 +106,7 @@ def install(settings, contract, choice, light, dark):
     for candidate in palettes.values():
         name = 'Takt: ' + candidate['name']
         generated = {'base': 'user', 'settings': {'theme_overrides': overrides(candidate, light, dark)}}
-        if name in profiles and profiles[name] != generated:
+        if name in profiles and not canonical_profile(profiles[name], candidate):
             raise ValueError(f'Existing profile {name!r} differs; rename it before installation')
         profiles[name] = generated
     return result
