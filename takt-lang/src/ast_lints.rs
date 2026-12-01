@@ -30,7 +30,7 @@ pub fn unknown_named_block_warnings(model: &ast::Model) -> Vec<Diagnostic> {
     diags
 }
 
-const KNOWN_NAMED_BLOCKS: &[&str] = &["enter", "exit", "always"];
+pub(crate) const KNOWN_NAMED_BLOCKS: &[&str] = &["enter", "exit", "always"];
 
 fn collect_unknown_named_blocks_model(model: &ast::Model, out: &mut Vec<Diagnostic>) {
     for element in &model.elements {

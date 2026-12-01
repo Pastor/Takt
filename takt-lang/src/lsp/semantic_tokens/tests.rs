@@ -215,3 +215,76 @@ fn contract_state_of_model_builtin_is_a_function() {
     assert!(crate::parse(src, 0).is_ok());
     assert_eq!(roles(src, "S"), vec![("function".into(), 0)]);
 }
+
+#[test]
+fn contract_standard_blocks_are_contextual_keywords() {
+    let src = "model M { always {} enter {} exit {} start S { always {} enter {} exit {} custom {} } } start Main = M;";
+    assert!(crate::parse(src, 0).is_ok());
+    for name in ["always", "enter", "exit"] {
+        assert_eq!(roles(src, name), vec![("keyword".into(), 0); 2], "{name}");
+    }
+    assert_eq!(roles(src, "custom"), vec![("variable".into(), 0)]);
+    let sample = include_str!("../../../../docs/measurements/takt-771/roles.takt");
+    assert_eq!(roles(sample, "always"), vec![("keyword".into(), 0)]);
+}
+
+#[test]
+fn contract_standard_block_spelling_preserves_other_entities() {
+    for name in ["always", "enter", "exit"] {
+        let src = format!(
+            "fn {name}({name}: u8) -> u8 {{ return {name}; }} model M {{ var {name}: u8 := 0; start S {{ always {{ {name} := 1; }} custom {{}} }} }} start Main = M;"
+        );
+        assert!(crate::parse(&src, 0).is_ok());
+        let mut expected = vec![
+            ("function".into(), 1),
+            ("parameter".into(), 1),
+            ("parameter".into(), 0),
+            ("variable".into(), 1),
+        ];
+        if name == "always" {
+            expected.push(("keyword".into(), 0));
+        }
+        expected.push(("variable".into(), 0));
+        assert_eq!(roles(&src, name), expected, "{name}");
+        assert_eq!(roles(&src, "custom"), vec![("variable".into(), 0)]);
+    }
+}
+
+#[test]
+fn contract_standard_blocks_do_not_guess_without_ast() {
+    for src in [
+        "model M { always {} fn broken(",
+        "model M { enter",
+        "model M { exit",
+    ] {
+        assert!(crate::parse(src, 0).is_err());
+        for name in ["always", "enter", "exit"] {
+            for role in roles(src, name) {
+                assert_eq!(role, ("variable".into(), 0));
+            }
+        }
+    }
+}
+
+#[test]
+fn contract_standard_block_function_calls_are_not_keywords() {
+    for name in ["always", "enter", "exit"] {
+        let src = format!(
+            "fn {name}() -> u8 {{ return 1; }} fn caller() -> u8 {{ return {name}(); }} start S;"
+        );
+        assert!(crate::parse(&src, 0).is_ok());
+        assert_eq!(
+            roles(&src, name),
+            vec![("function".into(), 1), ("function".into(), 0)]
+        );
+    }
+}
+
+#[test]
+fn contract_standard_block_body_error_uses_neutral_fallback() {
+    let src = "start S { always { var enter: u8 := ; exit := 1; } custom {} }";
+    assert!(crate::parse(src, 0).is_err());
+    for name in ["always", "enter", "exit", "custom"] {
+        assert_eq!(roles(src, name), vec![("variable".into(), 0)], "{name}");
+    }
+}
