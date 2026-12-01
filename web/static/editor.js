@@ -168,7 +168,7 @@ function paintLine(lineNode, text, marks) {
     }
     const end = Math.min(mark.column + mark.length, text.length);
     const span = document.createElement("span");
-    span.className = `tok tok-${mark.type}`;
+    span.className = `tok tok-${tokenRole(mark)}`;
     span.textContent = text.slice(mark.column, end);
     lineNode.appendChild(span);
     at = end;
@@ -318,4 +318,13 @@ export function positionToOffset(text, line, character) {
     offset += lines[i].length + 1;
   }
   return Math.min(offset + character, text.length);
+}
+
+/** Цветовая роль без знания синтаксиса: port > readonly > тип. */
+export function tokenRole(mark) {
+  if (mark.type === "variable") {
+    if (mark.modifiers?.includes("port")) return "port";
+    if (mark.modifiers?.includes("readonly")) return "constant";
+  }
+  return mark.type === "enumMember" ? "constant" : mark.type;
 }

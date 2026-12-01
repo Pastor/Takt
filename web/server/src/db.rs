@@ -42,7 +42,7 @@ use tokio_postgres::NoTls;
 /// прежней версии **отвергается с обоими номерами**, и это видно словами, а не
 /// проявляется потерей данных на стенде. n подняла до `6`: у проекта появился активный
 /// Сценарий (их бывает несколько).
-pub const SCHEMA_VERSION: i64 = 11;
+pub const SCHEMA_VERSION: i64 = 12;
 
 /// Заводит пул соединений по строке подключения.
 ///
@@ -70,6 +70,11 @@ pub fn pool(url: &str) -> anyhow::Result<Pool> {
 /// Каждый шаг обязан быть идемпотентным по построению (`IF NOT EXISTS`): его повторное
 /// применение случается при обрыве связи между `ALTER` и записью номера версии.
 const MIGRATIONS: &[(i64, &str)] = &[
+    // 11 -> 12: персональная палитра, общий default C для существующих аккаунтов.
+    (
+        11,
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS syntax_palette TEXT NOT NULL DEFAULT 'c' CHECK (syntax_palette IN ('a', 'b', 'c'));",
+    ),
     // 4 -> 5: цель и ключи сборки стали свойством проекта.
     (
         4,
@@ -190,6 +195,7 @@ CREATE TABLE users (
     -- иначе пустой хеш сравнивался бы с введённым.
     pass_hash  TEXT,
     role       TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    syntax_palette TEXT NOT NULL DEFAULT 'c' CHECK (syntax_palette IN ('a', 'b', 'c')),
     created_at BIGINT NOT NULL
 );
 CREATE UNIQUE INDEX users_login_lower ON users (lower(login));

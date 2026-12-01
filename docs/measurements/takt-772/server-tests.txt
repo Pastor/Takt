@@ -1,0 +1,99 @@
+   Compiling takt-web-server v0.1.0 (/Users/pastor/.codex/worktrees/93a8/Takt/web/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.32s
+     Running unittests src/lib.rs (target/takt-772/server/debug/deps/takt_web_server-462308ce52db2078)
+
+running 61 tests
+test access::tests::a_grant_never_lowers_what_visibility_already_gave ... ok
+test access::tests::visibility_gives_what_it_can_enforce ... ok
+test access::tests::only_three_levels_are_grantable ... ok
+test access::tests::the_ladder_is_ordered ... ok
+test auth::tests::unknown_role_is_not_an_admin ... ok
+test auth::tests::login_rules_are_named ... ok
+test config::tests::base_path_is_normalized ... ok
+test archive::tests::the_file_name_survives_a_cyrillic_project_name ... ok
+test config::tests::user_quota_is_not_below_a_project ... ok
+test error::tests::internal_error_says_nothing_outward ... ok
+test limits::tests::limits_agree_with_each_other ... ok
+test limits::tests::file_limit_is_counted_in_bytes_not_characters ... ok
+test limits::tests::project_name_and_description_are_measured_in_characters ... ok
+test auth::tests::fingerprint_is_stable_and_hides_the_token ... ok
+test limits::tests::refusal_names_both_the_limit_and_the_fact ... ok
+test limits::tests::quota_refuses_only_growth_beyond_it ... ok
+test config::tests::defaults_start_without_a_single_variable ... ok
+test error::tests::every_error_has_its_own_code ... ok
+test module::tests::a_version_is_a_version_and_not_a_path ... ok
+test limits::tests::a_bad_file_name_is_a_bad_request_and_a_long_one_is_a_limit ... ok
+test oauth::tests::a_fingerprint_is_not_the_value ... ok
+test oauth::tests::a_random_token_fits_the_address ... ok
+test oauth::tests::only_the_subject_survives_the_answer ... ok
+test oauth::tests::pkce_matches_the_vector_of_rfc_7636 ... ok
+test limits::tests::watch_is_deduplicated_and_empty_lists_are_dropped ... ok
+test oauth::tests::the_platforms_are_described_in_one_place ... ok
+test projects::tests::identifier_is_random_and_url_safe ... ok
+test projects::tests::project_owns_files_named_after_it ... ok
+test oauth::tests::the_authorize_address_carries_what_the_platform_expects ... ok
+test archive::tests::an_archive_without_metadata_is_refused ... ok
+test archive::tests::the_same_name_twice_does_not_get_into_an_archive ... ok
+test rate::tests::refusal_says_how_long_to_wait ... ok
+test rate::tests::addresses_are_counted_apart ... ok
+test retention::tests::a_young_directory_is_never_an_orphan ... ok
+test rate::tests::window_opens_again_when_it_passes ... ok
+test rate::tests::window_lets_the_limit_through_and_stops_the_next ... ok
+test retention::tests::the_granularity_is_coarser_than_a_click_and_finer_than_a_day ... ok
+test rate::tests::memory_does_not_grow_with_every_address_ever_seen ... ok
+test routes::tests::a_page_is_a_page_and_a_file_is_a_file ... ok
+test routes::tests::only_fingerprinted_addresses_live_forever ... ok
+test auth::tests::access_token_carries_the_user_and_expires ... ok
+test archive::tests::a_future_format_is_refused_by_words ... ok
+test archive::tests::the_archive_makes_a_round_trip ... ok
+test routes::tests::routes_are_listed_and_unique ... ok
+test routes::tests::the_base_of_addresses_follows_the_prefix ... ok
+test archive::tests::an_archive_of_the_previous_format_is_still_read ... ok
+test showcase::tests::a_broken_cursor_is_refused_rather_than_guessed ... ok
+test showcase::tests::cursor_makes_a_round_trip ... ok
+test showcase::tests::the_body_comes_from_the_caller_and_not_from_the_database ... ok
+test showcase::tests::the_page_is_bounded_from_both_sides ... ok
+test showcase::tests::the_showcase_asks_the_database_about_visibility ... ok
+test static_files::tests::vary_preserves_other_fields_and_does_not_duplicate ... ok
+test store::tests::a_name_never_leads_out_of_the_root ... ok
+test static_files::tests::availability_probe_never_calls_page_fallback ... ok
+test archive::tests::the_limits_of_the_storage_apply_to_what_came_from_outside ... ok
+test store::tests::a_file_makes_a_round_trip_through_the_disk ... ok
+test store::tests::removing_a_project_takes_both_forms ... ok
+test store::tests::packing_and_unpacking_keep_the_texts ... ok
+test store::tests::the_disk_can_be_enumerated_for_sweeping ... ok
+test limits::tests::the_server_has_no_second_list_of_extensions ... ok
+test auth::tests::password_survives_round_trip_and_hash_differs_each_time ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/http.rs (target/takt-772/server/debug/deps/http-7731a5cfb4648366)
+
+running 16 tests
+пропуск (страница под префиксом): не задан TAKT_WEB_TEST_STATIC
+test both_forms_of_the_prefixed_root_are_served ... ok
+test unknown_grant_type_answers_like_a_wrong_password ... ok
+test health_answers_only_when_the_database_answers ... ok
+test rate_window_stops_the_flood_and_names_the_wait ... ok
+test version_without_a_step_is_refused_by_name ... ok
+test every_listed_route_answers_something ... ok
+test user_row_holds_nothing_personal ... ok
+test foreign_schema_version_is_refused_by_name ... ok
+test both_roads_lead_to_the_same_schema ... ok
+test revoke_says_the_same_about_a_stranger_token ... ok
+test refresh_exchange_and_reuse_kills_the_family ... ok
+test tokens_follow_the_user_they_belong_to ... ok
+test me_needs_a_token_and_reads_the_role_from_the_database ... ok
+test bad_login_and_bad_password_answer_the_same ... ok
+test registration_gives_a_pair_and_the_login_is_taken_after ... ok
+test password_change_kills_live_sessions ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/syntax_palette.rs (target/takt-772/server/debug/deps/syntax_palette-9a4a6bb47c002a73)
+
+running 2 tests
+test upgrade_keeps_existing_users_and_gives_them_c ... ok
+test palette_is_authenticated_validated_and_personal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s

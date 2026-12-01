@@ -45,6 +45,16 @@ const TABS = [
     label: "settings.page",
     fields: [
       {
+        id: "page:syntaxPalette",
+        label: "settings.syntaxPalette",
+        enabled: "page:syntaxPaletteSigned",
+        steps: [
+          { value: "a", label: "settings.syntaxPalette.a", description: "settings.syntaxPalette.a.description" },
+          { value: "b", label: "settings.syntaxPalette.b", description: "settings.syntaxPalette.b.description" },
+          { value: "c", label: "settings.syntaxPalette.c", description: "settings.syntaxPalette.c.description" },
+        ],
+      },
+      {
         id: "page:lang",
         label: "settings.lang",
         steps: [
@@ -393,10 +403,11 @@ export class Settings {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "set-step";
+      if (field.enabled) button.disabled = values[field.enabled] !== true;
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", String(values[field.id] === step.value));
       button.setAttribute("aria-label", label);
-      button.dataset.tip = label;
+      button.dataset.tip = step.description ? this.t(step.description) : label;
       // Поле без образца - словесный выбор: рисовать нечего, и кнопка остаётся
       // подписью. Пустой образец на его месте занимал бы место обещанием.
       if (field.sample) button.appendChild(field.sample(step.value));

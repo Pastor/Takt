@@ -68,6 +68,8 @@ pub const ROUTES: &[(&str, &str)] = &[
     ("POST", "/api/token"),
     ("POST", "/api/revoke"),
     ("GET", "/api/me"),
+    ("GET", "/api/me/syntax-palette"),
+    ("PUT", "/api/me/syntax-palette"),
     ("GET", "/api/projects"),
     ("POST", "/api/projects"),
     ("GET", "/api/projects/{id}"),
@@ -100,6 +102,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/token", post(token))
         .route("/revoke", post(revoke))
         .route("/me", get(me))
+        .merge(crate::preferences::router())
         .merge(crate::projects::router())
         .merge(crate::grants::router())
         .merge(crate::archive_api::router())
@@ -520,8 +523,8 @@ mod tests {
         }
         assert_eq!(
             seen.len(),
-            28,
-            "вход, проекты, витрина, копия, права, архив, площадки и запись"
+            30,
+            "вход, проекты, витрина, копия, права, архив, площадки, запись и палитра"
         );
     }
 }
