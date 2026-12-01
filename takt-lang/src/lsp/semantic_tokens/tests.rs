@@ -208,3 +208,10 @@ fn contract_builtin_calls_use_registry_not_global_spelling() {
     );
     assert_eq!(roles(src, "missing"), vec![("variable".into(), 0)]);
 }
+
+#[test]
+fn contract_state_of_model_builtin_is_a_function() {
+    let src = "model M { start Idle; } start Main { ref Done: S(M) = Idle; } state Done;";
+    assert!(crate::parse(src, 0).is_ok());
+    assert_eq!(roles(src, "S"), vec![("function".into(), 0)]);
+}
