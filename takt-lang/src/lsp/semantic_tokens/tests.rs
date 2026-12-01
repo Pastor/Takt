@@ -265,3 +265,26 @@ fn contract_standard_blocks_do_not_guess_without_ast() {
         }
     }
 }
+
+#[test]
+fn contract_standard_block_function_calls_are_not_keywords() {
+    for name in ["always", "enter", "exit"] {
+        let src = format!(
+            "fn {name}() -> u8 {{ return 1; }} fn caller() -> u8 {{ return {name}(); }} start S;"
+        );
+        assert!(crate::parse(&src, 0).is_ok());
+        assert_eq!(
+            roles(&src, name),
+            vec![("function".into(), 1), ("function".into(), 0)]
+        );
+    }
+}
+
+#[test]
+fn contract_standard_block_body_error_uses_neutral_fallback() {
+    let src = "start S { always { var enter: u8 := ; exit := 1; } custom {} }";
+    assert!(crate::parse(src, 0).is_err());
+    for name in ["always", "enter", "exit", "custom"] {
+        assert_eq!(roles(src, name), vec![("variable".into(), 0)], "{name}");
+    }
+}

@@ -88,29 +88,24 @@ fn port_directions(model: &crate::ast::Model, directions: &mut HashMap<u32, u32>
 fn block_keywords(model: &crate::ast::Model, positions: &mut HashSet<(u32, u32)>) {
     use crate::ast::{ModelElement, StateElement};
     use crate::diagnostics::Location;
-    let mut note = |def: &crate::ast::NamedBlockCodeDefine| {
+    fn note(def: &crate::ast::NamedBlockCodeDefine, positions: &mut HashSet<(u32, u32)>) {
         if let Some(name) = &def.name
             && crate::ast_lints::KNOWN_NAMED_BLOCKS.contains(&name.name.as_str())
             && let Location::Source(_, start, end) = name.loc
         {
             positions.insert((start, end));
         }
-    };
-    for element in &model.elements {
-        match element {
-            ModelElement::NamedBlockCode(def) => note(def),
-            ModelElement::State(state) => {
-                for element in &state.elements {
-                    if let StateElement::NamedBlockCode(def) = element {
-                        note(def);
-                    }
-                }
-            }
-            _ => {}
-        }
     }
     for element in &model.elements {
-        if let ModelElement::Model(child) = element {
+        if let ModelElement::NamedBlockCode(def) = element {
+            note(def, positions);
+        } else if let ModelElement::State(state) = element {
+            for element in &state.elements {
+                if let StateElement::NamedBlockCode(def) = element {
+                    note(def, positions);
+                }
+            }
+        } else if let ModelElement::Model(child) = element {
             block_keywords(child, positions);
         }
     }
