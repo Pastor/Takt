@@ -108,3 +108,54 @@ start Root = Helper;
         assert!(goto_declaration_at("model.takt", SRC, position, &[]).is_none());
     }
 }
+
+#[cfg(feature = "lsp")]
+mod navigation_regressions {
+    use takt_lang::lsp::{goto_declaration_at, offset_to_position, offset_to_range};
+
+    fn assert_target(source: &str, needle: &str, declaration: &str, name: &str) {
+        let (ast, _) = takt_lang::parse(source, 0).expect("valid syntax");
+        takt_lang::semantic::tree::construct_model(&ast, None, &[]).expect("valid semantics");
+        let use_offset = source.find(needle).unwrap();
+        let target_offset = source.find(declaration).unwrap() + declaration.find(name).unwrap();
+        let found = goto_declaration_at("model.takt", source, offset_to_position(source, use_offset), &[])
+            .unwrap_or_else(|| panic!("missing target for {needle}"));
+        assert!(found.uri.is_empty());
+        assert_eq!(found.range, offset_to_range(source, target_offset, target_offset + name.len()), "wrong target for {needle}");
+    }
+
+    #[test]
+    fn exact_type_and_block_targets() {
+        let source = "struct Point { value: u8 }\nvar point: Point;\nin sensor: u8 at 0x10;\nout result: u8 at 0x11;\nfn read(arg: u8) -> u8 { return arg; }\nstart Idle { always { result := sensor; point.value := read(sensor); } }";
+        assert_target(source, "Point;", "struct Point", "Point");
+        assert_target(source, "sensor;", "in sensor", "sensor");
+        assert_target(source, "result :=", "out result", "result");
+        assert_target(source, "point.value", "var point", "point");
+        assert_target(source, "arg;", "read(arg", "arg");
+        assert_target(source, "value :=", "value: u8", "value");
+    }
+
+    #[test]
+    fn local_shadowing_and_sibling_scopes() {
+        let source = "var count: u8 := 0;\nmodel Other { var count: u8 := 1; start S; }\nstart Idle { always { var count: u8 := 2; count := 3; } }";
+        assert_target(source, "count := 3", "var count: u8 := 2", "count");
+    }
+
+    #[test]
+    fn imported_type_constant_and_path() {
+        let root = tempfile::tempdir().unwrap();
+        let lib = root.path().join("lib.takt");
+        let library = "struct Point { value: u8 }\nconst LIMIT: u8 := 5;\nstart Ready;";
+        std::fs::write(&lib, library).unwrap();
+        let path = root.path().join("main.takt");
+        let source = "import \"lib.takt\";\nvar point: Point;\nvar count: u8 := 0;\nstart Idle { always { count := LIMIT; } }";
+        for (needle, name) in [("Point;", "Point"), ("LIMIT;", "LIMIT")] {
+            let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find(needle).unwrap()), &[]).expect(needle);
+            assert_eq!(found.uri, format!("file://{}", lib.display()));
+            let start = library.find(name).unwrap();
+            assert_eq!(found.range, offset_to_range(library, start, start + name.len()));
+        }
+        let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("lib.takt").unwrap()), &[]).expect("import path");
+        assert_eq!(found.uri, format!("file://{}", lib.display()));
+    }
+}
