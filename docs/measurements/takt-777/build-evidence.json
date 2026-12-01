@@ -1,0 +1,16 @@
+{
+  "bundle": "1da3bc25d3b4",
+  "takt_lang": "0.66.0",
+  "language": "0.19.0",
+  "wasm": "wasm/0.66.0/takt.wasm?02871ef2c1ac",
+  "export_wasm": "wasm/0.66.0/takt-export.wasm?0c901a336054",
+  "built_at": "2026-12-01T11:48:56Z",
+  "build": "2897",
+  "commit": "3fa88e7fff0a",
+  "branch": "codex/takt-777",
+  "sha256": {
+    "takt_wasm.wasm": "02871ef2c1accd84abf529cacd6b440530e199b6cf4ed0e64190c8fa6282cab9",
+    "takt_wasm_export.wasm": "0c901a336054672950cb83a6f2d353e7d8c248e803a90d43aebac933b948927d"
+  },
+  "base": "3fa88e7fff0a6ea7400a6ed9dacd3149f9f28f5d"
+}

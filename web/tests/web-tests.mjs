@@ -1,3 +1,4 @@
+import "./session-tests.mjs";
 import "./syntax-palette-tests.mjs";
 // Проверки веб-части, которые можно снять без браузера.
 //

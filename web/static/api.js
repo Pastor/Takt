@@ -64,8 +64,9 @@ export function configure(options = {}) {
   if (options.root) root = options.root;
   if (options.fetch) get = options.fetch;
   store = options.storage ?? null;
-  session = read();
-  refreshing = null;
+  const next = read();
+  if (JSON.stringify(next) === JSON.stringify(session)) return;
+  session = next;
   changedSession();
 }
 
@@ -203,6 +204,7 @@ export async function showcase(query, cursor) {
  * отдаёт их как файл.
  */
 export async function archive(id, target) {
+  const epoch = sessionEpoch;
   const search = target ? `?target=${encodeURIComponent(target)}` : "";
   const headers = {};
   if (session?.access) headers.authorization = `Bearer ${session.access}`;
@@ -217,13 +219,16 @@ export async function archive(id, target) {
     } catch {
       body = null;
     }
-    throw failure(response.status, body);
+    throw sessionFailure(epoch, response.status, body);
   }
-  return await response.arrayBuffer();
+  const bytes = await response.arrayBuffer();
+  requireSession(epoch);
+  return bytes;
 }
 
 /** Загружает проект из архива. */
 export async function importArchive(bytes) {
+  const epoch = sessionEpoch;
   const headers = { "content-type": "application/zip" };
   if (session?.access) headers.authorization = `Bearer ${session.access}`;
   const response = await get(`${root}api/projects/import`, {
@@ -237,7 +242,8 @@ export async function importArchive(bytes) {
   } catch {
     body = null;
   }
-  if (!response.ok) throw failure(response.status, body);
+  if (!response.ok) throw sessionFailure(epoch, response.status, body);
+  requireSession(epoch);
   return body;
 }
 
@@ -358,15 +364,34 @@ async function call(path, options = {}, retry = true) {
   if (response.status === 401 && retry && session?.refresh && epoch === sessionEpoch) {
     if (await renew() && epoch === sessionEpoch) return await call(path, options, false);
   }
-  if (response.status === 204) return null;
+  if (response.status === 204) {
+    requireSession(epoch);
+    return null;
+  }
   let body = null;
   try {
     body = await response.json();
   } catch {
     body = null;
   }
-  if (!response.ok) throw failure(response.status, body);
+  if (!response.ok) throw sessionFailure(epoch, response.status, body);
+  requireSession(epoch);
   return body;
+}
+
+/** Сохраняет статус ошибки, но не даёт старому 401 сбросить новый UI. */
+function sessionFailure(epoch, status, body) {
+  const error = failure(status, body);
+  if (epoch !== sessionEpoch) {
+    error.key = "api.sessionChanged";
+    error.code = "session_changed";
+  }
+  return error;
+}
+
+/** Поздний успешный ответ не продолжает операции прежнего аккаунта. */
+function requireSession(epoch) {
+  if (epoch !== sessionEpoch) throw named({ key: "api.sessionChanged" });
 }
 
 /**

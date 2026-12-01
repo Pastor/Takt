@@ -92,6 +92,7 @@ const state = {
 let dom = null;
 let host = null;
 let comparison = null;
+let identityEpoch = 0;
 
 /**
  * Подключает панель.
@@ -232,6 +233,50 @@ export function attach(nodes, callbacks) {
       save();
     }
   });
+  let login = api.who()?.login ?? null;
+  api.onSessionChange(() => {
+    const next = api.who()?.login ?? null;
+    const identityChanged = next !== login;
+    if (identityChanged) identityEpoch += 1;
+    if (login && next !== login) {
+      // Сначала локальный черновик: это ещё контекст прежнего автора.
+      host.keep();
+      const problem = editing()
+        ? keepDraft(host.source(), host.target(), host.args(), host.layout())
+        : draft.saveFile(localStorage, {
+            project: `account:${login}`, file: "", source: host.source(),
+            scenario: host.scenario(), target: host.target(), args: host.args(), layout: host.layout(),
+          });
+      const scenarioProblem = keepScenarioDraft();
+      if (problem || scenarioProblem) {
+        const issue = problem ?? scenarioProblem;
+        host.say(t(issue.key, issue.params), "warning");
+      }
+      // Безымянный общий буфер тоже не должен приехать в другой аккаунт.
+      draft.clear(localStorage);
+      detachProject();
+    }
+    const previous = login;
+    login = next;
+    refresh();
+    if (identityChanged) {
+      dom.profile.hidden = true;
+      dom.links.replaceChildren();
+      dom.usage.textContent = "";
+      dom.password.value = "";
+      dom.newpass.value = "";
+      dom.pick.hidden = true;
+      dom.picklogin.value = "";
+      for (const id of ["signin-modal", "project-modal", "drop-modal", "file-modal",
+        "dropfile-modal", "rename-modal", "scenario-modal", "projectname-modal"]) closeModal(dom[id]);
+      if (next && next !== previous) {
+        const kept = draft.loadFile(localStorage, `account:${next}`, "");
+        if (kept) host.open(kept);
+      }
+    }
+    list();
+    if (next && !dom.panel.hidden) fillProfile();
+  });
   refresh();
   fillProviders();
 }
@@ -244,6 +289,7 @@ export function attach(nodes, callbacks) {
  * читательским: сохранять такой проект нельзя, и кнопки сохранения не будет.
  */
 export async function adopt(project) {
+  const epoch = identityEpoch;
   // Читателю нужен состав, а не одна ссылка: в проекте бывают пояснение и несколько
   // сценариев, и без списка файлов он видит только модель - то есть меньше, чем автор
   // ему показывает. Уровень при этом остаётся читательским: кнопки сохранения не будет.
@@ -252,8 +298,10 @@ export async function adopt(project) {
   } catch {
     // Состав не прочитался - страница всё равно показывает модель, которую уже принесла
     // ссылка: список файлов её не заменяет.
+    if (epoch !== identityEpoch) return;
     state.project = { id: project.id, name: project.name };
   }
+  if (epoch !== identityEpoch) return;
   state.file = null;
   state.level = "view";
   refresh();
@@ -607,6 +655,8 @@ async function fillProfile() {
     // "Задать пароль" предлагается только тому, у кого пароля нет: иначе человек
     // узнавал бы об отказе нажатием, а не видом страницы.
     const me = await api.refreshMe();
+    if (!me) return;
+    refresh();
     const needs = me !== null && me.has_password === false;
     dom.newpass.hidden = !needs;
     dom.setpass.hidden = !needs;
@@ -689,15 +739,6 @@ async function enter(how) {
 /** Выход: сессия забывается, открытый проект закрывается. */
 async function leave() {
   await api.signOut();
-  state.project = null;
-  state.file = null;
-  state.picked = null;
-  state.chosen = null;
-  state.revision = null;
-  state.level = "none";
-  // Вышли - список чужой: он рисуется заново и говорит, что для него нужен вход.
-  await list();
-  refresh();
 }
 
 /** Закрывает окно, возвращая внимание туда, откуда его позвали. */
@@ -903,6 +944,7 @@ async function drop() {
  * набрал, остаётся у него на экране и в черновике.
  */
 async function closeProject(say = true) {
+  const epoch = identityEpoch;
   // Выход из проекта - с сохранением: автор уходит из него, а не выбрасывает
   // работу. Молча терять набранное нельзя, а спрашивать "сохранить ли" на каждый
   // выход значит спрашивать о том, чего никто не хочет иначе.
@@ -914,9 +956,23 @@ async function closeProject(say = true) {
       // иначе автор оказался бы заперт в нём отказом сервера.
     }
   }
+  if (epoch !== identityEpoch) return;
+  detachProject();
+  if (say) host.say(t("account.closed"), "ok");
+  refresh();
+}
+
+/** Отвязывает прежний контекст без записи на сервер и без перезагрузки. */
+function detachProject() {
   state.project = null;
   state.file = null;
   state.picked = null;
+  state.chosen = null;
+  state.scenarioProject = null;
+  state.layoutFile = null;
+  state.layoutRead = "";
+  state.ticket = null;
+  dom.openfile.textContent = "";
   state.revision = null;
   state.level = "none";
   state.scenarioFile = null;
@@ -933,8 +989,6 @@ async function closeProject(say = true) {
   hideConflict();
   host.open({ source: "", scenario: "", layout: "", file: "", kind: "takt" });
   host.closed();
-  if (say) host.say(t("account.closed"), "ok");
-  refresh();
 }
 
 /**
@@ -1338,6 +1392,7 @@ export function paintEmptyTree() {
 
 /** Перечитывает состав файлов открытого проекта. */
 async function openProjectFiles(id) {
+  const epoch = identityEpoch;
   const opened = await api.project(id);
   state.project = opened;
   // Открытый проект запоминается: заход на страницу возвращает автора туда, где
@@ -1346,6 +1401,9 @@ async function openProjectFiles(id) {
   state.level = opened.level;
   paintTree(opened.files);
   await readProjectTexts();
+  if (state.project !== opened) {
+    throw Object.assign(new Error("api.sessionChanged"), { key: "api.sessionChanged" });
+  }
   // Сценариев бывает несколько: проект называет свой, и он же становится умолчанием. Не
   // назови - прогон шёл бы по первому по имени, то есть не по тому, на котором автор
   // показывает работу модели.
@@ -1357,6 +1415,9 @@ async function openProjectFiles(id) {
     : (scenarios.includes(opened.main_scenario) ? opened.main_scenario : scenarios[0] ?? null);
   host.scenarios(scenarios, chosen);
   if (chosen !== state.scenarioFile || state.scenarioProject !== id) await chooseScenario(chosen);
+  if (epoch !== identityEpoch) {
+    throw Object.assign(new Error("api.sessionChanged"), { key: "api.sessionChanged" });
+  }
 }
 
 /**
@@ -1369,6 +1430,7 @@ async function openProjectFiles(id) {
  * состава - подключение его ответит `SE-013` словами.
  */
 async function readProjectTexts() {
+  const epoch = identityEpoch;
   const texts = {};
   const project = state.project;
   if (!project) {
@@ -1386,7 +1448,7 @@ async function readProjectTexts() {
     })
   );
   // Проект могли сменить, пока тексты ехали: чужой состав странице не нужен.
-  if (state.project?.id === project.id) host.projectTexts?.(texts);
+  if (epoch === identityEpoch && state.project?.id === project.id) host.projectTexts?.(texts);
 }
 
 /**
@@ -1814,6 +1876,8 @@ async function setRunSetting(field, file, value) {
 
 /** Сохраняет открытый файл на сервер. */
 async function save() {
+  const epoch = identityEpoch;
+  const project = state.project;
   if (!editing()) {
     host.say(t("account.nothingToSave"), "warning");
     return;
@@ -1827,6 +1891,7 @@ async function save() {
     return;
   }
   if (state.scenarioFile && !await saveScenario()) return;
+  if (epoch !== identityEpoch || state.project?.id !== project?.id) return false;
   try {
     const seen = state.revision;
     const written = await api.write(
@@ -1846,6 +1911,7 @@ async function save() {
     } catch (error) {
       host.say(t("scheme.layoutNotSaved", { error: text(error) }), "warning");
     }
+    if (epoch !== identityEpoch || state.project?.id !== project?.id) return false;
     host.say(t("account.saved", { revision: state.revision }), "ok");
     // Выбор сборки пишется после текста и своим отказом: сервер вправе отвергнуть
     // ключи, а текст к тому времени уже сохранён - общий отказ сказал бы автору, что
@@ -1857,6 +1923,7 @@ async function save() {
     }
     // Состав файлов мог измениться (первое сохранение заводит файл): список
     // перечитывается, иначе он остался бы вчерашним.
+    if (epoch !== identityEpoch || state.project?.id !== project?.id) return false;
     await openProjectFiles(state.project.id);
     refresh();
     return true;
@@ -2058,6 +2125,7 @@ function when(savedAt) {
  * которой нет - нашлось прогоном страницы.
  */
 function fail(error) {
+  if (error?.key === "api.sessionChanged") return;
   host.say(text(error), "error");
   if (error?.status === 401) {
     state.project = null;
