@@ -1,0 +1,1831 @@
+{
+  "source_sha": "9c374b24f763f98b428510b231da86015b790550",
+  "branch": "codex/takt-sv-release-qa-compiler",
+  "version": {
+    "bundle": "9a5a3363b438",
+    "takt_lang": "0.65.0",
+    "language": "0.19.0",
+    "wasm": "wasm/0.65.0/takt.wasm?0f5fb23f8a7a",
+    "export_wasm": "wasm/0.65.0/takt-export.wasm?bf8cd99a05ae",
+    "built_at": "2026-12-01T07:37:24Z",
+    "build": "2854",
+    "commit": "9c374b24f763",
+    "branch": "v2"
+  },
+  "health": {
+    "status": "ok"
+  },
+  "local_checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/check-docs-style.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16,
+      "log": "local-00.log"
+    },
+    {
+      "command": [
+        "sh",
+        "scripts/test-check-docs-style.sh"
+      ],
+      "exit_code": 0,
+      "seconds": 0.26,
+      "log": "local-01.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-test-targets.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02,
+      "log": "local-02.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-test-targets.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02,
+      "log": "local-03.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-gate-inputs.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03,
+      "log": "local-04.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-gate-inputs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03,
+      "log": "local-05.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-target-capabilities.py",
+        "--check-git"
+      ],
+      "exit_code": 0,
+      "seconds": 0.39,
+      "log": "local-06.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-target-capabilities.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "seconds": 2.6,
+      "log": "local-07.log"
+    },
+    {
+      "command": [
+        "python3",
+        "docs/measurements/takt-762-reproducer.py"
+      ],
+      "exit_code": 0,
+      "seconds": 7.16,
+      "log": "local-08.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-readme-numbers.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02,
+      "log": "local-09.log"
+    },
+    {
+      "command": [
+        "sh",
+        "scripts/test-readme-numbers.sh"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12,
+      "log": "local-10.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-scheme-fonts.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16,
+      "log": "local-11.log"
+    },
+    {
+      "command": [
+        "sh",
+        "scripts/check-language-version.sh"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02,
+      "log": "local-12.log"
+    },
+    {
+      "command": [
+        "sh",
+        "scripts/check-version-tag.sh"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08,
+      "log": "local-13.log"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-links.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07,
+      "log": "local-14.log"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.01,
+      "log": "local-15.log"
+    }
+  ],
+  "test_codes": "matrix 0\nverify 0\nst-time 0\nscenario-compare 0\nwasm-execution 0\ntarget-probes 0\nbook-targets 0\ngenerated-comments 0\ngenerated-comments-check 0\n",
+  "public_artifacts": [
+    {
+      "path": "wasm/0.62.2/takt.wasm",
+      "size": 3723305,
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3723305",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/takt.wasm.gz",
+      "size": 943830,
+      "sha256": "26c4422ab0e7b035ebc3d36f3b8484ebd878c5fcc5e28542c1ae37272c0af86c",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "943830",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:10 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/takt.wasm.br",
+      "size": 691421,
+      "sha256": "20ff6621ef9c056a249fb6f1051865646cf9b9fc652fa71359b3c0efdb58f823",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "691421",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm",
+      "size": 5533386,
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "5533386",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm.gz",
+      "size": 1682855,
+      "sha256": "c53b8fb54617025045eb323ec7f3bee847f18e60fa48004bb7c338ee2c9a22cd",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1682855",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:21 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/takt-export.wasm.br",
+      "size": 1236410,
+      "sha256": "3cadc05de472cd414b2031993f477393ef29c879a77c8533e4a5053fb2f65714",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1236410",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/manifest.json",
+      "size": 328,
+      "sha256": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/manifest.json.gz",
+      "size": 240,
+      "sha256": "02d1d75b685dddd32732a94dbb5d0ec2b519e7baa18e506e408caf72341f8033",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "240",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:20 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.2/manifest.json.br",
+      "size": 222,
+      "sha256": "43cda4dc23f325c6fbc4c7fdcbdf99aa6ba940442bb8f76c0625c9dc8d1ccdca",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "222",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm",
+      "size": 3738297,
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3738297",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm.gz",
+      "size": 946700,
+      "sha256": "8ca381a1a960d842edc6dd2193bc8a673d10d066d23091d854898a51116c62a0",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "946700",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:40:06 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt.wasm.br",
+      "size": 694909,
+      "sha256": "e448da07f6de483d27c871601fd698e8acca9171918234f6c7f351776e04e900",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:05 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "694909",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm",
+      "size": 5533613,
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "5533613",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm.gz",
+      "size": 1683026,
+      "sha256": "e5ebcaf41f431f9a75eb29fd74606a0065c3d7737fec44fd77251f61133c1df7",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1683026",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:40:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/takt-export.wasm.br",
+      "size": 1236699,
+      "sha256": "cb4ffa2832a6f8bd2998b6cd9839740d47742a2965806c74ce2dc3f0bc3c10e8",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1236699",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/manifest.json",
+      "size": 328,
+      "sha256": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/manifest.json.gz",
+      "size": 240,
+      "sha256": "fbeb547e80416ec2e83f355dd61840a011b209d28efe4a59a3d8632acea712e5",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "240",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:40:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.3/manifest.json.br",
+      "size": 222,
+      "sha256": "bacc7f081013a652fe9ae33a927d1b3bd5cf84c1be80071f3079e35bf889c97c",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "222",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm",
+      "size": 3767298,
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3767298",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm.gz",
+      "size": 953515,
+      "sha256": "5fffe4d5eec7678dfa9f604a13fc4d0adc1e2c2e7ae21adb128ba9277450ff48",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "953515",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:38 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt.wasm.br",
+      "size": 700302,
+      "sha256": "01c7062ca7b5357474ffbe7e65dcd6da68e8f7a6356c56167ee0d7a5ae598961",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "700302",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm",
+      "size": 5553306,
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "5553306",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm.gz",
+      "size": 1688811,
+      "sha256": "8d89dddb0bf54a24786eeab9ad3ae74d20744b8ffbcb7a68177c55d6132866ac",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1688811",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:48 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/takt-export.wasm.br",
+      "size": 1240051,
+      "sha256": "92005c5d1da20690e7a7d8d5b3149f86637e25762be068bbb4cb1f177ff4affe",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1240051",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/manifest.json",
+      "size": 328,
+      "sha256": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:06 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:12 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/manifest.json.gz",
+      "size": 239,
+      "sha256": "2fee2e01a1529176160791c04afb62a627edb24b5891ffa023d61635355f5d58",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "239",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:39:48 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.62.4/manifest.json.br",
+      "size": 226,
+      "sha256": "666f13e0ad2846c8078ea897ca73872f89a8d8ebaf1e583f4608d0d1cfcfa64c",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "226",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 08:59:12 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm",
+      "size": 3145253,
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3145253",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm.gz",
+      "size": 911633,
+      "sha256": "6ff5fea8016c3c2d894fdc07e3ce1e62222de74f59f9352a62690d4e9f12b40a",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "911633",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:46 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt.wasm.br",
+      "size": 677332,
+      "sha256": "f614a557347cc8b7a647bb3b84b7f302e0a28d2f4500629999c9e8f28b4f5a7d",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "677332",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm",
+      "size": 4924287,
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "4924287",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm.gz",
+      "size": 1646616,
+      "sha256": "91dd5653cbc43cd0678488ff36fa048ff9393eb2fb0609014cfd0feba80be1b3",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1646616",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/takt-export.wasm.br",
+      "size": 1217512,
+      "sha256": "a32da80ac4f4b0a9e5af1e0da59384e5b7be144d43a5d01425f86969c46e83d9",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1217512",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/manifest.json",
+      "size": 328,
+      "sha256": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/manifest.json.gz",
+      "size": 238,
+      "sha256": "eaa5ef7a0ea7bd5520b65919c34ba617819c158cff4b3929fea06508819f992c",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "238",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:54 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.63.0/manifest.json.br",
+      "size": 223,
+      "sha256": "78e1c146fd2219d63104e6f361e9b4482ec6720a5448756199cf0ca3a9dd8bb3",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "223",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt.wasm",
+      "size": 3165981,
+      "sha256": "a79cd7382fd1c178c3f7ea6f6170b6cb787bc2e48384608794f221f86c744d5a",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3165981",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt.wasm.gz",
+      "size": 917462,
+      "sha256": "6a5246ec0b88837ddb27bbd891413735277fd251cd1a95f97469df82a6bc45e6",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "917462",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:23 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt.wasm.br",
+      "size": 681429,
+      "sha256": "9c947cfaffecc196103495699dfa55a87a110a07d677ddb2b4bc347f409356f9",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "681429",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt-export.wasm",
+      "size": 4944214,
+      "sha256": "bab64ce36c6b1a14c5fc97849f2a99c29592a3d68c40366ef7bdb32e2ceab5cc",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "4944214",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt-export.wasm.gz",
+      "size": 1653744,
+      "sha256": "b5f7017a7c7d2dbef34d45369b9a4ebc1b789a77b4f1f324ad40f799da48c5fb",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1653744",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:32 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/takt-export.wasm.br",
+      "size": 1221775,
+      "sha256": "1af28a9fccd6a0fd2a0807dc9f97480066e1c6a9fd62ba5d18117efc590a55d0",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1221775",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/manifest.json",
+      "size": 328,
+      "sha256": "ca9c4734e94eff393ebed895b2f01b74025de01e081c88f968312a7a64e4ce32",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:07 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:43 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/manifest.json.gz",
+      "size": 239,
+      "sha256": "34c0457e3efd3052098a6db0a732146d9bedb63bee4b3ffdb8b5d2f41d24afa2",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "239",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:31 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.64.0/manifest.json.br",
+      "size": 224,
+      "sha256": "530ef60af93ced9a8d208f1ea2895f97b2d0aa28b761b8852818acf25825c298",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "224",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Mon, 30 Nov 2026 12:33:43 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt.wasm",
+      "size": 3382290,
+      "sha256": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "3382290",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt.wasm.gz",
+      "size": 972433,
+      "sha256": "af31551d6e688167b5af7851a3e479db16877039df33e6ced672f83494893d3b",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "972433",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:58 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt.wasm.br",
+      "size": 721105,
+      "sha256": "e2f1940dc050b40389774bee750ee8caf80c18da47d665cc48f8c372829d7c51",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "721105",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt-export.wasm",
+      "size": 4981962,
+      "sha256": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "4981962",
+        "Connection": "close",
+        "Vary": "Accept-Encoding",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "Accept-Encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt-export.wasm.gz",
+      "size": 1663403,
+      "sha256": "f3488d41cb2b5d039af210baae2746f1d59b6b57e236c73a041a0c808c8a378a",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "1663403",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:08 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/takt-export.wasm.br",
+      "size": 1228281,
+      "sha256": "35e252c0c9f4bc1c715d17a649549503ba641287bac200e3f42e43a74aec32d0",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "1228281",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/manifest.json",
+      "size": 328,
+      "sha256": "9b1233e60e8b6228045b652813d0749c2cf6b420efce34a5a51cdf49aab8e655",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "328",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/manifest.json.gz",
+      "size": 237,
+      "sha256": "9a24e5a810b0ac1d0519c5f0b62020f82d2f5b5999d2b22d4b5b877ed44f9900",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/gzip",
+        "Content-Length": "237",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:38:07 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "wasm/0.65.0/manifest.json.br",
+      "size": 220,
+      "sha256": "e5f87b7ca038afd1620cd4c93020910deaa0ce4852936ec96151ccf04698e4e0",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:48:08 GMT",
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "220",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "path": "help/index.html",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "path": "book.pdf",
+      "error": "HTTP Error 404: Not Found"
+    }
+  ],
+  "immutable45": [
+    {
+      "path": "0.62.2/manifest.json",
+      "sha256": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946"
+    },
+    {
+      "path": "0.62.2/manifest.json.br",
+      "sha256": "43cda4dc23f325c6fbc4c7fdcbdf99aa6ba940442bb8f76c0625c9dc8d1ccdca"
+    },
+    {
+      "path": "0.62.2/manifest.json.gz",
+      "sha256": "02d1d75b685dddd32732a94dbb5d0ec2b519e7baa18e506e408caf72341f8033"
+    },
+    {
+      "path": "0.62.2/takt-export.wasm",
+      "sha256": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496"
+    },
+    {
+      "path": "0.62.2/takt-export.wasm.br",
+      "sha256": "3cadc05de472cd414b2031993f477393ef29c879a77c8533e4a5053fb2f65714"
+    },
+    {
+      "path": "0.62.2/takt-export.wasm.gz",
+      "sha256": "c53b8fb54617025045eb323ec7f3bee847f18e60fa48004bb7c338ee2c9a22cd"
+    },
+    {
+      "path": "0.62.2/takt.wasm",
+      "sha256": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75"
+    },
+    {
+      "path": "0.62.2/takt.wasm.br",
+      "sha256": "20ff6621ef9c056a249fb6f1051865646cf9b9fc652fa71359b3c0efdb58f823"
+    },
+    {
+      "path": "0.62.2/takt.wasm.gz",
+      "sha256": "26c4422ab0e7b035ebc3d36f3b8484ebd878c5fcc5e28542c1ae37272c0af86c"
+    },
+    {
+      "path": "0.62.3/manifest.json",
+      "sha256": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f"
+    },
+    {
+      "path": "0.62.3/manifest.json.br",
+      "sha256": "bacc7f081013a652fe9ae33a927d1b3bd5cf84c1be80071f3079e35bf889c97c"
+    },
+    {
+      "path": "0.62.3/manifest.json.gz",
+      "sha256": "fbeb547e80416ec2e83f355dd61840a011b209d28efe4a59a3d8632acea712e5"
+    },
+    {
+      "path": "0.62.3/takt-export.wasm",
+      "sha256": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc"
+    },
+    {
+      "path": "0.62.3/takt-export.wasm.br",
+      "sha256": "cb4ffa2832a6f8bd2998b6cd9839740d47742a2965806c74ce2dc3f0bc3c10e8"
+    },
+    {
+      "path": "0.62.3/takt-export.wasm.gz",
+      "sha256": "e5ebcaf41f431f9a75eb29fd74606a0065c3d7737fec44fd77251f61133c1df7"
+    },
+    {
+      "path": "0.62.3/takt.wasm",
+      "sha256": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed"
+    },
+    {
+      "path": "0.62.3/takt.wasm.br",
+      "sha256": "e448da07f6de483d27c871601fd698e8acca9171918234f6c7f351776e04e900"
+    },
+    {
+      "path": "0.62.3/takt.wasm.gz",
+      "sha256": "8ca381a1a960d842edc6dd2193bc8a673d10d066d23091d854898a51116c62a0"
+    },
+    {
+      "path": "0.62.4/manifest.json",
+      "sha256": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3"
+    },
+    {
+      "path": "0.62.4/manifest.json.br",
+      "sha256": "666f13e0ad2846c8078ea897ca73872f89a8d8ebaf1e583f4608d0d1cfcfa64c"
+    },
+    {
+      "path": "0.62.4/manifest.json.gz",
+      "sha256": "2fee2e01a1529176160791c04afb62a627edb24b5891ffa023d61635355f5d58"
+    },
+    {
+      "path": "0.62.4/takt-export.wasm",
+      "sha256": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f"
+    },
+    {
+      "path": "0.62.4/takt-export.wasm.br",
+      "sha256": "92005c5d1da20690e7a7d8d5b3149f86637e25762be068bbb4cb1f177ff4affe"
+    },
+    {
+      "path": "0.62.4/takt-export.wasm.gz",
+      "sha256": "8d89dddb0bf54a24786eeab9ad3ae74d20744b8ffbcb7a68177c55d6132866ac"
+    },
+    {
+      "path": "0.62.4/takt.wasm",
+      "sha256": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa"
+    },
+    {
+      "path": "0.62.4/takt.wasm.br",
+      "sha256": "01c7062ca7b5357474ffbe7e65dcd6da68e8f7a6356c56167ee0d7a5ae598961"
+    },
+    {
+      "path": "0.62.4/takt.wasm.gz",
+      "sha256": "5fffe4d5eec7678dfa9f604a13fc4d0adc1e2c2e7ae21adb128ba9277450ff48"
+    },
+    {
+      "path": "0.63.0/manifest.json",
+      "sha256": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03"
+    },
+    {
+      "path": "0.63.0/manifest.json.br",
+      "sha256": "78e1c146fd2219d63104e6f361e9b4482ec6720a5448756199cf0ca3a9dd8bb3"
+    },
+    {
+      "path": "0.63.0/manifest.json.gz",
+      "sha256": "eaa5ef7a0ea7bd5520b65919c34ba617819c158cff4b3929fea06508819f992c"
+    },
+    {
+      "path": "0.63.0/takt-export.wasm",
+      "sha256": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6"
+    },
+    {
+      "path": "0.63.0/takt-export.wasm.br",
+      "sha256": "a32da80ac4f4b0a9e5af1e0da59384e5b7be144d43a5d01425f86969c46e83d9"
+    },
+    {
+      "path": "0.63.0/takt-export.wasm.gz",
+      "sha256": "91dd5653cbc43cd0678488ff36fa048ff9393eb2fb0609014cfd0feba80be1b3"
+    },
+    {
+      "path": "0.63.0/takt.wasm",
+      "sha256": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4"
+    },
+    {
+      "path": "0.63.0/takt.wasm.br",
+      "sha256": "f614a557347cc8b7a647bb3b84b7f302e0a28d2f4500629999c9e8f28b4f5a7d"
+    },
+    {
+      "path": "0.63.0/takt.wasm.gz",
+      "sha256": "6ff5fea8016c3c2d894fdc07e3ce1e62222de74f59f9352a62690d4e9f12b40a"
+    },
+    {
+      "path": "0.64.0/manifest.json",
+      "sha256": "ca9c4734e94eff393ebed895b2f01b74025de01e081c88f968312a7a64e4ce32"
+    },
+    {
+      "path": "0.64.0/manifest.json.br",
+      "sha256": "530ef60af93ced9a8d208f1ea2895f97b2d0aa28b761b8852818acf25825c298"
+    },
+    {
+      "path": "0.64.0/manifest.json.gz",
+      "sha256": "34c0457e3efd3052098a6db0a732146d9bedb63bee4b3ffdb8b5d2f41d24afa2"
+    },
+    {
+      "path": "0.64.0/takt-export.wasm",
+      "sha256": "bab64ce36c6b1a14c5fc97849f2a99c29592a3d68c40366ef7bdb32e2ceab5cc"
+    },
+    {
+      "path": "0.64.0/takt-export.wasm.br",
+      "sha256": "1af28a9fccd6a0fd2a0807dc9f97480066e1c6a9fd62ba5d18117efc590a55d0"
+    },
+    {
+      "path": "0.64.0/takt-export.wasm.gz",
+      "sha256": "b5f7017a7c7d2dbef34d45369b9a4ebc1b789a77b4f1f324ad40f799da48c5fb"
+    },
+    {
+      "path": "0.64.0/takt.wasm",
+      "sha256": "a79cd7382fd1c178c3f7ea6f6170b6cb787bc2e48384608794f221f86c744d5a"
+    },
+    {
+      "path": "0.64.0/takt.wasm.br",
+      "sha256": "9c947cfaffecc196103495699dfa55a87a110a07d677ddb2b4bc347f409356f9"
+    },
+    {
+      "path": "0.64.0/takt.wasm.gz",
+      "sha256": "6a5246ec0b88837ddb27bbd891413735277fd251cd1a95f97469df82a6bc45e6"
+    }
+  ],
+  "negotiation": [
+    {
+      "version": "0.62.2",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:37 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "943830",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:39:10 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 943830
+    },
+    {
+      "version": "0.62.2",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:37 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "691421",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 691421
+    },
+    {
+      "version": "0.62.2",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:38 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1682855",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:39:21 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1682855
+    },
+    {
+      "version": "0.62.2",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:38 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1236410",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Wed, 16 Sep 2026 18:06:03 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1236410
+    },
+    {
+      "version": "0.62.3",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:38 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "946700",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:40:06 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 946700
+    },
+    {
+      "version": "0.62.3",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:38 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "694909",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 694909
+    },
+    {
+      "version": "0.62.3",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:39 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1683026",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:40:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1683026
+    },
+    {
+      "version": "0.62.3",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:39 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1236699",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Tue, 17 Nov 2026 13:46:16 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1236699
+    },
+    {
+      "version": "0.62.4",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:39 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "953515",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:39:38 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 953515
+    },
+    {
+      "version": "0.62.4",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:39 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "700302",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 700302
+    },
+    {
+      "version": "0.62.4",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:39 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1688811",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:39:48 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1688811
+    },
+    {
+      "version": "0.62.4",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:40 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1240051",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 08:59:11 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1240051
+    },
+    {
+      "version": "0.63.0",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:40 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "911633",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:38:46 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 911633
+    },
+    {
+      "version": "0.63.0",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:40 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "677332",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 677332
+    },
+    {
+      "version": "0.63.0",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:40 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1646616",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:38:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1646616
+    },
+    {
+      "version": "0.63.0",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:41 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1217512",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Sat, 28 Nov 2026 15:44:55 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1217512
+    },
+    {
+      "version": "0.64.0",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:41 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "917462",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:38:23 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 917462
+    },
+    {
+      "version": "0.64.0",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:41 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "681429",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 681429
+    },
+    {
+      "version": "0.64.0",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:41 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1653744",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:38:32 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1653744
+    },
+    {
+      "version": "0.64.0",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:42 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1221775",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Mon, 30 Nov 2026 12:33:42 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1221775
+    },
+    {
+      "version": "0.65.0",
+      "file": "takt.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:42 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "972433",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:37:58 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 972433
+    },
+    {
+      "version": "0.65.0",
+      "file": "takt.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:42 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "721105",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 721105
+    },
+    {
+      "version": "0.65.0",
+      "file": "takt-export.wasm",
+      "requested": "gzip",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:42 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1663403",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "gzip",
+        "last-modified": "Tue, 01 Dec 2026 07:38:08 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1663403
+    },
+    {
+      "version": "0.65.0",
+      "file": "takt-export.wasm",
+      "requested": "br",
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 07:53:42 GMT",
+        "Content-Type": "application/wasm",
+        "Content-Length": "1228281",
+        "Connection": "close",
+        "accept-ranges": "bytes",
+        "content-encoding": "br",
+        "last-modified": "Tue, 01 Dec 2026 07:37:25 GMT",
+        "vary": "accept-encoding",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "bytes": 1228281
+    }
+  ],
+  "ide": {
+    "first_launcher_exit": 124,
+    "first_scenario_exit": 1,
+    "cause": "legacy symlinks referred to updated installed 0.65.0",
+    "legacy_source_sha": "02b9ef92ffda96401aeca23fd575de35acc3d322",
+    "fresh_scenario_exit": 0,
+    "fresh_launcher_exit": 0,
+    "plugin_tests": 110,
+    "edt_log_check_exit": 0
+  },
+  "full_precheck": "not run in this QA session",
+  "excluded_tasks": [
+    "TAKT-752",
+    "TAKT-754"
+  ],
+  "public_rtl": [
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/four-sv-case",
+      "probe": "four",
+      "target": "sv",
+      "form": "case",
+      "basename": "scenario",
+      "samples": 4
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/four-sv-table",
+      "probe": "four",
+      "target": "sv",
+      "form": "table",
+      "basename": "scenario",
+      "samples": 4
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/four-sv-mmio-case",
+      "probe": "four",
+      "target": "sv-mmio",
+      "form": "case",
+      "basename": "scenario",
+      "samples": 4
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/four-sv-mmio-table",
+      "probe": "four",
+      "target": "sv-mmio",
+      "form": "table",
+      "basename": "scenario",
+      "samples": 4
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/clock54-sv-case",
+      "probe": "clock54",
+      "target": "sv",
+      "form": "case",
+      "basename": "ticks",
+      "samples": 54
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/clock54-sv-table",
+      "probe": "clock54",
+      "target": "sv",
+      "form": "table",
+      "basename": "ticks",
+      "samples": 54
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/clock54-sv-mmio-case",
+      "probe": "clock54",
+      "target": "sv-mmio",
+      "form": "case",
+      "basename": "ticks",
+      "samples": 54
+    },
+    {
+      "out": "/private/tmp/takt-2854-qa-compiler/public-rtl/clock54-sv-mmio-table",
+      "probe": "clock54",
+      "target": "sv-mmio",
+      "form": "table",
+      "basename": "ticks",
+      "samples": 54
+    }
+  ],
+  "public_rtl_commands": "import pathlib,json,subprocess,re,os\nroot=pathlib.Path('/private/tmp/takt-2854-qa-compiler');results=[]\nfor case in json.load(open(root/'public-rtl-cases.json')):\n d=pathlib.Path(case['out']);sv=case['basename']+'.sv'\n commands=[['verilator','--lint-only','-Wall','--top-module',case['basename'],sv],['yosys','-q','-p',f'read_verilog -sv {sv}; synth -top '+case['basename']],['verilator','--binary','-j','2','--timing','--assert','-Wno-fatal','--top-module','tb',sv,'tb.sv','-o','driver'],[str(d/'obj_dir/driver')]]\n for i,c in enumerate(commands):\n  p=subprocess.run(c,cwd=d,env=dict(os.environ,MAKEFLAGS='-j2'),capture_output=True,text=True);(d/f'step-{i}.log').write_text(p.stdout+p.stderr);assert p.returncode==0,(case,c,p.stdout,p.stderr)\n  if i==3:\n   actual=([int(v) for v in re.findall(r'TICK \\d+ .*result=(\\d+)',p.stdout)] if case['probe']=='four' else [[int(a),int(b)] for a,b in re.findall(r'^TICK (\\d+) (\\d+)$',p.stdout,re.M)])\n   expected=[0,0,0,1] if case['probe']=='four' else json.load(open('docs/measurements/takt-751-clock-enable-reproducer/expected.json'));assert actual==expected;case['samples']=len(actual);(d/'actual.json').write_text(json.dumps(actual))\n results.append(case);print(case['probe'],case['target'],case['form'],'lint/Yosys/RTL/reference=0',flush=True)\n(root/'public-rtl-results.json').write_text(json.dumps(results,indent=2))\n",
+  "public_wasm_generation": "import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';\nimport {execFileSync} from 'node:child_process';\nimport path from 'node:path';\nconst root='/private/tmp/takt-2854-qa-compiler';\nconst {instance:{exports:w}}=await WebAssembly.instantiate(await readFile(root+'/public/wasm/0.65.0/takt.wasm'),{});\nconst rows=[];\nfor(const [probe,dir,basename,flags] of [['four','takt-736-sync-reproducer','scenario','--tick-hz 1000'],['clock54','takt-751-clock-enable-reproducer','ticks','']]){\n const source=await readFile(`docs/measurements/${dir}/${basename}.takt`,'utf8');\n for(const target of ['sv','sv-mmio'])for(const form of ['case','table']){\n  const out=`${root}/public-rtl/${probe}-${target}-${form}`;await mkdir(out,{recursive:true});\n  const args=`${basename}.takt ${flags} ${form==='table'?'--fsm=table':''}`;\n  const bytes=new TextEncoder().encode(JSON.stringify({source,target,args}));w.takt_io_reserve(bytes.length);new Uint8Array(w.memory.buffer,w.takt_io_ptr(),bytes.length).set(bytes);const len=w.takt_compile(bytes.length);const actual=JSON.parse(new TextDecoder().decode(new Uint8Array(w.memory.buffer,w.takt_io_ptr(),len)));if(!actual.ok)throw Error(JSON.stringify(actual));\n  for(const {name,text} of actual.files)await writeFile(path.join(out,name),text);\n  const native=out+'/native';execFileSync(path.resolve('target/qa-2854/debug/taktc'),['compile',`docs/measurements/${dir}/${basename}.takt`,'--target',target,'-o',native,...(flags?['--tick-hz','1000']:[]),...(form==='table'?['--fsm=table']:[])]);\n  for(const name of await readdir(native)){const a=await readFile(path.join(out,name));const b=await readFile(path.join(native,name));if(!a.equals(b))throw Error('CLI differs '+out+'/'+name);}\n  await writeFile(out+'/tb.sv',await readFile(`docs/measurements/${dir}/tb.sv`));rows.push({out,probe,target,form,basename});\n }\n}\nawait writeFile(root+'/public-rtl-cases.json',JSON.stringify(rows,null,2));console.log('8 public WASM generations byte-identical to exact SHA CLI');\n",
+  "targeted_commands": "#!/bin/sh\nexport CARGO_TARGET_DIR=\"$PWD/target/qa-2854\" CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 PRECHECK_STRICT=1 SV_GATE_REQUIRED=1\nexport PATH=\"/Users/pastor/.local/share/takt-verification-tools/bin:$PATH\"\nrun() { name=\"$1\"; shift; \"$@\" > \"/private/tmp/takt-2854-qa-compiler/$name.log\" 2>&1; code=$?; printf '%s %s\\n' \"$name\" \"$code\" >> /private/tmp/takt-2854-qa-compiler/test-codes.txt; }\nrun matrix cargo test --offline --locked --all-features -p takt-lang --test targets matrix_corpus_is_exported_for_editor_plugins -- --nocapture\nrun verify cargo test --offline --locked --all-features -p takt-lang --test verify -- --test-threads=2\nrun st-time cargo test --offline --locked --all-features -p takt-sim --test conformance conformance_time_implementation -- --test-threads=1 --nocapture\nrun scenario-compare cargo test --offline --locked --all-features -p takt-sim --test sim scenario_compare -- --test-threads=1 --nocapture\nrun wasm-execution cargo test --offline --locked -p takt-wasm --test execution -- --test-threads=2 --nocapture\nrun target-probes python3 scripts/check-target-capabilities.py --check-git --probe \"$CARGO_TARGET_DIR/debug/taktc\"\nrun book-targets sh scripts/check-book-targets.sh\nrun generated-comments bash scripts/test-check-generated-comments.sh\nrun generated-comments-check python3 scripts/check-generated-comments.py\n",
+  "pg_commands": "#!/bin/sh\nset -eu\nexport PATH=\"/Users/pastor/.local/share/takt-verification-tools/bin:/opt/homebrew/bin:$PATH\"\nexport CARGO_TARGET_DIR=\"$PWD/target/qa-2854\" CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 PGCLIENTENCODING=UTF8\nexport TAKT_WEB_TEST_DB=postgresql://qa2854@127.0.0.1:57854/qa2854\nQA_ROOT=/private/tmp/takt-2854-qa-compiler\ninitdb -D \"$QA_ROOT/pgdata\" --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=qa2854 --auth-local=trust --auth-host=trust > \"$QA_ROOT/pg-init.log\" 2>&1\npg_ctl -D \"$QA_ROOT/pgdata\" -l \"$QA_ROOT/postgres.log\" -o \"-h 127.0.0.1 -p 57854 -k $QA_ROOT\" -w start\ntrap 'pg_ctl -D \"$QA_ROOT/pgdata\" -m fast -w stop > \"$QA_ROOT/pg-stop.log\" 2>&1' EXIT\ncreatedb -h 127.0.0.1 -p 57854 -U qa2854 --encoding=UTF8 --locale=ru_RU.UTF-8 --template=template0 qa2854\npsql -X \"$TAKT_WEB_TEST_DB\" -v ON_ERROR_STOP=1 -f \"$QA_ROOT/preflight.sql\" > \"$QA_ROOT/pg-preflight.log\" 2>&1\ncargo test --offline --manifest-path web/server/Cargo.toml --locked --test retention -- --nocapture > \"$QA_ROOT/retention.log\" 2>&1\n",
+  "ide_commands": "#!/bin/sh\nexport JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home\nexport GRADLE_USER_HOME=/private/tmp/takt-750-gradle\ncd /Users/pastor/.codex/worktrees/3cc7/Takt/extensions/intellij-takt || exit 1\nexec ./gradlew --offline --init-script /private/tmp/takt-750-review-init.gradle --max-workers=2 --no-daemon --no-configuration-cache -Porg.gradle.java.installations.paths=/private/tmp/takt-750-gradle/caches/9.7.0/transforms/f7989f4ea60a9978e76f6709ee9c5fd5/transformed/ideaIC-2024.2.5-aarch64/jbr/Contents/Home -Porg.gradle.java.installations.auto-download=false \"$@\"\n",
+  "document_audit": "755 exact30 prose replacements; all other bytes unchanged\n765 exact5 counters:\n('| `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 111 |', '| `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 112 |')\n('| `takt-lang` | `lsp` | языковой сервер и редакторский слой | 17 |', '| `takt-lang` | `lsp` | языковой сервер и редакторский слой | 18 |')\n('| `takt-lang` | `verify` | LTL и автоматы Бюхи | 6 |', '| `takt-lang` | `verify` | LTL и автоматы Бюхи | 7 |')\n('| `takt-sim` | `conformance` | сверки эталона с целями | 115 |', '| `takt-sim` | `conformance` | сверки эталона с целями | 116 |')\n('| `takt-sim` | `sim` | остальные тесты симулятора | 35 |', '| `takt-sim` | `sim` | остальные тесты симулятора | 36 |')\n764 exact original model bytes\n",
+  "static_audit": "taktc --version taktc 0.65.0\nязык Takt 0.19.0\ntaktc --capabilities {\"capabilities\":[\"compile-v1\"],\"contract\":1,\"languageVersion\":\"0.19.0\",\"tool\":\"taktc\",\"version\":\"0.65.0\"}\ntakt-sim --version takt-sim 0.17.0\ntakt-sim --capabilities {\"capabilities\":[\"simulate-v1\",\"scheme-export-v1\"],\"contract\":1,\"languageVersion\":\"0.19.0\",\"tool\":\"takt-sim\",\"version\":\"0.17.0\"}\ntakt-lsp --version takt-lsp 0.65.0\nязык Takt 0.19.0\ntakt-lsp --capabilities {\"capabilities\":[\"lsp-3.17\",\"takt-graph-v1\"],\"contract\":1,\"languageVersion\":\"0.19.0\",\"tool\":\"takt-lsp\",\"version\":\"0.65.0\"}\nimmutable e636499b docs/measurements/takt-736-sync-reproducer/scenario.takt 698718069ef1348fa6218bbdc080f70c7135b6d00f9049e6d1183efba3379216\nimmutable e636499b docs/measurements/takt-736-sync-reproducer/scenario.json 3abd80b1f988a36c8d389b227f0c70fb29005a09627bab3dabd19def4c363099\nimmutable e636499b docs/measurements/takt-736-sync-reproducer/tb.sv 66ed7a739054e8792d6aa852c4898643caa4f6469d2d0f5273d9a504a66d1565\nimmutable e636499b docs/measurements/takt-736-sync-reproducer/reproduce.sh e26476132553ac3efc2cd89ebc20a706c2ccec8dadd5b0dafb90ff05470a6c51\nimmutable c8394d88 docs/measurements/takt-751-clock-enable-reproducer/ticks.takt 68574f9034ca8c9a56f48dc3f2521baf12d016ce449b4a5be4726d5d8b1607d6\nimmutable c8394d88 docs/measurements/takt-751-clock-enable-reproducer/tb.sv a54127a80587fec03126ed07aaadc467fb5b95ffa2a9bc72f03e9dac74407a75\nimmutable c8394d88 docs/measurements/takt-751-clock-enable-reproducer/expected.json 1d003b71b436da1d8bd0c453a2d6c3f56291e377f720ea9a9c2d15c7e3ab5561\n3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]\n/Users/pastor/.local/share/takt-verification-tools/bin/python3\n4.69.1 1.2.1\nCLI build line 428 checkers [438, 439]\n",
+  "task_transitions": [
+    {
+      "id": 2012,
+      "key": "TAKT-736",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2013,
+      "key": "TAKT-737",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2031,
+      "key": "TAKT-755",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2032,
+      "key": "TAKT-756",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2009,
+      "key": "TAKT-733",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2014,
+      "key": "TAKT-738",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 1972,
+      "key": "TAKT-716",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2010,
+      "key": "TAKT-734",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2011,
+      "key": "TAKT-735",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2027,
+      "key": "TAKT-751",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2029,
+      "key": "TAKT-753",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2020,
+      "key": "TAKT-744",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2026,
+      "key": "TAKT-750",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2025,
+      "key": "TAKT-749",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2033,
+      "key": "TAKT-757",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2034,
+      "key": "TAKT-758",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2035,
+      "key": "TAKT-759",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2036,
+      "key": "TAKT-760",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2037,
+      "key": "TAKT-761",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2038,
+      "key": "TAKT-762",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2039,
+      "key": "TAKT-763",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2041,
+      "key": "TAKT-765",
+      "status": "test",
+      "error": false
+    },
+    {
+      "id": 2040,
+      "key": "TAKT-764",
+      "status": "test",
+      "error": false
+    }
+  ],
+  "excluded_statuses": {
+    "TAKT-752": "todo",
+    "TAKT-754": "todo"
+  },
+  "pdf_build_exit": 0,
+  "font_selftest_exit": 0,
+  "final_doc_style_exit": 0,
+  "final_links_exit": 0,
+  "final_diff_check_exit": 0
+}
