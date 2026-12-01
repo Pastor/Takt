@@ -149,13 +149,13 @@ object TaktDefinitionNavigation {
                 FileEditorManager.getInstance(project).selectedTextEditor != editor) return@invokeLater
             com.intellij.psi.PsiDocumentManager.getInstance(project).commitAllDocuments()
             if (!ReadAction.compute<Boolean, RuntimeException> { file.isValid && element.isValid && service.isCurrent(file, future) }) return@invokeLater
-            if (reply.error != null) {
-                com.intellij.codeInsight.hint.HintManager.getInstance().showErrorHint(editor, reply.error)
-                return@invokeLater
-            }
             val target = ReadAction.compute<PsiElement?, RuntimeException> {
                 if (!file.isValid || !element.isValid || !service.isCurrent(file, future)) null else target(element, reply)
-            } ?: return@invokeLater
+            }
+            if (target == null) {
+                reply.error?.let { com.intellij.codeInsight.hint.HintManager.getInstance().showErrorHint(editor, it) }
+                return@invokeLater
+            }
             val vf = target.containingFile.virtualFile ?: return@invokeLater
             OpenFileDescriptor(project, vf, target.textRange.startOffset).navigate(true)
         } }
