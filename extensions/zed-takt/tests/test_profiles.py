@@ -47,6 +47,39 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(saved['theme_overrides']['My Dark']['syntax']['takt.keyword']['color'], dark)
                 self.assertEqual(paths[1].read_bytes(), untouched)
 
+    def test_theme_transition_refreshes_only_canonical_profiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'settings.json'
+            original = {'theme': {'light': 'One Light', 'dark': 'One Dark'},
+                        'global_lsp_settings': {'semantic_token_rules': [{'token_type': 'keyword', 'foreground_color': '#123456'}]},
+                        'theme_overrides': {'Other Dark': {'syntax': {'keyword': {'color': '#abcdef'}}}},
+                        'languages': {'Rust': {'semantic_tokens': 'combined'}}}
+            path.write_text(json.dumps(original))
+            self.assertEqual(self.run_installer(path).returncode, 0)
+            previous = json.loads(path.read_text())
+            args = ('--palette', 'b', '--light-theme', 'Other Light', '--dark-theme', 'Other Dark')
+            changed = self.run_installer(path, *args)
+            self.assertEqual(changed.returncode, 0, changed.stderr)
+            saved = json.loads(path.read_text())
+            for key in ['theme', 'global_lsp_settings']:
+                self.assertEqual(saved[key], original[key])
+            self.assertEqual(saved['languages']['Rust'], original['languages']['Rust'])
+            self.assertEqual(saved['theme_overrides']['One Dark'], previous['theme_overrides']['One Dark'])
+            self.assertEqual(saved['theme_overrides']['Other Dark']['syntax']['keyword'], {'color': '#abcdef'})
+            self.assertEqual(saved['theme_overrides']['Other Dark']['syntax']['takt.keyword']['color'], '#9ebfdf')
+            for profile in saved['profiles'].values():
+                self.assertEqual(set(profile['settings']['theme_overrides']), {'Other Light', 'Other Dark'})
+            before = path.read_bytes()
+            self.assertEqual(self.run_installer(path, *args).returncode, 0)
+            self.assertEqual(path.read_bytes(), before)
+            # A modified generated profile is personal, even if just one color changed.
+            name = next(iter(saved['profiles']))
+            saved['profiles'][name]['settings']['theme_overrides']['Other Dark']['syntax']['takt.keyword']['color'] = '#123456'
+            path.write_text(json.dumps(saved))
+            before = path.read_bytes()
+            self.assertNotEqual(self.run_installer(path, '--light-theme', 'Third Light', '--dark-theme', 'Third Dark').returncode, 0)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_explicit_user_semantic_off_and_overrides_remain_authoritative(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'settings.json'
