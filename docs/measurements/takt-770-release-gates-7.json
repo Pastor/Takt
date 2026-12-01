@@ -1,0 +1,690 @@
+{
+  "candidate": "0b2ba1f874e11f596fd1babef62cfd40f2357ac0",
+  "cwd": "/Users/pastor/.codex/worktrees/7393/Takt",
+  "branch": "codex/takt-palette-release-7",
+  "report_commit": "reported separately after commit; journal commit is not product source",
+  "precheck": {
+    "name": "precheck",
+    "command": "PRECHECK_STRICT=1 ./scripts/precheck.sh",
+    "code": 1,
+    "start": "2026-12-01T14:23:34.146552+00:00",
+    "end": "2026-12-01T14:39:35.398147+00:00"
+  },
+  "failure": {
+    "call_site": "scripts/precheck.sh:509",
+    "selftest": "scripts/test-check-diagnostic-quality.sh:63-65",
+    "reason_source": "scripts/check-diagnostic-quality.py:114-124 ignores CARGO_TARGET_DIR/PRECHECK_TARGET_DIR and checks only two absent repository paths",
+    "diagnosis": "source inspection and filesystem evidence; separately authorized isolated emit-reached reproduction returned 1 with exact missing taktc message; no full rerun",
+    "supported_path_boundary": "checker supports repository target/precheck/debug/taktc or target/debug/taktc only; external own target is unsupported; not a demonstrated palette product defect",
+    "inner_stdout": "redirected to temporary seen.txt and deleted by selftest EXIT trap; not present in original precheck stdout",
+    "full_reruns": 0,
+    "repairs": 0
+  },
+  "results": {
+    "rust": {
+      "passed": 4452,
+      "ignored": 7,
+      "suites": 27,
+      "seconds": 232.15,
+      "ignored_names": "not emitted by RTK; successful cargo output not available in recall; no repeat"
+    },
+    "wasm_identity": {
+      "compilations": 84,
+      "traces": 6,
+      "editor_inputs": 1032,
+      "exports": 6
+    },
+    "web": {
+      "passed": 219,
+      "failed": 0,
+      "skipped": 0,
+      "help_headings": 431,
+      "precompressed_files": 65,
+      "bundle": "11969de28c5e"
+    },
+    "server": {
+      "lib_without_db": 61,
+      "lib_with_db": 61,
+      "integration": 82,
+      "syntax_palette": 2,
+      "ignored": 0
+    },
+    "design": {
+      "rules": 656,
+      "pairs": 8,
+      "controls": 36
+    },
+    "schema": {
+      "candidate": 12,
+      "public": null
+    },
+    "package": "0.66.0",
+    "language": "0.19.0",
+    "local_wasm": {
+      "takt_wasm.wasm": {
+        "bytes": 3385702,
+        "sha256": "6d0d4afdd106b4ad1e72d9fa17e920022931d6ee5c61b2aeeec1d83c5b9473d0"
+      },
+      "takt_wasm_export.wasm": {
+        "bytes": 4992845,
+        "sha256": "05cdab4ae15b69dc4fc527b5f13a255f265a0ef026d258d1b7ed71d77ee04cef"
+      }
+    }
+  },
+  "tasks": {
+    "before": [
+      {
+        "id": 2047,
+        "key": "TAKT-771",
+        "status": "publish"
+      },
+      {
+        "id": 2048,
+        "key": "TAKT-772",
+        "status": "publish"
+      },
+      {
+        "id": 2049,
+        "key": "TAKT-773",
+        "status": "publish"
+      },
+      {
+        "id": 2050,
+        "key": "TAKT-774",
+        "status": "publish"
+      },
+      {
+        "id": 2051,
+        "key": "TAKT-775",
+        "status": "publish"
+      },
+      {
+        "id": 2052,
+        "key": "TAKT-776",
+        "status": "publish"
+      },
+      {
+        "id": 2053,
+        "key": "TAKT-777",
+        "status": "publish"
+      },
+      {
+        "id": 2055,
+        "key": "TAKT-778",
+        "status": "publish"
+      },
+      {
+        "id": 2056,
+        "key": "TAKT-779",
+        "status": "publish"
+      },
+      {
+        "id": 2057,
+        "key": "TAKT-780",
+        "status": "publish"
+      },
+      {
+        "id": 2058,
+        "key": "TAKT-781",
+        "status": "publish"
+      },
+      {
+        "id": 2059,
+        "key": "TAKT-782",
+        "status": "publish"
+      },
+      {
+        "id": 2060,
+        "key": "TAKT-783",
+        "status": "publish"
+      },
+      {
+        "id": 2061,
+        "key": "TAKT-784",
+        "status": "publish"
+      },
+      {
+        "id": 2062,
+        "key": "TAKT-785",
+        "status": "publish"
+      }
+    ],
+    "after": [
+      {
+        "id": 2047,
+        "key": "TAKT-771",
+        "status": "publish"
+      },
+      {
+        "id": 2048,
+        "key": "TAKT-772",
+        "status": "publish"
+      },
+      {
+        "id": 2049,
+        "key": "TAKT-773",
+        "status": "publish"
+      },
+      {
+        "id": 2050,
+        "key": "TAKT-774",
+        "status": "publish"
+      },
+      {
+        "id": 2051,
+        "key": "TAKT-775",
+        "status": "publish"
+      },
+      {
+        "id": 2052,
+        "key": "TAKT-776",
+        "status": "publish"
+      },
+      {
+        "id": 2053,
+        "key": "TAKT-777",
+        "status": "publish"
+      },
+      {
+        "id": 2055,
+        "key": "TAKT-778",
+        "status": "publish"
+      },
+      {
+        "id": 2056,
+        "key": "TAKT-779",
+        "status": "publish"
+      },
+      {
+        "id": 2057,
+        "key": "TAKT-780",
+        "status": "publish"
+      },
+      {
+        "id": 2058,
+        "key": "TAKT-781",
+        "status": "publish"
+      },
+      {
+        "id": 2059,
+        "key": "TAKT-782",
+        "status": "publish"
+      },
+      {
+        "id": 2060,
+        "key": "TAKT-783",
+        "status": "publish"
+      },
+      {
+        "id": 2061,
+        "key": "TAKT-784",
+        "status": "publish"
+      },
+      {
+        "id": 2062,
+        "key": "TAKT-785",
+        "status": "publish"
+      }
+    ],
+    "parent": {
+      "id": 2046,
+      "status": "todo",
+      "taken": false
+    }
+  },
+  "commands": [
+    {
+      "name": "environment",
+      "command": "set -eu; python3 -c \"import sys,fontTools,brotli; print(sys.executable,sys.version,fontTools.__version__,brotli.__version__)\"; brotli --version; command -v iec2c verilator yosys typst; rustup target list --installed; git status --short --branch; git rev-parse HEAD origin/v2",
+      "code": 0,
+      "start": "2026-12-01T14:22:12.317439+00:00",
+      "end": "2026-12-01T14:22:12.531272+00:00"
+    },
+    {
+      "name": "metadata",
+      "command": "cargo metadata --offline --locked --format-version 1",
+      "code": 0,
+      "start": "2026-12-01T14:22:12.553563+00:00",
+      "end": "2026-12-01T14:22:12.696408+00:00"
+    },
+    {
+      "name": "guards",
+      "command": "set -eu; python3 scripts/check-syntax-palettes.py; python3 scripts/check-syntax-palettes.py --self-test; python3 scripts/check-gate-inputs.py; python3 scripts/check-gate-inputs.py --self-test; python3 scripts/check-plugin-webview.py; bash scripts/test-check-plugin-webview.sh; python3 scripts/check-comments.py; bash scripts/test-check-comments.sh; python3 scripts/check-docs-style.py; bash scripts/test-check-docs-style.sh; python3 scripts/check-links.py --self-test; python3 scripts/check-links.py",
+      "code": 0,
+      "start": "2026-12-01T14:22:21.793694+00:00",
+      "end": "2026-12-01T14:22:25.096605+00:00"
+    },
+    {
+      "name": "remote-before",
+      "command": "git ls-remote origin refs/heads/v2",
+      "code": 0,
+      "start": "2026-12-01T14:22:55.331476+00:00",
+      "end": "2026-12-01T14:22:56.562155+00:00"
+    },
+    {
+      "name": "pg-init",
+      "command": "initdb -D /private/tmp/takt-770-release-7/pgdata --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=takt770r7 --auth-local=trust --auth-host=trust",
+      "code": 1,
+      "start": "2026-12-01T14:23:02.796520+00:00",
+      "end": "2026-12-01T14:23:03.627644+00:00"
+    },
+    {
+      "name": "pg-prepare",
+      "command": "set -eu; initdb -D /private/tmp/takt-770-release-7/pgdata --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=takt770r7 --auth-local=trust --auth-host=trust; pg_ctl -D /private/tmp/takt-770-release-7/pgdata -l /private/tmp/takt-770-release-7/postgres.log -o \"-h 127.0.0.1 -p 57687 -k /private/tmp/takt-770-release-7\" -w start; createdb -h 127.0.0.1 -p 57687 -U takt770r7 --encoding=UTF8 --locale=ru_RU.UTF-8 --template=template0 takt770r7",
+      "code": 0,
+      "start": "2026-12-01T14:23:15.129478+00:00",
+      "end": "2026-12-01T14:23:15.667095+00:00"
+    },
+    {
+      "name": "pg-sql",
+      "command": "psql -X \"$TAKT_WEB_TEST_DB\" -v ON_ERROR_STOP=1 -f /private/tmp/takt-770-release-7/preflight.sql",
+      "code": 0,
+      "start": "2026-12-01T14:23:31.003911+00:00",
+      "end": "2026-12-01T14:23:31.028500+00:00"
+    },
+    {
+      "name": "precheck",
+      "command": "PRECHECK_STRICT=1 ./scripts/precheck.sh",
+      "code": 1,
+      "start": "2026-12-01T14:23:34.146552+00:00",
+      "end": "2026-12-01T14:39:35.398147+00:00"
+    },
+    {
+      "name": "pg-stop",
+      "command": "pg_ctl -D /private/tmp/takt-770-release-7/pgdata -m fast -w stop",
+      "code": 0,
+      "start": "2026-12-01T14:39:50.259918+00:00",
+      "end": "2026-12-01T14:39:50.367915+00:00"
+    },
+    {
+      "name": "pg-status",
+      "command": "pg_ctl -D /private/tmp/takt-770-release-7/pgdata status",
+      "code": 3,
+      "start": "2026-12-01T14:39:50.398108+00:00",
+      "end": "2026-12-01T14:39:50.404516+00:00"
+    },
+    {
+      "name": "recall",
+      "command": "rtk recall --list",
+      "code": 0,
+      "start": "2026-12-01T14:40:00.004805+00:00",
+      "end": "2026-12-01T14:40:00.015585+00:00"
+    },
+    {
+      "name": "remote-after",
+      "command": "git ls-remote origin refs/heads/v2",
+      "code": 0,
+      "start": "2026-12-01T14:40:00.037614+00:00",
+      "end": "2026-12-01T14:40:01.412989+00:00"
+    },
+    {
+      "name": "failure-audit",
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport hashlib,json,re\nroot=Path.cwd()\nfor p in [root/\"target/precheck/debug/taktc\",root/\"target/debug/taktc\",Path(\"/private/tmp/takt-770-release-7/target/debug/taktc\")]:\n print(json.dumps({\"path\":str(p),\"is_file\":p.is_file(),\"bytes\":p.stat().st_size if p.is_file() else None}))\nfor name in [\"scripts/precheck.sh\",\"scripts/test-check-diagnostic-quality.sh\",\"scripts/check-diagnostic-quality.py\"]:\n p=Path(name);print(name,hashlib.sha256(p.read_bytes()).hexdigest())\n lines=p.read_text().splitlines()\n for i,line in enumerate(lines,1):\n  if (name.endswith(\"precheck.sh\") and 499<=i<=518) or (name.endswith(\"test-check-diagnostic-quality.sh\") and 62<=i<=71) or (name.endswith(\"check-diagnostic-quality.py\") and 114<=i<=125):print(f\"{i}: {line}\")\ns=Path(\"/private/tmp/takt-770-release-7/precheck.log\").read_text()\nprint(\"Server test results:\",re.findall(r\"test result: ok. (\\d+) passed; (\\d+) failed; (\\d+) ignored\",s))\nfor p in sorted(Path(\"/private/tmp/takt-770-release-7/target/wasm32-unknown-unknown/wasm\").glob(\"*.wasm\")):\n print(p.name,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY",
+      "code": 0,
+      "start": "2026-12-01T14:40:28.221683+00:00",
+      "end": "2026-12-01T14:40:28.257310+00:00"
+    },
+    {
+      "name": "generated-diff",
+      "command": "git diff --binary 0b2ba1f874e11f596fd1babef62cfd40f2357ac0 --",
+      "code": 0,
+      "start": "2026-12-01T14:40:28.281499+00:00",
+      "end": "2026-12-01T14:40:28.418959+00:00"
+    },
+    {
+      "name": "cli-version",
+      "command": "/private/tmp/takt-770-release-7/target/debug/taktc --version",
+      "code": 0,
+      "start": "2026-12-01T14:40:28.442525+00:00",
+      "end": "2026-12-01T14:40:28.455321+00:00"
+    },
+    {
+      "name": "emit-reproduction",
+      "command": "TAKT_DIAG_CORPUS=/private/tmp/takt-770-release-7/emit-reproduction/corpus TAKT_DIAG_POSITION_DEBT=/private/tmp/takt-770-release-7/emit-reproduction/pos TAKT_DIAG_COVERAGE_DEBT=/private/tmp/takt-770-release-7/emit-reproduction/empty python3 scripts/check-diagnostic-quality.py --emit-reached",
+      "code": 1,
+      "start": "2026-12-01T14:41:53.968888+00:00",
+      "end": "2026-12-01T14:41:53.993845+00:00"
+    },
+    {
+      "name": "report-style",
+      "command": "python3 /private/tmp/takt-770-release-7/check-report.py",
+      "code": 0,
+      "start": "2026-12-01T14:43:15.917804+00:00",
+      "end": "2026-12-01T14:43:15.939384+00:00"
+    },
+    {
+      "name": "report-links",
+      "command": "python3 scripts/check-links.py",
+      "code": 0,
+      "start": "2026-12-01T14:43:15.960094+00:00",
+      "end": "2026-12-01T14:43:16.031631+00:00"
+    },
+    {
+      "name": "report-diff",
+      "command": "git diff --check",
+      "code": 0,
+      "start": "2026-12-01T14:43:16.052575+00:00",
+      "end": "2026-12-01T14:43:16.196838+00:00"
+    },
+    {
+      "name": "report-style-final",
+      "command": "python3 /private/tmp/takt-770-release-7/check-report.py",
+      "code": 0,
+      "start": "2026-12-01T14:43:37.684824+00:00",
+      "end": "2026-12-01T14:43:37.704501+00:00"
+    }
+  ],
+  "previous_reports": {
+    "docs/measurements/takt-770-release-gates-2.json": {
+      "bytes": 8301,
+      "sha256": "7647fbb09285a41174677a6b44f25532d8f99399a24ca8b79db92295e945b4c0"
+    },
+    "docs/measurements/takt-770-release-gates-2.log.gz": {
+      "bytes": 116532,
+      "sha256": "4b14c640e93b33275ba4fc5c011f7010e1dc4cfacd9ce13e32a1f72b8f413a9b"
+    },
+    "docs/measurements/takt-770-release-gates-2.md": {
+      "bytes": 10207,
+      "sha256": "ce062025295dc184deb8ba4eac774858ffb3ac9df8de1b86d9585923b013e5cc"
+    },
+    "docs/measurements/takt-770-release-gates-3.json": {
+      "bytes": 9217,
+      "sha256": "29db613325797ad6eeb2e3dd9225b07c3d3c1d1f0cf49430ccd79f05fff90d0a"
+    },
+    "docs/measurements/takt-770-release-gates-3.log.gz": {
+      "bytes": 113023,
+      "sha256": "9b64358d652b14dfae644266a3ffbc030960ca68ba0dd160c194bf15d4f97305"
+    },
+    "docs/measurements/takt-770-release-gates-3.md": {
+      "bytes": 9690,
+      "sha256": "298046551c7157e761c5d5e6ef74162fc2322f699162d228cefec5b37a1e7bb1"
+    },
+    "docs/measurements/takt-770-release-gates-4.json": {
+      "bytes": 10246,
+      "sha256": "2637b6cc03e6847bc3c6c8befaef1cbf164d4dd12482a7de0d135e19748c9102"
+    },
+    "docs/measurements/takt-770-release-gates-4.log.gz": {
+      "bytes": 115410,
+      "sha256": "19f5c7ab78ad19f27fd07618745e0f09c787ad26702a9b8c251c5fdddb6996e0"
+    },
+    "docs/measurements/takt-770-release-gates-4.md": {
+      "bytes": 6999,
+      "sha256": "996d8ce5dad27cf3e0dc7fa2e959914283a31afa45d7141d8010f216bf43ae4e"
+    },
+    "docs/measurements/takt-770-release-gates-5.json": {
+      "bytes": 11713,
+      "sha256": "d125422368befa89ed283c5552c8b91b71e8aaab67076de4d2931212b4ee0ef6"
+    },
+    "docs/measurements/takt-770-release-gates-5.log.gz": {
+      "bytes": 143244,
+      "sha256": "1ce50e004ccae9fd65b90d70d7358d931c6d55caf23faeec72f2da42a9602611"
+    },
+    "docs/measurements/takt-770-release-gates-5.md": {
+      "bytes": 8584,
+      "sha256": "6562e47b33c645855383cb584365be79adf84c1bbd7566b2649d16d41c060056"
+    },
+    "docs/measurements/takt-770-release-gates-6.json": {
+      "bytes": 23988,
+      "sha256": "c89a8a91a59bcb6f8736f3c221bc052016850fbb479aa5cbae03d33c91c12f56"
+    },
+    "docs/measurements/takt-770-release-gates-6.log.gz": {
+      "bytes": 128304,
+      "sha256": "ba486477f3cfc8583dbf11d2393c9d841dfb0cd287c26233e0b6d23bbd94451d"
+    },
+    "docs/measurements/takt-770-release-gates-6.md": {
+      "bytes": 10689,
+      "sha256": "42a3a5966b6b905fe6e20a5029474bd98886c59202137c14118e52dc3948be31"
+    },
+    "docs/measurements/takt-770-release-gates.generated.diff.gz": {
+      "bytes": 20,
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+    },
+    "docs/measurements/takt-770-release-gates.json": {
+      "bytes": 4895,
+      "sha256": "249a26ca48dfe6c259bc926f7132654c14c6fba535e1eebe7a7f9945e6803f7e"
+    },
+    "docs/measurements/takt-770-release-gates.log.gz": {
+      "bytes": 2873,
+      "sha256": "842733acba824a84158d0f9aa1dc9b9959de0a71eb25cb6c9e02055e9ba9e532"
+    },
+    "docs/measurements/takt-770-release-gates.md": {
+      "bytes": 7782,
+      "sha256": "10d3ebb39cce877d2f339947835128dfe1cef071fa32bf3057f99c3f46b042a3"
+    },
+    "docs/measurements/takt-770-release-gates.prepare.log.gz": {
+      "bytes": 861,
+      "sha256": "f01bf6815248e56d242a6f7d91239c400f392ff672dbc9701ed28dbea220267f"
+    },
+    "docs/measurements/takt-770-release-gates.stop.log.gz": {
+      "bytes": 68,
+      "sha256": "0bf25dcee465791cbe3a3f47bad4dbc0f2f160fb88967ec8fbccd9ad5b881a6b"
+    }
+  },
+  "archive": {
+    "bytes": 144059,
+    "sha256": "ea37cb5db9ab4cbb5a774db0f03292869a9d5e68cb085f0fc4d4db2aae15929c",
+    "raw_bytes": 1271800,
+    "raw_sha256": "c43b27f301340303d3afe4405f9130634c88695f327775421208233f94a6758d",
+    "parts": [
+      {
+        "name": "check-report.py",
+        "offset": 25,
+        "bytes": 657,
+        "sha256": "bd6f9b3eba6b94f52b22ab055ca9652a558d8a9034422d7efed23084949db7c5"
+      },
+      {
+        "name": "cli-version.log",
+        "offset": 707,
+        "bytes": 34,
+        "sha256": "5f2d00df1a41cd8faa644f3e27320d6481e6a9c0ef14853c4fd20e137b01b809"
+      },
+      {
+        "name": "commands.jsonl",
+        "offset": 765,
+        "bytes": 6308,
+        "sha256": "d28d95a7e0a998f585b1f5d6fe1162732759c16c64d01e028c53fbb87a37bbb8"
+      },
+      {
+        "name": "context-addition.md",
+        "offset": 7102,
+        "bytes": 1078,
+        "sha256": "f0c8e91b79fad0f13d68212073fbc280b5553752a6b0ffa01e9a8b36d3966b19"
+      },
+      {
+        "name": "emit-reproduction/corpus/faceless.takt",
+        "offset": 8228,
+        "bytes": 173,
+        "sha256": "db706dcf0fb42782f89a84a8c06265b6eedb47edde6deddd4ddc9d2ab31022dc"
+      },
+      {
+        "name": "emit-reproduction/corpus/named.takt",
+        "offset": 8446,
+        "bytes": 70,
+        "sha256": "ce5d8841f5f19d4b2a21c9231027bd38f2001c2812f3d33540d46f66e8f4988c"
+      },
+      {
+        "name": "emit-reproduction/empty",
+        "offset": 8549,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "emit-reproduction/pos",
+        "offset": 8580,
+        "bytes": 22,
+        "sha256": "b6c6213605e7646b818aaba1ba25b5808a54c10d78b02defa0b2aac7085becc7"
+      },
+      {
+        "name": "emit-reproduction.log",
+        "offset": 8633,
+        "bytes": 100,
+        "sha256": "4389cb23c2335d8d161ef65f60ff4fbeb6475d43dbff8da1a49857228418712e"
+      },
+      {
+        "name": "environment.log",
+        "offset": 8758,
+        "bytes": 454,
+        "sha256": "beaba4fd99816d29ccb50a61ef952e28b4d1035cd6d750c429ae9fbfb4da5c03"
+      },
+      {
+        "name": "failure-audit.log",
+        "offset": 9239,
+        "bytes": 4023,
+        "sha256": "9b39abda271a2177ddfb5f7ed16442f26ef2ca8d95020c768f0bb78b73520d03"
+      },
+      {
+        "name": "generated-diff.log",
+        "offset": 13290,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "guards.log",
+        "offset": 13310,
+        "bytes": 5260,
+        "sha256": "99d792a877d4bef8680240e1509c855aed950f3a1ae623f3f2e93077a9800a48"
+      },
+      {
+        "name": "metadata.log",
+        "offset": 18592,
+        "bytes": 1142709,
+        "sha256": "dfddf716663171384d7ed8c4efbee6d86696f71c9c12ecb037cf398968acd300"
+      },
+      {
+        "name": "pg-init.log",
+        "offset": 1161322,
+        "bytes": 1070,
+        "sha256": "66e569fd3a06db6c150e090c39eb36ba6839123ae2cf50a7401ec8cbcbed22db"
+      },
+      {
+        "name": "pg-prepare.log",
+        "offset": 1162416,
+        "bytes": 899,
+        "sha256": "1aaba78030a8fe8bb34f77e7775e5d292ae395a76101c931c95ff9f64b8c8f05"
+      },
+      {
+        "name": "pg-sql.log",
+        "offset": 1163335,
+        "bytes": 650,
+        "sha256": "99c04f8686e6d8b74cde04c4ae39dddf904d406bfa2cddaaf4e80b80485f4ca6"
+      },
+      {
+        "name": "pg-status.log",
+        "offset": 1164008,
+        "bytes": 26,
+        "sha256": "e138ccb54fdb08283c6eb21159c53207bbbbf07077246e2804e18d22efe6e250"
+      },
+      {
+        "name": "pg-stop.log",
+        "offset": 1164055,
+        "bytes": 56,
+        "sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d"
+      },
+      {
+        "name": "postgres.log",
+        "offset": 1164133,
+        "bytes": 5354,
+        "sha256": "54e991d47f82b9d39bd73468227df78e59153f2adbf12ed6b9655bd3b80f544c"
+      },
+      {
+        "name": "precheck.log",
+        "offset": 1169509,
+        "bytes": 87792,
+        "sha256": "7b7fee6790406cd8de87a020a0646897a033bf4191e77f88eceb2664b1905f67"
+      },
+      {
+        "name": "preflight.sql",
+        "offset": 1257324,
+        "bytes": 1382,
+        "sha256": "bf9c05a89629883483a2db48cd8df054abfcfc35fffd581df20bc3020b1631cf"
+      },
+      {
+        "name": "previous-reports.json",
+        "offset": 1258737,
+        "bytes": 3391,
+        "sha256": "0d8a3777b264e3c6b1f23ef1cad9a81c6ad89dd26f161e7997fbe90fb4982f5e"
+      },
+      {
+        "name": "protocol-addition.md",
+        "offset": 1262158,
+        "bytes": 1217,
+        "sha256": "961d6fff2b9b2127e5728d0508102b02acd10682a08eda591be6f0811ed3fc78"
+      },
+      {
+        "name": "recall.log",
+        "offset": 1263395,
+        "bytes": 4091,
+        "sha256": "1967e99484f9603822c8893f83e345e425ff9775d6c4f5ed56ed46d64b8c045d"
+      },
+      {
+        "name": "remote-after.log",
+        "offset": 1267512,
+        "bytes": 55,
+        "sha256": "99d5dd1eef1b04d02273f47de060a1bc0660ba8c747ed634134d910445665fdc"
+      },
+      {
+        "name": "remote-before.log",
+        "offset": 1267594,
+        "bytes": 55,
+        "sha256": "99d5dd1eef1b04d02273f47de060a1bc0660ba8c747ed634134d910445665fdc"
+      },
+      {
+        "name": "report-diff.log",
+        "offset": 1267674,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "report-links.log",
+        "offset": 1267700,
+        "bytes": 142,
+        "sha256": "2251bb0588e4ea5a07b0860c87397db97dda9778714b89236db512c0e45bc122"
+      },
+      {
+        "name": "report-style-final.log",
+        "offset": 1267874,
+        "bytes": 107,
+        "sha256": "474922fe1d688cbcfe8a1358d712a6812749f37517ad72f3d9dac6f3e531cfec"
+      },
+      {
+        "name": "report-style.log",
+        "offset": 1268007,
+        "bytes": 107,
+        "sha256": "474922fe1d688cbcfe8a1358d712a6812749f37517ad72f3d9dac6f3e531cfec"
+      },
+      {
+        "name": "run.py",
+        "offset": 1268130,
+        "bytes": 1076,
+        "sha256": "eea650a8a35f545b7aeda599975a6ec30c42860793de73f888887bb544eae2e6"
+      },
+      {
+        "name": "tasks.json",
+        "offset": 1269226,
+        "bytes": 2574,
+        "sha256": "b0a5372fa2ead03e66ddf92234b3f018e57443fef7476bb142b0a28e7b21102d"
+      }
+    ],
+    "roundtrip": true
+  },
+  "limits": {
+    "ssh": false,
+    "docker": false,
+    "stand_observed": false,
+    "public_build": null,
+    "public_bundle": null,
+    "backup_restore_stand": false,
+    "immutable54_snapshot": false,
+    "deploy": false,
+    "public_identity": false,
+    "authenticated_UI": false,
+    "remaining_gates": "diagnostic quality, subsequent target examples and final book not reached",
+    "push": false,
+    "merge": false,
+    "new_tasks": false,
+    "new_chats": false,
+    "new_agents": false,
+    "postgres_stopped": true,
+    "generated_diff_bytes": 0
+  }
+}
