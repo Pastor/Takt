@@ -78,8 +78,9 @@ try{
  await noRequests('same identity changed selected file',async()=>{await a.locator('#tree [data-file="second.takt"]').click();});
  await a.locator('#closeproject').click();
  await a.locator('#closeproject').waitFor({state:'hidden'});
+ await enter(b,0);
  await gate('#scenario-import','old-scenario.json',Buffer.from('[]'));
- await noRequests('scenario A read -> B buffer',async()=>{await enter(b,0);});
+ await noRequests('scenario A read -> B buffer',async()=>{await enter(b,1);});
  assert.equal(await a.locator('#scenario').textContent(),'');
  // New file selection stays in the input when the old read completes.
  await gate('#scenario-import','old-selection.json',Buffer.from('[]'));
@@ -92,6 +93,7 @@ try{
  assert.equal(await a.locator('#scenario').textContent(),'[]');
  observations.push({case:'new scenario selection wins',ok:true});
  // Real positive archive and file import, using unmodified transport/backend.
+ await enter(b,0);
  await a.locator('#upload').setInputFiles({name:'positive.zip',mimeType:'application/zip',buffer:archive});
  await a.waitForFunction(()=>!document.querySelector('#closeproject').hidden);
  const positive=a.waitForResponse(r=>r.url().endsWith('/files/positive.takt')&&r.request().method()==='PUT');

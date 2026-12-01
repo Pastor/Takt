@@ -825,6 +825,7 @@ function cache() {
     "whoami-bar",
     "signin-modal", "signin-cancel", "login", "password", "signin", "signup", "signout", "newname", "newproject",
     "projects", "conflict", "conflicttext", "reread", "overwrite",
+    "draft-reserve", "draft-reserve-text", "draft-choice", "draft-recover", "draft-export",
     "revision-comparison", "conflict-export", "conflict-cancel", "conflict-retry",
     "oauth", "pick", "picklogin", "pickok", "profile", "usage", "links", "newpass",
     "setpass", "download", "upload", "doc", "sourcetitle", "openfilename",
