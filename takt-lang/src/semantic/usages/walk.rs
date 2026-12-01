@@ -544,6 +544,7 @@ fn walk_condition(cond: &ast::Condition, scopes: &mut Scopes, table: &mut UsageT
         }
         ast::Condition::Variable(name) => reference(name, VALUE_SPACES, scopes, table),
         ast::Condition::Function(_, name, args) => {
+            note_builtin_call(name, scopes, table);
             if name.name == STATE_OF_MODEL {
                 // `S(Ping)` - аргумент есть имя модели; сама `S` встроена.
                 for arg in args {
@@ -556,7 +557,6 @@ fn walk_condition(cond: &ast::Condition, scopes: &mut Scopes, table: &mut UsageT
                 return;
             }
             reference(name, &[Namespace::Callable], scopes, table);
-            note_builtin_call(name, scopes, table);
             for arg in args {
                 walk_condition(arg, scopes, table);
             }
