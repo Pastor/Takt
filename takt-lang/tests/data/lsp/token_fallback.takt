@@ -1,0 +1,12 @@
+// fallback control
+type Level = u8;
+model M {
+    parameter step: u8 := 1;
+    in sensor: u8;
+    var count: Level := 0;
+    var Level: u8 := 0;
+    var bit: u8 := 0;
+    fn compute(value: u8) -> u8 { return value; }
+    start S { always { count := compute(sensor) + step + Level + bit; debug("ok"); } }
+}
+start Main = M;

@@ -1,0 +1,127 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.183
+   Compiling quote v1.0.45
+   Compiling syn v2.0.117
+   Compiling memchr v2.8.0
+   Compiling cfg-if v1.0.4
+   Compiling typenum v1.19.0
+   Compiling version_check v0.9.5
+   Compiling siphasher v1.0.2
+   Compiling generic-array v0.14.7
+   Compiling aho-corasick v1.1.4
+   Compiling regex-syntax v0.8.10
+   Compiling serde_core v1.0.228
+   Compiling either v1.15.0
+   Compiling crossbeam-utils v0.8.21
+   Compiling regex-automata v0.4.14
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.21
+   Compiling parking_lot_core v0.9.12
+   Compiling serde_derive v1.0.228
+   Compiling smallvec v1.15.1
+   Compiling serde_json v1.0.149
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling itoa v1.0.18
+   Compiling same-file v1.0.6
+   Compiling hashbrown v0.16.1
+   Compiling equivalent v1.0.2
+   Compiling log v0.4.29
+   Compiling lalrpop-util v0.23.1 (https://github.com/lalrpop/lalrpop.git#f67f8741)
+   Compiling foldhash v0.1.5
+   Compiling hashbrown v0.15.5
+   Compiling indexmap v2.13.0
+   Compiling walkdir v2.5.0
+   Compiling keccak v0.1.6
+   Compiling digest v0.10.7
+   Compiling parking_lot v0.12.5
+   Compiling phf_shared v0.13.1
+   Compiling new_debug_unreachable v1.0.6
+   Compiling precomputed-hash v0.1.1
+   Compiling fixedbitset v0.5.7
+   Compiling bit-vec v0.9.1
+   Compiling term v1.2.1
+   Compiling petgraph v0.8.3
+   Compiling ascii-canvas v4.0.0
+   Compiling bit-set v0.9.1
+   Compiling string_cache v0.9.0
+   Compiling sha3 v0.10.8
+   Compiling ena v0.14.4
+   Compiling regex v1.12.3
+   Compiling itertools v0.14.0
+   Compiling phf_shared v0.14.0
+   Compiling fastrand v2.3.0
+   Compiling zerocopy v0.8.55
+   Compiling unicode-xid v0.2.6
+   Compiling pico-args v0.5.0
+   Compiling crossbeam-epoch v0.9.20
+   Compiling lalrpop v0.23.1 (https://github.com/lalrpop/lalrpop.git#f67f8741)
+   Compiling phf_generator v0.14.0
+   Compiling zerocopy-derive v0.8.55
+   Compiling crossbeam-deque v0.8.7
+   Compiling autocfg v1.5.0
+   Compiling bitflags v1.3.2
+   Compiling fluent-uri v0.1.4
+   Compiling num-traits v0.2.19
+   Compiling takt-lang v0.66.0 (/Users/pastor/.codex/worktrees/4c0e/Takt/takt-lang)
+   Compiling phf_macros v0.14.0
+   Compiling crossbeam-channel v0.5.15
+   Compiling serde_repr v0.1.20
+   Compiling rayon-core v1.13.0
+   Compiling phf v0.14.0
+   Compiling lsp-types v0.97.0
+   Compiling lsp-server v0.10.0
+   Compiling half v2.7.1
+   Compiling itertools v0.15.0
+   Compiling rustix v1.1.4
+   Compiling clap_lex v1.1.0
+   Compiling anstyle v1.0.14
+   Compiling getrandom v0.4.2
+   Compiling plotters-backend v0.3.7
+   Compiling ciborium-io v0.2.2
+   Compiling ciborium-ll v0.2.2
+   Compiling plotters-svg v0.3.7
+   Compiling clap_builder v4.6.0
+   Compiling itertools v0.10.5
+   Compiling errno v0.3.14
+   Compiling cast v0.3.0
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.11.0
+   Compiling criterion-plot v0.5.0
+   Compiling rayon v1.12.0
+   Compiling plotters v0.3.7
+   Compiling clap v4.6.1
+   Compiling ciborium v0.2.2
+   Compiling tinytemplate v1.2.1
+   Compiling is-terminal v0.4.17
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling tempfile v3.27.0
+   Compiling criterion v0.5.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.78s
+     Running tests/lsp/main.rs (/private/tmp/takt-784/target/debug/deps/lsp-fa82345c997d6035)
+
+running 1 test
+test type_highlighting_tests::unparseable_file_falls_back_to_name_table ... FAILED
+
+failures:
+
+---- type_highlighting_tests::unparseable_file_falls_back_to_name_table stdout ----
+
+thread 'type_highlighting_tests::unparseable_file_falls_back_to_name_table' (12930315) panicked at takt-lang/tests/lsp/type_highlighting_tests.rs:205:5:
+assertion `left == right` failed: встроенное имя остаётся типом и без дерева — это и есть запасной путь
+  left: "variable"
+ right: "type"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    type_highlighting_tests::unparseable_file_falls_back_to_name_table
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p takt-lang --test lsp`
