@@ -180,6 +180,31 @@ fi
         assertEquals(5, myFixture.editor.caretModel.offset)
     }
 
+    fun testExplicitShortcutFallsBackWhenCliIsMissing() {
+        TaktLspSettings.getInstance().serverPath = root.resolve("missing-cli").toString()
+        configure()
+        myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(5, myFixture.editor.caretModel.offset)
+    }
+
+    fun testExplicitShortcutFallsBackWhenCliIsUnsupportedButRejectsAmbiguity() {
+        val script = root.resolve("takt-lsp").toFile()
+        script.writeText(script.readText().replace("takt-definition-v1", "unsupported"))
+        myFixture.configureByText("main.takt", "var count: u8;\nstart Run { always { co<caret>unt := 1; } }")
+        myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(4, myFixture.editor.caretModel.offset)
+        myFixture.configureByText("ambiguous.takt", "var count: u8;\nvar count: u8;\nstart Run { always { co<caret>unt := 1; } }")
+        val initial = myFixture.caretOffset
+        myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(initial, myFixture.editor.caretModel.offset)
+    }
+
     fun testExplicitShortcutResolvesRightBoundaryOfIdentifier() {
         myFixture.configureByText("main.takt", "type Thing = u8;\nvar x: Thing<caret>;")
         myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
