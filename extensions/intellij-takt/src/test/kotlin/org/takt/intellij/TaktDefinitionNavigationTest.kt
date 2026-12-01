@@ -180,4 +180,12 @@ fi
         assertEquals(5, myFixture.editor.caretModel.offset)
     }
 
+    fun testExplicitShortcutResolvesRightBoundaryOfIdentifier() {
+        myFixture.configureByText("main.takt", "type Thing = u8;\nvar x: Thing<caret>;")
+        myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(5, myFixture.editor.caretModel.offset)
+    }
+
 }
