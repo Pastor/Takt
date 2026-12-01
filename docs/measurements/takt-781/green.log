@@ -1,0 +1,29 @@
+✔ upload: delayed local read cancels on identity (8.33ms)
+✔ upload: delayed local read cancels on roundtrip (3.655292ms)
+✔ upload: delayed local read cancels on project (3.100875ms)
+✔ upload: delayed local read cancels on picked (2.931209ms)
+✔ upload: delayed local read cancels on selection (3.193292ms)
+✔ upload: same context imports successfully (11.087375ms)
+✔ uploadFile: delayed local read cancels on identity (3.246375ms)
+✔ uploadFile: delayed local read cancels on roundtrip (2.830834ms)
+✔ uploadFile: delayed local read cancels on project (2.93575ms)
+✔ uploadFile: delayed local read cancels on picked (3.080625ms)
+✔ uploadFile: delayed local read cancels on selection (3.23525ms)
+✔ uploadFile: same context imports successfully (3.95125ms)
+✔ upload: stale local read failure leaves new UI/input alone (3.214666ms)
+✔ uploadFile: stale local read failure leaves new UI/input alone (2.686792ms)
+✔ file import: swallowed stale openFile completion cannot announce success in B (2.742666ms)
+✔ scenario local import: identity (3.584625ms)
+✔ scenario local import: roundtrip (2.809834ms)
+✔ scenario local import: buffer (2.608417ms)
+✔ scenario local import: file (2.6445ms)
+✔ scenario local import: selection (3.119334ms)
+✔ scenario local import: none (3.16425ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.0405

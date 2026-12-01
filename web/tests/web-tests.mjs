@@ -1,3 +1,4 @@
+import "./import-context-tests.mjs";
 import "./session-tests.mjs";
 import "./page-drafts-tests.mjs";
 import "./syntax-palette-tests.mjs";

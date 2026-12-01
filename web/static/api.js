@@ -70,6 +70,12 @@ export function configure(options = {}) {
   changedSession();
 }
 
+/** Проверка исходной сессии для локальной асинхронной работы до запроса. */
+export function sessionGuard() {
+  const owner = sessionEpoch;
+  return () => owner === sessionEpoch;
+}
+
 /** Кто вошёл; `null` - никто. */
 export function who() {
   return session
