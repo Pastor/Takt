@@ -20,10 +20,11 @@ bundle `11969de28c5e`, пакет и WASM **0.66.0**, язык **0.19.0**, сх�
 
 Сохраняются отдельные ограничения:
 [C/Rust на 256 тактах, TAKT-752](https://pastor.axatel.ru/anal/#task/2028),
-[вложенный пользовательский End, TAKT-754](https://pastor.axatel.ru/anal/#task/2030)
-и [исправление RustRover, TAKT-787](https://pastor.axatel.ru/anal/#task/2064).
-Кандидат исправляет загрузку схемы и семантическую навигацию, включая импорт;
-проверки и установка фиксируются в aNaL.
+[вложенный пользовательский End, TAKT-754](https://pastor.axatel.ru/anal/#task/2030).
+
+[TAKT-787](https://pastor.axatel.ru/anal/#task/2064): плагин 0.8.0 со схемой
+и семантической навигацией установлен скриптом в RustRover 2026.2/2026.3.
+CLI обновлены; для загрузки плагина нужен перезапуск IDE. Подробности — в aNaL.
 
 [TAKT-786](https://pastor.axatel.ru/anal/#task/2063) переносит подробные
 отчёты из репозитория в aNaL. В `docs/measurements` остаются только
