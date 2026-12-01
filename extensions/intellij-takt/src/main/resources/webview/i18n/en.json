@@ -78,6 +78,12 @@
   "editor.formatBadJson": "not valid JSON: {error}",
   "share.copied": "link copied, characters: {length}",
   "share.inAddressBar": "the link is in the address bar",
+  "draft.pageOnly": "The backup exists only in this page. Reloading or closing the page may lose it. Sign in as the previous account to recover or export it.",
+  "draft.personal": "Personal buffer",
+  "draft.choose": "Backup snapshot",
+  "draft.recover": "Recover",
+  "draft.export": "Download full snapshot",
+  "draft.closeProject": "Close the project first",
   "draft.tooBig": "the draft is larger than {limit} KiB ({size} B) — not saved",
   "draft.notSaved": "the draft was not saved: {error}",
   "project.open": "project “{name}” · by {owner}",
@@ -630,5 +636,13 @@
   "scenarioValue.use": "Set {name}",
   "scenarioValue.shape": "Value does not match composite type",
   "scenarioValue.named": "Positional inputs: use JSON mode",
-  "scenarioValue.open": "Open simulation to load input types"
+  "scenarioValue.open": "Open simulation to load input types",
+  "settings.syntaxPalette": "Code highlighting (saved to your account)",
+  "settings.syntaxPalette.a": "A — Blueprint",
+  "settings.syntaxPalette.b": "B — Graphite",
+  "settings.syntaxPalette.c": "C — Copper (default)",
+  "api.sessionChanged": "Session changed",
+  "settings.syntaxPalette.a.description": "Teal types and blue functions.",
+  "settings.syntaxPalette.b.description": "Fewer accents: blue control flow, forest green functions and ports.",
+  "settings.syntaxPalette.c.description": "Warm control flow and numbers, lavender types and teal ports."
 }
