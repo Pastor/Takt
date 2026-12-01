@@ -1,0 +1,358 @@
+✖ upload: delayed local read cancels on identity (15.846083ms)
+✖ upload: delayed local read cancels on roundtrip (3.4955ms)
+✖ upload: delayed local read cancels on project (2.81775ms)
+✖ upload: delayed local read cancels on picked (3.383542ms)
+✖ upload: delayed local read cancels on selection (2.772583ms)
+✔ upload: same context imports successfully (3.090459ms)
+✖ uploadFile: delayed local read cancels on identity (3.156833ms)
+✖ uploadFile: delayed local read cancels on roundtrip (2.843042ms)
+✖ uploadFile: delayed local read cancels on project (2.890375ms)
+✖ uploadFile: delayed local read cancels on picked (2.723334ms)
+✖ uploadFile: delayed local read cancels on selection (3.3505ms)
+✔ uploadFile: same context imports successfully (3.347333ms)
+✖ upload: stale local read failure leaves new UI/input alone (2.75925ms)
+✖ uploadFile: stale local read failure leaves new UI/input alone (2.525709ms)
+✖ file import: swallowed stale openFile completion cannot announce success in B (2.615667ms)
+✖ scenario local import: identity (3.161625ms)
+✖ scenario local import: roundtrip (2.848917ms)
+✖ scenario local import: buffer (2.708458ms)
+✖ scenario local import: file (2.715208ms)
+✖ scenario local import: selection (2.942958ms)
+✔ scenario local import: none (3.313875ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 3
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.785
+
+✖ failing tests:
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ upload: delayed local read cancels on identity (15.846083ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ upload: delayed local read cancels on roundtrip (3.4955ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ upload: delayed local read cancels on project (2.81775ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ upload: delayed local read cancels on picked (3.383542ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ upload: delayed local read cancels on selection (2.772583ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ uploadFile: delayed local read cancels on identity (3.156833ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ uploadFile: delayed local read cancels on roundtrip (2.843042ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ uploadFile: delayed local read cancels on project (2.890375ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ uploadFile: delayed local read cancels on picked (2.723334ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:32:5
+✖ uploadFile: delayed local read cancels on selection (3.3505ms)
+  AssertionError [ERR_ASSERTION]: no modifying request in a newer context
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:58:3
+✖ upload: stale local read failure leaves new UI/input alone (2.75925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   [
+  +     'api.failed',
+  +     'error'
+  +   ]
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:64:44)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'api.failed', 'error' ] ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:58:3
+✖ uploadFile: stale local read failure leaves new UI/input alone (2.525709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   [
+  +     'api.failed',
+  +     'error'
+  +   ]
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:64:44)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'api.failed', 'error' ] ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:67:1
+✖ file import: swallowed stale openFile completion cannot announce success in B (2.615667ms)
+  AssertionError [ERR_ASSERTION]: old success never reaches B
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:75:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:78:3
+✖ scenario local import: identity (3.161625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'A scenario'
+  - 'B buffer'
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A scenario',
+    expected: 'B buffer',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:78:3
+✖ scenario local import: roundtrip (2.848917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'A scenario'
+  - 'B buffer'
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A scenario',
+    expected: 'B buffer',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:78:3
+✖ scenario local import: buffer (2.708458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'A scenario'
+  - 'new buffer'
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A scenario',
+    expected: 'new buffer',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:78:3
+✖ scenario local import: file (2.715208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'A scenario'
+  - 'B buffer'
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A scenario',
+    expected: 'B buffer',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:78:3
+✖ scenario local import: selection (2.942958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'A scenario'
+  - 'B buffer'
+
+      at TestContext.<anonymous> (file:///private/tmp/takt-781-red-source/web/tests/import-context-tests.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'A scenario',
+    expected: 'B buffer',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -17,6 +17,9 @@ import { pickScenario } from "./project.js";
 import { FILE_KINDS, accept, uploadRefusal } from "./file-kinds.js";
 import * as api from "./api.js";
 import * as draft from "./draft.js";
+import { PageDrafts } from "./page-drafts.js";
+const pageDrafts = new PageDrafts();
+let recoveredPersonal = null;
 import * as layoutFile from "./layout.js";
 import { layoutName, modelName } from "./layout.js";
 import * as shell from "./shell.js";
@@ -248,12 +251,28 @@ export function attach(nodes, callbacks) {
             scenario: host.scenario(), target: host.target(), args: host.args(), layout: host.layout(),
           });
       const scenarioProblem = keepScenarioDraft();
-      if (problem || scenarioProblem) {
+      const hasReserve = editing()
+        ? pageDrafts.load(login, state.project.id, state.file) !== null
+        : recoveredPersonal === login;
+      if (problem || scenarioProblem || hasReserve) {
+        // Снимок берём ДО detach, с личностью прежнего автора. Storage уже B.
+        pageDrafts.keep(login, {
+          project: editing() ? state.project.id : `account:${login}`,
+          projectName: state.project?.name ?? "", file: state.file ?? "",
+          revision: state.revision, source: host.source(), scenario: host.scenario(),
+          scenarioFile: state.scenarioFile, scenarioRevision: state.scenarioRevision,
+          target: host.target(), args: host.args(), layout: host.layout(),
+        });
+        if (state.scenarioFile && state.scenarioProject === state.project?.id) {
+          pageDrafts.keep(login, { project: state.project.id, projectName: state.project.name,
+            file: state.scenarioFile, source: host.scenario(), revision: state.scenarioRevision });
+        }
         const issue = problem ?? scenarioProblem;
-        host.say(t(issue.key, issue.params), "warning");
+        if (issue) host.say(t(issue.key, issue.params), "warning");
       }
       // Безымянный общий буфер тоже не должен приехать в другой аккаунт.
       draft.clear(localStorage);
+      recoveredPersonal = null;
       detachProject();
     }
     const previous = login;
@@ -271,11 +290,16 @@ export function attach(nodes, callbacks) {
         "dropfile-modal", "rename-modal", "scenario-modal", "projectname-modal"]) closeModal(dom[id]);
       if (next && next !== previous) {
         const kept = draft.loadFile(localStorage, `account:${next}`, "");
-        if (kept) host.open(kept);
+        if (kept && !pageDrafts.load(next, `account:${next}`, "")) host.open(kept);
       }
     }
     list();
     if (next && !dom.panel.hidden) fillProfile();
+  });
+  dom["draft-recover"].addEventListener("click", recoverPageDraft);
+  dom["draft-export"].addEventListener("click", () => {
+    const record = selectedPageDraft();
+    if (record) host.download("takt-page-draft.json", JSON.stringify({ owner: api.who().login, ...record }, null, 2), "application/json");
   });
   refresh();
   fillProviders();
@@ -526,20 +550,39 @@ async function download(id = state.project?.id, name = state.project?.name) {
   }
 }
 
+/** Исходная цель и выбор файла живут дольше локального чтения с диска. */
+function importContext(input, file) {
+  const sessionCurrent = api.sessionGuard();
+  const epoch = identityEpoch;
+  const id = state.project?.id;
+  const selected = picked();
+  let cleared = false;
+  const targetCurrent = () => sessionCurrent() && epoch === identityEpoch &&
+    id === state.project?.id;
+  const current = () => targetCurrent() && selected === picked() &&
+    (input.files[0] === file || (cleared && input.files.length === 0));
+  return { current, targetCurrent, clear: () => { input.value = ""; cleared = true; } };
+}
+
 /** Загружает проект из архива. */
 async function upload(file) {
   if (!file) return;
+  const { current, clear } = importContext(dom.upload, file);
   try {
     const bytes = await file.arrayBuffer();
+    if (!current()) return;
     const created = await api.importArchive(bytes);
+    if (!current()) return;
+    clear();
     host.say(t("archive.imported", { name: created.name }), "ok");
     await list();
+    if (!current()) return;
     await openProject(created.id);
   } catch (error) {
-    fail(error);
+    if (current()) fail(error);
   } finally {
     // Тот же файл выбирают дважды: без сброса второе "выбрать" молчит.
-    dom.upload.value = "";
+    if (current()) clear();
   }
 }
 
@@ -552,6 +595,8 @@ async function upload(file) {
  */
 async function uploadFile(file) {
   if (!file) return;
+  const { current, targetCurrent, clear } = importContext(dom.filepick, file);
+  const id = state.project?.id;
   try {
     if (!state.project) {
       host.say(t("file.needProject"), "warning");
@@ -568,15 +613,20 @@ async function uploadFile(file) {
       return;
     }
     const text = await file.text();
-    await api.write(state.project.id, name, text, null);
-    await openProjectFiles(state.project.id);
-    await openFile(state.project.id, name);
+    if (!current()) return;
+    await api.write(id, name, text, null);
+    if (!current()) return;
+    clear();
+    await openProjectFiles(id);
+    if (!current()) return;
+    await openFile(id, name);
+    if (!targetCurrent() || picked() !== name) return;
     host.say(t("file.uploaded", { name }), "ok");
   } catch (error) {
-    fail(error);
+    if (current()) fail(error);
   } finally {
     // Тот же файл выбирают дважды: без сброса второе "выбрать" молчит.
-    dom.filepick.value = "";
+    if (current()) clear();
   }
 }
 
@@ -1464,7 +1514,7 @@ export async function chooseScenario(name) {
     const body = name && id ? await api.file(id, name) : null;
     if (request !== state.scenarioRequest || id !== state.project?.id) return;
     if (id === state.scenarioProject && name !== state.scenarioFile) keepScenarioDraft();
-    const kept = name && id ? draft.loadFile(localStorage, id, name) : null;
+    const kept = name && id ? loadDraft(id, name) : null;
     state.scenarioProject = id;
     state.scenarioFile = name;
     state.scenarioRead = body?.text ?? "";
@@ -1612,7 +1662,7 @@ async function openFile(id, name) {
     const body = await api.file(id, name);
     state.file = name;
     state.revision = body.revision;
-    const kept = draft.loadFile(localStorage, id, name);
+    const kept = loadDraft(id, name);
     // Раскладка схемы читается парой к модели: файла нет - лист пуст.
     const layoutPair = layoutName(name);
     const hasLayout = Boolean(layoutPair) && state.project?.files?.some((file) => file.name === layoutPair && file.kind === "layout");
@@ -1671,7 +1721,7 @@ async function openFile(id, name) {
     }
     // У старого черновика модели сценарий ещё лежит вместе с исходником.
     if (kept?.scenarioFile && kept.scenarioFile === state.scenarioFile
-        && kept.scenario !== state.scenarioRead && !draft.loadFile(localStorage, id, state.scenarioFile)) {
+        && kept.scenario !== state.scenarioRead && !loadDraft(id, state.scenarioFile)) {
       const actual = state.scenarioRevision;
       state.scenarioRevision = kept.revision;
       host.openScenario(kept.scenario, state.scenarioFile);
@@ -1705,6 +1755,7 @@ export async function saveScenario() {
     if (state.revision === revision) state.revision = written.revision;
     state.scenarioRevision = written.revision;
     state.scenarioRead = source;
+    pageDrafts.forget(api.who()?.login, id, file);
     keepScenarioDraft();
     host.say(t("account.saved", { revision: written.revision }), "ok");
     refresh();
@@ -1904,11 +1955,13 @@ async function save() {
     draft.clearFile(localStorage, state.project.id, state.file);
     hideConflict();
     if (state.scenarioRevision === seen) state.scenarioRevision = written.revision;
+    let complete = true;
     // Раскладка схемы пишется своим файлом рядом с моделью - и только когда она
     // изменилась: пустой файл ради пустой раскладки проекту не нужен.
     try {
       await keepLayout();
     } catch (error) {
+      complete = false;
       host.say(t("scheme.layoutNotSaved", { error: text(error) }), "warning");
     }
     if (epoch !== identityEpoch || state.project?.id !== project?.id) return false;
@@ -1919,11 +1972,13 @@ async function save() {
     try {
       await keepBuild();
     } catch (error) {
+      complete = false;
       host.say(text(error), "warning");
     }
     // Состав файлов мог измениться (первое сохранение заводит файл): список
     // перечитывается, иначе он остался бы вчерашним.
     if (epoch !== identityEpoch || state.project?.id !== project?.id) return false;
+    if (complete) pageDrafts.forget(api.who()?.login, state.project.id, state.file);
     await openProjectFiles(state.project.id);
     refresh();
     return true;
@@ -1966,6 +2021,7 @@ async function resolveConflict(choice) {
         return;
       }
       draft.clearFile(localStorage, snapshot.project, file);
+      pageDrafts.forget(api.who()?.login, snapshot.project, file);
       if (scenario) {
         state.scenarioRead = body.text;
         state.scenarioRevision = body.revision;
@@ -2023,10 +2079,56 @@ function hideConflict() {
   dom.conflicttext.textContent = "";
 }
 
+/** Резерв читается только прежней личностью; persistent-лимиты не меняются. */
+function loadDraft(project, file) {
+  return pageDrafts.load(api.who()?.login, project, file) ?? draft.loadFile(localStorage, project, file);
+}
+
+function selectedPageDraft() {
+  return pageDrafts.list(api.who()?.login)[Number(dom["draft-choice"].value)] ?? null;
+}
+
+function refreshPageDrafts() {
+  const notice = dom["draft-reserve"];
+  notice.hidden = !pageDrafts.pending;
+  const records = pageDrafts.list(api.who()?.login);
+  const select = dom["draft-choice"];
+  const selected = select.value;
+  select.replaceChildren();
+  for (const [index, record] of records.entries()) {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = record.file ? `${record.projectName} / ${record.file}` : t("draft.personal");
+    select.append(option);
+  }
+  if (selected !== "" && records[Number(selected)]) select.value = selected;
+  select.hidden = records.length === 0;
+  dom["draft-recover"].hidden = dom["draft-export"].hidden = records.length === 0;
+}
+
+async function recoverPageDraft() {
+  const record = selectedPageDraft();
+  if (!record) return;
+  const epoch = identityEpoch;
+  if (!record.file) {
+    // Не отвязываем открытый проект молча: личный буфер восстанавливают вне проекта.
+    if (editing()) { host.say(t("draft.closeProject"), "warning"); return; }
+    host.keep();
+    host.open(record);
+    recoveredPersonal = api.who()?.login;
+  } else {
+    await openProject(record.project);
+    if (epoch !== identityEpoch || state.project?.id !== record.project) return;
+    await openFile(record.project, record.file);
+  }
+  refreshPageDrafts();
+}
+
 /** Приводит панель и шапку в согласие с тем, что открыто. */
 function refresh() {
   const me = api.who();
   host.signedIn?.(me !== null);
+  refreshPageDrafts();
   dom.signedout.hidden = me !== null;
   dom.signedin.hidden = me === null;
   dom.whoami.textContent = me ? me.login : "";

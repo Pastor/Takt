@@ -203,6 +203,15 @@
            (нашлось прогоном страницы — в панели читатель его не искал бы). -->
     </div>
 
+    <div id="draft-reserve" class="notice conflict revision-conflict" role="region" aria-labelledby="draft-reserve-text" hidden>
+      <span id="draft-reserve-text" data-i18n="draft.pageOnly" aria-live="polite">Резерв сохранён только в этой странице. Перезагрузка или закрытие страницы могут его потерять. Войдите прежним аккаунтом для восстановления или экспорта.</span>
+      <div class="controls">
+        <select id="draft-choice" data-i18n-attr="aria-label:draft.choose" aria-label="Резервный снимок"></select>
+        <button id="draft-recover" type="button" data-i18n="draft.recover">Восстановить</button>
+        <button id="draft-export" type="button" data-i18n="draft.export">Скачать полный снимок</button>
+      </div>
+    </div>
+
     <!-- Конфликт: обе стороны названы числами и датой, выбор делает автор.
          Молчаливого выбора нет ни в одну сторону. -->
     <div id="conflict" class="notice conflict revision-conflict" role="region" aria-labelledby="conflicttext" hidden>
