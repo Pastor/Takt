@@ -1,0 +1,487 @@
+{
+  "candidate": "f44ba36f1d2e2501599376d5cc999e60eea210f2",
+  "branch": "codex/takt-palette-qa",
+  "cwd": "/Users/pastor/.codex/worktrees/d1d1/Takt",
+  "public": "https://pastor.axatel.ru/takt/",
+  "build": "2967",
+  "bundle": "11969de28c5e",
+  "package": "0.66.0",
+  "language": "0.19.0",
+  "schema": {
+    "version": 12,
+    "source": "deployment report9; no SQL by QA"
+  },
+  "deployReportCommit": "e571b33607baa1522566cd62ddb781b5af68f1c1",
+  "gatesReportCommit": "4d3a99829dbca90dd6ccf651cd26c7b2c8127f8e",
+  "paletteCombinations": 24,
+  "rolesPerCombination": 13,
+  "crossTabGroups": 6,
+  "draftCases": 4,
+  "importCases": 8,
+  "realStaleStatuses": [
+    204,
+    401,
+    409
+  ],
+  "fullSnapshotSupplement": {
+    "passed": true,
+    "cases": 2,
+    "fieldsCompared": [
+      "scenario",
+      "target",
+      "args",
+      "layout"
+    ],
+    "scenario": "[]",
+    "target": "rust",
+    "restoreVerified": true
+  },
+  "nativeRunsByQA": 0,
+  "inheritedIDEColorsRechecked": 264,
+  "fullGatesRepeated": false,
+  "rawLogs": [
+    {
+      "path": "docs/measurements/takt-770-palette-qa/draft-run2.log.gz",
+      "rawBytes": 415,
+      "rawSHA256": "76c6718dd69b0dce6c18ea16e79be5bac4967412867f0b4cf98fb1d445a64c07",
+      "gzipSHA256": "41e239141cac35827007aa5c1c8e09b172b407e17b8badf13187161e1f888d2e"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/draft-run3.log.gz",
+      "rawBytes": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSHA256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/draft.log.gz",
+      "rawBytes": 415,
+      "rawSHA256": "3e66358501a2305f6ff2f82d40299885d5f621fcdfa8babf64baeed0cfb0986a",
+      "gzipSHA256": "2f902da0965103fe99495b560e98a9c45b39bb1b3a833c1740e9b6fa33e49ff4"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/full-snapshot-run2.log.gz",
+      "rawBytes": 0,
+      "rawSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gzipSHA256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/full-snapshot.log.gz",
+      "rawBytes": 415,
+      "rawSHA256": "2a54f8f9ac6937540fb484a4a6580b2ae1e50295b8f3dd14c95fcce7ec07715c",
+      "gzipSHA256": "095145b9f542fcfaf4b1628660a5a58fc0c2e5920c817f88b64ea7aae1a424ae"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/identity-run2.log.gz",
+      "rawBytes": 251,
+      "rawSHA256": "fb33e16cb3834f4f494d2c860609ff1aebc7ee1ab8ac92aa3a77bc4a5b0cb5aa",
+      "gzipSHA256": "f48545d161d733b5634269eaf51aeb47cdc36dea1ce4f09aac24859ffdff566a"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/identity.log.gz",
+      "rawBytes": 404,
+      "rawSHA256": "425fd169374637f2b0546b8dbde3dbbf0db5501727135decd39ebe075c5113bd",
+      "gzipSHA256": "7d0cd304304d70cee2a1108de6d31619002b0eca5cc792ef869a9670b83880bd"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/import-large-run2.log.gz",
+      "rawBytes": 1077,
+      "rawSHA256": "09ee7c1342611d45bf6ec7f8b3ea906c563bc05607acc45d96deaafae2e20c84",
+      "gzipSHA256": "57fce87aa0e16d0fddd6538ab025067f1f1805043ead080290cea26a0e0354fb"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/import-large.log.gz",
+      "rawBytes": 352,
+      "rawSHA256": "501b591ed67887e8e0d13c0047552b0fd3fed777ba4baf13e00b239f99d63cc9",
+      "gzipSHA256": "4d99ec8bb4ab08a9cc7efd9bec1e749a003ca8a6785768cf09e5d8f5e48866f6"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/import.log.gz",
+      "rawBytes": 1077,
+      "rawSHA256": "62426f5c21c314f95ab2df08347d58cd1cf64b25bb00528a4ee3348c2c3e1559",
+      "gzipSHA256": "16a8fb51a2656b1a8437642cada83ab442f75852a94f4a3d1f40933d612e0e52"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/palette.log.gz",
+      "rawBytes": 133,
+      "rawSHA256": "788f4bb1d757526b691d9dc352ac227abfcf5fa3836c9f589207bf519c44fa1b",
+      "gzipSHA256": "f76edd2a70b2a493a485871a4b56f38202e7065a9fc600e585f267f38a62f754"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/session-run2.log.gz",
+      "rawBytes": 373,
+      "rawSHA256": "237735c0cab1abd7f93612e80427c92c554c2ba13dff391fd449f92c5501437b",
+      "gzipSHA256": "db7fbcb86e7f68e6068a3076c8355133b43781fc3e23a7ccb17c77348e97cf32"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/session.log.gz",
+      "rawBytes": 308,
+      "rawSHA256": "c9b6d276c73f4a49825eaf9fd43a799c78bc7158625096501ba31e26e8246b1e",
+      "gzipSHA256": "53c8f7f50d961bf2dda2cf95728e9174dc445f88139032ee453312fcd6432bd6"
+    },
+    {
+      "path": "docs/measurements/takt-770-palette-qa/stale-status.log.gz",
+      "rawBytes": 213,
+      "rawSHA256": "2a3f58250534c3b3496c83d33fbd18e9404a93fd02178047c0c49c9ab692d259",
+      "gzipSHA256": "7f8eaecd7fcb1d4904389d235d8008da592553bc6e498585f6911cfb71e6283f"
+    }
+  ],
+  "productChanged": false,
+  "statusTransitions": {
+    "before": [
+      {
+        "id": 2047,
+        "key": "TAKT-771",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2048,
+        "key": "TAKT-772",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2049,
+        "key": "TAKT-773",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2050,
+        "key": "TAKT-774",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2051,
+        "key": "TAKT-775",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2052,
+        "key": "TAKT-776",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2053,
+        "key": "TAKT-777",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2055,
+        "key": "TAKT-778",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2056,
+        "key": "TAKT-779",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2057,
+        "key": "TAKT-780",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2058,
+        "key": "TAKT-781",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2059,
+        "key": "TAKT-782",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2060,
+        "key": "TAKT-783",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2061,
+        "key": "TAKT-784",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      },
+      {
+        "id": 2062,
+        "key": "TAKT-785",
+        "status": "check",
+        "moves": [
+          "checked",
+          "rework",
+          "reject",
+          "freeze"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": 2047,
+        "key": "TAKT-771",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2048,
+        "key": "TAKT-772",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2049,
+        "key": "TAKT-773",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2050,
+        "key": "TAKT-774",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2051,
+        "key": "TAKT-775",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2052,
+        "key": "TAKT-776",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2053,
+        "key": "TAKT-777",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2055,
+        "key": "TAKT-778",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2056,
+        "key": "TAKT-779",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2057,
+        "key": "TAKT-780",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2058,
+        "key": "TAKT-781",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2059,
+        "key": "TAKT-782",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2060,
+        "key": "TAKT-783",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2061,
+        "key": "TAKT-784",
+        "isError": false,
+        "status": "test"
+      },
+      {
+        "id": 2062,
+        "key": "TAKT-785",
+        "isError": false,
+        "status": "test"
+      }
+    ]
+  },
+  "accountsLeft": "own QA accounts/projects only; isolated contexts discarded",
+  "result": "PASS within documented scope",
+  "gatesRepeated": false,
+  "cleanup": {
+    "ownNodeProcesses": [],
+    "allScenarioBrowsersClosedInFinally": true,
+    "temporaryContextsDiscarded": true,
+    "userProfilesTouched": false,
+    "ownTestDataLeftOnStand": true
+  },
+  "publicVersionAfterUnchanged": true,
+  "largeImportRepeat": {
+    "casesPassed": 8,
+    "taktFileApproxBytes": 60000,
+    "jsonBytes": 60002,
+    "pageErrors": 0,
+    "trustedEvents": 15,
+    "overlimit100KBRejectedBeforeRead": true,
+    "limitBytes": 65536
+  },
+  "finalTaskRead": [
+    {
+      "id": 2047,
+      "key": "TAKT-771",
+      "status": "test"
+    },
+    {
+      "id": 2048,
+      "key": "TAKT-772",
+      "status": "test"
+    },
+    {
+      "id": 2049,
+      "key": "TAKT-773",
+      "status": "test"
+    },
+    {
+      "id": 2050,
+      "key": "TAKT-774",
+      "status": "test"
+    },
+    {
+      "id": 2051,
+      "key": "TAKT-775",
+      "status": "test"
+    },
+    {
+      "id": 2052,
+      "key": "TAKT-776",
+      "status": "test"
+    },
+    {
+      "id": 2053,
+      "key": "TAKT-777",
+      "status": "test"
+    },
+    {
+      "id": 2055,
+      "key": "TAKT-778",
+      "status": "test"
+    },
+    {
+      "id": 2056,
+      "key": "TAKT-779",
+      "status": "test"
+    },
+    {
+      "id": 2057,
+      "key": "TAKT-780",
+      "status": "test"
+    },
+    {
+      "id": 2058,
+      "key": "TAKT-781",
+      "status": "test"
+    },
+    {
+      "id": 2059,
+      "key": "TAKT-782",
+      "status": "test"
+    },
+    {
+      "id": 2060,
+      "key": "TAKT-783",
+      "status": "test"
+    },
+    {
+      "id": 2061,
+      "key": "TAKT-784",
+      "status": "test"
+    },
+    {
+      "id": 2062,
+      "key": "TAKT-785",
+      "status": "test"
+    }
+  ]
+}

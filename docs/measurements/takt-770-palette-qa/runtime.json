@@ -1,0 +1,22 @@
+{
+  "version": {
+    "ok": true,
+    "language": "0.19.0",
+    "languages": [
+      "en",
+      "ru"
+    ],
+    "takt_lang": "0.66.0",
+    "targets": [
+      "c",
+      "c-hal",
+      "st",
+      "st-at",
+      "rust",
+      "sv",
+      "sv-mmio"
+    ]
+  },
+  "sha256": "2a64f6670e535ecc4a9f1557a9a57cd853fc95f67944a4221aedab378a6dfcd9",
+  "bytes": 3385699
+}

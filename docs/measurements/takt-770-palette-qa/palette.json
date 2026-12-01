@@ -1,0 +1,321 @@
+{
+  "observations": [
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "light",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "ru",
+      "theme": "dark",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "light",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "light",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "light",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "light",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "a",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "b",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "theme": "dark",
+      "palette": "c",
+      "roles": 13,
+      "actualRoles": {
+        "port": 6,
+        "parameter": 4,
+        "constant": 6
+      },
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "accountIsolation": true,
+  "reload": true,
+  "newBrowser": true,
+  "lateResponse": true
+}

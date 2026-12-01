@@ -1,0 +1,11 @@
+{
+  "bundle": "11969de28c5e",
+  "takt_lang": "0.66.0",
+  "language": "0.19.0",
+  "wasm": "wasm/0.66.0/takt.wasm?2a64f6670e53",
+  "export_wasm": "wasm/0.66.0/takt-export.wasm?f1877bebb80b",
+  "built_at": "2026-12-01T15:52:54Z",
+  "build": "2967",
+  "commit": "f44ba36f1d2e",
+  "branch": "v2"
+}

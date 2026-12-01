@@ -1255,3 +1255,20 @@ Rust4452/7ignored, WASM84/6/1032/6, web219/219 без пропусков и се
 Седьмой строгий прогон остановился на пути CLI проверки диагностик.
 Следующая отдельная роль использует штатный target/precheck в своём
 worktree; код и проверки сохраняются. Отчёт7 и сырые доказательства слиты.
+
+## TAKT-770 — независимая QA публичного выпуска
+
+1 декабря 2026. Собственная QA codex/takt-palette-qa вd1d1/Takt от exactf44.
+Публичные build2967/bundle11969de28c5e/package0.66/lang0.19 подтверждены
+version и фактическим WASM; schema12 — из успешного отчёта9/e571b336.
+Прошли24сочетания×13renderer-ролей, accountpersist/defaultC/изоляция,
+6cross-tab групп и late204/401/409,4draft случая и2дополнительных fullsnapshot,
+8deferredFile/positiveimport, pageerrors0. Первые auth429 и ошибки tmp-fixture
+сохранены; продукт не менялся. Все15TAKT-771–785 получили checked→test;
+770остаётсяtodo, приёмка владельцу. Полные ворота не повторялись, IDE не
+запускались, Scheme768/previewclickZed не доказаны. Свои браузеры закрыты,
+свои тестовые данные оставлены. Отчёт [QA](measurements/takt-770-palette-qa.md).
+
+Повтор deferredFile с~60КБ File/JSON также прошёл8/8,15trusted events,
+pageerrors0. Проба~100КБ штатно отклонена до чтения по пределу64КиБ;
+сырой отказ сохранён. Финальное чтение aNaL подтвердило15test.
