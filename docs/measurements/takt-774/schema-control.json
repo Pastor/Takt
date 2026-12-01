@@ -1,0 +1,6 @@
+{
+  "expectedNativeRejection": true,
+  "diagnostic": [
+    "2026-12-01T14:22:59+03:00 ERROR [crates/extension_host/src/extension_host.rs:1639] failed to parse semantic token rules: invalid type: string \"port\", expected a sequence at line 1 column 26"
+  ]
+}
