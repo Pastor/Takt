@@ -1,0 +1,7 @@
+scanner=file:/Users/pastor/Library/Application%20Support/JetBrains/RustRover2026.3/plugins/intellij-takt/lib/intellij-takt-0.7.0.jar
+declarations=[TaktDeclaration(name=Level, range=(40,45), kind=type), TaktDeclaration(name=loop_pid, range=(57,65), kind=var), TaktDeclaration(name=sample, range=(87,93), kind=fn), TaktDeclaration(name=Run, range=(167,170), kind=start)]
+lookup=PidState matches=[]
+lookup=field_only matches=[]
+lookup=arg_only matches=[]
+lookup=Level matches=[TaktDeclaration(name=Level, range=(40,45), kind=type)]
+lookup=loop_pid matches=[TaktDeclaration(name=loop_pid, range=(57,65), kind=var)]
