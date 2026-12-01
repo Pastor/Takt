@@ -45,6 +45,20 @@ class TaktPaletteTest : BasePlatformTestCase() {
         assertEquals(TaktHighlighterColors.IDENTIFIER, TaktSemanticTokensColorsProvider.keyFor("variable", listOf("output", "future")))
     }
 
+    fun testAllPalettesAndThemesMatchTheCanonicalAsset() {
+        val stream = javaClass.getResourceAsStream("/takt/syntax-palettes.json")!!
+        val asset = stream.bufferedReader().use { com.google.gson.JsonParser.parseReader(it).asJsonObject }
+        assertEquals("c", asset["default"].asString)
+        for (palette in asset.getAsJsonArray("palettes")) {
+            val obj = palette.asJsonObject
+            for (theme in listOf("light", "dark")) {
+                for ((role, hex) in obj.getAsJsonObject(theme).entrySet()) {
+                    assertEquals(hex.asString, "#%06x".format(TaktPalette.color(obj["id"].asString, theme == "dark", role).rgb and 0xffffff))
+                }
+            }
+        }
+    }
+
     fun testPaletteDefaultsAreDynamicAndExplicitOverridesWin() {
         val settings = TaktPaletteSettings.getInstance()
         val manager = EditorColorsManager.getInstance()

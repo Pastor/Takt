@@ -33,10 +33,14 @@ class TaktSyntaxHighlighterTest : BasePlatformTestCase() {
         for (op in listOf(
             TaktTokenTypes.OP_ASSIGN, TaktTokenTypes.OP_EQ, TaktTokenTypes.OP_LE,
             TaktTokenTypes.OP_GE, TaktTokenTypes.OP_LT, TaktTokenTypes.OP_GT,
-            TaktTokenTypes.OPERATOR, TaktTokenTypes.COLON,
+            TaktTokenTypes.OPERATOR,
         )) {
             assertEquals(TaktHighlighterColors.OPERATOR, keyOf(op))
         }
+    }
+
+    fun testColonIsNeutralWithoutSemanticInformation() {
+        assertEquals(TaktHighlighterColors.COLON, keyOf(TaktTokenTypes.COLON))
     }
 
     fun testBadCharacterHighlighted() {

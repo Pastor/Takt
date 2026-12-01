@@ -8,7 +8,7 @@ import java.io.File
  * Полнота отображения типов семантических токенов в цвета.
  *
  *
- * Каждый из 10 типов легенды получает `TextAttributesKey` (нет `null`).
+ * Каждый из 11 типов легенды получает `TextAttributesKey` (нет `null`).
  * Набор отображения **синхронизирован** с источником истины
  * `takt-lang/src/lsp/keywords.rs` (`SEMANTIC_TOKEN_TYPES`): тест читает Rust-исходник,
  * извлекает имена типов и краснеет, если в легенду добавили тип без маппинга (тот
@@ -16,10 +16,10 @@ import java.io.File
  */
 class TaktSemanticTokensColorsTest : TestCase() {
 
-    /** 10 типов легенды (имена LSP), захваченные из кода. */
+    /** 11 типов легенды (имена LSP), захваченные из кода. */
     private val legend = listOf(
         "keyword", "variable", "function", "type", "enumMember",
-        "string", "number", "comment", "operator", "class",
+        "string", "number", "comment", "operator", "class", "parameter",
     )
 
     /** Каждый тип легенды сопоставлен ключу цвета (нет несопоставленных). */
