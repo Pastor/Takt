@@ -325,3 +325,6 @@ pub fn semantic_tokens(source: &str) -> SemanticTokens {
         data,
     }
 }
+
+#[cfg(test)]
+mod tests;
