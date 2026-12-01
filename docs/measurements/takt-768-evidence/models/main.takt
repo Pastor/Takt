@@ -1,0 +1,14 @@
+import {LIMIT} from "lib.takt";
+model Probe {
+    type Level = u8;
+    var count: Level := 0;
+    in sensor: u8 at 256;
+    out valve: u8 at 257;
+    start Idle {
+        always {
+            count := sensor;
+            valve := count + LIMIT;
+        }
+    }
+}
+start Main = Probe;
