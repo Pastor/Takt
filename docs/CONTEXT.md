@@ -1146,3 +1146,14 @@ JAR21/21 и canonical palette совпали. Пакет771–781 готов д�
 
 TAKT-782 независимо проверена: checker1963 и38 самопроверок0, только комментарий.
 Третьи полные ворота остановились наC6 до Rust/WASM/web/server, выкатки нет.
+
+## 1 декабря 2026 — четвёртый отказ TAKT-770
+
+В собственном ba19/Takt, codex/takt-palette-release-4, единый strict
+precheck кандидата1c8f4b295e78ba3cd93b2ae57df6d6e1faded0e8 дал код1.
+Проверка стиля нашла четыре D3 в CONTEXT/PROTOCOL и отчёте782.
+Отдельные guards/selftests, offline/locked metadata и SQL763 своейPG57684
+прошли0; PG остановлена. Rust/WASM/web/server не достигнуты.
+Повторов, исправлений кандидата и выкатки нет;12детейpublish/770todo.
+Продуктовый/generateddiff пуст. Push/merge нет.
+[Отчёт и точные журналы](measurements/takt-770-release-gates-4.md).

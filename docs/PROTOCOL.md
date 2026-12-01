@@ -4097,3 +4097,14 @@ checker21/W0–W4, web195/195 и Gradle117/117 прошли, но ready ожид
 account.js и документы. Checker1963 и38 самопроверок прошли, diff-check0.
 Исполняемый код не изменён. Исправление слито в v2 после отказа третьих
 ворот C6; далее новая роль полного выпуска.
+
+## 1 декабря 2026 — четвёртый отказ TAKT-770
+
+В собственном ba19/Takt, codex/takt-palette-release-4, единый strict
+precheck кандидата1c8f4b295e78ba3cd93b2ae57df6d6e1faded0e8 дал код1.
+Проверка стиля нашла четыре D3 в CONTEXT/PROTOCOL и отчёте782.
+Отдельные guards/selftests, offline/locked metadata и SQL763 своейPG57684
+прошли0; PG остановлена. Rust/WASM/web/server не достигнуты.
+Повторов, исправлений кандидата и выкатки нет;12детейpublish/770todo.
+Продуктовый/generateddiff пуст. Push/merge нет.
+[Отчёт и точные журналы](measurements/takt-770-release-gates-4.md).
