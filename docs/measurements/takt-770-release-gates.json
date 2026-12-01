@@ -1,0 +1,136 @@
+{
+  "candidate": "b166146d7955e1341fa715c7e62e650fcb2e187b",
+  "branch": "codex/takt-palette-release",
+  "cwd": "/Users/pastor/.codex/worktrees/241b/Takt",
+  "remote_v2_verified_after": "b166146d7955e1341fa715c7e62e650fcb2e187b",
+  "precheck": {
+    "command": "PRECHECK_STRICT=1 ./scripts/precheck.sh",
+    "exit": 1,
+    "started_utc": "2026-12-01T12:00:10Z",
+    "finished_utc": "2026-12-01T12:00:22Z",
+    "attempts": 1,
+    "failure_command": "scripts/check-gate-inputs.py",
+    "caller": "scripts/precheck.sh:150",
+    "code": "G1",
+    "file": "scripts/check-syntax-palettes.py",
+    "message": "нет вызова require_input и нет записи в реестре",
+    "native_tests_reached": false,
+    "native_passed": null,
+    "native_ignored_observed": null,
+    "ignored_note": "Rust tests not reached; prior seven ignored are not results of this attempt",
+    "wasm_reached": false,
+    "web_reached": false,
+    "server_tests_reached": false
+  },
+  "environment": {
+    "PATH_first": "/Users/pastor/.local/share/takt-verification-tools/bin",
+    "python": "3.15.2",
+    "fontTools": "4.69.1",
+    "brotli_module": "1.2.1",
+    "brotli_cli": "1.2.1",
+    "rustc": "1.97.1",
+    "node": "26.14.0",
+    "CARGO_BUILD_JOBS": 2,
+    "MAKEFLAGS": "-j2",
+    "CARGO_TARGET_DIR": "/Users/pastor/.codex/worktrees/241b/Takt/target/takt-770-release",
+    "PRECHECK_TARGET_DIR": "/Users/pastor/.codex/worktrees/241b/Takt/target/takt-770-release",
+    "metadata_command": "cargo metadata --offline --locked --format-version 1",
+    "metadata_exit": 0,
+    "metadata_bytes": 1142761,
+    "metadata_sha256": "8276f6133006bdbd47561985ee82ad2dc305e1de44bc701883cbe41fa2108c5e",
+    "metadata_resolved_nodes": 258
+  },
+  "postgres": {
+    "datadir": "/private/tmp/takt-770-release/pgdata",
+    "host": "127.0.0.1",
+    "port": 57678,
+    "socket": "/private/tmp/takt-770-release",
+    "role": "takt770",
+    "database": "takt770",
+    "server_encoding": "UTF8",
+    "client_encoding": "UTF8",
+    "provider": "libc (c)",
+    "datcollate": "ru_RU.UTF-8",
+    "datctype": "ru_RU.UTF-8",
+    "lower": true,
+    "ilike": true,
+    "russian_fts": true,
+    "precondition_exit": 0,
+    "stop_exit": 0,
+    "final_status_exit": 3
+  },
+  "package": "0.66.0",
+  "language": "0.19.0",
+  "candidate_schema": 12,
+  "previous_schema_from_handoff": 11,
+  "deployment": {
+    "performed": false,
+    "ssh": false,
+    "backup": false,
+    "restore": false,
+    "public_archive_snapshot": false,
+    "immutable_54_verified": false,
+    "public_wasm_identity": false,
+    "build": null,
+    "bundle": null,
+    "reason": "strict gate exit1; stopped before release operations"
+  },
+  "previous_deployment_from_handoff_only": {
+    "build": 2868,
+    "source": "667320d23095f54858bdae85fa351d9279dd127b",
+    "bundle": "5ed7c7a66b71",
+    "package": "0.65.0",
+    "language": "0.19.0",
+    "freshly_verified": false
+  },
+  "task_statuses": {
+    "TAKT-770": "todo",
+    "TAKT-771": "publish",
+    "TAKT-772": "publish",
+    "TAKT-773": "publish",
+    "TAKT-774": "publish",
+    "TAKT-775": "publish",
+    "TAKT-776": "publish",
+    "TAKT-777": "publish"
+  },
+  "product_checker_tests_registry_changes": false,
+  "generated_changes_before_report": false,
+  "coordinator_message_sent": true,
+  "parent_information_comment_sent": true,
+  "artifacts": {
+    "takt-770-release-gates.log.gz": {
+      "source": "/private/tmp/takt-770-release/precheck.log",
+      "bytes": 10384,
+      "sha256_uncompressed": "4744ede94b876b077af7d00b75d206385951312e68483399fce6f4f9be03e2c9",
+      "sha256_gzip": "842733acba824a84158d0f9aa1dc9b9959de0a71eb25cb6c9e02055e9ba9e532",
+      "roundtrip_equal": true
+    },
+    "takt-770-release-gates.prepare.log.gz": {
+      "source": "/private/tmp/takt-770-release/prepare.log",
+      "bytes": 1757,
+      "sha256_uncompressed": "b01452047cc42e311b26f57d82bc23663b8ae99f4424bdaef9d476fbab646169",
+      "sha256_gzip": "f01bf6815248e56d242a6f7d91239c400f392ff672dbc9701ed28dbea220267f",
+      "roundtrip_equal": true
+    },
+    "takt-770-release-gates.stop.log.gz": {
+      "source": "/private/tmp/takt-770-release/stop.log",
+      "bytes": 56,
+      "sha256_uncompressed": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d",
+      "sha256_gzip": "0bf25dcee465791cbe3a3f47bad4dbc0f2f160fb88967ec8fbccd9ad5b881a6b",
+      "roundtrip_equal": true
+    },
+    "takt-770-release-gates.generated.diff.gz": {
+      "bytes": 0,
+      "sha256_uncompressed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_gzip": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "roundtrip_equal": true,
+      "paths": [],
+      "restored_paths": []
+    }
+  },
+  "coordinator_followup": {
+    "task": "TAKT-778",
+    "id": 2055,
+    "instruction": "Finalize fail report only; no retry or deployment; new session after integration"
+  }
+}
