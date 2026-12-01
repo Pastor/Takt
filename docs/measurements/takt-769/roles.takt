@@ -1,0 +1,24 @@
+// Модель дозатора: порты, данные и переход.
+model Demo {
+    type Level = u8;
+    enum Mode { Idle, Work = 4 }
+    parameter step: u8 := 1;
+    const LIMIT: Level := 20;
+    in sensor: u8;
+    out valve: u8;
+    inout bus: u8;
+    var count: Level := 0;
+    var mode: Mode := Idle;
+    fn clamp(value: u8) -> u8 { return value; }
+    start Ready {
+        always {
+            count := clamp(sensor) + step;
+            valve <- count;
+            bus -> count;
+            mode := Work;
+            debug("готово");
+        }
+        ref Done: count >= LIMIT;
+    }
+    state Done {}
+}

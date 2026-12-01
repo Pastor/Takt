@@ -1,0 +1,3 @@
+fn same(x: u8) -> u8 { return x; }
+model M { var same: u8 := 0; start S { always { same := 1; } } }
+start Main = M;

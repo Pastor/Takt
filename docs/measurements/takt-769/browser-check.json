@@ -1,0 +1,180 @@
+{
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "evidence": [
+    {
+      "theme": "light",
+      "controls": [
+        {
+          "text": "Обзор трёхA · ЧертёжнаяB · ГрафитоваяC · Медная",
+          "color": "rgb(46, 51, 43)",
+          "background": "rgb(251, 251, 247)",
+          "contrast": 12.460922379414674
+        },
+        {
+          "text": "Светлая",
+          "color": "rgb(65, 74, 57)",
+          "background": "rgb(223, 230, 213)",
+          "contrast": 7.253447785052093
+        },
+        {
+          "text": "Тёмная",
+          "color": "rgb(46, 51, 43)",
+          "background": "rgb(251, 251, 247)",
+          "contrast": 12.460922379414674
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "variant": "all",
+      "visible": 3,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(237, 237, 231)",
+      "portDecoration": "dotted",
+      "legend": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "theme": "light",
+      "variant": "a",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(237, 237, 231)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "light",
+      "variant": "b",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(237, 237, 231)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "light",
+      "variant": "c",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(237, 237, 231)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "dark",
+      "controls": [
+        {
+          "text": "Обзор трёхA · ЧертёжнаяB · ГрафитоваяC · Медная",
+          "color": "rgb(227, 229, 220)",
+          "background": "rgb(36, 40, 31)",
+          "contrast": 11.805173660938323
+        },
+        {
+          "text": "Светлая",
+          "color": "rgb(227, 229, 220)",
+          "background": "rgb(36, 40, 31)",
+          "contrast": 11.805173660938323
+        },
+        {
+          "text": "Тёмная",
+          "color": "rgb(216, 224, 206)",
+          "background": "rgb(51, 61, 46)",
+          "contrast": 8.374307717234457
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "variant": "all",
+      "visible": 3,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(28, 31, 26)",
+      "portDecoration": "dotted",
+      "legend": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "theme": "dark",
+      "variant": "a",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(28, 31, 26)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "dark",
+      "variant": "b",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(28, 31, 26)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "theme": "dark",
+      "variant": "c",
+      "visible": 1,
+      "overflow": false,
+      "font": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "bodyBackground": "rgb(28, 31, 26)",
+      "portDecoration": "dotted",
+      "legend": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "columns": "351px"
+    },
+    {
+      "keyboardFocus": "PRE"
+    }
+  ]
+}

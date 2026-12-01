@@ -1,0 +1,578 @@
+[
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "keyword",
+    "foreground": "#6a4a8c",
+    "background": "#EDEDE7",
+    "ratio": 6.014
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "type",
+    "foreground": "#24665b",
+    "background": "#EDEDE7",
+    "ratio": 5.715
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "class",
+    "foreground": "#24665b",
+    "background": "#EDEDE7",
+    "ratio": 5.715
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "function",
+    "foreground": "#205c8a",
+    "background": "#EDEDE7",
+    "ratio": 6.038
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "parameter",
+    "foreground": "#6c542d",
+    "background": "#EDEDE7",
+    "ratio": 6.07
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "variable",
+    "foreground": "#2e332b",
+    "background": "#EDEDE7",
+    "ratio": 10.999
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "port",
+    "foreground": "#23636e",
+    "background": "#EDEDE7",
+    "ratio": 5.799
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "constant",
+    "foreground": "#833f69",
+    "background": "#EDEDE7",
+    "ratio": 6.204
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "string",
+    "foreground": "#446238",
+    "background": "#EDEDE7",
+    "ratio": 5.859
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "number",
+    "foreground": "#855018",
+    "background": "#EDEDE7",
+    "ratio": 5.658
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "comment",
+    "foreground": "#62685e",
+    "background": "#EDEDE7",
+    "ratio": 4.881
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "role": "operator",
+    "foreground": "#5a6154",
+    "background": "#EDEDE7",
+    "ratio": 5.46
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "keyword",
+    "foreground": "#c58af9",
+    "background": "#1C1F1A",
+    "ratio": 6.647
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "type",
+    "foreground": "#78cbb6",
+    "background": "#1C1F1A",
+    "ratio": 8.741
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "class",
+    "foreground": "#78cbb6",
+    "background": "#1C1F1A",
+    "ratio": 8.741
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "function",
+    "foreground": "#87bce8",
+    "background": "#1C1F1A",
+    "ratio": 8.243
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "parameter",
+    "foreground": "#d4bb8c",
+    "background": "#1C1F1A",
+    "ratio": 8.955
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "variable",
+    "foreground": "#e3e5dc",
+    "background": "#1C1F1A",
+    "ratio": 13.098
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "port",
+    "foreground": "#79ccd8",
+    "background": "#1C1F1A",
+    "ratio": 9.079
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "constant",
+    "foreground": "#e79bc4",
+    "background": "#1C1F1A",
+    "ratio": 7.842
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "string",
+    "foreground": "#9bc58e",
+    "background": "#1C1F1A",
+    "ratio": 8.546
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "number",
+    "foreground": "#e0ad7e",
+    "background": "#1C1F1A",
+    "ratio": 8.29
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "comment",
+    "foreground": "#9da396",
+    "background": "#1C1F1A",
+    "ratio": 6.437
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "role": "operator",
+    "foreground": "#abb4a3",
+    "background": "#1C1F1A",
+    "ratio": 7.767
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "keyword",
+    "foreground": "#315e8b",
+    "background": "#EDEDE7",
+    "ratio": 5.756
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "type",
+    "foreground": "#525d69",
+    "background": "#EDEDE7",
+    "ratio": 5.712
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "class",
+    "foreground": "#525d69",
+    "background": "#EDEDE7",
+    "ratio": 5.712
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "function",
+    "foreground": "#275d59",
+    "background": "#EDEDE7",
+    "ratio": 6.39
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "parameter",
+    "foreground": "#525d69",
+    "background": "#EDEDE7",
+    "ratio": 5.712
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "variable",
+    "foreground": "#2e332b",
+    "background": "#EDEDE7",
+    "ratio": 10.999
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "port",
+    "foreground": "#275d59",
+    "background": "#EDEDE7",
+    "ratio": 6.39
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "constant",
+    "foreground": "#6e4a83",
+    "background": "#EDEDE7",
+    "ratio": 6.016
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "string",
+    "foreground": "#5f633a",
+    "background": "#EDEDE7",
+    "ratio": 5.362
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "number",
+    "foreground": "#6e4a83",
+    "background": "#EDEDE7",
+    "ratio": 6.016
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "comment",
+    "foreground": "#62685e",
+    "background": "#EDEDE7",
+    "ratio": 4.881
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "role": "operator",
+    "foreground": "#5a6154",
+    "background": "#EDEDE7",
+    "ratio": 5.46
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "keyword",
+    "foreground": "#9ebfdf",
+    "background": "#1C1F1A",
+    "ratio": 8.706
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "type",
+    "foreground": "#b1bac5",
+    "background": "#1C1F1A",
+    "ratio": 8.49
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "class",
+    "foreground": "#b1bac5",
+    "background": "#1C1F1A",
+    "ratio": 8.49
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "function",
+    "foreground": "#8bc8b9",
+    "background": "#1C1F1A",
+    "ratio": 8.776
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "parameter",
+    "foreground": "#b1bac5",
+    "background": "#1C1F1A",
+    "ratio": 8.49
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "variable",
+    "foreground": "#e3e5dc",
+    "background": "#1C1F1A",
+    "ratio": 13.098
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "port",
+    "foreground": "#8bc8b9",
+    "background": "#1C1F1A",
+    "ratio": 8.776
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "constant",
+    "foreground": "#c1aadf",
+    "background": "#1C1F1A",
+    "ratio": 8.001
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "string",
+    "foreground": "#c0c58f",
+    "background": "#1C1F1A",
+    "ratio": 9.224
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "number",
+    "foreground": "#c1aadf",
+    "background": "#1C1F1A",
+    "ratio": 8.001
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "comment",
+    "foreground": "#9da396",
+    "background": "#1C1F1A",
+    "ratio": 6.437
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "role": "operator",
+    "foreground": "#abb4a3",
+    "background": "#1C1F1A",
+    "ratio": 7.767
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "keyword",
+    "foreground": "#874b2a",
+    "background": "#EDEDE7",
+    "ratio": 5.82
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "type",
+    "foreground": "#544f8c",
+    "background": "#EDEDE7",
+    "ratio": 6.217
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "class",
+    "foreground": "#544f8c",
+    "background": "#EDEDE7",
+    "ratio": 6.217
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "function",
+    "foreground": "#7a475d",
+    "background": "#EDEDE7",
+    "ratio": 6.19
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "parameter",
+    "foreground": "#6a5944",
+    "background": "#EDEDE7",
+    "ratio": 5.717
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "variable",
+    "foreground": "#2e332b",
+    "background": "#EDEDE7",
+    "ratio": 10.999
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "port",
+    "foreground": "#21666b",
+    "background": "#EDEDE7",
+    "ratio": 5.623
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "constant",
+    "foreground": "#7b5430",
+    "background": "#EDEDE7",
+    "ratio": 5.667
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "string",
+    "foreground": "#4c663a",
+    "background": "#EDEDE7",
+    "ratio": 5.466
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "number",
+    "foreground": "#7b5430",
+    "background": "#EDEDE7",
+    "ratio": 5.667
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "comment",
+    "foreground": "#62685e",
+    "background": "#EDEDE7",
+    "ratio": 4.881
+  },
+  {
+    "variant": "c",
+    "theme": "light",
+    "role": "operator",
+    "foreground": "#5a6154",
+    "background": "#EDEDE7",
+    "ratio": 5.46
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "keyword",
+    "foreground": "#e0b08a",
+    "background": "#1C1F1A",
+    "ratio": 8.527
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "type",
+    "foreground": "#b9afe4",
+    "background": "#1C1F1A",
+    "ratio": 8.185
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "class",
+    "foreground": "#b9afe4",
+    "background": "#1C1F1A",
+    "ratio": 8.185
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "function",
+    "foreground": "#d6a3bd",
+    "background": "#1C1F1A",
+    "ratio": 7.802
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "parameter",
+    "foreground": "#c8baa2",
+    "background": "#1C1F1A",
+    "ratio": 8.729
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "variable",
+    "foreground": "#e3e5dc",
+    "background": "#1C1F1A",
+    "ratio": 13.098
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "port",
+    "foreground": "#82c7cd",
+    "background": "#1C1F1A",
+    "ratio": 8.728
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "constant",
+    "foreground": "#d7b882",
+    "background": "#1C1F1A",
+    "ratio": 8.782
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "string",
+    "foreground": "#adc796",
+    "background": "#1C1F1A",
+    "ratio": 9.035
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "number",
+    "foreground": "#d7b882",
+    "background": "#1C1F1A",
+    "ratio": 8.782
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "comment",
+    "foreground": "#9da396",
+    "background": "#1C1F1A",
+    "ratio": 6.437
+  },
+  {
+    "variant": "c",
+    "theme": "dark",
+    "role": "operator",
+    "foreground": "#abb4a3",
+    "background": "#1C1F1A",
+    "ratio": 7.767
+  }
+]
