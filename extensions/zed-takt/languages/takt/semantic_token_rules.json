@@ -1,0 +1,106 @@
+[
+  {
+    "token_type": "variable",
+    "style": [
+      "takt.port",
+      "variable"
+    ],
+    "token_modifiers": [
+      "port"
+    ],
+    "underline": true
+  },
+  {
+    "token_type": "variable",
+    "style": [
+      "takt.constant",
+      "constant",
+      "variable"
+    ],
+    "token_modifiers": [
+      "readonly"
+    ]
+  },
+  {
+    "token_type": "keyword",
+    "style": [
+      "takt.keyword",
+      "keyword"
+    ]
+  },
+  {
+    "token_type": "type",
+    "style": [
+      "takt.type",
+      "type"
+    ]
+  },
+  {
+    "token_type": "class",
+    "style": [
+      "takt.class",
+      "type.class",
+      "class",
+      "type"
+    ],
+    "font_weight": "bold"
+  },
+  {
+    "token_type": "function",
+    "style": [
+      "takt.function",
+      "function"
+    ]
+  },
+  {
+    "token_type": "parameter",
+    "style": [
+      "takt.parameter",
+      "variable.parameter",
+      "variable"
+    ]
+  },
+  {
+    "token_type": "variable",
+    "style": [
+      "takt.variable",
+      "variable"
+    ]
+  },
+  {
+    "token_type": "string",
+    "style": [
+      "takt.string",
+      "string"
+    ]
+  },
+  {
+    "token_type": "number",
+    "style": [
+      "takt.number",
+      "number"
+    ]
+  },
+  {
+    "token_type": "comment",
+    "style": [
+      "takt.comment",
+      "comment"
+    ]
+  },
+  {
+    "token_type": "operator",
+    "style": [
+      "takt.operator",
+      "operator"
+    ]
+  },
+  {
+    "token_type": "enumMember",
+    "style": [
+      "takt.constant",
+      "constant",
+      "variable"
+    ]
+  }
+]
