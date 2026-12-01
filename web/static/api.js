@@ -22,6 +22,26 @@ const KEY = "takt.session.v1";
 
 /** Кто вошёл и с какой парой. */
 let session = null;
+let sessionEpoch = 0;
+const sessionListeners = new Set();
+
+/** Уведомляет настройку аккаунта при входе, выходе и смене сессии. */
+export function onSessionChange(listener) {
+  sessionListeners.add(listener);
+  return () => sessionListeners.delete(listener);
+}
+
+function changedSession() {
+  sessionEpoch += 1;
+  refreshing = null;
+  for (const listener of sessionListeners) listener();
+}
+
+/** Личная палитра; id пользователя задаёт только сервер по токену. */
+export function syntaxPalette() { return call("me/syntax-palette"); }
+export function saveSyntaxPalette(syntax_palette) {
+  return call("me/syntax-palette", { method: "PUT", body: { syntax_palette } });
+}
 
 /** Обновление пары, если оно уже идёт: второго не заводим. */
 let refreshing = null;
@@ -46,6 +66,7 @@ export function configure(options = {}) {
   store = options.storage ?? null;
   session = read();
   refreshing = null;
+  changedSession();
 }
 
 /** Кто вошёл; `null` - никто. */
@@ -58,7 +79,9 @@ export function who() {
 /** Обновляет сведения о себе - после того, как они могли измениться. */
 export async function refreshMe() {
   if (!session) return null;
+  const owner = sessionEpoch;
   const me = await call("me");
+  if (sessionEpoch !== owner) return null;
   session.login = me.login;
   session.role = me.role;
   session.has_password = me.has_password ?? true;
@@ -97,6 +120,7 @@ export async function signOut() {
   const token = session?.refresh;
   session = null;
   remember(null);
+  changedSession();
   if (!token) return;
   try {
     await call("revoke", { method: "POST", body: { refresh_token: token } }, false);
@@ -118,11 +142,13 @@ export async function oauthProviders() {
 
 /** Меняет ticket площадки на пару токенов. */
 export async function oauthComplete(ticket, login) {
+  const owner = sessionEpoch;
   const pair = await call(
     "oauth/complete",
     { method: "POST", body: login ? { ticket, login } : { ticket } },
     false,
   );
+  if (owner !== sessionEpoch) throw named({ key: "api.sessionChanged" });
   session = {
     access: pair.access_token,
     refresh: pair.refresh_token,
@@ -130,6 +156,7 @@ export async function oauthComplete(ticket, login) {
     role: "user",
   };
   remember(session);
+  changedSession();
   return pair;
 }
 
@@ -285,18 +312,24 @@ export async function write(id, name, text, revision) {
 
 /** Вход: обе ручки отвечают парой. */
 async function enter(path, body) {
+  const started = sessionEpoch;
   const pair = await call(path, { method: "POST", body }, false);
+  if (started !== sessionEpoch) throw named({ key: "api.sessionChanged" });
   session = {
     access: pair.access_token,
     refresh: pair.refresh_token,
     login: "",
     role: "user",
   };
+  changedSession();
+  const owner = sessionEpoch;
   const me = await call("me");
+  if (sessionEpoch !== owner) throw named({ key: "api.sessionChanged" });
   session.login = me.login;
   session.role = me.role;
   session.has_password = me.has_password ?? true;
   remember(session);
+  changedSession();
   return { login: session.login, role: session.role };
 }
 
@@ -308,6 +341,7 @@ async function enter(path, body) {
  * повторов скрыл бы это от автора.
  */
 async function call(path, options = {}, retry = true) {
+  const epoch = sessionEpoch;
   const headers = { accept: "application/json" };
   if (options.body !== undefined) headers["content-type"] = "application/json";
   if (session?.access) headers.authorization = `Bearer ${session.access}`;
@@ -321,8 +355,8 @@ async function call(path, options = {}, retry = true) {
   } catch (error) {
     throw named({ key: "api.offline", params: { error: error?.message ?? String(error) } });
   }
-  if (response.status === 401 && retry && session?.refresh) {
-    if (await renew()) return await call(path, options, false);
+  if (response.status === 401 && retry && session?.refresh && epoch === sessionEpoch) {
+    if (await renew() && epoch === sessionEpoch) return await call(path, options, false);
   }
   if (response.status === 204) return null;
   let body = null;
@@ -344,6 +378,7 @@ async function call(path, options = {}, retry = true) {
  */
 async function renew() {
   if (!refreshing) {
+    const epoch = sessionEpoch;
     refreshing = (async () => {
       try {
         const pair = await call(
@@ -354,15 +389,18 @@ async function renew() {
           },
           false,
         );
+        if (epoch !== sessionEpoch) return false;
         session = { ...session, access: pair.access_token, refresh: pair.refresh_token };
         remember(session);
         return true;
       } catch {
+        if (epoch !== sessionEpoch) return false;
         session = null;
         remember(null);
+        changedSession();
         return false;
       } finally {
-        refreshing = null;
+        if (epoch === sessionEpoch) refreshing = null;
       }
     })();
   }

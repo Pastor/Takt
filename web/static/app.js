@@ -12,6 +12,7 @@ import { encodeState, decodeState } from "./share.js";
 import * as i18n from "./i18n.js";
 import { t } from "./i18n.js";
 import { enhance } from "./pick.js";
+import { SyntaxPalette } from "./syntax-palette.js";
 import { attachBuildSettings } from "./build-settings.js";
 import { attachHelp } from "./help.js";
 import { attachExport } from "./export.js";
@@ -194,6 +195,21 @@ export async function main() {
   // за прокси она стоит под префиксом, а на `/p/<id>` относительный адрес увёл бы
   // запрос под неё саму.
   api.configure({ root: project.apiRoot(location.pathname), storage: localStorage });
+  state.syntaxPalette = new SyntaxPalette({
+    signed: api.signed, read: api.syntaxPalette, write: api.saveSyntaxPalette,
+    paint: (value) => {
+      document.documentElement.dataset.syntaxPalette = value;
+      if (state.scheme?.settings?.isOpen) state.scheme.settings.paint();
+    },
+    failed: (error) => say(t(error.key ?? "api.failed", error.params ?? { message: error.message }), "warning"),
+  });
+  api.onSessionChange(() => state.syntaxPalette.accountChanged());
+  window.addEventListener("storage", (event) => {
+    if (event.key === "takt.session.v1" || event.key === null) {
+      api.configure({ root: project.apiRoot(location.pathname), storage: localStorage });
+    }
+  });
+  state.syntaxPalette.accountChanged();
   state.help = attachHelp(dom);
   showSignedIn(api.who() !== null);
 
@@ -327,6 +343,8 @@ export async function main() {
       // памяти читателя, перенос строк - в своей кнопке. Спрашиваются они у тех
       // же носителей, что и правит читатель руками.
       pageValues: () => ({
+        syntaxPalette: state.syntaxPalette?.value ?? "c",
+        syntaxPaletteSigned: api.signed(),
         lang: i18n.language(),
         wrap: state.wrap,
         treeSide: state.treeSide,
@@ -755,7 +773,9 @@ function fade(node) {
  * оказалось бы два хозяина, и они разошлись бы молча.
  */
 function setPageSetting(key, value) {
-  if (key === "lang") {
+  if (key === "syntaxPalette") {
+    state.syntaxPalette.choose(value);
+  } else if (key === "lang") {
     setPick("lang", value);
     dom.lang.dispatchEvent(new Event("change"));
   } else if (key === "wrap") {

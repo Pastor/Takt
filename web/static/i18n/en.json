@@ -630,5 +630,13 @@
   "scenarioValue.use": "Set {name}",
   "scenarioValue.shape": "Value does not match composite type",
   "scenarioValue.named": "Positional inputs: use JSON mode",
-  "scenarioValue.open": "Open simulation to load input types"
+  "scenarioValue.open": "Open simulation to load input types",
+  "settings.syntaxPalette": "Code highlighting (saved to your account)",
+  "settings.syntaxPalette.a": "A — Blueprint",
+  "settings.syntaxPalette.b": "B — Graphite",
+  "settings.syntaxPalette.c": "C — Copper (default)",
+  "api.sessionChanged": "Session changed",
+  "settings.syntaxPalette.a.description": "Teal types and blue functions.",
+  "settings.syntaxPalette.b.description": "Fewer accents: blue control flow, forest green functions and ports.",
+  "settings.syntaxPalette.c.description": "Warm control flow and numbers, lavender types and teal ports."
 }

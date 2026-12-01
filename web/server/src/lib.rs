@@ -22,6 +22,7 @@ pub mod grants;
 pub mod limits;
 pub mod module;
 pub mod oauth;
+pub mod preferences;
 pub mod projects;
 pub mod quota;
 pub mod rate;

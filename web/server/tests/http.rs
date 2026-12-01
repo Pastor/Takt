@@ -370,7 +370,14 @@ async fn user_row_holds_nothing_personal() {
     let have: Vec<String> = rows.iter().map(|row| row.get(0)).collect();
     assert_eq!(
         have,
-        vec!["created_at", "id", "login", "pass_hash", "role"],
+        vec![
+            "created_at",
+            "id",
+            "login",
+            "pass_hash",
+            "role",
+            "syntax_palette"
+        ],
         "состав колонок изменился"
     );
     for forbidden in [
@@ -470,7 +477,8 @@ async fn both_roads_lead_to_the_same_schema() {
     let mut client = pool.get().await.expect("соединение");
     client
         .batch_execute(
-            "ALTER TABLE projects DROP COLUMN build_target;
+            "ALTER TABLE users DROP COLUMN syntax_palette;
+             ALTER TABLE projects DROP COLUMN build_target;
              ALTER TABLE projects DROP COLUMN build_args;
              ALTER TABLE projects DROP COLUMN main_scenario;
              ALTER TABLE projects DROP COLUMN run_delays;

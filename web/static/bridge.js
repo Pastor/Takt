@@ -1,3 +1,4 @@
+import { SYNTAX } from "./syntax-colors.js";
 // Мост к модулю WebAssembly: буфер, JSON, операции.
 //
 // Здесь нет ни одного знания о языке Takt - только протокол обмена. Всё, что умеет
@@ -201,7 +202,11 @@ export function spans(tokens) {
     const type = data[i + 3];
     line += deltaLine;
     column = deltaLine === 0 ? column + deltaStart : deltaStart;
-    out.push({ line, column, length, type: types[type] ?? "" });
+    const bits = data[i + 4] >>> 0;
+    const modifiers = SYNTAX.tokenModifiers.filter((_, index) => (bits & (1 << index)) !== 0);
+    const mark = { line, column, length, type: types[type] ?? "" };
+    if (modifiers.length) mark.modifiers = modifiers;
+    out.push(mark);
   }
   return out;
 }
