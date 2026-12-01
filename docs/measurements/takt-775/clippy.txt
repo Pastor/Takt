@@ -1,0 +1,2 @@
+    Checking takt-lang v0.65.0 (/Users/pastor/.codex/worktrees/ad1e/Takt/takt-lang)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s

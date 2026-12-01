@@ -1,0 +1,14 @@
+   Compiling takt-lang v0.65.0 (/Users/pastor/.codex/worktrees/ad1e/Takt/takt-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running tests/lsp/main.rs (/private/tmp/takt-775-target/debug/deps/lsp-507981ccf387a641)
+
+running 7 tests
+test semantic_tokens_tests::semantic_tokens_empty_source ... ok
+test semantic_tokens_tests::semantic_tokens_string_literal ... ok
+test semantic_tokens_tests::semantic_tokens_cyrillic_utf16_length ... ok
+test semantic_tokens_tests::semantic_tokens_broken_source ... ok
+test semantic_tokens_tests::semantic_tokens_non_identifier_kinds ... ok
+test semantic_tokens_tests::semantic_tokens_classification ... ok
+test semantic_tokens_tests::probe_semantic_tokens ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
