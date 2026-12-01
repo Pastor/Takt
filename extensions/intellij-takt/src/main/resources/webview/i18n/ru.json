@@ -630,5 +630,13 @@
   "scenarioValue.use": "Задать {name}",
   "scenarioValue.shape": "Значение не соответствует составному типу",
   "scenarioValue.named": "Позиционные входы: используйте JSON-режим",
-  "scenarioValue.open": "Откройте прогон для получения типов входов"
+  "scenarioValue.open": "Откройте прогон для получения типов входов",
+  "settings.syntaxPalette": "Подсветка кода (сохраняется в учётной записи)",
+  "settings.syntaxPalette.a": "A — Чертёжная",
+  "settings.syntaxPalette.b": "B — Графитовая",
+  "settings.syntaxPalette.c": "C — Медная (по умолчанию)",
+  "api.sessionChanged": "Сессия изменилась",
+  "settings.syntaxPalette.a.description": "Бирюзовые типы, синие функции.",
+  "settings.syntaxPalette.b.description": "Меньше акцентов: синее управление, хвойные функции и порты.",
+  "settings.syntaxPalette.c.description": "Тёплое управление и числа, лавандовые типы, бирюзовые порты."
 }
