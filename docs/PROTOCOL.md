@@ -4150,3 +4150,17 @@ precheck кандидата1c8f4b295e78ba3cd93b2ae57df6d6e1faded0e8 дал ко�
 автоматический запрет раннего слияния соблюдён, слияния выполнены после
 завершения роли. Продукт не изменён относительно опубликованной782.
 Далее новая отдельная роль полных ворот для пакета771–783.
+
+### TAKT-770: пятая отдельная роль ворот
+
+В 599d/Takt, codex/takt-palette-release-5 проверен точный43a315479678cf51be77f0e54b1502ecb8c4a9d0.
+До единственного полного запуска guards палитр/входов/webview/комментариев,
+стиля/ссылок с самопроверками, metadata offline/locked и SQL763 прошли0.
+Полный strict:13:43:10–13:46:00UTC,101, scripts/precheck.sh:416,
+LSP unparseable_file_falls_back_to_name_table, variable вместо type.
+Rust частично1497passed/1failed/0ignored; следующие стадии не достигнуты.
+Raw и RTK recall сохранены побайтно,22части сверены SHA/roundtrip.
+PG57685 stop0/status3, generateddiff пуст, remotev2 совпала после отказа.
+Продукт не исправлялся, повторов/SSH/backup/deploy/push/merge нет.
+13детей771–783publish/родительtodo сохранены; отправлены только комментарии.
+[Отчёт, JSON и gzip пятой роли](measurements/takt-770-release-gates-5.md).

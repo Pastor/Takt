@@ -1183,3 +1183,13 @@ precheck кандидата1c8f4b295e78ba3cd93b2ae57df6d6e1faded0e8 дал ко�
 
 TAKT-783 независимо проверена и слита; объединённые документы142 и ссылки812
 проходят проверки. Отчёты отказов3/4 сохранены. Выкатки пока нет.
+
+## 1 декабря 2026 — пятый отказ TAKT-770
+
+Единственный strict precheck точного43a315479678cf51be77f0e54b1502ecb8c4a9d0
+завершился101 на LSP-тесте unparseable_file_falls_back_to_name_table:
+u8 получил variable вместо type. Достигнуты четыре набора:1497passed,
+1failed,0ignored; полный Rust не завершён, WASM/web/server не достигнуты.
+Guards, metadata и SQL763 своейPG57685 прошли; PG остановлена.
+Продуктовый diff пуст, повторов и выкатки нет,13детейpublish/770todo.
+[Отчёт пятой роли](measurements/takt-770-release-gates-5.md).
