@@ -1,0 +1,346 @@
+{
+  "classes": {
+    "org/takt/intellij/highlight/TaktPaletteSettings$State": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 6
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 2
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 1
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 1
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktSyntaxHighlighter": {
+      "INSTRUCTION": {
+        "missed": 2,
+        "covered": 156
+      },
+      "BRANCH": {
+        "missed": 3,
+        "covered": 49
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 27
+      },
+      "COMPLEXITY": {
+        "missed": 3,
+        "covered": 26
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 3
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktPalette$defaults$foreground$1": {
+      "INSTRUCTION": {
+        "missed": 2,
+        "covered": 12
+      },
+      "BRANCH": {
+        "missed": 1,
+        "covered": 1
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 3
+      },
+      "COMPLEXITY": {
+        "missed": 1,
+        "covered": 3
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 3
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktHighlighterColors": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 135
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 24
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 2
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 2
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktPaletteSettings$Companion": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 32
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 2
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 2
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 3
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 2
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktColorSettingsPage$Companion": {
+      "INSTRUCTION": {
+        "missed": 4,
+        "covered": 0
+      },
+      "LINE": {
+        "missed": 2,
+        "covered": 0
+      },
+      "COMPLEXITY": {
+        "missed": 2,
+        "covered": 0
+      },
+      "METHOD": {
+        "missed": 2,
+        "covered": 0
+      },
+      "CLASS": {
+        "missed": 1,
+        "covered": 0
+      }
+    },
+    "org/takt/intellij/highlight/TaktPaletteSettings": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 41
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 7
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 5
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 5
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktPaletteConfigurable": {
+      "INSTRUCTION": {
+        "missed": 31,
+        "covered": 244
+      },
+      "BRANCH": {
+        "missed": 6,
+        "covered": 8
+      },
+      "LINE": {
+        "missed": 2,
+        "covered": 22
+      },
+      "COMPLEXITY": {
+        "missed": 9,
+        "covered": 9
+      },
+      "METHOD": {
+        "missed": 3,
+        "covered": 8
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktColorSettingsPage": {
+      "INSTRUCTION": {
+        "missed": 7,
+        "covered": 208
+      },
+      "LINE": {
+        "missed": 2,
+        "covered": 31
+      },
+      "COMPLEXITY": {
+        "missed": 2,
+        "covered": 7
+      },
+      "METHOD": {
+        "missed": 2,
+        "covered": 7
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktPalette": {
+      "INSTRUCTION": {
+        "missed": 28,
+        "covered": 162
+      },
+      "BRANCH": {
+        "missed": 8,
+        "covered": 12
+      },
+      "LINE": {
+        "missed": 2,
+        "covered": 14
+      },
+      "COMPLEXITY": {
+        "missed": 8,
+        "covered": 11
+      },
+      "METHOD": {
+        "missed": 1,
+        "covered": 8
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/highlight/TaktPaletteConfigurable$Companion": {
+      "INSTRUCTION": {
+        "missed": 2,
+        "covered": 0
+      },
+      "LINE": {
+        "missed": 1,
+        "covered": 0
+      },
+      "COMPLEXITY": {
+        "missed": 1,
+        "covered": 0
+      },
+      "METHOD": {
+        "missed": 1,
+        "covered": 0
+      },
+      "CLASS": {
+        "missed": 1,
+        "covered": 0
+      }
+    },
+    "org/takt/intellij/lsp/TaktSemanticTokensColorsProvider": {
+      "INSTRUCTION": {
+        "missed": 5,
+        "covered": 3
+      },
+      "LINE": {
+        "missed": 1,
+        "covered": 1
+      },
+      "COMPLEXITY": {
+        "missed": 1,
+        "covered": 1
+      },
+      "METHOD": {
+        "missed": 1,
+        "covered": 1
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    },
+    "org/takt/intellij/lsp/TaktSemanticTokensColorsProvider$Companion": {
+      "INSTRUCTION": {
+        "missed": 0,
+        "covered": 57
+      },
+      "BRANCH": {
+        "missed": 0,
+        "covered": 20
+      },
+      "LINE": {
+        "missed": 0,
+        "covered": 17
+      },
+      "COMPLEXITY": {
+        "missed": 0,
+        "covered": 17
+      },
+      "METHOD": {
+        "missed": 0,
+        "covered": 2
+      },
+      "CLASS": {
+        "missed": 0,
+        "covered": 1
+      }
+    }
+  },
+  "total": {
+    "INSTRUCTION": {
+      "missed": 81,
+      "covered": 1056,
+      "percent": 92.88
+    },
+    "LINE": {
+      "missed": 10,
+      "covered": 150,
+      "percent": 93.75
+    },
+    "COMPLEXITY": {
+      "missed": 27,
+      "covered": 85,
+      "percent": 75.89
+    },
+    "METHOD": {
+      "missed": 10,
+      "covered": 42,
+      "percent": 80.77
+    },
+    "CLASS": {
+      "missed": 2,
+      "covered": 11,
+      "percent": 84.62
+    },
+    "BRANCH": {
+      "missed": 18,
+      "covered": 92,
+      "percent": 83.64
+    }
+  }
+}

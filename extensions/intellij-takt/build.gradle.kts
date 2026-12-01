@@ -139,3 +139,10 @@ kotlin {
 tasks.test {
     useJUnit()
 }
+
+// Один канонический asset для всех редакторов; в JAR нет зависимости от docs.
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.file("../../editor/syntax-palettes.json")) {
+        into("takt")
+    }
+}

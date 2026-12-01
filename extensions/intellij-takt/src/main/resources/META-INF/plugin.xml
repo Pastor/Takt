@@ -35,6 +35,11 @@
              LSP4IJ, поэтому сервис регистрируется всегда (не в опциональном
              config-file) — путь можно хранить независимо от наличия LSP4IJ. -->
         <applicationService serviceImplementation="org.takt.intellij.lsp.TaktLspSettings"/>
+        <applicationService serviceImplementation="org.takt.intellij.highlight.TaktPaletteSettings"/>
+        <applicationConfigurable parentId="tools"
+                instance="org.takt.intellij.highlight.TaktPaletteConfigurable"
+                id="org.takt.intellij.highlight.TaktPaletteConfigurable"
+                displayName="Takt Syntax Colors"/>
         <!-- Страница настроек "Takt Language Server" (путь к takt-lsp). -->
         <applicationConfigurable
                 parentId="tools"
@@ -58,12 +63,8 @@
         <!-- Страница настройки цветов, commenter, brace matcher. -->
         <colorSettingsPage implementation="org.takt.intellij.highlight.TaktColorSettingsPage"/>
 
-        <!-- Цвет имён типов по умолчанию. Ключ TAKT_TYPE наследует
-             платформенный CLASS_REFERENCE, у которого собственного цвета в
-             схемах нет, — классификация работала, а разницы пользователь не
-             видел. Значения перекрываются настройкой пользователя. -->
-        <additionalTextAttributes scheme="Default" file="colorSchemes/TaktDefault.xml"/>
-        <additionalTextAttributes scheme="Darcula" file="colorSchemes/TaktDarcula.xml"/>
+        <!-- Defaults цветов задаёт TaktPalette из общего asset; атрибуты
+             дополнительных схем здесь не перекрывают личный выбор. -->
         <lang.commenter language="Takt" implementationClass="org.takt.intellij.editor.TaktCommenter"/>
         <lang.braceMatcher language="Takt" implementationClass="org.takt.intellij.editor.TaktBraceMatcher"/>
 

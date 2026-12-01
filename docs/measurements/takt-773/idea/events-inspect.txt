@@ -1,0 +1,4 @@
+IDE=2026.3.0.1 build=IU-263.7307.353 config=/private/tmp/takt-773-idea-5/config pid=5872
+native Revert component=com.intellij.ui.components.ActionLink
+PASS native Revert resets A to saved B; Apply/OK persists C
+PASS complete

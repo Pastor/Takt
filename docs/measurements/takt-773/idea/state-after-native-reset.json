@@ -1,0 +1,5 @@
+{
+  "serviceFinalChoice": "c",
+  "storageFileExists": false,
+  "note": "Default C is omitted by the platform serializer."
+}
