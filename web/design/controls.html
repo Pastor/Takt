@@ -800,7 +800,12 @@
 
   <section class="case case-verify" data-control=".verify-panel">
     <div class="pane-head">Проверка свойств</div>
-    <button class="icon-btn" type="button" aria-pressed="false" title="Проверка свойств" aria-label="Проверка свойств"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 4.5h-4v15h4M15.5 4.5h4v15h-4M8 12l3 3 5-6"/></svg></button>
+    <div class="pane-toolbar" aria-label="Действия над моделью">
+      <button class="icon-btn" type="button"
+              data-i18n-attr="data-tip:scenario.pick;aria-label:scenario.pick"
+              data-tip="Сценарий прогона" aria-label="Сценарий прогона"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 5.5h15v13h-15z"/><path d="M8 9.5h8M8 13h5"/><path d="M15.5 16.5l2 2 3.5-4"/></svg></button>
+      <button class="icon-btn" type="button" aria-pressed="false" data-tip="Проверка свойств" aria-label="Проверка свойств"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 4.5h-4v15h4M15.5 4.5h4v15h-4M8 12l3 3 5-6"/></svg></button>
+    </div>
     <section class="help verify-panel">
       <div class="help-head"><span class="help-title">Проверка свойств</span><button type="button" class="pair">Закрыть</button></div>
       <div class="verify-body">
