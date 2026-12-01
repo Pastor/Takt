@@ -216,7 +216,7 @@ mod goto_exact_file {
         let server = std::fs::read_to_string("src/bin/takt_lsp.rs")
             .expect("не прочитать src/bin/takt_lsp.rs");
         assert!(
-            server.contains("goto_declaration_at("),
+            server.contains("goto_with_overlays("),
             "сервер обязан звать кросс-файловый вариант с путём документа"
         );
         assert!(

@@ -7,13 +7,15 @@ import org.takt.intellij.navigation.TaktGotoDeclarationHandler
 /**
  * Проверки перехода к декларации.
  */
-class TaktGotoDeclarationTest : BasePlatformTestCase() {
+class TaktGotoDeclarationTest : TaktOfflineNavigationTestCase() {
 
     private val handler = TaktGotoDeclarationHandler()
 
     /** Цели перехода из позиции каретки (маркер `<caret>` в тексте). */
     private fun targetsAtCaret(code: String): Array<PsiElement>? {
         myFixture.configureByText("test.takt", code)
+        myFixture.project.getService(org.takt.intellij.navigation.TaktDefinitionService::class.java)
+            .request(myFixture.file).get(10, java.util.concurrent.TimeUnit.SECONDS)
         val element = myFixture.file.findElementAt(myFixture.caretOffset)
         return handler.getGotoDeclarationTargets(element, myFixture.caretOffset, myFixture.editor)
     }

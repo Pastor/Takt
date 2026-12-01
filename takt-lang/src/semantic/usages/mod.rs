@@ -82,6 +82,12 @@ pub struct UnresolvedName {
 #[derive(Debug, Default)]
 pub struct UsageTable {
     usages: Vec<Usage>,
+    /// AST metadata for definition navigation; independent of rename occurrences.
+    pub(crate) navigation_spaces: Vec<(u32, u32, SymbolKind)>,
+    pub(crate) navigation_refs: Vec<Usage>,
+    pub(crate) navigation_initializers: Vec<(SymbolId, ast::Expression)>,
+    pub(crate) navigation_types: Vec<(SymbolId, ast::Type)>,
+    pub(crate) field_uses: Vec<(ast::Expression, ast::Identifier)>,
     unresolved: Vec<UnresolvedName>,
     unsupported: Vec<Location>,
     /// Диапазоны имён в позиции типа - см.

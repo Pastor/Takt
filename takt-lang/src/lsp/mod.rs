@@ -19,6 +19,7 @@ use std::cell;
 mod address_overlap;
 mod capabilities;
 mod completion;
+mod definition;
 mod diagnostics;
 mod formatting;
 mod goto;
@@ -39,6 +40,7 @@ mod workspace;
 // потребитель этой фичей не правится.
 pub use capabilities::server_capabilities;
 pub use completion::completion_items;
+pub use definition::{definitions_at, definitions_with_overlays, goto_with_overlays};
 pub use diagnostics::{collect_diagnostics, collect_diagnostics_at, grammar_diagnostic_to_lsp};
 pub use formatting::formatting_edits;
 pub use goto::{Location, goto_declaration, goto_declaration_at, goto_declaration_with_paths};

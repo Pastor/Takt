@@ -50,6 +50,13 @@ fn main() -> Result<(), Box<dyn Error + Sync + Send>> {
         process::exit(print_graph(args.get(1).map(String::as_str)));
     }
 
+    if matches!(
+        args.first().map(String::as_str),
+        Some("--definition" | "--definitions")
+    ) {
+        process::exit(print_definition(args[0] == "--definitions"));
+    }
+
     // Инициализируем соединение через stdin/stdout
     let (connection, io_threads) = Connection::stdio();
 
@@ -217,6 +224,61 @@ fn main_loop(
     Ok(())
 }
 
+/// One-shot semantic definition request for clients without an LSP transport.
+/// The JSON input carries the current editor buffer and its original path.
+fn print_definition(batch: bool) -> i32 {
+    use std::io::Read;
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Input {
+        path: String,
+        text: String,
+        #[serde(default)]
+        position: lsp_types::Position,
+        #[serde(default)]
+        search_paths: Vec<String>,
+        #[serde(default)]
+        overlays: std::collections::BTreeMap<String, String>,
+    }
+    let mut text = String::new();
+    let result = std::io::stdin()
+        .take(16 * 1024 * 1024 + 1)
+        .read_to_string(&mut text)
+        .map_err(|e| e.to_string())
+        .and_then(|_| {
+            if text.len() > 16 * 1024 * 1024 {
+                return Err("definition input exceeds 16 MiB".into());
+            }
+            serde_json::from_str::<Input>(&text).map_err(|e| e.to_string())
+        });
+    let input = match result {
+        Ok(input) => input,
+        Err(error) => {
+            eprintln!("takt-lsp --definition: {error}");
+            return 2;
+        }
+    };
+    if batch {
+        let targets: Vec<_> = takt_lang::lsp::definitions_with_overlays(&input.path, &input.text, &input.search_paths, &input.overlays).into_iter()
+            .map(|(source, target)| serde_json::json!({"source": source, "target": {"uri": target.uri, "range": target.range}})).collect();
+        println!("{}", serde_json::json!({"definitions": targets}));
+        return 0;
+    }
+    let target = takt_lang::lsp::goto_with_overlays(
+        &input.path,
+        &input.text,
+        input.position,
+        &input.search_paths,
+        &input.overlays,
+    );
+    let value = target.map(|t| serde_json::json!({"uri": t.uri, "range": t.range}));
+    println!(
+        "{}",
+        serde_json::to_string(&value).expect("definition JSON")
+    );
+    0
+}
+
 /// Печатает граф модели файла; возвращает код возврата процесса.
 ///
 /// Отказ разбора уходит в поток ошибок и даёт ненулевой код: молчаливый пустой
@@ -325,11 +387,17 @@ fn handle_request(
             let text = state.get_text(uri).unwrap_or("");
             // Кросс-файловый вариант с путём документа: каталог документа - неявный
             // путь импорта, без него переходить в чужой файл некуда.
-            let result = takt_lang::lsp::goto_declaration_at(
+            let overlays = state
+                .documents
+                .iter()
+                .map(|(uri, text)| (uri_to_path(uri), text.clone()))
+                .collect();
+            let result = takt_lang::lsp::goto_with_overlays(
                 &uri_to_path(uri),
                 text,
                 position,
                 &state.search_paths,
+                &overlays,
             )
             .and_then(|loc| {
                 // Пустой URI - контракт "это текущий файл": подставляет вызывающий, у

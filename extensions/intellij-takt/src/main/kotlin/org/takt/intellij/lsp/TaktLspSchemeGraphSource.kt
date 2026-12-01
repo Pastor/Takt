@@ -18,6 +18,11 @@ interface TaktGraphLanguageServer : LanguageServer {
 data class TaktGraphParams(val textDocument: TextDocumentIdentifier)
 
 class TaktLspSchemeGraphSource : TaktSchemeGraphSource {
+    override fun ownsNavigation(file: PsiFile): Boolean =
+        LanguageServiceAccessor.getInstance(file.project).startedServers.any {
+            it.serverDefinition.id == TAKT_LSP_ID && it.isActive
+        }
+
     override fun request(file: PsiFile): CompletableFuture<String> {
         val virtualFile = file.virtualFile
         // Вариант API с PsiFile подключает документ и дожидается didOpen.

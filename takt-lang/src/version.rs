@@ -36,7 +36,7 @@ pub fn tool_capabilities(tool: &str, version: &str) -> serde_json::Value {
     let capabilities: &[&str] = match tool {
         "taktc" => &["compile-v1"],
         "takt-sim" => &["simulate-v1", "scheme-export-v1"],
-        "takt-lsp" => &["lsp-3.17", "takt-graph-v1"],
+        "takt-lsp" => &["lsp-3.17", "takt-graph-v1", "takt-definition-v1"],
         _ => &[],
     };
     serde_json::json!({

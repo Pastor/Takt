@@ -134,4 +134,50 @@ fi
         assertEquals(1, second.get(10, TimeUnit.SECONDS).targets.size)
     }
 
+    fun testMalformedAndTimeoutFailuresCanBeRetried() {
+        configure()
+        val response = root.resolve("response.json")
+        val valid = Files.readString(response)
+        Files.writeString(response, "malformed")
+        val malformed = service().request(myFixture.file)
+        assertNotNull(malformed.get(10, TimeUnit.SECONDS).error)
+        Files.writeString(response, valid)
+        val recovered = service().request(myFixture.file)
+        assertEquals(1, recovered.get(10, TimeUnit.SECONDS).targets.size)
+        val script = root.resolve("takt-lsp").toFile()
+        script.writeText(script.readText().replace("  cat >", "  if [ ! -e '${root.resolve("slept-once")}' ]; then touch '${root.resolve("slept-once")}'; sleep 7; fi\n  cat >"))
+        val timeout = service().request(myFixture.file)
+        assertNotNull(timeout.get(12, TimeUnit.SECONDS).error)
+        assertEquals(1, service().request(myFixture.file).get(10, TimeUnit.SECONDS).targets.size)
+    }
+
+    fun testSuccessfulEmptyReplyIsCachedAndSamePathReplacementIsDetected() {
+        configure()
+        val response = root.resolve("response.json")
+        val valid = Files.readString(response)
+        Files.writeString(response, "{\"definitions\":[]}")
+        val empty = service().request(myFixture.file)
+        assertNull(empty.get(10, TimeUnit.SECONDS).error)
+        assertSame(empty, service().request(myFixture.file))
+        val script = root.resolve("takt-lsp").toFile()
+        val compatible = script.readText()
+        script.writeText(compatible.replace("takt-definition-v1", "unsupported"))
+        val unsupported = service().request(myFixture.file, false)
+        assertFalse(unsupported.get(10, TimeUnit.SECONDS).supported)
+        Files.writeString(response, valid)
+        script.writeText(compatible)
+        check(script.setLastModified(System.currentTimeMillis() + 2000))
+        val replaced = service().request(myFixture.file, false)
+        assertNotSame(unsupported, replaced)
+        assertEquals(1, replaced.get(10, TimeUnit.SECONDS).targets.size)
+    }
+
+    fun testExplicitShortcutNavigatesAfterColdBackgroundRequest() {
+        configure()
+        myFixture.testAction(org.takt.intellij.navigation.TaktGotoDeclarationAction())
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(5, myFixture.editor.caretModel.offset)
+    }
+
 }
