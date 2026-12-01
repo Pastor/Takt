@@ -1,0 +1,816 @@
+{
+  "product_source": "af96a685ee969c0769e4d551c08f31113e15e1d6",
+  "branch": "codex/takt-palette-release-6",
+  "cwd": "/Users/pastor/.codex/worktrees/54f4/Takt",
+  "report_commit": "Journal commit is the commit adding this file; identify with git log -1 --format=%H -- docs/measurements/takt-770-release-gates-6.json. Product SHA above is independent.",
+  "result": "failed",
+  "precheck": {
+    "name": "precheck",
+    "command": "PRECHECK_STRICT=1 ./scripts/precheck.sh",
+    "start": "2026-12-01T13:58:16.340864+00:00",
+    "end": "2026-12-01T14:07:23.840270+00:00",
+    "code": 1
+  },
+  "commands": [
+    {
+      "name": "environment",
+      "command": "git status --short; git branch --show-current; git rev-parse HEAD origin/v2; git ls-remote origin refs/heads/v2; python3 -c \"import sys,fontTools,brotli; print(sys.executable,sys.version,fontTools.__version__,brotli.__version__)\"; brotli --version; rustup target list --installed; command -v iec2c verilator yosys typst; rustc --version; locale -a | rg ru_RU",
+      "start": "2026-12-01T13:56:47.305718+00:00",
+      "end": "2026-12-01T13:56:47.457071+00:00",
+      "code": 0
+    },
+    {
+      "name": "metadata",
+      "command": "cargo metadata --offline --locked --format-version 1",
+      "start": "2026-12-01T13:56:47.503405+00:00",
+      "end": "2026-12-01T13:56:47.643526+00:00",
+      "code": 0
+    },
+    {
+      "name": "remote-before",
+      "command": "git ls-remote origin refs/heads/v2",
+      "start": "2026-12-01T13:57:03.205397+00:00",
+      "end": "2026-12-01T13:57:04.419785+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-1",
+      "command": "python3 scripts/check-syntax-palettes.py",
+      "start": "2026-12-01T13:57:04.508908+00:00",
+      "end": "2026-12-01T13:57:04.533571+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-2",
+      "command": "python3 scripts/check-syntax-palettes.py --self-test",
+      "start": "2026-12-01T13:57:04.556525+00:00",
+      "end": "2026-12-01T13:57:04.844721+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-3",
+      "command": "python3 scripts/check-gate-inputs.py",
+      "start": "2026-12-01T13:57:04.871417+00:00",
+      "end": "2026-12-01T13:57:04.894871+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-4",
+      "command": "python3 scripts/check-gate-inputs.py --self-test",
+      "start": "2026-12-01T13:57:04.921069+00:00",
+      "end": "2026-12-01T13:57:04.950931+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-5",
+      "command": "python3 scripts/check-plugin-webview.py",
+      "start": "2026-12-01T13:57:04.977671+00:00",
+      "end": "2026-12-01T13:57:05.072006+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-6",
+      "command": "bash scripts/test-check-plugin-webview.sh",
+      "start": "2026-12-01T13:57:05.100118+00:00",
+      "end": "2026-12-01T13:57:05.573410+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-7",
+      "command": "python3 scripts/check-comments.py",
+      "start": "2026-12-01T13:57:05.596699+00:00",
+      "end": "2026-12-01T13:57:06.454924+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-8",
+      "command": "bash scripts/test-check-comments.sh",
+      "start": "2026-12-01T13:57:06.477548+00:00",
+      "end": "2026-12-01T13:57:07.706352+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-9",
+      "command": "python3 scripts/check-docs-style.py",
+      "start": "2026-12-01T13:57:07.732709+00:00",
+      "end": "2026-12-01T13:57:07.889045+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-10",
+      "command": "bash scripts/test-check-docs-style.sh",
+      "start": "2026-12-01T13:57:07.915511+00:00",
+      "end": "2026-12-01T13:57:08.157829+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-11",
+      "command": "python3 scripts/check-links.py --self-test",
+      "start": "2026-12-01T13:57:08.180872+00:00",
+      "end": "2026-12-01T13:57:08.206035+00:00",
+      "code": 0
+    },
+    {
+      "name": "guard-12",
+      "command": "python3 scripts/check-links.py",
+      "start": "2026-12-01T13:57:08.228494+00:00",
+      "end": "2026-12-01T13:57:08.301163+00:00",
+      "code": 0
+    },
+    {
+      "name": "pg-init",
+      "command": "initdb -D /private/tmp/takt-770-release-6/pgdata --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=takt770r6 --auth-local=trust --auth-host=trust",
+      "start": "2026-12-01T13:57:12.468937+00:00",
+      "end": "2026-12-01T13:57:13.200972+00:00",
+      "code": 1
+    },
+    {
+      "name": "pg-ready",
+      "command": "set -e; initdb -D /private/tmp/takt-770-release-6/pgdata --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=takt770r6 --auth-local=trust --auth-host=trust; pg_ctl -D /private/tmp/takt-770-release-6/pgdata -l /private/tmp/takt-770-release-6/postgres.log -o \"-h 127.0.0.1 -p 57686 -k /private/tmp/takt-770-release-6\" -w start; createdb -h 127.0.0.1 -p 57686 -U takt770r6 --encoding=UTF8 --locale=ru_RU.UTF-8 --template=template0 takt770r6; psql -X \"$TAKT_WEB_TEST_DB\" -v ON_ERROR_STOP=1 -f /private/tmp/takt-770-release-6/preflight.sql",
+      "start": "2026-12-01T13:57:25.444482+00:00",
+      "end": "2026-12-01T13:57:26.040141+00:00",
+      "code": 0
+    },
+    {
+      "name": "recall-index",
+      "command": "rtk recall --list",
+      "start": "2026-12-01T14:06:51.265830+00:00",
+      "end": "2026-12-01T14:06:51.277706+00:00",
+      "code": 0
+    },
+    {
+      "name": "precheck",
+      "command": "PRECHECK_STRICT=1 ./scripts/precheck.sh",
+      "start": "2026-12-01T13:58:16.340864+00:00",
+      "end": "2026-12-01T14:07:23.840270+00:00",
+      "code": 1
+    },
+    {
+      "name": "generated-diff",
+      "command": "git diff --binary af96a685ee969c0769e4d551c08f31113e15e1d6",
+      "start": "2026-12-01T14:07:47.468146+00:00",
+      "end": "2026-12-01T14:07:47.498802+00:00",
+      "code": 0
+    },
+    {
+      "name": "post-gate",
+      "command": "git rev-parse HEAD origin/v2; git status --porcelain",
+      "start": "2026-12-01T14:07:47.523839+00:00",
+      "end": "2026-12-01T14:07:47.561506+00:00",
+      "code": 0
+    },
+    {
+      "name": "pg-stop",
+      "command": "pg_ctl -D /private/tmp/takt-770-release-6/pgdata -m fast -w stop",
+      "start": "2026-12-01T14:07:50.696199+00:00",
+      "end": "2026-12-01T14:07:50.809270+00:00",
+      "code": 0
+    },
+    {
+      "name": "pg-status",
+      "command": "pg_ctl -D /private/tmp/takt-770-release-6/pgdata status",
+      "start": "2026-12-01T14:07:50.841014+00:00",
+      "end": "2026-12-01T14:07:50.847623+00:00",
+      "code": 3
+    },
+    {
+      "name": "remote-after",
+      "command": "git ls-remote origin refs/heads/v2",
+      "start": "2026-12-01T14:07:53.173092+00:00",
+      "end": "2026-12-01T14:07:54.394284+00:00",
+      "code": 0
+    },
+    {
+      "name": "failure-source",
+      "command": "sed -n \"45,112p\" scripts/test-check-web.sh; sed -n \"100,116p\" scripts/build-web.sh; sed -n \"450,461p\" scripts/precheck.sh; git status --porcelain; git diff --stat; shasum -a 256 scripts/test-check-web.sh scripts/build-web.sh scripts/build-syntax-palettes.py",
+      "start": "2026-12-01T14:08:04.930001+00:00",
+      "end": "2026-12-01T14:08:04.992206+00:00",
+      "code": 0
+    },
+    {
+      "name": "artifacts",
+      "command": "wc -c /private/tmp/takt-770-release-6/target/wasm32-unknown-unknown/wasm/takt_wasm.wasm /private/tmp/takt-770-release-6/target/wasm32-unknown-unknown/wasm/takt_wasm_export.wasm; shasum -a 256 /private/tmp/takt-770-release-6/target/wasm32-unknown-unknown/wasm/takt_wasm.wasm /private/tmp/takt-770-release-6/target/wasm32-unknown-unknown/wasm/takt_wasm_export.wasm; /private/tmp/takt-770-release-6/target/debug/taktc --version; rg -n \"schema|SCHEMA_VERSION\" web/server/src/db*",
+      "start": "2026-12-01T14:08:51.664197+00:00",
+      "end": "2026-12-01T14:08:51.712053+00:00",
+      "code": 0
+    }
+  ],
+  "rust": {
+    "passed": 4452,
+    "failed": 0,
+    "ignored": 7,
+    "suites": 27,
+    "seconds": 236.78,
+    "ignored_names": "Not emitted by RTK; successful output absent from recall index; no rerun."
+  },
+  "wasm_identity": {
+    "compilations": 84,
+    "traces": 6,
+    "editor_inputs": 1032,
+    "exports": 6,
+    "code": 0
+  },
+  "failure": {
+    "script": "scripts/test-check-web.sh",
+    "call": "scripts/precheck.sh:459",
+    "case": "B4",
+    "missing": "scripts/build-syntax-palettes.py in temporary fixture tree",
+    "invocation": "scripts/build-web.sh:110"
+  },
+  "versions": {
+    "package": "0.66.0",
+    "language": "0.19.0",
+    "schema_source": 12,
+    "public_build": null,
+    "public_bundle": null
+  },
+  "deployed": false,
+  "backup_restore": "not executed",
+  "immutable54": "not fetched or verified",
+  "public_identity": "not executed",
+  "qa": "not executed",
+  "generated_diff": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restored_paths": []
+  },
+  "tasks_before": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2047,
+        "key": "TAKT-771",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2048,
+        "key": "TAKT-772",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2049,
+        "key": "TAKT-773",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2050,
+        "key": "TAKT-774",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2051,
+        "key": "TAKT-775",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2052,
+        "key": "TAKT-776",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2053,
+        "key": "TAKT-777",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2055,
+        "key": "TAKT-778",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2056,
+        "key": "TAKT-779",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2057,
+        "key": "TAKT-780",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2058,
+        "key": "TAKT-781",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2059,
+        "key": "TAKT-782",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2060,
+        "key": "TAKT-783",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2061,
+        "key": "TAKT-784",
+        "status": "publish",
+        "parent": 2046
+      }
+    }
+  ],
+  "tasks_after": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2046,
+        "key": "TAKT-770",
+        "status": "todo",
+        "children": 15
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2047,
+        "key": "TAKT-771",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2048,
+        "key": "TAKT-772",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2049,
+        "key": "TAKT-773",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2050,
+        "key": "TAKT-774",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2051,
+        "key": "TAKT-775",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2052,
+        "key": "TAKT-776",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2053,
+        "key": "TAKT-777",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2055,
+        "key": "TAKT-778",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2056,
+        "key": "TAKT-779",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2057,
+        "key": "TAKT-780",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2058,
+        "key": "TAKT-781",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2059,
+        "key": "TAKT-782",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2060,
+        "key": "TAKT-783",
+        "status": "publish",
+        "parent": 2046
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "id": 2061,
+        "key": "TAKT-784",
+        "status": "publish",
+        "parent": 2046
+      }
+    }
+  ],
+  "scope": "Exactly TAKT-771–784, 14 children. Parent had 14 children before; 15 observed afterward, externally added child outside this role and scope.",
+  "archive": {
+    "parts": [
+      {
+        "name": "artifacts.log",
+        "offset": 0,
+        "bytes": 1595,
+        "sha256": "545063911d2d72688a39f9be3bdf8be3f81b3816c0147e65459cb7fa763bcfc7"
+      },
+      {
+        "name": "environment.log",
+        "offset": 1595,
+        "bytes": 657,
+        "sha256": "ed0302fea71b99e9b300dbf277ad3103d0ed195d7173b1c6ed10eac40b35ea70"
+      },
+      {
+        "name": "failure-source.log",
+        "offset": 2252,
+        "bytes": 6902,
+        "sha256": "4ba1644de5c5e2343e84fbfebd2017fd12dcb38f6f1de40e7c57284bd7bc6c5c"
+      },
+      {
+        "name": "generated-diff.log",
+        "offset": 9154,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "guard-1.log",
+        "offset": 9154,
+        "bytes": 466,
+        "sha256": "ee0efdcfd594d3b05759917e0580cdfd442262cb71096bd429fe033b934d0b40"
+      },
+      {
+        "name": "guard-10.log",
+        "offset": 9620,
+        "bytes": 465,
+        "sha256": "51918de0a7de1a8ddbfdb3ddd9ef7bd453b88e1a7a8016e7e49eb99e5480ab9f"
+      },
+      {
+        "name": "guard-11.log",
+        "offset": 10085,
+        "bytes": 157,
+        "sha256": "4a3007f66c9c2ecf26960a4e9ee0607d1a63195ad0b8f9f51ed2cc469b003afe"
+      },
+      {
+        "name": "guard-12.log",
+        "offset": 10242,
+        "bytes": 142,
+        "sha256": "2d9138d1fbc682e0ae5a44b8ef2e4a604f4b414958323fe65ae49d19c21687ea"
+      },
+      {
+        "name": "guard-2.log",
+        "offset": 10384,
+        "bytes": 593,
+        "sha256": "b392b6c73ce9de6472d6aaaf699f2a5e098c973b2aeb11f1afb27b56e8c53cb1"
+      },
+      {
+        "name": "guard-3.log",
+        "offset": 10977,
+        "bytes": 159,
+        "sha256": "b7f94f0a70e15147d2b97df76a017cc68cf3da589c8839122161324874d7b8cd"
+      },
+      {
+        "name": "guard-4.log",
+        "offset": 11136,
+        "bytes": 88,
+        "sha256": "50d9cdf7ed6179aed61962449ca6298d54a0e0555d89e71fc1ecdf15a32974ce"
+      },
+      {
+        "name": "guard-5.log",
+        "offset": 11224,
+        "bytes": 172,
+        "sha256": "c30f7fac7a67a0cf29a6b1d3869e22b904a7017c902444352a036055f4240b31"
+      },
+      {
+        "name": "guard-6.log",
+        "offset": 11396,
+        "bytes": 461,
+        "sha256": "2fcf3c6a1d9347d0f1e9343a647e63ed192a4b55c8c301482e184883c6b65a96"
+      },
+      {
+        "name": "guard-7.log",
+        "offset": 11857,
+        "bytes": 133,
+        "sha256": "4a9526a88ec15ba205fec4d6b5f8d92c5625d1e08f6413a509eca6b18ce8e6b8"
+      },
+      {
+        "name": "guard-8.log",
+        "offset": 11990,
+        "bytes": 2276,
+        "sha256": "3d23a857268d0e1185e8a89a883da229af6e6f6957c35e1addeeecc48b484797"
+      },
+      {
+        "name": "guard-9.log",
+        "offset": 14266,
+        "bytes": 148,
+        "sha256": "0fde9f816e8ea9edf32ba57831f3a4bd06360695b1b17a53443b52d123e32c2d"
+      },
+      {
+        "name": "metadata.log",
+        "offset": 14414,
+        "bytes": 1142709,
+        "sha256": "b6771058afc482608bd9b408de8c5f00f8a16ad63554a93dc4951c8e4374c253"
+      },
+      {
+        "name": "pg-init.log",
+        "offset": 1157123,
+        "bytes": 1066,
+        "sha256": "83c9824b3e3eb1dd439c567696a29b6824b91976f9735b52407cb6f8f17667a4"
+      },
+      {
+        "name": "pg-ready.log",
+        "offset": 1158189,
+        "bytes": 1549,
+        "sha256": "710cfb12261960f09798bd1b847602debf4ccbbadcf5473ef2654912fc7a5cd6"
+      },
+      {
+        "name": "pg-status.log",
+        "offset": 1159738,
+        "bytes": 26,
+        "sha256": "e138ccb54fdb08283c6eb21159c53207bbbbf07077246e2804e18d22efe6e250"
+      },
+      {
+        "name": "pg-stop.log",
+        "offset": 1159764,
+        "bytes": 56,
+        "sha256": "ca19178a35ab4153b75b494963b66ce8243e1b94c173107c87b44d09db23652d"
+      },
+      {
+        "name": "post-gate.log",
+        "offset": 1159820,
+        "bytes": 82,
+        "sha256": "17edc6aec076565b60455f23dd8796e81be31dcd2728d2d03fe31c99a5669202"
+      },
+      {
+        "name": "postgres.log",
+        "offset": 1159902,
+        "bytes": 2800,
+        "sha256": "9e6f0b23468bf57ae809561f286a62afb3d87dffd5ad1bafd24fa84f939e3dbe"
+      },
+      {
+        "name": "precheck.log",
+        "offset": 1162702,
+        "bytes": 38066,
+        "sha256": "afa6c30717a4e18adf3bde1a61bc176cc25d94bdcf74837972194f68f8e2b991"
+      },
+      {
+        "name": "recall-index.log",
+        "offset": 1200768,
+        "bytes": 4091,
+        "sha256": "1967e99484f9603822c8893f83e345e425ff9775d6c4f5ed56ed46d64b8c045d"
+      },
+      {
+        "name": "remote-after.log",
+        "offset": 1204859,
+        "bytes": 55,
+        "sha256": "044829460f2e0d653b32cb8b15227cbb0b83cb96568da2b72f0961c64bf54f5f"
+      },
+      {
+        "name": "remote-before.log",
+        "offset": 1204914,
+        "bytes": 55,
+        "sha256": "044829460f2e0d653b32cb8b15227cbb0b83cb96568da2b72f0961c64bf54f5f"
+      },
+      {
+        "name": "commands.jsonl",
+        "offset": 1204969,
+        "bytes": 6225,
+        "sha256": "d33564a24f66c67ae45fa91586ddf42c74ebd3d4b674833c321a5bbc811c8251"
+      },
+      {
+        "name": "tasks-before.json",
+        "offset": 1211194,
+        "bytes": 1304,
+        "sha256": "57696d245190986e275ce584bd6d301c3567c03db9f8281113f95c1f6ed78b2b"
+      },
+      {
+        "name": "tasks-after.json",
+        "offset": 1212498,
+        "bytes": 1394,
+        "sha256": "507520fb73c507e099d1acd974e3e59540cee0cb3f783de6ea940cf0bd9d4128"
+      },
+      {
+        "name": "preflight.sql",
+        "offset": 1213892,
+        "bytes": 1381,
+        "sha256": "196c346f445064357ac63629a1be6467b043db4d873371446f4eb0b00e5605c1"
+      },
+      {
+        "name": "run.py",
+        "offset": 1215273,
+        "bytes": 1139,
+        "sha256": "1b69b06d964892198d74de002968b465afd09951c542c3ceb3004cc7cd72a994"
+      }
+    ],
+    "raw_bytes": 1216412,
+    "raw_sha256": "868f4b058e1ecd52a70cbd67ba379818df8b5c21d3174801209c1a29ef692d2c",
+    "gzip_bytes": 128304,
+    "gzip_sha256": "ba486477f3cfc8583dbf11d2393c9d841dfb0cd287c26233e0b6d23bbd94451d",
+    "roundtrip": true
+  },
+  "prior_reports_unchanged": [
+    {
+      "path": "docs/measurements/takt-770-release-gates-2.json",
+      "bytes": 8301,
+      "sha256": "7647fbb09285a41174677a6b44f25532d8f99399a24ca8b79db92295e945b4c0"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-2.log.gz",
+      "bytes": 116532,
+      "sha256": "4b14c640e93b33275ba4fc5c011f7010e1dc4cfacd9ce13e32a1f72b8f413a9b"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-2.md",
+      "bytes": 10207,
+      "sha256": "ce062025295dc184deb8ba4eac774858ffb3ac9df8de1b86d9585923b013e5cc"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-3.json",
+      "bytes": 9217,
+      "sha256": "29db613325797ad6eeb2e3dd9225b07c3d3c1d1f0cf49430ccd79f05fff90d0a"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-3.log.gz",
+      "bytes": 113023,
+      "sha256": "9b64358d652b14dfae644266a3ffbc030960ca68ba0dd160c194bf15d4f97305"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-3.md",
+      "bytes": 9690,
+      "sha256": "298046551c7157e761c5d5e6ef74162fc2322f699162d228cefec5b37a1e7bb1"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-4.json",
+      "bytes": 10246,
+      "sha256": "2637b6cc03e6847bc3c6c8befaef1cbf164d4dd12482a7de0d135e19748c9102"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-4.log.gz",
+      "bytes": 115410,
+      "sha256": "19f5c7ab78ad19f27fd07618745e0f09c787ad26702a9b8c251c5fdddb6996e0"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-4.md",
+      "bytes": 6999,
+      "sha256": "996d8ce5dad27cf3e0dc7fa2e959914283a31afa45d7141d8010f216bf43ae4e"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-5.json",
+      "bytes": 11713,
+      "sha256": "d125422368befa89ed283c5552c8b91b71e8aaab67076de4d2931212b4ee0ef6"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-5.log.gz",
+      "bytes": 143244,
+      "sha256": "1ce50e004ccae9fd65b90d70d7358d931c6d55caf23faeec72f2da42a9602611"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates-5.md",
+      "bytes": 8584,
+      "sha256": "6562e47b33c645855383cb584365be79adf84c1bbd7566b2649d16d41c060056"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.generated.diff.gz",
+      "bytes": 20,
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.json",
+      "bytes": 4895,
+      "sha256": "249a26ca48dfe6c259bc926f7132654c14c6fba535e1eebe7a7f9945e6803f7e"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.log.gz",
+      "bytes": 2873,
+      "sha256": "842733acba824a84158d0f9aa1dc9b9959de0a71eb25cb6c9e02055e9ba9e532"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.md",
+      "bytes": 7782,
+      "sha256": "10d3ebb39cce877d2f339947835128dfe1cef071fa32bf3057f99c3f46b042a3"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.prepare.log.gz",
+      "bytes": 861,
+      "sha256": "f01bf6815248e56d242a6f7d91239c400f392ff672dbc9701ed28dbea220267f"
+    },
+    {
+      "path": "docs/measurements/takt-770-release-gates.stop.log.gz",
+      "bytes": 68,
+      "sha256": "0bf25dcee465791cbe3a3f47bad4dbc0f2f160fb88967ec8fbccd9ad5b881a6b"
+    }
+  ],
+  "fresh_local_wasm": [
+    {
+      "file": "takt_wasm.wasm",
+      "bytes": 3385702,
+      "sha256": "8e8ef7a4d00ede87a66e5f179578b26ba0a506b79c8e8550944a2128f7b00cc9"
+    },
+    {
+      "file": "takt_wasm_export.wasm",
+      "bytes": 4992845,
+      "sha256": "767a80dc10882e9548bcfb3a58bda43068747d8f3bb936e89fae6f4b468c2b99"
+    }
+  ],
+  "report_verification": {
+    "style_new_blocks_without_baseline": 0,
+    "links": 832,
+    "broken_links": 0,
+    "json_gzip_roundtrip_parts_sha256": 0,
+    "prior_reports_unchanged": true,
+    "git_diff_check": 0
+  }
+}
