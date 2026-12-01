@@ -10,7 +10,7 @@ import org.takt.intellij.highlight.TaktHighlighterColors
  *
  *
  * Сервер отдаёт токены с типами из легенды `takt_lang::lsp::SEMANTIC_TOKEN_TYPES`
- * (10 типов). Провайдер сопоставляет **каждый** тип ключу [TaktHighlighterColors],
+ * (11 типов; прежняя легенда из 10 типов также поддерживается). Провайдер сопоставляет **каждый** тип ключу [TaktHighlighterColors],
  * чтобы семантический слой уважал палитру и настройки цветов пользователя и
  * не спорил с лексическим по цвету. Наслаивается **поверх** лексики: цвет
  * меняется только у идентификаторов, которые лексер красит одинаково.
@@ -37,18 +37,18 @@ class TaktSemanticTokensColorsProvider : SemanticTokensColorsProvider {
             tokenType == "variable" && "port" in modifiers -> TaktHighlighterColors.PORT
             tokenType == "variable" && "readonly" in modifiers -> TaktHighlighterColors.CONSTANT
             else -> when (tokenType) {
-            "parameter" -> TaktHighlighterColors.PARAMETER
-            "keyword" -> TaktHighlighterColors.KEYWORD
-            "variable" -> TaktHighlighterColors.IDENTIFIER
-            "function" -> TaktHighlighterColors.FUNCTION
-            "type" -> TaktHighlighterColors.TYPE
-            "enumMember" -> TaktHighlighterColors.ENUM_MEMBER
-            "string" -> TaktHighlighterColors.STRING
-            "number" -> TaktHighlighterColors.NUMBER
-            "comment" -> TaktHighlighterColors.LINE_COMMENT
-            "operator" -> TaktHighlighterColors.OPERATOR
-            "class" -> TaktHighlighterColors.CLASS
-            else -> null
+                "parameter" -> TaktHighlighterColors.PARAMETER
+                "keyword" -> TaktHighlighterColors.KEYWORD
+                "variable" -> TaktHighlighterColors.IDENTIFIER
+                "function" -> TaktHighlighterColors.FUNCTION
+                "type" -> TaktHighlighterColors.TYPE
+                "enumMember" -> TaktHighlighterColors.ENUM_MEMBER
+                "string" -> TaktHighlighterColors.STRING
+                "number" -> TaktHighlighterColors.NUMBER
+                "comment" -> TaktHighlighterColors.LINE_COMMENT
+                "operator" -> TaktHighlighterColors.OPERATOR
+                "class" -> TaktHighlighterColors.CLASS
+                else -> null
             }
         }
     }

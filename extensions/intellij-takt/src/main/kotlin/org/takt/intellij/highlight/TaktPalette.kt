@@ -32,7 +32,11 @@ object TaktPalette {
     }
 
     fun defaults(role: String, port: Boolean = false): TextAttributes {
-        val foreground = object : JBColor(Supplier { currentColor(role) }) {}
+        // Flyweight hashing must be stable and must not resolve a service during key <clinit>.
+        val foreground = object : JBColor(Supplier { currentColor(role) }) {
+            override fun hashCode(): Int = System.identityHashCode(this)
+            override fun equals(other: Any?): Boolean = this === other
+        }
         return TextAttributes(foreground, null, if (port) foreground else null,
             if (port) EffectType.BOLD_DOTTED_LINE else null, Font.PLAIN)
     }
