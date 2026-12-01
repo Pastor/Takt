@@ -1,0 +1,4 @@
+docs/CONTEXT.md: exact intended prose changes; original fenced blocks byte-identical
+docs/PROTOCOL.md: exact intended prose changes; original fenced blocks byte-identical
+docs/measurements/takt-782-account-comment.md: exact intended prose changes; original fenced blocks byte-identical
+All other tracked files and file modes unchanged; no deletions. RED SHA256 verified.
