@@ -1,9 +1,0 @@
-  ⚠ Жёлтая зона (970…1000 строк): 5 файлов — дробить их
-    лучше СЕЙЧАС, своей правкой, а не когда лимит упрётся посреди чужой.
-    На код возврата это не влияет.
-      takt-lang/src/semantic/usages/walk.rs — 992 строк (запас 8)
-      takt-lang/src/parser/ast.rs — 989 строк (запас 11)
-      takt-lang/src/semantic/condition/mod.rs — 984 строк (запас 16)
-      takt-sim/tests/conformance/conformance_sv_tests.rs — 983 строк (запас 17)
-      takt-lang/tests/semantic/semantic_tests.rs — 975 строк (запас 25)
-Размер модулей: разобрано 903 - просмотренные модули, записей долга 2, превышение 431 строк.

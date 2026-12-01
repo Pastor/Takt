@@ -1,4 +1,0 @@
-  справка: заголовков 431, 1157 КиБ, встроенных стилей осталось 3
-  холст панели редактора собран: /Users/pastor/.codex/worktrees/93a8/Takt/target/takt-772/dist/b/268b4b128011/scheme-host.html
-  статика собрана: /Users/pastor/.codex/worktrees/93a8/Takt/target/takt-772/dist (204 файлов, модуль 3310 КиБ, модуль экспорта 4869 КиБ, версия 0.65.0)
-  бандл b/268b4b128011, предсжато файлов: 64 (gzip + brotli)

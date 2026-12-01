@@ -1,6 +1,0 @@
-archive A read -> B login passed
-file A read -> B project passed
-same identity changed project passed
-same identity changed selected file passed
-scenario A read -> B buffer passed
-{"observations":[{"case":"archive A read -> B login","modifyingRequestsAfterRelease":0,"contextChangeRequests":[],"ok":true},{"case":"file A read -> B project","modifyingRequestsAfterRelease":0,"contextChangeRequests":[],"ok":true},{"case":"same identity changed project","modifyingRequestsAfterRelease":0,"contextChangeRequests":[{"url":"/api/projects/hWl-9Mg3JWDaAVl72UmLyA/files/model.takt","method":"PUT"}],"ok":true},{"case":"same identity changed selected file","modifyingRequestsAfterRelease":0,"contextChangeRequests":[],"ok":true},{"case":"scenario A read -> B buffer","modifyingRequestsAfterRelease":0,"contextChangeRequests":[],"ok":true},{"case":"new scenario selection wins","ok":true},{"case":"real successful archive and file import","ok":true},{"case":"real openFile swallowed stale body completion: no old success notice in B","ok":true}],"trustedEvents":11,"pageErrors":[]}

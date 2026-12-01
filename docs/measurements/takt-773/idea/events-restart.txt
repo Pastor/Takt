@@ -1,3 +1,0 @@
-IDE=2026.3.0.1 build=IU-263.7307.353 config=/private/tmp/takt-773-idea-5/config pid=3796
-PASS B survived real process restart
-PASS complete

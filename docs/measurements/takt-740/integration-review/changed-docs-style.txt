@@ -1,1 +1,0 @@
-Changed documents in configured ROOTS: no new violations

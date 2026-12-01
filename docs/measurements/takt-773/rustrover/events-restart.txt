@@ -1,3 +1,0 @@
-IDE=2026.3.1.1 build=RR-263.7307.349 config=/private/tmp/takt-773-rr-2/config pid=3801
-PASS B survived real process restart
-PASS complete

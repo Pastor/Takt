@@ -6,7 +6,7 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.TAKT_PLAYWRIGHT_PATH||'/Users/pastor/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const base=process.env.TAKT_UI_URL||'http://127.0.0.1:58781';
 assert.equal(new URL(base).hostname,'127.0.0.1');
-const out=process.env.TAKT_UI_ARTIFACTS||new URL('../../docs/measurements/takt-781/',import.meta.url).pathname;
+const out=process.env.TAKT_UI_ARTIFACTS||new URL('../../target/ui-artifacts/takt-781/',import.meta.url).pathname;
 await mkdir(out,{recursive:true});
 const tag=Date.now().toString(36), names=[`import_${tag}_a`,`import_${tag}_b`],password=`own-${tag}-only`;
 async function api(path,token,method='GET',body,status=200){
