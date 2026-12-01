@@ -1,0 +1,18 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: both full snapshots survive storage refusal
+
+false !== true
+
+    at file:///Users/pastor/.codex/worktrees/5388/Takt/web/tests/draft-failure-browser.mjs:103:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

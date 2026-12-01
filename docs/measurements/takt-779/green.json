@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "mode": "large",
+      "bytes": 84025,
+      "expected": "2296eaaa8b9e21f9c1d6211660cc96089ac13aaa229ff2b16f4986a073585e9d",
+      "actual": "2296eaaa8b9e21f9c1d6211660cc96089ac13aaa229ff2b16f4986a073585e9d",
+      "recovered": true,
+      "export": {
+        "source": "2296eaaa8b9e21f9c1d6211660cc96089ac13aaa229ff2b16f4986a073585e9d",
+        "layout": "d3221200fb83bb56d63ccf282cf71ad6c03da8efbb92f32c20d15d5385241a00",
+        "scenario": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "refined": "d8c6096a377f9cfa10e6a987586d8751de23bbc0664f9546d953fb2caf225e27"
+    },
+    {
+      "mode": "storage",
+      "bytes": 38,
+      "expected": "9e040a865bf178e75fa2640c6c345a3498c910f732fe941551d5fc538cebd63d",
+      "actual": "9e040a865bf178e75fa2640c6c345a3498c910f732fe941551d5fc538cebd63d",
+      "recovered": true,
+      "export": {
+        "source": "9e040a865bf178e75fa2640c6c345a3498c910f732fe941551d5fc538cebd63d",
+        "layout": "d3221200fb83bb56d63ccf282cf71ad6c03da8efbb92f32c20d15d5385241a00",
+        "scenario": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "refined": "3552343590ce4e8fc280e7c34e2a075abe7ddd83868aadffda1371b10a550fa2"
+    },
+    {
+      "mode": "personal-large",
+      "bytes": 85027,
+      "recovered": true,
+      "export": {
+        "source": "f9b4875532d285ed8ca7a1f5a2ba5d5eecf9a5275e494491476f534816a50a17",
+        "layout": "d3221200fb83bb56d63ccf282cf71ad6c03da8efbb92f32c20d15d5385241a00",
+        "scenario": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "refined": "1f6ddadbb1c8790f5496599fba374845d6239e957485b57ef3575d8d353a9816"
+    },
+    {
+      "mode": "personal-storage",
+      "bytes": 43,
+      "recovered": true,
+      "export": {
+        "source": "0f8e12a85a63a274aa02edd0ba7847c9c03920d38d0d11a43a16bd36d23afe12",
+        "layout": "d3221200fb83bb56d63ccf282cf71ad6c03da8efbb92f32c20d15d5385241a00",
+        "scenario": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "refined": "1538b9c7caa29b7a222590ce486a507138ebe2eb1170cbef4b7766eef222a90b"
+    }
+  ],
+  "errors": []
+}

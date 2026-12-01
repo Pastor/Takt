@@ -1,0 +1,24 @@
+{
+  "base": "770d8e114fdd6bedc55d894cd209e41e4c624341",
+  "version": {
+    "bundle": "1f838691b7ad",
+    "takt_lang": "0.66.0",
+    "language": "0.19.0",
+    "wasm": "wasm/0.66.0/takt.wasm?1d4b80192fa4",
+    "export_wasm": "wasm/0.66.0/takt-export.wasm?894381b53a76",
+    "built_at": "2026-12-01T12:22:59Z",
+    "build": "2930",
+    "commit": "195bb54b98fd",
+    "branch": "codex/takt-779"
+  },
+  "sha256": {
+    "takt_wasm.wasm": "1d4b80192fa483ffe37cd58316062f7c9a6a00cebfea56cf8f0314371d45fe6d",
+    "takt_wasm_export.wasm": "894381b53a76edd7dba0b03fcc785f688293b6c4933752be1ea45b1be1769f0e"
+  },
+  "runtime": {
+    "pgPort": 57779,
+    "backendPort": 58779,
+    "pgPid": 46042,
+    "backendPid": 49709
+  }
+}

@@ -1,0 +1,21 @@
+ server_encoding
+-----------------
+ UTF8
+(1 row)
+
+ client_encoding
+-----------------
+ UTF8
+(1 row)
+
+ datname | encoding | datlocprovider | datcollate  |  datctype
+---------+----------+----------------+-------------+-------------
+ takt779 | UTF8     | c              | ru_RU.UTF-8 | ru_RU.UTF-8
+(1 row)
+
+     folded      | ilike_match |           document            |       query       | fts_match
+-----------------+-------------+-------------------------------+-------------------+-----------
+ верёвкоукладчик | t           | 'model':1 'веревкоукладчик':2 | 'веревкоукладчик' | t
+(1 row)
+
+DO
