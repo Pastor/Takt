@@ -1,4 +1,3 @@
-import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -47,6 +46,14 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(saved['theme_overrides']['My Light']['syntax']['takt.keyword']['color'], light)
                 self.assertEqual(saved['theme_overrides']['My Dark']['syntax']['takt.keyword']['color'], dark)
                 self.assertEqual(paths[1].read_bytes(), untouched)
+
+    def test_explicit_user_semantic_off_and_overrides_remain_authoritative(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'settings.json'
+            path.write_text(json.dumps({'theme': {'light': 'One Light', 'dark': 'One Dark'},
+                                       'languages': {'Takt': {'semantic_tokens': 'off'}}}))
+            self.assertEqual(self.run_installer(path).returncode, 0)
+            self.assertEqual(json.loads(path.read_text())['languages']['Takt']['semantic_tokens'], 'off')
 
     def test_invalid_or_ambiguous_settings_are_never_changed(self):
         with tempfile.TemporaryDirectory() as tmp:
