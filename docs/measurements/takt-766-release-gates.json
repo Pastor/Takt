@@ -1,0 +1,685 @@
+{
+  "candidate": "447f311be4de4c876981cb0dd761ca43a065f01d",
+  "branch": "codex/takt-766-release-gates",
+  "full_precheck": {
+    "status": "cancelled_by_owner",
+    "runner_exit": 143,
+    "started": "2026-12-01T08:20:34Z",
+    "log_sha256": "c3b5c741755c4903ba7aa14166f8a7c5a15ee33c0e9e272c64d59a693e830798",
+    "cancellation": "Received direct owner instruction «для 766 ворота не прогоняй»; SIGTERM only own PGID59828; no repeat, no new Rust suite results"
+  },
+  "environment": {
+    "runner_command": "#!/bin/bash\nset -euo pipefail\ncd /Users/pastor/.codex/worktrees/d34e/Takt\nexport PATH=\"/Users/pastor/.local/share/takt-verification-tools/bin:/opt/homebrew/bin:$PATH\"\nexport CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2 PGCLIENTENCODING=UTF8 PRECHECK_STRICT=1\nexport TAKT_WEB_TEST_DB=postgresql://takt766@127.0.0.1:57676/takt766\nE=/private/tmp/takt-766-release-gates\nexec > \"$E/runner.log\" 2>&1\npython3 - <<'PY'\nimport sys,fontTools,brotli\nprint(sys.executable,sys.version,fontTools.__version__,brotli.__version__,sep='\\n')\nassert sys.executable=='/Users/pastor/.local/share/takt-verification-tools/bin/python3'\nassert sys.version_info[:3]==(3,15,2)\nassert fontTools.__version__=='4.69.1' and brotli.__version__=='1.2.1'\nPY\n[ \"$(git rev-parse HEAD)\" = 447f311be4de4c876981cb0dd761ca43a065f01d ]\n[ \"$(git ls-remote origin refs/heads/v2 | cut -f1)\" = 447f311be4de4c876981cb0dd761ca43a065f01d ]\n[ -z \"$(git status --porcelain)\" ]\ngit ls-remote origin refs/heads/v2 > \"$E/remote-before\"\nlocale -a | rg '^ru_RU.UTF-8$'\npython3 - <<'PY'\nimport socket\ns=socket.socket();s.bind(('127.0.0.1',57676));s.close()\nPY\n[ ! -e \"$E/pgdata\" ]\ninitdb -D \"$E/pgdata\" --encoding=UTF8 --locale=ru_RU.UTF-8 --locale-provider=libc --username=takt766 --auth-local=trust --auth-host=trust\npg_ctl -D \"$E/pgdata\" -l \"$E/postgres.log\" -o \"-h 127.0.0.1 -p 57676 -k $E\" -w start\ntrap 'pg_ctl -D \"$E/pgdata\" -m fast -w stop > \"$E/stop.log\" 2>&1' EXIT\ncreatedb -h 127.0.0.1 -p 57676 -U takt766 --encoding=UTF8 --locale=ru_RU.UTF-8 --template=template0 takt766\npython3 - <<'PY'\nfrom pathlib import Path\ntext=Path('docs/measurements/takt-763-postgres-utf8.md').read_text()\nsql=text.split(\"<<'SQL'\\n\",1)[1].split('\\nSQL\\n',1)[0]\nsql=sql.replace(\"OR (SELECT datcollate\", \"OR (SELECT datlocprovider FROM pg_database WHERE datname = current_database()) <> 'c'\\n OR (SELECT datcollate\",1)\nPath('/private/tmp/takt-766-release-gates/preflight.sql').write_text(sql+'\\n')\nPY\npsql -X \"$TAKT_WEB_TEST_DB\" -v ON_ERROR_STOP=1 -f \"$E/preflight.sql\"\ncargo metadata --offline --locked --format-version 1 > \"$E/metadata.json\"\nfor t in node npm cargo rustc iec2c verilator yosys brotli typst pg_ctl; do command -v \"$t\"; done\nnode --version\nnpm --version\nrustc --version\nrustup target list --installed\n# Python imports checked again in the exact environment launching the complete precheck.\npython3 -c 'import sys,fontTools,brotli; print(sys.executable); print(sys.version); print(fontTools.__version__,brotli.__version__)'\ndate -u +%FT%TZ > \"$E/started\"\nset +e\n./scripts/precheck.sh > \"$E/precheck.log\" 2>&1\nrc=$?\nset -e\nprintf '%s\\n' \"$rc\" > \"$E/exit-code\"\ndate -u +%FT%TZ > \"$E/ended\"\ngit ls-remote origin refs/heads/v2 > \"$E/remote-after\"\nexit \"$rc\"\n",
+    "runner_output": "/Users/pastor/.local/share/takt-verification-tools/bin/python3\n3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]\n4.69.1\n1.2.1\nru_RU.UTF-8\nThe files belonging to this database system will be owned by user \"pastor\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"ru_RU.UTF-8\".\nThe default text search configuration will be set to \"russian\".\n\nData page checksums are enabled.\n\ncreating directory /private/tmp/takt-766-release-gates/pgdata ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default \"max_connections\" ... 100\nselecting default \"shared_buffers\" ... 128MB\nselecting default time zone ... Europe/Moscow\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    pg_ctl -D /private/tmp/takt-766-release-gates/pgdata -l logfile start\n\nwaiting for server to start.... done\nserver started\n server_encoding \n-----------------\n UTF8\n(1 row)\n\n client_encoding \n-----------------\n UTF8\n(1 row)\n\n datname | encoding | datlocprovider | datcollate  |  datctype   \n---------+----------+----------------+-------------+-------------\n takt766 | UTF8     | c              | ru_RU.UTF-8 | ru_RU.UTF-8\n(1 row)\n\n     folded      | ilike_match |           document            |       query       | fts_match \n-----------------+-------------+-------------------------------+-------------------+-----------\n верёвкоукладчик | t           | 'model':1 'веревкоукладчик':2 | 'веревкоукладчик' | t\n(1 row)\n\nDO\n/opt/homebrew/bin/node\n/opt/homebrew/bin/npm\n/Users/pastor/.cargo/bin/cargo\n/Users/pastor/.cargo/bin/rustc\n/Users/pastor/.local/bin/iec2c\n/opt/homebrew/bin/verilator\n/opt/homebrew/bin/yosys\n/opt/homebrew/bin/brotli\n/opt/homebrew/bin/typst\n/opt/homebrew/bin/pg_ctl\nv26.13.1\n11.20.0\nrustc 1.97.1 (8bab26f4f 2026-07-14)\naarch64-apple-darwin\nwasm32-unknown-unknown\nwasm32-wasip1\nwasm32-wasip2\n/Users/pastor/.local/share/takt-verification-tools/bin/python3\n3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]\n4.69.1 1.2.1\n",
+    "pg_final_status": 3,
+    "own_process_group_remaining": false,
+    "stop_exit": 0
+  },
+  "channel_before": {
+    "system_units": {
+      "takt-hook.service": "LoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=",
+      "takt-hook-poll.service": "LoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=",
+      "takt-hook-poll.timer": "LoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath="
+    },
+    "user_units": "UNIT FILE STATE PRESET\n\n0 unit files listed.",
+    "user_cron_matches": [],
+    "hook_processes": [],
+    "port8739_listening": false,
+    "root_cron_inspected": false,
+    "sudo_noninteractive": false,
+    "live_state": {
+      "branch": "v2",
+      "commit": "9c374b24f763f98b428510b231da86015b790550",
+      "started": 1796110551,
+      "result": "success",
+      "finished": 1796110845
+    },
+    "configuration_changed": false,
+    "source_poll_behavior": "poll/serve would deploy new remote branch HEAD, including a document-only push; wanted does not pin SHA",
+    "observed_document_push_behavior": "No installed/active Takt system or user unit, no user cron entry, no hook process/listener. This host has no observed active automatic hook/poller; a document-only push alone has no local trigger found. Root private cron not readable without sudo; no claim about external triggers."
+  },
+  "backup": {
+    "backup": "/home/pastor/takt-backups/766-20261201T082219Z",
+    "old_image": "sha256:8f144cb87a9b1f93cede1d12ea4a3583a34db40e950299e0bd236b996cc7d8d8",
+    "rollback_tag": "takt-server:rollback-766-20261201T082219Z",
+    "project_entries": 40,
+    "db_listing_lines": 59,
+    "files": {
+      "projects.tar.gz": {
+        "bytes": 16452,
+        "sha256": "a96622d3c1e4e8439fc72267cd5ee167380bc10a018753a96a9312133db67053"
+      },
+      "db.dump": {
+        "bytes": 36133,
+        "sha256": "0e4619297b8efbe02766db7536162079323d3432fdb6d406350e3840989b4f5b"
+      }
+    },
+    "restore": {
+      "container": "takt-766-restore-20261201t082219z",
+      "network": "none",
+      "pg_restore_exit": 0,
+      "db_table_data_sha256": "115143c2882a9b901f4b64428fa721bc2f3df3f3a2e4f6f6870be542adb8f7a3",
+      "table_count": 8,
+      "comparison": "COPY row multisets by table plus sequence values; dump framing excluded",
+      "data_roundtrip_equal": true,
+      "project_files": 28,
+      "project_bytes_equal": true,
+      "container_removed": true
+    },
+    "wasm_before": {
+      "0.62.2/manifest.json": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946",
+      "0.62.2/manifest.json.br": "43cda4dc23f325c6fbc4c7fdcbdf99aa6ba940442bb8f76c0625c9dc8d1ccdca",
+      "0.62.2/manifest.json.gz": "02d1d75b685dddd32732a94dbb5d0ec2b519e7baa18e506e408caf72341f8033",
+      "0.62.2/takt-export.wasm": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496",
+      "0.62.2/takt-export.wasm.br": "3cadc05de472cd414b2031993f477393ef29c879a77c8533e4a5053fb2f65714",
+      "0.62.2/takt-export.wasm.gz": "c53b8fb54617025045eb323ec7f3bee847f18e60fa48004bb7c338ee2c9a22cd",
+      "0.62.2/takt.wasm": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75",
+      "0.62.2/takt.wasm.br": "20ff6621ef9c056a249fb6f1051865646cf9b9fc652fa71359b3c0efdb58f823",
+      "0.62.2/takt.wasm.gz": "26c4422ab0e7b035ebc3d36f3b8484ebd878c5fcc5e28542c1ae37272c0af86c",
+      "0.62.3/manifest.json": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f",
+      "0.62.3/manifest.json.br": "bacc7f081013a652fe9ae33a927d1b3bd5cf84c1be80071f3079e35bf889c97c",
+      "0.62.3/manifest.json.gz": "fbeb547e80416ec2e83f355dd61840a011b209d28efe4a59a3d8632acea712e5",
+      "0.62.3/takt-export.wasm": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc",
+      "0.62.3/takt-export.wasm.br": "cb4ffa2832a6f8bd2998b6cd9839740d47742a2965806c74ce2dc3f0bc3c10e8",
+      "0.62.3/takt-export.wasm.gz": "e5ebcaf41f431f9a75eb29fd74606a0065c3d7737fec44fd77251f61133c1df7",
+      "0.62.3/takt.wasm": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed",
+      "0.62.3/takt.wasm.br": "e448da07f6de483d27c871601fd698e8acca9171918234f6c7f351776e04e900",
+      "0.62.3/takt.wasm.gz": "8ca381a1a960d842edc6dd2193bc8a673d10d066d23091d854898a51116c62a0",
+      "0.62.4/manifest.json": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3",
+      "0.62.4/manifest.json.br": "666f13e0ad2846c8078ea897ca73872f89a8d8ebaf1e583f4608d0d1cfcfa64c",
+      "0.62.4/manifest.json.gz": "2fee2e01a1529176160791c04afb62a627edb24b5891ffa023d61635355f5d58",
+      "0.62.4/takt-export.wasm": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f",
+      "0.62.4/takt-export.wasm.br": "92005c5d1da20690e7a7d8d5b3149f86637e25762be068bbb4cb1f177ff4affe",
+      "0.62.4/takt-export.wasm.gz": "8d89dddb0bf54a24786eeab9ad3ae74d20744b8ffbcb7a68177c55d6132866ac",
+      "0.62.4/takt.wasm": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa",
+      "0.62.4/takt.wasm.br": "01c7062ca7b5357474ffbe7e65dcd6da68e8f7a6356c56167ee0d7a5ae598961",
+      "0.62.4/takt.wasm.gz": "5fffe4d5eec7678dfa9f604a13fc4d0adc1e2c2e7ae21adb128ba9277450ff48",
+      "0.63.0/manifest.json": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03",
+      "0.63.0/manifest.json.br": "78e1c146fd2219d63104e6f361e9b4482ec6720a5448756199cf0ca3a9dd8bb3",
+      "0.63.0/manifest.json.gz": "eaa5ef7a0ea7bd5520b65919c34ba617819c158cff4b3929fea06508819f992c",
+      "0.63.0/takt-export.wasm": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "0.63.0/takt-export.wasm.br": "a32da80ac4f4b0a9e5af1e0da59384e5b7be144d43a5d01425f86969c46e83d9",
+      "0.63.0/takt-export.wasm.gz": "91dd5653cbc43cd0678488ff36fa048ff9393eb2fb0609014cfd0feba80be1b3",
+      "0.63.0/takt.wasm": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "0.63.0/takt.wasm.br": "f614a557347cc8b7a647bb3b84b7f302e0a28d2f4500629999c9e8f28b4f5a7d",
+      "0.63.0/takt.wasm.gz": "6ff5fea8016c3c2d894fdc07e3ce1e62222de74f59f9352a62690d4e9f12b40a",
+      "0.64.0/manifest.json": "ca9c4734e94eff393ebed895b2f01b74025de01e081c88f968312a7a64e4ce32",
+      "0.64.0/manifest.json.br": "530ef60af93ced9a8d208f1ea2895f97b2d0aa28b761b8852818acf25825c298",
+      "0.64.0/manifest.json.gz": "34c0457e3efd3052098a6db0a732146d9bedb63bee4b3ffdb8b5d2f41d24afa2",
+      "0.64.0/takt-export.wasm": "bab64ce36c6b1a14c5fc97849f2a99c29592a3d68c40366ef7bdb32e2ceab5cc",
+      "0.64.0/takt-export.wasm.br": "1af28a9fccd6a0fd2a0807dc9f97480066e1c6a9fd62ba5d18117efc590a55d0",
+      "0.64.0/takt-export.wasm.gz": "b5f7017a7c7d2dbef34d45369b9a4ebc1b789a77b4f1f324ad40f799da48c5fb",
+      "0.64.0/takt.wasm": "a79cd7382fd1c178c3f7ea6f6170b6cb787bc2e48384608794f221f86c744d5a",
+      "0.64.0/takt.wasm.br": "9c947cfaffecc196103495699dfa55a87a110a07d677ddb2b4bc347f409356f9",
+      "0.64.0/takt.wasm.gz": "6a5246ec0b88837ddb27bbd891413735277fd251cd1a95f97469df82a6bc45e6",
+      "0.65.0/manifest.json": "9b1233e60e8b6228045b652813d0749c2cf6b420efce34a5a51cdf49aab8e655",
+      "0.65.0/manifest.json.br": "e5f87b7ca038afd1620cd4c93020910deaa0ce4852936ec96151ccf04698e4e0",
+      "0.65.0/manifest.json.gz": "9a24e5a810b0ac1d0519c5f0b62020f82d2f5b5999d2b22d4b5b877ed44f9900",
+      "0.65.0/takt-export.wasm": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+      "0.65.0/takt-export.wasm.br": "35e252c0c9f4bc1c715d17a649549503ba641287bac200e3f42e43a74aec32d0",
+      "0.65.0/takt-export.wasm.gz": "f3488d41cb2b5d039af210baae2746f1d59b6b57e236c73a041a0c808c8a378a",
+      "0.65.0/takt.wasm": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+      "0.65.0/takt.wasm.br": "e2f1940dc050b40389774bee750ee8caf80c18da47d665cc48f8c372829d7c51",
+      "0.65.0/takt.wasm.gz": "af31551d6e688167b5af7851a3e479db16877039df33e6ced672f83494893d3b",
+      "index.json": "d6b8107ee6e15d1a6c8f6e9d75f13b755cb0d7d39113d10a2ff66da47754f7bd",
+      "index.json.br": "b1b73342b81cc098ff611d92481887cad874a2012bcfbc7a89aa159772c363c5",
+      "index.json.gz": "cd53573d08cf6b58401462016e3f1829f2a50a456c5010c0f81fb7c6b7d9fb7a"
+    }
+  },
+  "commands": {
+    "backup-remote.py": "from pathlib import Path\nfrom datetime import datetime, timezone\nimport subprocess, json, hashlib\nstamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')\nbackup=Path.home()/'takt-backups'/('766-'+stamp)\nbackup.mkdir(parents=True,mode=0o700)\nroot=Path.home()/'takt'\ncompose=['docker','compose','-p','takt','--project-directory',str(root/'web/deploy'),'-f',str(root/'web/deploy/docker-compose.yml')]\ndef output(args):return subprocess.check_output(args,text=True).strip()\nserver=output(compose+['ps','-q','server']);db=output(compose+['ps','-q','db'])\nassert server and db\nimage=output(['docker','inspect','--format','{{.Image}}',server])\nassert image=='sha256:8f144cb87a9b1f93cede1d12ea4a3583a34db40e950299e0bd236b996cc7d8d8'\nassert output(['docker','inspect','--format','{{.State.Health.Status}}',server])=='healthy'\nrollback='takt-server:rollback-766-'+stamp\nsubprocess.run(['docker','image','tag',image,rollback],check=True)\nprojects=backup/'projects.tar.gz'\nwith projects.open('wb') as f:subprocess.run(['docker','exec',server,'tar','-czf','-','-C','/srv/takt/projects','.'],stdout=f,check=True)\nentries=subprocess.check_output(['tar','-tzf',str(projects)]).splitlines()\ndump=backup/'db.dump'\nwith dump.open('wb') as f:subprocess.run(['docker','exec',db,'sh','-c','pg_dump --format=custom --no-owner --no-privileges -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'],stdout=f,check=True)\nwith dump.open('rb') as f:listing=subprocess.check_output(['docker','exec','-i',db,'pg_restore','--list'],stdin=f)\nassert b'TABLE' in listing\nsubprocess.run(['docker','cp',server+':/srv/takt/static/wasm',str(backup/'wasm')],check=True,stdout=subprocess.DEVNULL)\nsubprocess.run(['docker','cp',server+':/srv/takt/static/version.json',str(backup/'version.json')],check=True,stdout=subprocess.DEVNULL)\nmeta={'backup':str(backup),'old_image':image,'rollback_tag':rollback,'project_entries':len(entries),'db_listing_lines':len(listing.splitlines()),'files':{p.name:{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in [projects,dump]}}\n(backup/'metadata.json').write_text(json.dumps(meta,indent=2)+'\\n')\n# Verify the actual fresh dump and files in an isolated container, no published ports.\nrestore_name='takt-766-restore-'+stamp.lower()\nrestore_image=output(['docker','inspect','--format','{{.Image}}',db])\nsubprocess.run(['docker','run','-d','--name',restore_name,'--network','none','-e','POSTGRES_HOST_AUTH_METHOD=trust','-e','POSTGRES_DB=takt_restore','-v',str(backup)+':/backup:ro',restore_image],check=True,stdout=subprocess.DEVNULL)\ntry:\n import time\n for _ in range(60):\n  if subprocess.run(['docker','exec',restore_name,'pg_isready','-h','127.0.0.1','-U','postgres','-d','takt_restore'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:break\n  time.sleep(1)\n else:raise RuntimeError('isolated PostgreSQL did not start')\n subprocess.run(['docker','exec',restore_name,'pg_restore','--exit-on-error','--clean','--if-exists','--no-owner','--no-privileges','-U','postgres','--dbname=takt_restore','/backup/db.dump'],check=True)\n subprocess.run(['docker','exec',restore_name,'sh','-ec','mkdir /restore-projects; tar -xzf /backup/projects.tar.gz -C /restore-projects'],check=True)\n original_data=subprocess.check_output(['docker','exec',restore_name,'pg_restore','--data-only','--no-owner','--no-privileges','--file=-','/backup/db.dump'])\n restored_data=subprocess.check_output(['docker','exec',restore_name,'pg_dump','--data-only','--no-owner','--no-privileges','-U','postgres','-d','takt_restore'])\n def records(data):\n  blocks={}; key=None; rows=[]; sequences=[]\n  for line in data.splitlines():\n   if line.startswith(b'COPY '):\n    assert key is None\n    key=line; rows=[]\n   elif key is not None:\n    if line==b'\\\\.':\n     blocks[key]=hashlib.sha256(b'\\n'.join(sorted(rows))).hexdigest();key=None\n    else:rows.append(line)\n   elif line.startswith(b'SELECT pg_catalog.setval('):sequences.append(line)\n  assert key is None and blocks\n  return blocks,sorted(sequences)\n original_records,original_sequences=records(original_data)\n restored_records,restored_sequences=records(restored_data)\n print('isolated restored table data equal:',original_records==restored_records,'tables:',len(original_records),'sequences equal:',original_sequences==restored_sequences)\n assert original_records==restored_records and original_sequences==restored_sequences,'restored table data differs'\n original_hash=hashlib.sha256(json.dumps({k.decode():v for k,v in original_records.items()},sort_keys=True).encode()).hexdigest()\n import tarfile\n expected_files={}\n with tarfile.open(projects,'r:gz') as tar:\n  for member in tar:\n   if member.isfile():expected_files[member.name.removeprefix('./')]=hashlib.sha256(tar.extractfile(member).read()).hexdigest()\n actual_manifest=subprocess.check_output(['docker','exec',restore_name,'sh','-c',r'cd /restore-projects; find . -type f -exec sha256sum {} \\;'],text=True)\n actual_files={line[66:].removeprefix('./'):line[:64] for line in actual_manifest.splitlines()}\n assert actual_files==expected_files,'restored project files differ'\n meta['restore']={'container':restore_name,'network':'none','pg_restore_exit':0,'db_table_data_sha256':original_hash,'table_count':len(original_records),'comparison':'COPY row multisets by table plus sequence values; dump framing excluded','data_roundtrip_equal':True,'project_files':len(expected_files),'project_bytes_equal':True}\nfinally:\n subprocess.run(['docker','rm','-fv',restore_name],check=True,stdout=subprocess.DEVNULL)\nmeta['restore']['container_removed']=True\nmeta['wasm_before']={str(p.relative_to(backup/'wasm')):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((backup/'wasm').rglob('*')) if p.is_file()}\n(backup/'metadata.json').write_text(json.dumps(meta,indent=2)+'\\n')\nprint(json.dumps(meta,indent=2))\n",
+    "deploy-remote.sh": "set -euo pipefail\nexpected=447f311be4de4c876981cb0dd761ca43a065f01d\ncd \"$HOME/takt\"\nexport CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2\npython3 - <<'CHECK'\nimport json,pathlib\np=pathlib.Path('/home/pastor/takt-backups/766-20261201T082219Z/metadata.json')\nd=json.loads(p.read_text());assert d['restore']['data_roundtrip_equal'] and d['restore']['project_bytes_equal'] and d['restore']['container_removed']\nprint('Fresh backup and isolated restore verified; rollback tag:',d['rollback_tag'])\nCHECK\ngit fetch --prune origin\nactual=\"$(git rev-parse origin/v2)\"\nif [ \"$actual\" != \"$expected\" ]; then printf 'Refusing unexpected origin/v2: %s\\n' \"$actual\" >&2; exit 1; fi\nif [ -n \"$(git status --porcelain)\" ]; then echo 'Refusing dirty stand checkout' >&2; git status --short; exit 1; fi\nhook=\"$(mktemp /tmp/takt-hook-766.XXXXXX.py)\"\ntrap 'rm -f \"$hook\"' EXIT\ngit show \"$expected:scripts/stand-hook.py\" > \"$hook\"\nCOMPOSE_PROJECT_NAME=takt TAKT_WEB_BASE_PATH=/takt TAKT_RELEASE_COMMIT=\"$expected\" TAKT_HOOK_COMMAND='test \"$(git ls-remote origin refs/heads/v2 | cut -f1)\" = \"$TAKT_RELEASE_COMMIT\" && test \"$(git rev-parse HEAD)\" = \"$TAKT_RELEASE_COMMIT\" && scripts/stand.sh up' python3 \"$hook\" deploy --dir \"$PWD\" --branch v2 --force\nactual=\"$(git rev-parse HEAD)\"\nif [ \"$actual\" != \"$expected\" ]; then printf 'Unexpected checked-out commit: %s\\n' \"$actual\" >&2; exit 1; fi\npython3 - \"$expected\" <<'PY'\nimport json,pathlib,sys\nstate=json.loads((pathlib.Path.home()/'.local/state/takt-hook/status.json').read_text())\nassert state.get('commit')==sys.argv[1],state\nassert state.get('result')=='success',state\nprint({k:state.get(k) for k in ('branch','commit','result','started','finished')})\nPY\ndocker inspect takt-server-1 --format 'deployed_image={{.Image}} health={{.State.Health.Status}}'\ncurl -fsS --max-time 20 http://127.0.0.1:8730/takt/health\ncurl -fsS --max-time 20 http://127.0.0.1:8730/takt/version.json\n\n[ \"$(git ls-remote origin refs/heads/v2 | cut -f1)\" = \"$expected\" ]\n[ -z \"$(git status --porcelain)\" ]\n",
+    "verify-remote.py": "from pathlib import Path\nimport subprocess,json,hashlib,time\nroot=Path.home()/'takt';backup=Path('/home/pastor/takt-backups/766-20261201T082219Z')\nexpected='447f311be4de4c876981cb0dd761ca43a065f01d'\ndef output(args):return subprocess.check_output(args,text=True).strip()\nassert output(['git','-C',str(root),'rev-parse','HEAD'])==expected\nassert output(['git','-C',str(root),'ls-remote','origin','refs/heads/v2']).split()[0]==expected\nassert not output(['git','-C',str(root),'status','--porcelain'])\nfor _ in range(30):\n health=output(['docker','inspect','takt-server-1','--format','{{.State.Health.Status}}'])\n if health=='healthy':break\n time.sleep(2)\nassert health=='healthy',health\nmeta=json.loads((backup/'metadata.json').read_text())\nsubprocess.run(['docker','cp','takt-server-1:/srv/takt/static/wasm',str(backup/'wasm-after')],check=True,stdout=subprocess.DEVNULL)\nnow={str(p.relative_to(backup/'wasm-after')):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((backup/'wasm-after').rglob('*')) if p.is_file()}\nunchanged={k:v for k,v in meta['wasm_before'].items() if not k.startswith('index.json')}\nassert all(now.get(k)==v for k,v in unchanged.items()),'old immutable archive changed'\nversion=json.loads(output(['curl','-fsS','http://127.0.0.1:8730/takt/version.json']))\nassert version['commit']==expected[:12] and version['branch']=='v2' and version['takt_lang']=='0.65.0' and version['language']=='0.19.0',version\nstate=json.loads((Path.home()/'.local/state/takt-hook/status.json').read_text())\nassert state['commit']==expected and state['branch']=='v2' and state['result']=='success'\nresult={'candidate':expected,'branch':'v2','clean':True,'remote_v2':expected,'image':output(['docker','inspect','takt-server-1','--format','{{.Image}}']),'health':health,'version':version,'hook_state':state,'backup':meta,'immutable_old_files_equal':len(unchanged),'old_versions':sorted({k.split('/')[0] for k in unchanged}),'archive_after':now}\n(backup/'deployment-verification.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result,indent=2))\n",
+    "verify-public.py": "from pathlib import Path\nimport urllib.request,json,hashlib,gzip,brotli,urllib.parse\nfrom html.parser import HTMLParser\np=Path('/private/tmp/takt-766-release-gates');base='https://pastor.axatel.ru/takt/'\ndef get(path,encoding='identity'):\n req=urllib.request.Request(urllib.parse.urljoin(base,path),headers={'Accept-Encoding':encoding,'Cache-Control':'no-cache'})\n with urllib.request.urlopen(req,timeout=45) as r:return r.read(),{k.lower():v for k,v in r.headers.items()}\nversion=json.loads(get('version.json')[0]);assert version['commit']=='447f311be4de' and version['branch']=='v2' and version['takt_lang']=='0.65.0' and version['language']=='0.19.0',version\nhealth=json.loads(get('health')[0]);assert health['status']=='ok'\nindex=json.loads(get('wasm/index.json')[0]);assert index['latest']=='0.65.0'\nmanifest=json.loads(get('wasm/0.65.0/manifest.json')[0]);results=[]\nprevious=json.loads(Path('docs/measurements/takt-751-release-gates-7.json').read_text())['public_verification']['manifest']\nassert manifest==previous,'0.65.0 manifest differs from published2854'\nfor label,key,description in [('core','wasm',manifest),('export','export_wasm',manifest['export'])]:\n path=version[key];raw,h=get(path)\n assert len(raw)==description['size'] and hashlib.sha256(raw).hexdigest()==description['sha256']\n p.joinpath(label+'.wasm').write_bytes(raw)\n compressed={}\n for encoding,decode in [('br',brotli.decompress),('gzip',gzip.decompress)]:\n  body,headers=get(path,encoding);assert headers.get('content-encoding')==encoding,headers\n  assert decode(body)==raw\n  compressed[encoding]={'bytes':len(body),'decoded_equal':True}\n results.append({'asset':path,'bytes':len(raw),'sha256':description['sha256'],'compression':compressed})\nclass Assets(HTMLParser):\n def __init__(self):super().__init__();self.urls=[];self.ids=[];self.anchors=[]\n def handle_starttag(self,tag,attrs):\n  a=dict(attrs)\n  if 'id' in a:self.ids.append(a['id'])\n  if a.get('href','').startswith('#'):self.anchors.append(a['href'][1:])\n  if tag=='script' and 'src' in a:self.urls.append(a['src'])\n  if tag=='link' and 'href' in a:self.urls.append(a['href'])\nhtml=get('')[0];p.joinpath('public-index.html').write_bytes(html);assets=Assets();assets.feed(html.decode());asset_results=[]\nfor path in assets.urls:\n if urllib.parse.urlparse(path).scheme:continue\n body,headers=get(path);assert body\n asset_results.append({'asset':path,'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()})\nhelp_path='b/'+version['bundle']+'/help.html';help_bytes=get(help_path)[0];p.joinpath('public-help.html').write_bytes(help_bytes)\nhelp_parser=Assets();help_parser.feed(help_bytes.decode());missing=sorted(set(help_parser.anchors)-set(help_parser.ids));assert not missing,missing\nlocal_help=Path('/private/tmp/takt-751-release-gates-7/public-help.html')\nhelp_equal=local_help.exists() and local_help.read_bytes()==help_bytes\nassert help_equal,'public help differs from previous published unchanged book'\nfor path in [help_path,'b/'+version['bundle']+'/app.js','b/'+version['bundle']+'/worker.js','sw.js']:\n raw,_=get(path)\n compressed={}\n for encoding,decode in [('br',brotli.decompress),('gzip',gzip.decompress)]:\n  body,h=get(path,encoding);assert h.get('content-encoding')==encoding,(path,h);assert decode(body)==raw;compressed[encoding]=len(body)\n asset_results.append({'asset':path,'bytes':len(raw),'compressed_equal':compressed})\nimport re\nbutton=re.search(r'<button\\b[^>]*\\bid=\"showverify\"[^>]*>.*?</button>',html.decode(),re.S).group()\nassert '<svg' in button and 'icon-btn' in button and 'data-tip=' in button and 'aria-label=' in button\nassert not re.sub(r'<[^>]+>','',button).strip(),button\nsource=Path('web/static/index.html').read_text(); assert button in source\nresult={'verify_button':{'matches_candidate':True,'svg':True,'visible_text':False,'markup':button},'version':version,'health':health,'index':index,'manifest':manifest,'wasm':results,'assets':asset_results,'help':{'path':help_path,'bytes':len(help_bytes),'sha256':hashlib.sha256(help_bytes).hexdigest(),'unique_anchors':len(set(help_parser.ids)),'broken_internal_links':missing,'equals_local_verified_book':help_equal}}\np.joinpath('public-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\\n');print(json.dumps(result,ensure_ascii=False,indent=2))\n",
+    "channel-remote.py": "import subprocess,json,pathlib\nnames=['takt-hook.service','takt-hook-poll.service','takt-hook-poll.timer']\nunits={n:subprocess.run(['systemctl','show',n,'-p','LoadState','-p','ActiveState','-p','SubState','-p','FragmentPath'],capture_output=True,text=True).stdout.strip() for n in names}\nuser_units=subprocess.run(['systemctl','--user','list-unit-files','*takt*','--no-pager'],capture_output=True,text=True).stdout.strip()\ncron=subprocess.run(['crontab','-l'],capture_output=True,text=True)\ncron_matches=[s for s in cron.stdout.splitlines() if 'takt' in s.lower() or 'stand-hook' in s.lower()]\nps=subprocess.check_output(['ps','-eo','pid,user,args'],text=True)\nprocesses=[s for s in ps.splitlines() if 'stand-hook.py' in s and not 'channel-remote' in s]\ntry:\n import urllib.request\n urllib.request.urlopen('http://127.0.0.1:8739/takt/hooks/status',timeout=3)\n port_open=True\nexcept OSError:port_open=False\nresult={'system_units':units,'user_units':user_units,'user_cron_matches':cron_matches,'hook_processes':processes,'port8739_listening':port_open,'root_cron_inspected':False,'sudo_noninteractive':False,'live_state':json.loads((pathlib.Path.home()/'.local/state/takt-hook/status.json').read_text()),'configuration_changed':False,'source_poll_behavior':'poll/serve would deploy new remote branch HEAD, including a document-only push; wanted does not pin SHA','observed_document_push_behavior':'No installed/active Takt system or user unit, no user cron entry, no hook process/listener. This host has no observed active automatic hook/poller; a document-only push alone has no local trigger found. Root private cron not readable without sudo; no claim about external triggers.'}\nprint(json.dumps(result,ensure_ascii=False,indent=2))\n"
+  },
+  "authorization_basis": "Owner cancelled only full gates and retained deployment permission; coordinator 186/186 and browser ru/en1440/375, previous strict0 on9c, compiler/language unchanged",
+  "out_of_scope": [
+    "TAKT-752 todo",
+    "TAKT-754 todo",
+    "previous32 tasks test",
+    "authorized UI requires separate QA",
+    "GitHub Actions billing174 not rerun"
+  ],
+  "deploy": {
+    "exit": 0,
+    "command": "set -euo pipefail\nexpected=447f311be4de4c876981cb0dd761ca43a065f01d\ncd \"$HOME/takt\"\nexport CARGO_BUILD_JOBS=2 MAKEFLAGS=-j2\npython3 - <<'CHECK'\nimport json,pathlib\np=pathlib.Path('/home/pastor/takt-backups/766-20261201T082219Z/metadata.json')\nd=json.loads(p.read_text());assert d['restore']['data_roundtrip_equal'] and d['restore']['project_bytes_equal'] and d['restore']['container_removed']\nprint('Fresh backup and isolated restore verified; rollback tag:',d['rollback_tag'])\nCHECK\ngit fetch --prune origin\nactual=\"$(git rev-parse origin/v2)\"\nif [ \"$actual\" != \"$expected\" ]; then printf 'Refusing unexpected origin/v2: %s\\n' \"$actual\" >&2; exit 1; fi\nif [ -n \"$(git status --porcelain)\" ]; then echo 'Refusing dirty stand checkout' >&2; git status --short; exit 1; fi\nhook=\"$(mktemp /tmp/takt-hook-766.XXXXXX.py)\"\ntrap 'rm -f \"$hook\"' EXIT\ngit show \"$expected:scripts/stand-hook.py\" > \"$hook\"\nCOMPOSE_PROJECT_NAME=takt TAKT_WEB_BASE_PATH=/takt TAKT_RELEASE_COMMIT=\"$expected\" TAKT_HOOK_COMMAND='test \"$(git ls-remote origin refs/heads/v2 | cut -f1)\" = \"$TAKT_RELEASE_COMMIT\" && test \"$(git rev-parse HEAD)\" = \"$TAKT_RELEASE_COMMIT\" && scripts/stand.sh up' python3 \"$hook\" deploy --dir \"$PWD\" --branch v2 --force\nactual=\"$(git rev-parse HEAD)\"\nif [ \"$actual\" != \"$expected\" ]; then printf 'Unexpected checked-out commit: %s\\n' \"$actual\" >&2; exit 1; fi\npython3 - \"$expected\" <<'PY'\nimport json,pathlib,sys\nstate=json.loads((pathlib.Path.home()/'.local/state/takt-hook/status.json').read_text())\nassert state.get('commit')==sys.argv[1],state\nassert state.get('result')=='success',state\nprint({k:state.get(k) for k in ('branch','commit','result','started','finished')})\nPY\ndocker inspect takt-server-1 --format 'deployed_image={{.Image}} health={{.State.Health.Status}}'\ncurl -fsS --max-time 20 http://127.0.0.1:8730/takt/health\ncurl -fsS --max-time 20 http://127.0.0.1:8730/takt/version.json\n\n[ \"$(git ls-remote origin refs/heads/v2 | cut -f1)\" = \"$expected\" ]\n[ -z \"$(git status --porcelain)\" ]\n",
+    "log": "Fresh backup and isolated restore verified; rollback tag: takt-server:rollback-766-20261201T082219Z\nFrom https://github.com/Pastor/Takt\n   9c374b24..447f311b  v2         -> origin/v2\nstand-hook: выкатка v2 на 447f311be4de\nСтенд Takt: подъём...\n#1 [internal] load local bake definitions\n#1 reading from stdin 513B done\n#1 DONE 0.0s\n\n#2 [internal] load build definition from Dockerfile\n#2 transferring dockerfile: 7.42kB done\n#2 DONE 0.0s\n\n#3 [internal] load metadata for docker.io/library/debian:bookworm-slim\n#3 DONE 0.0s\n\n#4 [internal] load metadata for docker.io/library/rust:1.97-bookworm\n#4 DONE 0.8s\n\n#5 [internal] load .dockerignore\n#5 transferring context: 2B done\n#5 DONE 0.0s\n\n#6 [runtime 1/7] FROM docker.io/library/debian:bookworm-slim\n#6 DONE 0.0s\n\n#7 [build 1/9] FROM docker.io/library/rust:1.97-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97\n#7 DONE 0.0s\n\n#8 [internal] load build context\n#8 transferring context: 10.58MB 0.2s done\n#8 DONE 0.3s\n\n#9 [build 4/9] COPY rust-toolchain.toml ./\n#9 CACHED\n\n#10 [build 5/9] RUN rustup target add wasm32-unknown-unknown\n#10 CACHED\n\n#11 [build 2/9] WORKDIR /src\n#11 CACHED\n\n#12 [build 3/9] RUN apt-get update  && apt-get install -y --no-install-recommends brotli  && rm -rf /var/lib/apt/lists/*\n#12 CACHED\n\n#13 [build 6/9] RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked     cargo install typst-cli --version 0.15.1 --locked\n#13 CACHED\n\n#14 [build 7/9] COPY . .\n#14 DONE 0.9s\n\n#15 [build 8/9] RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked     --mount=type=cache,target=/src/target,sharing=locked     cargo build --profile wasm --target wasm32-unknown-unknown -p takt-wasm  && cargo build --profile wasm --target wasm32-unknown-unknown -p takt-wasm-export  && TAKT_WASM_PROFILE=wasm TAKT_WEB_DIST=/out/static TAKT_HELP_REQUIRED=1 TAKT_BROTLI_REQUIRED=1 scripts/build-web.sh\n#15 0.321     Finished `wasm` profile [optimized] target(s) in 0.15s\n#15 0.538     Finished `wasm` profile [optimized] target(s) in 0.17s\n#15 2.035   справка: заголовков 431, 1157 КиБ, встроенных стилей осталось 3\n#15 2.132   холст панели редактора собран: /out/static/b/33df97699c65/scheme-host.html\n#15 31.68   статика собрана: /out/static (198 файлов, модуль 3303 КиБ, модуль экспорта 4865 КиБ, версия 0.65.0)\n#15 31.68   бандл b/33df97699c65, предсжато файлов: 62 (gzip + brotli)\n#15 DONE 31.7s\n\n#16 [build 9/9] RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked     --mount=type=cache,target=/build/web-server,sharing=locked     cd web/server  && CARGO_TARGET_DIR=/build/web-server cargo build --release  && cp /build/web-server/release/takt-web-server /out/\n#16 0.405     Finished `release` profile [optimized] target(s) in 0.19s\n#16 DONE 0.5s\n\n#17 [runtime 4/7] WORKDIR /srv/takt\n#17 CACHED\n\n#18 [runtime 2/7] RUN apt-get update  && apt-get install -y --no-install-recommends ca-certificates curl  && rm -rf /var/lib/apt/lists/*\n#18 CACHED\n\n#19 [runtime 3/7] RUN useradd --system --home /srv/takt --create-home takt\n#19 CACHED\n\n#20 [runtime 5/7] COPY --from=build /out/takt-web-server /usr/local/bin/takt-web-server\n#20 CACHED\n\n#21 [runtime 6/7] COPY --from=build /out/static /srv/takt/static\n#21 DONE 0.0s\n\n#22 [runtime 7/7] RUN mkdir -p /srv/takt/projects && chown -R takt:takt /srv/takt\n#22 DONE 0.3s\n\n#23 exporting to image\n#23 exporting layers 0.1s done\n#23 writing image sha256:dd2a3f91817aaaa1d3f67ce2fa6065503d0bfcb46f9b5771aeecb26c7f8bb34a done\n#23 naming to docker.io/library/takt-server-build:tmp.fxFrucAOAS done\n#23 DONE 0.1s\n\n#24 resolving provenance for metadata file\n#24 DONE 0.0s\n takt-server-build:tmp.fxFrucAOAS  Built\n#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 589B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/debian:bookworm-slim\n#2 DONE 0.0s\n\n#3 [internal] load metadata for docker.io/library/takt-server-build:tmp.fxFrucAOAS\n#3 DONE 0.0s\n\n#4 [internal] load .dockerignore\n#4 transferring context: 50B done\n#4 DONE 0.0s\n\n#5 [compressed 1/5] FROM docker.io/library/debian:bookworm-slim\n#5 DONE 0.0s\n\n#6 [stage-1 1/2] FROM docker.io/library/takt-server-build:tmp.fxFrucAOAS\n#6 DONE 0.0s\n\n#7 [internal] load build context\n#7 transferring context: 79.63MB 0.5s done\n#7 DONE 0.5s\n\n#8 [compressed 2/5] RUN apt-get update  && apt-get install -y --no-install-recommends brotli gzip diffutils  && rm -rf /var/lib/apt/lists/*\n#8 CACHED\n\n#9 [compressed 3/5] COPY wasm/ /wasm/\n#9 DONE 0.1s\n\n#10 [compressed 4/5] COPY compress-wasm.sh /compress-wasm.sh\n#10 DONE 0.0s\n\n#11 [compressed 5/5] RUN sh /compress-wasm.sh /wasm\n#11 DONE 155.6s\n\n#12 [stage-1 2/2] COPY --from=compressed /wasm/ /srv/takt/static/wasm/\n#12 DONE 0.1s\n\n#13 exporting to image\n#13 exporting layers\n#13 exporting layers 0.3s done\n#13 writing image sha256:669343e93ee3b85bf56dbad9e9f87ab38b6ee0137743ae5da2cb57faf87ddd3f done\n#13 naming to docker.io/library/takt-server-prepared:tmp.fxFrucAOAS done\n#13 DONE 0.3s\n Container takt-db-1  Running\n Container takt-server-1  Recreate\n Container takt-server-1  Recreated\n Container takt-db-1  Waiting\n Container takt-db-1  Healthy\n Container takt-server-1  Starting\n Container takt-server-1  Started\n  Стенд поднят: http://127.0.0.1:8730/takt/\nstand-hook: выкачено: 447f311be4de\n{'branch': 'v2', 'commit': '447f311be4de4c876981cb0dd761ca43a065f01d', 'result': 'success', 'started': 1796113399, 'finished': 1796113603}\ndeployed_image=sha256:669343e93ee3b85bf56dbad9e9f87ab38b6ee0137743ae5da2cb57faf87ddd3f health=starting\n{\"status\":\"ok\"}{\n  \"bundle\": \"33df97699c65\",\n  \"takt_lang\": \"0.65.0\",\n  \"language\": \"0.19.0\",\n  \"wasm\": \"wasm/0.65.0/takt.wasm?0f5fb23f8a7a\",\n  \"export_wasm\": \"wasm/0.65.0/takt-export.wasm?bf8cd99a05ae\",\n  \"built_at\": \"2026-12-01T08:23:22Z\",\n  \"build\": \"2862\",\n  \"commit\": \"447f311be4de\",\n  \"branch\": \"v2\"\n}\n"
+  },
+  "remote_verification": {
+    "candidate": "447f311be4de4c876981cb0dd761ca43a065f01d",
+    "branch": "v2",
+    "clean": true,
+    "remote_v2": "447f311be4de4c876981cb0dd761ca43a065f01d",
+    "image": "sha256:669343e93ee3b85bf56dbad9e9f87ab38b6ee0137743ae5da2cb57faf87ddd3f",
+    "health": "healthy",
+    "version": {
+      "bundle": "33df97699c65",
+      "takt_lang": "0.65.0",
+      "language": "0.19.0",
+      "wasm": "wasm/0.65.0/takt.wasm?0f5fb23f8a7a",
+      "export_wasm": "wasm/0.65.0/takt-export.wasm?bf8cd99a05ae",
+      "built_at": "2026-12-01T08:23:22Z",
+      "build": "2862",
+      "commit": "447f311be4de",
+      "branch": "v2"
+    },
+    "hook_state": {
+      "branch": "v2",
+      "commit": "447f311be4de4c876981cb0dd761ca43a065f01d",
+      "started": 1796113399,
+      "result": "success",
+      "finished": 1796113603
+    },
+    "backup": {
+      "backup": "/home/pastor/takt-backups/766-20261201T082219Z",
+      "old_image": "sha256:8f144cb87a9b1f93cede1d12ea4a3583a34db40e950299e0bd236b996cc7d8d8",
+      "rollback_tag": "takt-server:rollback-766-20261201T082219Z",
+      "project_entries": 40,
+      "db_listing_lines": 59,
+      "files": {
+        "projects.tar.gz": {
+          "bytes": 16452,
+          "sha256": "a96622d3c1e4e8439fc72267cd5ee167380bc10a018753a96a9312133db67053"
+        },
+        "db.dump": {
+          "bytes": 36133,
+          "sha256": "0e4619297b8efbe02766db7536162079323d3432fdb6d406350e3840989b4f5b"
+        }
+      },
+      "restore": {
+        "container": "takt-766-restore-20261201t082219z",
+        "network": "none",
+        "pg_restore_exit": 0,
+        "db_table_data_sha256": "115143c2882a9b901f4b64428fa721bc2f3df3f3a2e4f6f6870be542adb8f7a3",
+        "table_count": 8,
+        "comparison": "COPY row multisets by table plus sequence values; dump framing excluded",
+        "data_roundtrip_equal": true,
+        "project_files": 28,
+        "project_bytes_equal": true,
+        "container_removed": true
+      },
+      "wasm_before": {
+        "0.62.2/manifest.json": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946",
+        "0.62.2/manifest.json.br": "43cda4dc23f325c6fbc4c7fdcbdf99aa6ba940442bb8f76c0625c9dc8d1ccdca",
+        "0.62.2/manifest.json.gz": "02d1d75b685dddd32732a94dbb5d0ec2b519e7baa18e506e408caf72341f8033",
+        "0.62.2/takt-export.wasm": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496",
+        "0.62.2/takt-export.wasm.br": "3cadc05de472cd414b2031993f477393ef29c879a77c8533e4a5053fb2f65714",
+        "0.62.2/takt-export.wasm.gz": "c53b8fb54617025045eb323ec7f3bee847f18e60fa48004bb7c338ee2c9a22cd",
+        "0.62.2/takt.wasm": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75",
+        "0.62.2/takt.wasm.br": "20ff6621ef9c056a249fb6f1051865646cf9b9fc652fa71359b3c0efdb58f823",
+        "0.62.2/takt.wasm.gz": "26c4422ab0e7b035ebc3d36f3b8484ebd878c5fcc5e28542c1ae37272c0af86c",
+        "0.62.3/manifest.json": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f",
+        "0.62.3/manifest.json.br": "bacc7f081013a652fe9ae33a927d1b3bd5cf84c1be80071f3079e35bf889c97c",
+        "0.62.3/manifest.json.gz": "fbeb547e80416ec2e83f355dd61840a011b209d28efe4a59a3d8632acea712e5",
+        "0.62.3/takt-export.wasm": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc",
+        "0.62.3/takt-export.wasm.br": "cb4ffa2832a6f8bd2998b6cd9839740d47742a2965806c74ce2dc3f0bc3c10e8",
+        "0.62.3/takt-export.wasm.gz": "e5ebcaf41f431f9a75eb29fd74606a0065c3d7737fec44fd77251f61133c1df7",
+        "0.62.3/takt.wasm": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed",
+        "0.62.3/takt.wasm.br": "e448da07f6de483d27c871601fd698e8acca9171918234f6c7f351776e04e900",
+        "0.62.3/takt.wasm.gz": "8ca381a1a960d842edc6dd2193bc8a673d10d066d23091d854898a51116c62a0",
+        "0.62.4/manifest.json": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3",
+        "0.62.4/manifest.json.br": "666f13e0ad2846c8078ea897ca73872f89a8d8ebaf1e583f4608d0d1cfcfa64c",
+        "0.62.4/manifest.json.gz": "2fee2e01a1529176160791c04afb62a627edb24b5891ffa023d61635355f5d58",
+        "0.62.4/takt-export.wasm": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f",
+        "0.62.4/takt-export.wasm.br": "92005c5d1da20690e7a7d8d5b3149f86637e25762be068bbb4cb1f177ff4affe",
+        "0.62.4/takt-export.wasm.gz": "8d89dddb0bf54a24786eeab9ad3ae74d20744b8ffbcb7a68177c55d6132866ac",
+        "0.62.4/takt.wasm": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa",
+        "0.62.4/takt.wasm.br": "01c7062ca7b5357474ffbe7e65dcd6da68e8f7a6356c56167ee0d7a5ae598961",
+        "0.62.4/takt.wasm.gz": "5fffe4d5eec7678dfa9f604a13fc4d0adc1e2c2e7ae21adb128ba9277450ff48",
+        "0.63.0/manifest.json": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03",
+        "0.63.0/manifest.json.br": "78e1c146fd2219d63104e6f361e9b4482ec6720a5448756199cf0ca3a9dd8bb3",
+        "0.63.0/manifest.json.gz": "eaa5ef7a0ea7bd5520b65919c34ba617819c158cff4b3929fea06508819f992c",
+        "0.63.0/takt-export.wasm": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+        "0.63.0/takt-export.wasm.br": "a32da80ac4f4b0a9e5af1e0da59384e5b7be144d43a5d01425f86969c46e83d9",
+        "0.63.0/takt-export.wasm.gz": "91dd5653cbc43cd0678488ff36fa048ff9393eb2fb0609014cfd0feba80be1b3",
+        "0.63.0/takt.wasm": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+        "0.63.0/takt.wasm.br": "f614a557347cc8b7a647bb3b84b7f302e0a28d2f4500629999c9e8f28b4f5a7d",
+        "0.63.0/takt.wasm.gz": "6ff5fea8016c3c2d894fdc07e3ce1e62222de74f59f9352a62690d4e9f12b40a",
+        "0.64.0/manifest.json": "ca9c4734e94eff393ebed895b2f01b74025de01e081c88f968312a7a64e4ce32",
+        "0.64.0/manifest.json.br": "530ef60af93ced9a8d208f1ea2895f97b2d0aa28b761b8852818acf25825c298",
+        "0.64.0/manifest.json.gz": "34c0457e3efd3052098a6db0a732146d9bedb63bee4b3ffdb8b5d2f41d24afa2",
+        "0.64.0/takt-export.wasm": "bab64ce36c6b1a14c5fc97849f2a99c29592a3d68c40366ef7bdb32e2ceab5cc",
+        "0.64.0/takt-export.wasm.br": "1af28a9fccd6a0fd2a0807dc9f97480066e1c6a9fd62ba5d18117efc590a55d0",
+        "0.64.0/takt-export.wasm.gz": "b5f7017a7c7d2dbef34d45369b9a4ebc1b789a77b4f1f324ad40f799da48c5fb",
+        "0.64.0/takt.wasm": "a79cd7382fd1c178c3f7ea6f6170b6cb787bc2e48384608794f221f86c744d5a",
+        "0.64.0/takt.wasm.br": "9c947cfaffecc196103495699dfa55a87a110a07d677ddb2b4bc347f409356f9",
+        "0.64.0/takt.wasm.gz": "6a5246ec0b88837ddb27bbd891413735277fd251cd1a95f97469df82a6bc45e6",
+        "0.65.0/manifest.json": "9b1233e60e8b6228045b652813d0749c2cf6b420efce34a5a51cdf49aab8e655",
+        "0.65.0/manifest.json.br": "e5f87b7ca038afd1620cd4c93020910deaa0ce4852936ec96151ccf04698e4e0",
+        "0.65.0/manifest.json.gz": "9a24e5a810b0ac1d0519c5f0b62020f82d2f5b5999d2b22d4b5b877ed44f9900",
+        "0.65.0/takt-export.wasm": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+        "0.65.0/takt-export.wasm.br": "35e252c0c9f4bc1c715d17a649549503ba641287bac200e3f42e43a74aec32d0",
+        "0.65.0/takt-export.wasm.gz": "f3488d41cb2b5d039af210baae2746f1d59b6b57e236c73a041a0c808c8a378a",
+        "0.65.0/takt.wasm": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+        "0.65.0/takt.wasm.br": "e2f1940dc050b40389774bee750ee8caf80c18da47d665cc48f8c372829d7c51",
+        "0.65.0/takt.wasm.gz": "af31551d6e688167b5af7851a3e479db16877039df33e6ced672f83494893d3b",
+        "index.json": "d6b8107ee6e15d1a6c8f6e9d75f13b755cb0d7d39113d10a2ff66da47754f7bd",
+        "index.json.br": "b1b73342b81cc098ff611d92481887cad874a2012bcfbc7a89aa159772c363c5",
+        "index.json.gz": "cd53573d08cf6b58401462016e3f1829f2a50a456c5010c0f81fb7c6b7d9fb7a"
+      }
+    },
+    "immutable_old_files_equal": 54,
+    "old_versions": [
+      "0.62.2",
+      "0.62.3",
+      "0.62.4",
+      "0.63.0",
+      "0.64.0",
+      "0.65.0"
+    ],
+    "archive_after": {
+      "0.62.2/manifest.json": "a054d9970020161136dfa9517c78f9acab672af637855aa0b53cf464c88c4946",
+      "0.62.2/manifest.json.br": "43cda4dc23f325c6fbc4c7fdcbdf99aa6ba940442bb8f76c0625c9dc8d1ccdca",
+      "0.62.2/manifest.json.gz": "02d1d75b685dddd32732a94dbb5d0ec2b519e7baa18e506e408caf72341f8033",
+      "0.62.2/takt-export.wasm": "5c56df2dcb3a64a8b0eed4961b3b08fadf39ce2fbb71ae3447e9c84c41e7c496",
+      "0.62.2/takt-export.wasm.br": "3cadc05de472cd414b2031993f477393ef29c879a77c8533e4a5053fb2f65714",
+      "0.62.2/takt-export.wasm.gz": "c53b8fb54617025045eb323ec7f3bee847f18e60fa48004bb7c338ee2c9a22cd",
+      "0.62.2/takt.wasm": "9d9d7957596a629d3d0a4c44f1996d382f3cefcdd75628e100656dbc78716c75",
+      "0.62.2/takt.wasm.br": "20ff6621ef9c056a249fb6f1051865646cf9b9fc652fa71359b3c0efdb58f823",
+      "0.62.2/takt.wasm.gz": "26c4422ab0e7b035ebc3d36f3b8484ebd878c5fcc5e28542c1ae37272c0af86c",
+      "0.62.3/manifest.json": "0cf8ad098b52a7787fabdda43c8ae9b3a4ceb2f23f03668937ea6bced83a779f",
+      "0.62.3/manifest.json.br": "bacc7f081013a652fe9ae33a927d1b3bd5cf84c1be80071f3079e35bf889c97c",
+      "0.62.3/manifest.json.gz": "fbeb547e80416ec2e83f355dd61840a011b209d28efe4a59a3d8632acea712e5",
+      "0.62.3/takt-export.wasm": "d5296f4749f2f6da4ad16eaebe4e7025741dda8dbe0eec893a78442a66bd8ccc",
+      "0.62.3/takt-export.wasm.br": "cb4ffa2832a6f8bd2998b6cd9839740d47742a2965806c74ce2dc3f0bc3c10e8",
+      "0.62.3/takt-export.wasm.gz": "e5ebcaf41f431f9a75eb29fd74606a0065c3d7737fec44fd77251f61133c1df7",
+      "0.62.3/takt.wasm": "d8d7e306fb716e5701330451b8f12cce2883248ca3456fff24d2e0c35ee6efed",
+      "0.62.3/takt.wasm.br": "e448da07f6de483d27c871601fd698e8acca9171918234f6c7f351776e04e900",
+      "0.62.3/takt.wasm.gz": "8ca381a1a960d842edc6dd2193bc8a673d10d066d23091d854898a51116c62a0",
+      "0.62.4/manifest.json": "9806efa778bcf8d6adf63687c9f7c4933fba5a07f07feb9328d58284b97eafd3",
+      "0.62.4/manifest.json.br": "666f13e0ad2846c8078ea897ca73872f89a8d8ebaf1e583f4608d0d1cfcfa64c",
+      "0.62.4/manifest.json.gz": "2fee2e01a1529176160791c04afb62a627edb24b5891ffa023d61635355f5d58",
+      "0.62.4/takt-export.wasm": "034a06acc6a77bbe8c382e7da52170cd0da0dd761730a7a68d7d8960c17f100f",
+      "0.62.4/takt-export.wasm.br": "92005c5d1da20690e7a7d8d5b3149f86637e25762be068bbb4cb1f177ff4affe",
+      "0.62.4/takt-export.wasm.gz": "8d89dddb0bf54a24786eeab9ad3ae74d20744b8ffbcb7a68177c55d6132866ac",
+      "0.62.4/takt.wasm": "42fa4cda48c6395393b17a3e5baf3f19b5d43ba358ab9cb3e852308ad5f1a4fa",
+      "0.62.4/takt.wasm.br": "01c7062ca7b5357474ffbe7e65dcd6da68e8f7a6356c56167ee0d7a5ae598961",
+      "0.62.4/takt.wasm.gz": "5fffe4d5eec7678dfa9f604a13fc4d0adc1e2c2e7ae21adb128ba9277450ff48",
+      "0.63.0/manifest.json": "43a88577e4862dd3f0a54fc7bb0c945858a99619f453fd6cb23637b23a14ae03",
+      "0.63.0/manifest.json.br": "78e1c146fd2219d63104e6f361e9b4482ec6720a5448756199cf0ca3a9dd8bb3",
+      "0.63.0/manifest.json.gz": "eaa5ef7a0ea7bd5520b65919c34ba617819c158cff4b3929fea06508819f992c",
+      "0.63.0/takt-export.wasm": "4290365ef8f431a8c664ddb19596be004ed816913ae004b93118b448d09cb7d6",
+      "0.63.0/takt-export.wasm.br": "a32da80ac4f4b0a9e5af1e0da59384e5b7be144d43a5d01425f86969c46e83d9",
+      "0.63.0/takt-export.wasm.gz": "91dd5653cbc43cd0678488ff36fa048ff9393eb2fb0609014cfd0feba80be1b3",
+      "0.63.0/takt.wasm": "6e71e3013292bd90ab79cb2a8fdaf6648934960a44fd868769791ce316a089e4",
+      "0.63.0/takt.wasm.br": "f614a557347cc8b7a647bb3b84b7f302e0a28d2f4500629999c9e8f28b4f5a7d",
+      "0.63.0/takt.wasm.gz": "6ff5fea8016c3c2d894fdc07e3ce1e62222de74f59f9352a62690d4e9f12b40a",
+      "0.64.0/manifest.json": "ca9c4734e94eff393ebed895b2f01b74025de01e081c88f968312a7a64e4ce32",
+      "0.64.0/manifest.json.br": "530ef60af93ced9a8d208f1ea2895f97b2d0aa28b761b8852818acf25825c298",
+      "0.64.0/manifest.json.gz": "34c0457e3efd3052098a6db0a732146d9bedb63bee4b3ffdb8b5d2f41d24afa2",
+      "0.64.0/takt-export.wasm": "bab64ce36c6b1a14c5fc97849f2a99c29592a3d68c40366ef7bdb32e2ceab5cc",
+      "0.64.0/takt-export.wasm.br": "1af28a9fccd6a0fd2a0807dc9f97480066e1c6a9fd62ba5d18117efc590a55d0",
+      "0.64.0/takt-export.wasm.gz": "b5f7017a7c7d2dbef34d45369b9a4ebc1b789a77b4f1f324ad40f799da48c5fb",
+      "0.64.0/takt.wasm": "a79cd7382fd1c178c3f7ea6f6170b6cb787bc2e48384608794f221f86c744d5a",
+      "0.64.0/takt.wasm.br": "9c947cfaffecc196103495699dfa55a87a110a07d677ddb2b4bc347f409356f9",
+      "0.64.0/takt.wasm.gz": "6a5246ec0b88837ddb27bbd891413735277fd251cd1a95f97469df82a6bc45e6",
+      "0.65.0/manifest.json": "9b1233e60e8b6228045b652813d0749c2cf6b420efce34a5a51cdf49aab8e655",
+      "0.65.0/manifest.json.br": "e5f87b7ca038afd1620cd4c93020910deaa0ce4852936ec96151ccf04698e4e0",
+      "0.65.0/manifest.json.gz": "9a24e5a810b0ac1d0519c5f0b62020f82d2f5b5999d2b22d4b5b877ed44f9900",
+      "0.65.0/takt-export.wasm": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+      "0.65.0/takt-export.wasm.br": "35e252c0c9f4bc1c715d17a649549503ba641287bac200e3f42e43a74aec32d0",
+      "0.65.0/takt-export.wasm.gz": "f3488d41cb2b5d039af210baae2746f1d59b6b57e236c73a041a0c808c8a378a",
+      "0.65.0/takt.wasm": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+      "0.65.0/takt.wasm.br": "e2f1940dc050b40389774bee750ee8caf80c18da47d665cc48f8c372829d7c51",
+      "0.65.0/takt.wasm.gz": "af31551d6e688167b5af7851a3e479db16877039df33e6ced672f83494893d3b",
+      "index.json": "d6b8107ee6e15d1a6c8f6e9d75f13b755cb0d7d39113d10a2ff66da47754f7bd",
+      "index.json.br": "b1b73342b81cc098ff611d92481887cad874a2012bcfbc7a89aa159772c363c5",
+      "index.json.gz": "cd53573d08cf6b58401462016e3f1829f2a50a456c5010c0f81fb7c6b7d9fb7a"
+    }
+  },
+  "public_verification": {
+    "verify_button": {
+      "matches_candidate": true,
+      "svg": true,
+      "visible_text": false,
+      "markup": "<button id=\"showverify\" class=\"icon-btn\" type=\"button\" aria-pressed=\"false\"\n          data-i18n-attr=\"data-tip:verify.title;aria-label:verify.title\"\n          data-tip=\"Проверка свойств\" aria-label=\"Проверка свойств\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8.5 4.5h-4v15h4M15.5 4.5h4v15h-4M8 12l3 3 5-6\"/></svg></button>"
+    },
+    "version": {
+      "bundle": "33df97699c65",
+      "takt_lang": "0.65.0",
+      "language": "0.19.0",
+      "wasm": "wasm/0.65.0/takt.wasm?0f5fb23f8a7a",
+      "export_wasm": "wasm/0.65.0/takt-export.wasm?bf8cd99a05ae",
+      "built_at": "2026-12-01T08:23:22Z",
+      "build": "2862",
+      "commit": "447f311be4de",
+      "branch": "v2"
+    },
+    "health": {
+      "status": "ok"
+    },
+    "index": {
+      "latest": "0.65.0",
+      "versions": [
+        "0.62.2",
+        "0.62.3",
+        "0.62.4",
+        "0.63.0",
+        "0.64.0",
+        "0.65.0"
+      ]
+    },
+    "manifest": {
+      "takt_lang": "0.65.0",
+      "language": "0.19.0",
+      "sha256": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+      "size": 3382290,
+      "export": {
+        "file": "takt-export.wasm",
+        "sha256": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+        "size": 4981962
+      },
+      "built_at": "2026-12-01T07:37:24Z"
+    },
+    "wasm": [
+      {
+        "asset": "wasm/0.65.0/takt.wasm?0f5fb23f8a7a",
+        "bytes": 3382290,
+        "sha256": "0f5fb23f8a7a2e6b5df9a311f064265afcf0a5d7f02b8abfdf4d266bf5007474",
+        "compression": {
+          "br": {
+            "bytes": 721105,
+            "decoded_equal": true
+          },
+          "gzip": {
+            "bytes": 972433,
+            "decoded_equal": true
+          }
+        }
+      },
+      {
+        "asset": "wasm/0.65.0/takt-export.wasm?bf8cd99a05ae",
+        "bytes": 4981962,
+        "sha256": "bf8cd99a05aed374ee424b43ebbedb0c978c3d1b9000331e33f9fe09de15c976",
+        "compression": {
+          "br": {
+            "bytes": 1228281,
+            "decoded_equal": true
+          },
+          "gzip": {
+            "bytes": 1663403,
+            "decoded_equal": true
+          }
+        }
+      }
+    ],
+    "assets": [
+      {
+        "asset": "b/33df97699c65/favicon.svg",
+        "bytes": 554,
+        "sha256": "77c0b50ab5af4bd75fa64a4acbafdc0f5c3259cec6f86c23bcbb0a23e02d7d3f"
+      },
+      {
+        "asset": "b/33df97699c65/manifest.webmanifest",
+        "bytes": 890,
+        "sha256": "93d338a52cf89681b1c71ec6bc62a65b5a52d273f2197d617c09a65d58537470"
+      },
+      {
+        "asset": "b/33df97699c65/icons/apple-touch-icon.png",
+        "bytes": 4195,
+        "sha256": "9e42830f5177235cc4ab97a9a645168c9b2941e09762c5d18199bcc55ee22168"
+      },
+      {
+        "asset": "b/33df97699c65/app.css",
+        "bytes": 187773,
+        "sha256": "58fc98e2f0f0afc8db7925e4d8e14128de847f10bb0fcc67a88e3154d5fbf10a"
+      },
+      {
+        "asset": "b/33df97699c65/boot.js",
+        "bytes": 2258,
+        "sha256": "7f362e7b60baaac10d921b76816d50240ed1721f2aa01ba005f606023c87b589"
+      },
+      {
+        "asset": "b/33df97699c65/help.html",
+        "bytes": 1439698,
+        "compressed_equal": {
+          "br": 205041,
+          "gzip": 289201
+        }
+      },
+      {
+        "asset": "b/33df97699c65/app.js",
+        "bytes": 126925,
+        "compressed_equal": {
+          "br": 30020,
+          "gzip": 35885
+        }
+      },
+      {
+        "asset": "b/33df97699c65/worker.js",
+        "bytes": 12793,
+        "compressed_equal": {
+          "br": 3561,
+          "gzip": 4235
+        }
+      },
+      {
+        "asset": "sw.js",
+        "bytes": 7577,
+        "compressed_equal": {
+          "br": 2182,
+          "gzip": 2641
+        }
+      }
+    ],
+    "help": {
+      "path": "b/33df97699c65/help.html",
+      "bytes": 1439698,
+      "sha256": "516b9cfaf7aaec3981e43231c16ab633fa8749be2216c24652e5d628cfa75f20",
+      "unique_anchors": 431,
+      "broken_internal_links": [],
+      "equals_local_verified_book": true
+    }
+  },
+  "channel_after_expected": "same inspected local services; manual state v2/success verified",
+  "queue": {
+    "changed_only": 2042,
+    "move": "deploy",
+    "status": "check",
+    "build": 2862,
+    "checked_test_accept_done_by_this_session": false,
+    "previous_test_confirmed": [
+      {
+        "id": 2012,
+        "key": "TAKT-736",
+        "status": "test"
+      },
+      {
+        "id": 2013,
+        "key": "TAKT-737",
+        "status": "test"
+      },
+      {
+        "id": 2015,
+        "key": "TAKT-739",
+        "status": "test"
+      },
+      {
+        "id": 2031,
+        "key": "TAKT-755",
+        "status": "test"
+      },
+      {
+        "id": 2032,
+        "key": "TAKT-756",
+        "status": "test"
+      },
+      {
+        "id": 2033,
+        "key": "TAKT-757",
+        "status": "test"
+      },
+      {
+        "id": 2009,
+        "key": "TAKT-733",
+        "status": "test"
+      },
+      {
+        "id": 2014,
+        "key": "TAKT-738",
+        "status": "test"
+      },
+      {
+        "id": 1972,
+        "key": "TAKT-716",
+        "status": "test"
+      },
+      {
+        "id": 2010,
+        "key": "TAKT-734",
+        "status": "test"
+      },
+      {
+        "id": 2011,
+        "key": "TAKT-735",
+        "status": "test"
+      },
+      {
+        "id": 2027,
+        "key": "TAKT-751",
+        "status": "test"
+      },
+      {
+        "id": 2029,
+        "key": "TAKT-753",
+        "status": "test"
+      },
+      {
+        "id": 2034,
+        "key": "TAKT-758",
+        "status": "test"
+      },
+      {
+        "id": 2035,
+        "key": "TAKT-759",
+        "status": "test"
+      },
+      {
+        "id": 2036,
+        "key": "TAKT-760",
+        "status": "test"
+      },
+      {
+        "id": 2038,
+        "key": "TAKT-762",
+        "status": "test"
+      },
+      {
+        "id": 2040,
+        "key": "TAKT-764",
+        "status": "test"
+      },
+      {
+        "id": 2041,
+        "key": "TAKT-765",
+        "status": "test"
+      },
+      {
+        "id": 2037,
+        "key": "TAKT-761",
+        "status": "test"
+      },
+      {
+        "id": 2039,
+        "key": "TAKT-763",
+        "status": "test"
+      },
+      {
+        "id": 2016,
+        "key": "TAKT-740",
+        "status": "test"
+      },
+      {
+        "id": 2017,
+        "key": "TAKT-741",
+        "status": "test"
+      },
+      {
+        "id": 2018,
+        "key": "TAKT-742",
+        "status": "test"
+      },
+      {
+        "id": 2019,
+        "key": "TAKT-743",
+        "status": "test"
+      },
+      {
+        "id": 2020,
+        "key": "TAKT-744",
+        "status": "test"
+      },
+      {
+        "id": 2021,
+        "key": "TAKT-745",
+        "status": "test"
+      },
+      {
+        "id": 2022,
+        "key": "TAKT-746",
+        "status": "test"
+      },
+      {
+        "id": 2023,
+        "key": "TAKT-747",
+        "status": "test"
+      },
+      {
+        "id": 2024,
+        "key": "TAKT-748",
+        "status": "test"
+      },
+      {
+        "id": 2026,
+        "key": "TAKT-750",
+        "status": "test"
+      },
+      {
+        "id": 2025,
+        "key": "TAKT-749",
+        "status": "test"
+      }
+    ]
+  },
+  "published_wasm_identity": {
+    "exit": 0,
+    "results": [
+      84,
+      6,
+      1032,
+      6
+    ],
+    "cli": {
+      "taktc": {
+        "path": "/Users/pastor/.local/bin/taktc",
+        "sha256": "38902069872ce0313eb70a4b72d4c3aa682a0aef122c4856221bf7b8df2cc9eb"
+      },
+      "takt-sim": {
+        "path": "/Users/pastor/.local/bin/takt-sim",
+        "sha256": "3c208930e3a7c70077696c9805c9faf79430acdaa1ef04ab70713654102f1c12"
+      }
+    },
+    "cache": {
+      "source": "/Users/pastor/sync/repositories/github/Pastor/Takt/target/matrix-corpus",
+      "source_tests_diff_against_candidate": "empty",
+      "probe_count": 516,
+      "manifest_sha256": "c384ba4a44a058c18a42c211c57cc151d85ff0d8c988595ec59e926f6410d744"
+    },
+    "first_without_corpus_log": "  Тождественность модуля: разобрано 84 - компиляции корпуса под целями, трасс 6, редакторских входов 0, файлов экспорта 6.\n",
+    "final_log": "  Тождественность модуля: разобрано 84 - компиляции корпуса под целями, трасс 6, редакторских входов 1032, файлов экспорта 6.\n",
+    "fresh_cli_build": false
+  },
+  "final_stand": {
+    "exit": 0,
+    "log": "image=sha256:669343e93ee3b85bf56dbad9e9f87ab38b6ee0137743ae5da2cb57faf87ddd3f health=healthy\nrollback=sha256:8f144cb87a9b1f93cede1d12ea4a3583a34db40e950299e0bd236b996cc7d8d8\n{\"status\":\"ok\"}{\n  \"bundle\": \"33df97699c65\",\n  \"takt_lang\": \"0.65.0\",\n  \"language\": \"0.19.0\",\n  \"wasm\": \"wasm/0.65.0/takt.wasm?0f5fb23f8a7a\",\n  \"export_wasm\": \"wasm/0.65.0/takt-export.wasm?bf8cd99a05ae\",\n  \"built_at\": \"2026-12-01T08:23:22Z\",\n  \"build\": \"2862\",\n  \"commit\": \"447f311be4de\",\n  \"branch\": \"v2\"\n}\n"
+  },
+  "additional_owner_steering": "Do not expand checks; final identity repeat had already completed84/6/1032/6 before steering; no further product runs",
+  "report_validation": {
+    "explicit_docs_without_baseline": 3,
+    "style_issues": 0,
+    "relative_links": 563,
+    "links_exit": 0,
+    "diff_check_exit": 0
+  }
+}
