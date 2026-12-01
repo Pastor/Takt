@@ -118,10 +118,19 @@ mod navigation_regressions {
         takt_lang::semantic::tree::construct_model(&ast, None, &[]).expect("valid semantics");
         let use_offset = source.find(needle).unwrap();
         let target_offset = source.find(declaration).unwrap() + declaration.find(name).unwrap();
-        let found = goto_declaration_at("model.takt", source, offset_to_position(source, use_offset), &[])
-            .unwrap_or_else(|| panic!("missing target for {needle}"));
+        let found = goto_declaration_at(
+            "model.takt",
+            source,
+            offset_to_position(source, use_offset),
+            &[],
+        )
+        .unwrap_or_else(|| panic!("missing target for {needle}"));
         assert!(found.uri.is_empty());
-        assert_eq!(found.range, offset_to_range(source, target_offset, target_offset + name.len()), "wrong target for {needle}");
+        assert_eq!(
+            found.range,
+            offset_to_range(source, target_offset, target_offset + name.len()),
+            "wrong target for {needle}"
+        );
     }
 
     #[test]
@@ -150,20 +159,43 @@ mod navigation_regressions {
         let path = root.path().join("main.takt");
         let source = "import \"lib.takt\";\nvar point: Point;\nvar count: u8 := 0;\nstart Idle { always { count := LIMIT; } }";
         for (needle, name) in [("Point;", "Point"), ("LIMIT;", "LIMIT")] {
-            let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find(needle).unwrap()), &[]).expect(needle);
-            assert_eq!(found.uri, format!("file://{}", lib.canonicalize().unwrap().display()));
+            let found = goto_declaration_at(
+                path.to_str().unwrap(),
+                source,
+                offset_to_position(source, source.find(needle).unwrap()),
+                &[],
+            )
+            .expect(needle);
+            assert_eq!(
+                found.uri,
+                format!("file://{}", lib.canonicalize().unwrap().display())
+            );
             let start = library.find(name).unwrap();
-            assert_eq!(found.range, offset_to_range(library, start, start + name.len()));
+            assert_eq!(
+                found.range,
+                offset_to_range(library, start, start + name.len())
+            );
         }
-        let found = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("lib.takt").unwrap()), &[]).expect("import path");
-        assert_eq!(found.uri, format!("file://{}", lib.canonicalize().unwrap().display()));
+        let found = goto_declaration_at(
+            path.to_str().unwrap(),
+            source,
+            offset_to_position(source, source.find("lib.takt").unwrap()),
+            &[],
+        )
+        .expect("import path");
+        assert_eq!(
+            found.uri,
+            format!("file://{}", lib.canonicalize().unwrap().display())
+        );
     }
 }
 
 #[cfg(feature = "lsp")]
 mod navigation_import_controls {
-    use takt_lang::lsp::{goto_declaration_at, offset_to_position, offset_to_range, definitions_with_overlays};
     use std::collections::BTreeMap;
+    use takt_lang::lsp::{
+        definitions_with_overlays, goto_declaration_at, offset_to_position, offset_to_range,
+    };
 
     #[test]
     fn named_model_condition_alias_and_original_have_exact_targets() {
@@ -173,11 +205,26 @@ mod navigation_import_controls {
         std::fs::write(&lib, library).unwrap();
         let path = root.path().join("main.takt");
         let source = "import { Worker as Engine, Allowed, LIMIT as CAP } from \"lib.takt\";\nvar count: u8 := 0;\nstart Idle = Engine { always { count := CAP; } ref Idle: Allowed; }";
-        for (needle, name) in [("Worker as", "Worker"), ("Engine {", "Worker"), ("CAP;", "LIMIT"), ("Allowed;", "Allowed")] {
-            let target = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find(needle).unwrap()), &[]).expect(needle);
+        for (needle, name) in [
+            ("Worker as", "Worker"),
+            ("Engine {", "Worker"),
+            ("CAP;", "LIMIT"),
+            ("Allowed;", "Allowed"),
+        ] {
+            let target = goto_declaration_at(
+                path.to_str().unwrap(),
+                source,
+                offset_to_position(source, source.find(needle).unwrap()),
+                &[],
+            )
+            .expect(needle);
             assert!(target.uri.ends_with("/lib.takt"));
             let start = library.find(name).unwrap();
-            assert_eq!(target.range, offset_to_range(library, start, start + name.len()), "{needle}");
+            assert_eq!(
+                target.range,
+                offset_to_range(library, start, start + name.len()),
+                "{needle}"
+            );
         }
     }
 
@@ -195,19 +242,61 @@ mod navigation_import_controls {
         for (needle, declaration) in [("Same :=", "type Same"), ("Same;", "var Same")] {
             let offset = source.find(needle).unwrap();
             let pos = offset_to_position(source, offset);
-            let (_, target) = results.iter().find(|(range,_)| range.start == pos).expect(needle);
+            let (_, target) = results
+                .iter()
+                .find(|(range, _)| range.start == pos)
+                .expect(needle);
             let start = overlay.find(declaration).unwrap() + declaration.find("Same").unwrap();
-            assert_eq!(target.range, offset_to_range(overlay, start, start + 4), "{needle}");
+            assert_eq!(
+                target.range,
+                offset_to_range(overlay, start, start + 4),
+                "{needle}"
+            );
         }
-        let outside = "model Inner { import \"lib.takt\"; start S; }\nstart Root { always { Same := 1; } }";
-        assert!(goto_declaration_at(path.to_str().unwrap(), outside, offset_to_position(outside, outside.find("Same :=").unwrap()), &[]).is_none());
+        let outside =
+            "model Inner { import \"lib.takt\"; start S; }\nstart Root { always { Same := 1; } }";
+        assert!(
+            goto_declaration_at(
+                path.to_str().unwrap(),
+                outside,
+                offset_to_position(outside, outside.find("Same :=").unwrap()),
+                &[]
+            )
+            .is_none()
+        );
     }
 
     #[test]
     fn unknown_names_and_trivia_do_not_target_enclosing_declarations() {
         let source = "var count: u8 := 0;\nstart Idle { always { unknown := 1; /* count */ } }";
         for needle in ["unknown", "always", "/* count", " := 0"] {
-            assert!(goto_declaration_at("main.takt", source, offset_to_position(source, source.find(needle).unwrap()), &[]).is_none(), "{needle}");
+            assert!(
+                goto_declaration_at(
+                    "main.takt",
+                    source,
+                    offset_to_position(source, source.find(needle).unwrap()),
+                    &[]
+                )
+                .is_none(),
+                "{needle}"
+            );
         }
     }
+}
+
+#[cfg(feature = "lsp")]
+#[test]
+fn navigation_follows_transitive_relative_imports_without_name_guessing() {
+    use takt_lang::lsp::{goto_declaration_at, offset_to_position, offset_to_range};
+    let root = tempfile::tempdir().unwrap();
+    std::fs::create_dir(root.path().join("nested")).unwrap();
+    let library = "const LIMIT: u8 := 5;\nstart Ready;";
+    let leaf = root.path().join("nested/constants.takt");
+    std::fs::write(&leaf, library).unwrap();
+    std::fs::write(root.path().join("bridge.takt"), "import \"nested/constants.takt\";\nstart Root = Constants;").unwrap();
+    let source = "import \"bridge.takt\";\nvar count: u8 := 0;\nstart Root { always { count := LIMIT; } }";
+    let path = root.path().join("main.takt");
+    let target = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("LIMIT;").unwrap()), &[]).expect("transitive declaration");
+    assert!(target.uri.ends_with("/nested/constants.takt"));
+    assert_eq!(target.range, offset_to_range(library, 6, 11));
 }
