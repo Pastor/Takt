@@ -18,7 +18,11 @@ class TaktGotoDeclarationAction : DumbAwareAction() {
         if (file.fileType != TaktFileType || TaktDefinitionNavigation.ownedByLsp(file)) return
         com.intellij.psi.PsiDocumentManager.getInstance(file.project).commitAllDocuments()
         val offset = editor.caretModel.offset
-        val element = file.findElementAt(offset) ?: return
+        val at = file.findElementAt(offset)
+        val element = if (at?.node?.elementType == org.takt.intellij.psi.TaktTokenTypes.IDENTIFIER) at
+            else offset.takeIf { it > 0 }?.let { file.findElementAt(it - 1) }?.takeIf {
+                it.node?.elementType == org.takt.intellij.psi.TaktTokenTypes.IDENTIFIER && it.textRange.endOffset == offset
+            } ?: at ?: return
         if (element.node?.elementType == org.takt.intellij.psi.TaktTokenTypes.STRING) {
             val path = TaktImports.pathOf(element) ?: return
             val target = TaktImports.resolve(element, path) ?: return

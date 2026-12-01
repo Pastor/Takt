@@ -31,6 +31,7 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <projectService serviceImplementation="org.takt.intellij.navigation.TaktDefinitionService"/>
+        <postStartupActivity implementation="org.takt.intellij.navigation.TaktDefinitionStartupActivity"/>
         <actionPromoter implementation="org.takt.intellij.navigation.TaktNavigationActionPromoter"/>
         <toolWindow id="Takt Scheme" anchor="right"
                     factoryClass="org.takt.intellij.scheme.TaktSchemeToolWindowFactory"/>

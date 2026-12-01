@@ -43,23 +43,7 @@ class TaktDefinitionService(private val project: Project) : Disposable {
         EditorFactory.getInstance().eventMulticaster.addDocumentListener(object : DocumentListener {
             override fun documentChanged(event: DocumentEvent) { invalidate() }
         }, this)
-        EditorFactory.getInstance().eventMulticaster.addEditorMouseListener(object : com.intellij.openapi.editor.event.EditorMouseListener {
-            override fun mouseReleased(event: com.intellij.openapi.editor.event.EditorMouseEvent) {
-                val mouse = event.mouseEvent
-                val editor = event.editor
-                val modifier = if (com.intellij.openapi.util.SystemInfo.isMac) mouse.isMetaDown else mouse.isControlDown
-                if (!modifier || mouse.button != java.awt.event.MouseEvent.BUTTON1 || editor.project != project ||
-                    event.area != com.intellij.openapi.editor.event.EditorMouseEventArea.EDITING_AREA) return
-                val file = com.intellij.psi.PsiDocumentManager.getInstance(project).getPsiFile(editor.document) ?: return
-                if (file.fileType != org.takt.intellij.TaktFileType || TaktDefinitionNavigation.ownedByLsp(file)) return
-                val offset = editor.logicalPositionToOffset(editor.xyToLogicalPosition(mouse.point))
-                val element = file.findElementAt(offset) ?: return
-                if (element.node?.elementType != org.takt.intellij.psi.TaktTokenTypes.IDENTIFIER ||
-                    TaktDefinitionNavigation.resolve(element) != null) return
-                // A released modifier-click is an explicit navigation gesture.
-                TaktDefinitionNavigation.navigateWhenReady(element, editor)
-            }
-        }, this)
+        EditorFactory.getInstance().eventMulticaster.addEditorMouseListener(TaktDefinitionClickListener(project), this)
         ApplicationManager.getApplication().messageBus.connect(this).subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
             override fun after(events: List<VFileEvent>) {
                 if (events.any { it.path.endsWith(".takt") }) invalidate()
@@ -163,6 +147,7 @@ object TaktDefinitionNavigation {
         future.thenAccept { reply -> ApplicationManager.getApplication().invokeLater {
             if (project.isDisposed || editor.isDisposed || editor.document.modificationStamp != stamp || editor.caretModel.offset != offset ||
                 FileEditorManager.getInstance(project).selectedTextEditor != editor) return@invokeLater
+            com.intellij.psi.PsiDocumentManager.getInstance(project).commitAllDocuments()
             if (!ReadAction.compute<Boolean, RuntimeException> { file.isValid && element.isValid && service.isCurrent(file, future) }) return@invokeLater
             if (reply.error != null) {
                 com.intellij.codeInsight.hint.HintManager.getInstance().showErrorHint(editor, reply.error)
@@ -199,5 +184,12 @@ object TaktDefinitionNavigation {
         val leaf = targetFile.findElementAt(start) ?: return null
         if (leaf.textRange.startOffset != start || leaf.textRange.endOffset != end) return null
         return leaf
+    }
+}
+
+/** Register click listeners before the first modifier-click; this starts no process. */
+class TaktDefinitionStartupActivity : com.intellij.openapi.startup.StartupActivity.DumbAware {
+    override fun runActivity(project: Project) {
+        project.getService(TaktDefinitionService::class.java)
     }
 }

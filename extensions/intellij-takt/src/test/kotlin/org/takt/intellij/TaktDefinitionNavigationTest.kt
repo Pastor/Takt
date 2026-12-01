@@ -188,4 +188,21 @@ fi
         assertEquals(5, myFixture.editor.caretModel.offset)
     }
 
+    fun testExplicitClickStillNavigatesWhenCacheBecomesReadyBeforeRelease() {
+        configure()
+        val editor = myFixture.editor
+        val offset = myFixture.caretOffset
+        val point = editor.offsetToXY(offset)
+        val modifiers = if (com.intellij.openapi.util.SystemInfo.isMac) java.awt.event.InputEvent.META_DOWN_MASK else java.awt.event.InputEvent.CTRL_DOWN_MASK
+        fun event(id: Int) = com.intellij.openapi.editor.event.EditorMouseEvent(editor,
+            java.awt.event.MouseEvent(editor.contentComponent, id, System.currentTimeMillis(), modifiers, point.x, point.y, 1, false, java.awt.event.MouseEvent.BUTTON1),
+            com.intellij.openapi.editor.event.EditorMouseEventArea.EDITING_AREA)
+        val listener = org.takt.intellij.navigation.TaktDefinitionClickListener(project)
+        listener.mousePressed(event(java.awt.event.MouseEvent.MOUSE_PRESSED))
+        service().request(myFixture.file, false).get(10, TimeUnit.SECONDS)
+        listener.mouseReleased(event(java.awt.event.MouseEvent.MOUSE_RELEASED))
+        UIUtil.dispatchAllInvocationEvents()
+        assertEquals(5, editor.caretModel.offset)
+    }
+
 }
