@@ -49,7 +49,7 @@ pub fn server_capabilities() -> ServerCapabilities {
             SemanticTokensOptions {
                 legend: SemanticTokensLegend {
                     token_types: SEMANTIC_TOKEN_TYPES.to_vec(),
-                    token_modifiers: vec![],
+                    token_modifiers: SEMANTIC_TOKEN_MODIFIERS.to_vec(),
                 },
                 full: Some(SemanticTokensFullOptions::Bool(true)),
                 range: None,

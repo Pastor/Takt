@@ -86,6 +86,9 @@ pub struct UsageTable {
     unsupported: Vec<Location>,
     /// Диапазоны имён в позиции типа - см.
     type_refs: Vec<(u32, u32)>,
+    /// Позиционные уточнения только для подсветки. Не создают вхождений для
+    /// rename/references и не меняют полноту разрешения имён.
+    syntax_refs: Vec<(u32, u32, SymbolKind)>,
 }
 
 impl UsageTable {
@@ -175,6 +178,20 @@ impl UsageTable {
     /// Стоит ли имя, занимающее `[start, end)`, в позиции типа.
     pub fn is_type_position(&self, start: u32, end: u32) -> bool {
         self.type_refs.iter().any(|&(s, e)| s == start && e == end)
+    }
+
+    /// Уточнение вида в позиции AST, не участвующее в навигации/переименовании.
+    pub fn syntax_kind_at(&self, start: u32, end: u32) -> Option<SymbolKind> {
+        self.syntax_refs
+            .iter()
+            .find(|&&(s, e, _)| s == start && e == end)
+            .map(|&(_, _, kind)| kind)
+    }
+
+    pub(crate) fn push_syntax_ref(&mut self, name: &ast::Identifier, kind: SymbolKind) {
+        if let Some((_, start, end)) = name_range(name.loc) {
+            self.syntax_refs.push((start, end, kind));
+        }
     }
 
     pub(crate) fn push(&mut self, usage: Usage) {
