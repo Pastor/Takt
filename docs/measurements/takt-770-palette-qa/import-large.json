@@ -1,0 +1,74 @@
+{
+  "base": "https://pastor.axatel.ru/takt",
+  "source": "actual built client / real API",
+  "build": {
+    "bundle": "11969de28c5e",
+    "takt_lang": "0.66.0",
+    "language": "0.19.0",
+    "wasm": "wasm/0.66.0/takt.wasm?2a64f6670e53",
+    "export_wasm": "wasm/0.66.0/takt-export.wasm?f1877bebb80b",
+    "built_at": "2026-12-01T15:52:54Z",
+    "build": "2967",
+    "commit": "f44ba36f1d2e",
+    "branch": "v2"
+  },
+  "accounts": [
+    "import_mx4wgwmf_a",
+    "import_mx4wgwmf_b"
+  ],
+  "projects": [
+    "J3TrvfHuse2MfXTOek97VA",
+    "qzoBVPAyqaRh0ouX_2LzEA"
+  ],
+  "observations": [
+    {
+      "case": "archive A read -> B login",
+      "modifyingRequestsAfterRelease": 0,
+      "contextChangeRequests": [],
+      "ok": true
+    },
+    {
+      "case": "file A read -> B project",
+      "modifyingRequestsAfterRelease": 0,
+      "contextChangeRequests": [],
+      "ok": true
+    },
+    {
+      "case": "same identity changed project",
+      "modifyingRequestsAfterRelease": 0,
+      "contextChangeRequests": [
+        {
+          "url": "/takt/api/projects/qzoBVPAyqaRh0ouX_2LzEA/files/model.takt",
+          "method": "PUT"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case": "same identity changed selected file",
+      "modifyingRequestsAfterRelease": 0,
+      "contextChangeRequests": [],
+      "ok": true
+    },
+    {
+      "case": "scenario A read -> B buffer",
+      "modifyingRequestsAfterRelease": 0,
+      "contextChangeRequests": [],
+      "ok": true
+    },
+    {
+      "case": "new scenario selection wins",
+      "ok": true
+    },
+    {
+      "case": "real successful archive and file import",
+      "ok": true
+    },
+    {
+      "case": "real openFile swallowed stale body completion: no old success notice in B",
+      "ok": true
+    }
+  ],
+  "trustedEvents": 15,
+  "pageErrors": []
+}

@@ -1,0 +1,61 @@
+{
+  "observations": [
+    {
+      "case": "trusted native storage events",
+      "events": [
+        {
+          "key": "takt.session.v1",
+          "trusted": true
+        },
+        {
+          "key": "takt.session.v1",
+          "trusted": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case": "cross-tab logout/login, draft isolation, B palette and reload",
+      "ok": true
+    },
+    {
+      "case": "login A, explicit draft recovery",
+      "ok": true
+    },
+    {
+      "case": "real 401/refresh preserves same-account project and palette",
+      "ok": true
+    },
+    {
+      "case": "late list/project/save responses cannot restore A or queue B writes",
+      "held": [
+        {
+          "path": "/takt/api/projects",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/takt/api/projects/L-hTsv8mGGwMzoTa1zCIgw/files/Own_mx4vx6mz.takt",
+          "method": "PUT",
+          "status": 200
+        },
+        {
+          "path": "/takt/api/projects/L-hTsv8mGGwMzoTa1zCIgw",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/takt/api/projects",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "ok": true
+    },
+    {
+      "case": "clear storage follows logout in neighbour",
+      "ok": true
+    }
+  ],
+  "errors": []
+}
