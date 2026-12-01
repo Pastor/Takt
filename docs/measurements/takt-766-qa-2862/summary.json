@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "uiCases": 4,
+  "jsResources": 43,
+  "build": "2862",
+  "commit": "447f311be4de",
+  "bundle": "33df97699c65",
+  "sourceBrowserExit": 1,
+  "sourceExitReason": "Extraneous Worker expectation: opening/closing idle panel does not start verification Worker. All four UI cases completed before assertion; final validator checks the requested scope.",
+  "temporaryEmptyAccounts": 2,
+  "cleanup": {
+    "ownProjects": 0,
+    "removed": 0,
+    "localSession": null,
+    "accountDeletion": "No ordinary account deletion endpoint; empty temporary account remains"
+  }
+}
