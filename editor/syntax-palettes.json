@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "default": "c",
+  "tokenTypes": [
+    "keyword",
+    "variable",
+    "function",
+    "type",
+    "enumMember",
+    "string",
+    "number",
+    "comment",
+    "operator",
+    "class",
+    "parameter"
+  ],
+  "tokenModifiers": [
+    "declaration",
+    "readonly",
+    "port",
+    "input",
+    "output",
+    "inout"
+  ],
+  "roles": {
+    "keyword": {
+      "tokenType": "keyword",
+      "modifiers": []
+    },
+    "type": {
+      "tokenType": "type",
+      "modifiers": []
+    },
+    "class": {
+      "tokenType": "class",
+      "modifiers": []
+    },
+    "function": {
+      "tokenType": "function",
+      "modifiers": []
+    },
+    "parameter": {
+      "tokenType": "parameter",
+      "modifiers": []
+    },
+    "variable": {
+      "tokenType": "variable",
+      "modifiers": []
+    },
+    "string": {
+      "tokenType": "string",
+      "modifiers": []
+    },
+    "number": {
+      "tokenType": "number",
+      "modifiers": []
+    },
+    "comment": {
+      "tokenType": "comment",
+      "modifiers": []
+    },
+    "operator": {
+      "tokenType": "operator",
+      "modifiers": []
+    },
+    "constant": {
+      "tokenType": "variable",
+      "modifiers": [
+        "readonly"
+      ]
+    },
+    "port": {
+      "tokenType": "variable",
+      "modifiers": [
+        "port"
+      ]
+    }
+  },
+  "palettes": [
+    {
+      "id": "a",
+      "name": "A · Чертёжная",
+      "note": "Рекомендуется: продолжает web-палитру; бирюзовые типы отделены от синих функций.",
+      "light": {
+        "keyword": "#6a4a8c",
+        "type": "#24665b",
+        "class": "#24665b",
+        "function": "#205c8a",
+        "parameter": "#6c542d",
+        "variable": "#2e332b",
+        "port": "#23636e",
+        "constant": "#833f69",
+        "string": "#446238",
+        "number": "#855018",
+        "comment": "#62685e",
+        "operator": "#5a6154"
+      },
+      "dark": {
+        "keyword": "#c58af9",
+        "type": "#78cbb6",
+        "class": "#78cbb6",
+        "function": "#87bce8",
+        "parameter": "#d4bb8c",
+        "variable": "#e3e5dc",
+        "port": "#79ccd8",
+        "constant": "#e79bc4",
+        "string": "#9bc58e",
+        "number": "#e0ad7e",
+        "comment": "#9da396",
+        "operator": "#abb4a3"
+      }
+    },
+    {
+      "id": "b",
+      "name": "B · Графитовая",
+      "note": "Меньше цветовых акцентов: управление — синее, функции и обмен — хвойные.",
+      "light": {
+        "keyword": "#315e8b",
+        "type": "#525d69",
+        "class": "#525d69",
+        "function": "#275d59",
+        "parameter": "#525d69",
+        "variable": "#2e332b",
+        "port": "#275d59",
+        "constant": "#6e4a83",
+        "string": "#5f633a",
+        "number": "#6e4a83",
+        "comment": "#62685e",
+        "operator": "#5a6154"
+      },
+      "dark": {
+        "keyword": "#9ebfdf",
+        "type": "#b1bac5",
+        "class": "#b1bac5",
+        "function": "#8bc8b9",
+        "parameter": "#b1bac5",
+        "variable": "#e3e5dc",
+        "port": "#8bc8b9",
+        "constant": "#c1aadf",
+        "string": "#c0c58f",
+        "number": "#c1aadf",
+        "comment": "#9da396",
+        "operator": "#abb4a3"
+      }
+    },
+    {
+      "id": "c",
+      "name": "C · Медная",
+      "note": "Тёплое управление и числа; типы — лавандовые, обмен — бирюзовый.",
+      "light": {
+        "keyword": "#874b2a",
+        "type": "#544f8c",
+        "class": "#544f8c",
+        "function": "#7a475d",
+        "parameter": "#6a5944",
+        "variable": "#2e332b",
+        "port": "#21666b",
+        "constant": "#7b5430",
+        "string": "#4c663a",
+        "number": "#7b5430",
+        "comment": "#62685e",
+        "operator": "#5a6154"
+      },
+      "dark": {
+        "keyword": "#e0b08a",
+        "type": "#b9afe4",
+        "class": "#b9afe4",
+        "function": "#d6a3bd",
+        "parameter": "#c8baa2",
+        "variable": "#e3e5dc",
+        "port": "#82c7cd",
+        "constant": "#d7b882",
+        "string": "#adc796",
+        "number": "#d7b882",
+        "comment": "#9da396",
+        "operator": "#abb4a3"
+      }
+    }
+  ]
+}
