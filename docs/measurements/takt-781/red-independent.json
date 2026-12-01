@@ -1,0 +1,21 @@
+{
+  "source": "770d8e11",
+  "sourceHashes": {
+    "api": "d2949afa3f641b4d2c386958685d2831f255bb76c3e30343468a04184fac0d34",
+    "account": "6c541cc71d28f3b9e2e1883ba216395e52925eefa7477166528fa8f9816baca2"
+  },
+  "archive": [
+    {
+      "url": "/api/projects/import",
+      "auth": "Bearer B",
+      "body": "archive bytes"
+    }
+  ],
+  "file": [
+    {
+      "url": "/api/projects/project-b/files/from-a.takt",
+      "auth": "Bearer B",
+      "body": "{\"text\":\"start FromA;\"}"
+    }
+  ]
+}

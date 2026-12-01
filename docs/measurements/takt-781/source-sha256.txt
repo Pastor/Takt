@@ -1,0 +1,4 @@
+4bb7f6eff93cd2e9f200bb825ced53e9729a2b4c6fb2da00f3018d47e57c8b55  web/static/account.js
+026399b5ec3d5cd5a7296f7d774a075f60de9b2ce708f7329fc361bd2f6eece5  web/static/api.js
+0a2c7d51fece1452f08db371b5a0701aa0d543c14d5df179007e0c2213506bc3  web/static/app.js
+97137c3f5c55b6a3fd6c9f54423019f79c35d826d390852d31d6f14204234f46  /private/tmp/takt-781-server/debug/takt-web-server

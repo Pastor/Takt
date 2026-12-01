@@ -1743,18 +1743,25 @@ function updateScenario(text, replace = true) {
 async function importScenario(event) {
   const input = event.currentTarget;
   const file = input.files[0];
-  input.value = "";
   if (!file || state.running || account.hasProject()) return;
+  const sessionCurrent = api.sessionGuard();
+  const scenario = state.scenario;
+  const sourceFile = state.file;
+  const current = () => sessionCurrent() && !state.running && !account.hasProject() &&
+    state.scenario === scenario && state.file === sourceFile && input.files[0] === file;
   try {
     const text = await file.text();
+    if (!current()) return;
     const steps = readSteps(text);
-    if (state.running || account.hasProject()) return;
+    input.value = "";
     state.scenarioPanel.invalidate();
     updateScenario(text);
     if (steps.length) dom.budget.value = String(steps.length);
     resetRun();
   } catch (error) {
-    state.scenarioPanel.refuse(error);
+    if (current()) state.scenarioPanel.refuse(error);
+  } finally {
+    if (current()) input.value = "";
   }
 }
 

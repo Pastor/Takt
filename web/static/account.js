@@ -526,20 +526,39 @@ async function download(id = state.project?.id, name = state.project?.name) {
   }
 }
 
+/** Исходная цель и выбор файла живут дольше локального чтения с диска. */
+function importContext(input, file) {
+  const sessionCurrent = api.sessionGuard();
+  const epoch = identityEpoch;
+  const id = state.project?.id;
+  const selected = picked();
+  let cleared = false;
+  const targetCurrent = () => sessionCurrent() && epoch === identityEpoch &&
+    id === state.project?.id;
+  const current = () => targetCurrent() && selected === picked() &&
+    (input.files[0] === file || (cleared && input.files.length === 0));
+  return { current, targetCurrent, clear: () => { input.value = ""; cleared = true; } };
+}
+
 /** Загружает проект из архива. */
 async function upload(file) {
   if (!file) return;
+  const { current, clear } = importContext(dom.upload, file);
   try {
     const bytes = await file.arrayBuffer();
+    if (!current()) return;
     const created = await api.importArchive(bytes);
+    if (!current()) return;
+    clear();
     host.say(t("archive.imported", { name: created.name }), "ok");
     await list();
+    if (!current()) return;
     await openProject(created.id);
   } catch (error) {
-    fail(error);
+    if (current()) fail(error);
   } finally {
     // Тот же файл выбирают дважды: без сброса второе "выбрать" молчит.
-    dom.upload.value = "";
+    if (current()) clear();
   }
 }
 
@@ -552,6 +571,8 @@ async function upload(file) {
  */
 async function uploadFile(file) {
   if (!file) return;
+  const { current, targetCurrent, clear } = importContext(dom.filepick, file);
+  const id = state.project?.id;
   try {
     if (!state.project) {
       host.say(t("file.needProject"), "warning");
@@ -568,15 +589,20 @@ async function uploadFile(file) {
       return;
     }
     const text = await file.text();
-    await api.write(state.project.id, name, text, null);
-    await openProjectFiles(state.project.id);
-    await openFile(state.project.id, name);
+    if (!current()) return;
+    await api.write(id, name, text, null);
+    if (!current()) return;
+    clear();
+    await openProjectFiles(id);
+    if (!current()) return;
+    await openFile(id, name);
+    if (!targetCurrent() || picked() !== name) return;
     host.say(t("file.uploaded", { name }), "ok");
   } catch (error) {
-    fail(error);
+    if (current()) fail(error);
   } finally {
     // Тот же файл выбирают дважды: без сброса второе "выбрать" молчит.
-    dom.filepick.value = "";
+    if (current()) clear();
   }
 }
 
