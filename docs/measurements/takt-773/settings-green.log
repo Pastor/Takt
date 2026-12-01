@@ -1,0 +1,32 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/private/tmp/takt-773-gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :initializeIntellijPlatformPlugin
+> Task :patchPluginXml UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :generateManifest UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :compileKotlin
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+> Task :composedJar
+> Task :prepareTestSandbox
+> Task :prepareTest
+
+> Task :compileTestKotlin
+w: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/src/test/kotlin/org/takt/intellij/TaktPsiCorpusTest.kt:70:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'File'.
+w: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/src/test/kotlin/org/takt/intellij/TaktPsiCorpusTest.kt:71:20 Unnecessary non-null assertion (!!) on a non-null receiver of type 'File'.
+
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :instrumentTestCode SKIPPED
+> Task :test
+
+[Incubating] Problems report is available at: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4s
+11 actionable tasks: 7 executed, 4 up-to-date

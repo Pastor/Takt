@@ -32,8 +32,8 @@ class TaktSyntaxHighlighter : SyntaxHighlighterBase() {
             TaktTokenTypes.OP_GE,
             TaktTokenTypes.OP_LT,
             TaktTokenTypes.OP_GT,
-            TaktTokenTypes.OPERATOR,
-            TaktTokenTypes.COLON -> TaktHighlighterColors.OPERATOR
+            TaktTokenTypes.OPERATOR -> TaktHighlighterColors.OPERATOR
+            TaktTokenTypes.COLON -> TaktHighlighterColors.COLON
 
             TaktTokenTypes.SEMICOLON -> TaktHighlighterColors.SEMICOLON
             TaktTokenTypes.COMMA -> TaktHighlighterColors.COMMA

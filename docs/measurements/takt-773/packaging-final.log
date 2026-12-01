@@ -1,0 +1,34 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/private/tmp/takt-773-gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :initializeIntellijPlatformPlugin
+> Task :patchPluginXml
+> Task :generateManifest UP-TO-DATE
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin UP-TO-DATE
+> Task :compileJava NO-SOURCE
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :composedJar
+> Task :prepareSandbox
+
+> Task :buildSearchableOptions
+2026-12-01 14:40:11,076 [    223]   WARN - c.i.o.u.r.overrides - Conflicting registry key definition for key kotlin.mpp.tests.force.gradle: it was defined by plugin org.jetbrains.kotlin but redefined by plugin org.jetbrains.kotlin. Consider adding overrides="true" for one of the plugins, see the documentation for com.intellij.openapi.util.registry.RegistryKeyBean.overrides for more details.
+2026-12-01 14:40:11,251 [    398]   WARN - #c.i.u.x.Binding - No accessors for com.intellij.platform.experiment.ab.impl.experiment.ABExperimentGroupStorage. This means that state class cannot be serialized properly. Please see https://jb.gg/ij-psoc
+2026-12-01 14:40:11,281 [    428]   WARN - #c.i.u.n.s.ConfirmingTrustManager - Received an empty list of custom trusted root certificates from the system. Check log above for possible errors, enable debug logging in category 'org.jetbrains.nativecerts' for more information
+2026-12-01 14:40:11,307 [    454]   WARN - #c.i.i.s.p.i.BundledSharedIndexProvider - Bundled shared index is not found at: /private/tmp/takt-773-gradle/caches/9.7.0/transforms/f3d23d337e502c1bafe8d445772fc84b/transformed/ideaIC-2024.2.5-aarch64/jdk-shared-indexes
+2026-12-01 14:40:13,041 [   2188]   WARN - #c.i.i.u.UIThemeBean - Unknown field: CombinedDiff
+2026-12-01 14:40:13,041 [   2188]   WARN - #c.i.i.u.UIThemeBean - Unknown field: BlockBorder
+2026-12-01 14:40:15,399 [   4546]   WARN - #c.i.u.j.JBCefApp - JCEF is manually disabled in headless env via 'ide.browser.jcef.headless.enabled=false'
+Found 231 configurables
+save to /Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/build/tmp/buildSearchableOptions
+
+> Task :prepareJarSearchableOptions
+> Task :jarSearchableOptions
+> Task :buildPlugin
+
+BUILD SUCCESSFUL in 7s
+12 actionable tasks: 10 executed, 2 up-to-date

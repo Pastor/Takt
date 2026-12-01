@@ -1,0 +1,11 @@
+allprojects {
+    apply plugin: 'jacoco'
+    jacoco { toolVersion = '0.8.13' }
+    tasks.withType(Test).configureEach {
+        jacoco { includes = ['org/takt/intellij/*']; excludes = ['*Test*']; includeNoLocationClasses = true }
+    }
+    tasks.withType(JacocoReport).configureEach {
+        dependsOn tasks.named('test')
+        reports { xml.required = true; html.required = true }
+    }
+}

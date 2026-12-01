@@ -63,10 +63,8 @@
         <!-- Страница настройки цветов, commenter, brace matcher. -->
         <colorSettingsPage implementation="org.takt.intellij.highlight.TaktColorSettingsPage"/>
 
-        <!-- Цвет имён типов по умолчанию. Ключ TAKT_TYPE наследует
-             платформенный CLASS_REFERENCE, у которого собственного цвета в
-             схемах нет, — классификация работала, а разницы пользователь не
-             видел. Значения перекрываются настройкой пользователя. -->
+        <!-- Defaults цветов задаёт TaktPalette из общего asset; атрибуты
+             дополнительных схем здесь не перекрывают личный выбор. -->
         <lang.commenter language="Takt" implementationClass="org.takt.intellij.editor.TaktCommenter"/>
         <lang.braceMatcher language="Takt" implementationClass="org.takt.intellij.editor.TaktBraceMatcher"/>
 

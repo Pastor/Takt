@@ -42,6 +42,7 @@ class TaktColorSettingsPage : ColorSettingsPage {
             AttributesDescriptor("Блочный комментарий", TaktHighlighterColors.BLOCK_COMMENT),
             AttributesDescriptor("Точка с запятой", TaktHighlighterColors.SEMICOLON),
             AttributesDescriptor("Запятая", TaktHighlighterColors.COMMA),
+            AttributesDescriptor("Двоеточие", TaktHighlighterColors.COLON),
             AttributesDescriptor("Точка", TaktHighlighterColors.DOT),
             AttributesDescriptor("Круглые скобки", TaktHighlighterColors.PARENTHESES),
             AttributesDescriptor("Фигурные скобки", TaktHighlighterColors.BRACES),

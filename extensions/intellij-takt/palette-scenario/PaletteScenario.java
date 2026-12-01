@@ -28,6 +28,7 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
     private Project project;
     private JDialog dialog;
     private JComboBox<?> combo;
+    private Editor editor;
     private final List<String> events = new ArrayList<>();
     private static final long TIMEOUT = 45;
 
@@ -61,13 +62,35 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
         record("IDE=" + ApplicationInfo.getInstance().getFullVersion() + " build=" + ApplicationInfo.getInstance().getBuild() +
             " config=" + PathManager.getConfigPath() + " pid=" + ProcessHandle.current().pid());
         var settings = TaktPaletteSettings.Companion.getInstance();
-        boolean restart = "restart".equals(System.getProperty("takt.palette.phase"));
+        boolean inspect = "inspect".equals(System.getProperty("takt.palette.phase"));
+        boolean restart = "restart".equals(System.getProperty("takt.palette.phase")) || inspect;
         check(settings.getPaletteId().equals(restart ? "b" : "c"), "initial persisted choice");
+        if (inspect) {
+            openSettings(); select(0);
+            edt(() -> {
+                for (var c : descendants(dialog, JComponent.class)) {
+                    var ac = c.getAccessibleContext();
+                    if (ac == null || !"Revert changes".equals(ac.getAccessibleName())) continue;
+                    record("native Revert component=" + c.getClass().getName());
+                    check(c.isEnabled(), "Revert enabled");
+                    if (c instanceof com.intellij.ui.components.labels.LinkLabel<?> link) link.doClick();
+                    else if (ac.getAccessibleAction() != null) check(ac.getAccessibleAction().doAccessibleAction(0), "native Revert action");
+                    else throw new AssertionError("No Revert action " + c.getClass().getName());
+                    return null;
+                }
+                throw new AssertionError("Native Revert link not found");
+            });
+            await(() -> edt(() -> combo.getSelectedIndex() == 1), "native Reset returns saved B");
+            check(settings.getPaletteId().equals("b"), "Reset preserves saved B");
+            select(2); click("Apply"); click("OK");
+            check(settings.getPaletteId().equals("c"), "Apply C after native Reset");
+            record("PASS native Revert resets A to saved B; Apply/OK persists C"); return;
+        }
         if (restart) { record("PASS B survived real process restart"); return; }
         TaktLspSettings.Companion.getInstance().setServerPath(System.getProperty("takt.palette.lsp"));
         var virtualFile = edt(() -> LocalFileSystem.getInstance().refreshAndFindFileByNioFile(root.resolve("project/roles.takt")));
         var psi = ReadAction.compute(() -> PsiManager.getInstance(project).findFile(virtualFile));
-        edt(() -> { FileEditorManager.getInstance(project).openFile(virtualFile, true); return null; });
+        edt(() -> { editor = FileEditorManager.getInstance(project).openTextEditor(new com.intellij.openapi.fileEditor.OpenFileDescriptor(project, virtualFile), true); return null; });
         var servers = LanguageServiceAccessor.getInstance(project).getLanguageServers(psi,
             wrapper -> wrapper.getServerDefinition().getId().equals("lamLsp"), null).get(TIMEOUT, TimeUnit.SECONDS);
         check(!servers.isEmpty(), "LSP4IJ connected");
@@ -92,13 +115,22 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
         }
         check(roles.containsAll(List.of("TAKT_PORT", "TAKT_CONSTANT", "TAKT_PARAMETER", "TAKT_TYPE", "TAKT_CLASS", "TAKT_FUNCTION")), "real semantic roles " + roles);
         record("PASS actual LSP4IJ + fresh server " + item.getServerWrapper().getCurrentProcessCommandLine() + " tokens=" + tokens.getData().size()/5 + " keys=" + roles);
+        await(() -> edt(() -> {
+            var keys = new HashSet<String>();
+            var model = com.intellij.openapi.editor.impl.DocumentMarkupModel.forDocument(editor.getDocument(), project, true);
+            for (var h : model.getAllHighlighters()) if (h.getTextAttributesKey() != null) keys.add(h.getTextAttributesKey().getExternalName());
+            for (var h : editor.getMarkupModel().getAllHighlighters()) if (h.getTextAttributesKey() != null) keys.add(h.getTextAttributesKey().getExternalName());
+            Files.writeString(root.resolve("rendered-keys.txt"), keys.toString());
+            return keys.containsAll(List.of("TAKT_PORT", "TAKT_PARAMETER", "TAKT_CONSTANT", "TAKT_TYPE"));
+        }), "automatic LSP4IJ semantic highlights in real editor");
+        record("PASS automatic semantic editor highlighters port/parameter/constant/type");
         openSettings();
-        edt(() -> { combo.setSelectedIndex(0); return null; });
+        select(0);
         check(settings.getPaletteId().equals("c"), "editing does not apply");
         click("Cancel");
         check(settings.getPaletteId().equals("c"), "native Cancel");
         openSettings();
-        edt(() -> { combo.setSelectedIndex(0); return null; }); click("Apply");
+        select(0); click("Apply");
         await(() -> settings.getPaletteId().equals("a"), "native Apply A");
         click("OK");
         record("PASS native Apply/OK/Cancel");
@@ -116,7 +148,7 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
             edt(() -> { manager.setGlobalScheme(scheme); return null; });
             for (String id : List.of("a", "b", "c")) {
                 openSettings();
-                edt(() -> { combo.setSelectedIndex(List.of("a", "b", "c").indexOf(id)); return null; });
+                select(List.of("a", "b", "c").indexOf(id));
                 click("Apply"); click("OK");
                 var palette = new JsonObject(); palette.addProperty("id", id); palette.addProperty("dark", dark);
                 for (var descriptor : new TaktColorSettingsPage().getAttributeDescriptors()) {
@@ -130,6 +162,13 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
                     expected = p.getAsJsonObject().getAsJsonObject(dark ? "dark" : "light").get("keyword").getAsString();
                 check(palette.get("TAKT_KEYWORD").getAsString().equals(expected), "actual scheme palette default");
                 output.add(palette);
+                edt(() -> {
+                    var component = editor.getComponent();
+                    var image = new java.awt.image.BufferedImage(component.getWidth(), component.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+                    var graphics = image.createGraphics(); component.paint(graphics); graphics.dispose();
+                    javax.imageio.ImageIO.write(image, "png", root.resolve(id + (dark ? "-dark" : "-light") + ".png").toFile());
+                    return null;
+                });
                 record("PASS actual editor colors " + id + " dark=" + dark);
             }
             var explicit = new TextAttributes(); explicit.setForegroundColor(java.awt.Color.RED);
@@ -140,7 +179,7 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
         Files.writeString(root.resolve("colors.json"), new GsonBuilder().setPrettyPrinting().create().toJson(output));
         check(original.getAttributes(commonKey).equals(common), "foreign language key unchanged");
         edt(() -> { manager.setGlobalScheme(original); return null; });
-        openSettings(); edt(() -> { combo.setSelectedIndex(1); return null; }); click("Apply"); click("OK");
+        openSettings(); select(1); click("Apply"); click("OK");
         check(settings.getPaletteId().equals("b"), "final B for restart");
         record("PASS foreign colors and custom overrides; profile ends with B");
     }
@@ -155,6 +194,19 @@ public final class PaletteScenario implements StartupActivity.DumbAware {
                 }
             return false;
         }), "registered native Settings");
+    }
+
+    private void select(int index) throws Exception {
+        edt(() -> {
+            combo.setSelectedIndex(index);
+            // Same Settings activity notification used by the existing native IDE test harness.
+            var label = descendants(dialog, JLabel.class).stream().filter(l -> "Палитра Takt:".equals(l.getText())).findFirst().orElseThrow();
+            Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(new java.awt.event.MouseEvent(
+                label, java.awt.event.MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, 2, 2, 1, false));
+            return null;
+        });
+        if (!TaktPaletteSettings.Companion.getInstance().getPaletteId().equals(List.of("a", "b", "c").get(index)))
+            await(() -> edt(() -> descendants(dialog, JButton.class).stream().anyMatch(b -> "Apply".equals(b.getText()) && b.isEnabled())), "Settings enables Apply");
     }
 
     private void click(String text) throws Exception {

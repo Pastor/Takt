@@ -1,0 +1,12 @@
+IDE=2026.3.1.1 build=RR-263.7307.349 config=/private/tmp/takt-773-rr-2/config pid=3536
+PASS actual LSP4IJ + fresh server [/private/tmp/takt-773-cargo/debug/takt-lsp] tokens=77 keys=[TAKT_PORT, TAKT_CLASS, TAKT_KEYWORD, TAKT_LINE_COMMENT, TAKT_CONSTANT, TAKT_NUMBER, TAKT_OPERATOR, TAKT_FUNCTION, TAKT_STRING, TAKT_TYPE, TAKT_PARAMETER, TAKT_ENUM_MEMBER, TAKT_IDENTIFIER]
+PASS automatic semantic editor highlighters port/parameter/constant/type
+PASS native Apply/OK/Cancel
+PASS actual editor colors a dark=false
+PASS actual editor colors b dark=false
+PASS actual editor colors c dark=false
+PASS actual editor colors a dark=true
+PASS actual editor colors b dark=true
+PASS actual editor colors c dark=true
+PASS foreign colors and custom overrides; profile ends with B
+PASS complete

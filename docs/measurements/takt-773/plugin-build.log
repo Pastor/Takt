@@ -1,0 +1,37 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/private/tmp/takt-773-gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :initializeIntellijPlatformPlugin
+> Task :patchPluginXml UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :generateManifest UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+
+> Task :compileKotlin
+w: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/src/main/kotlin/org/takt/intellij/highlight/TaktHighlighterColors.kt:15:27 'static fun createTextAttributesKey(p0: String, p1: TextAttributes!): TextAttributesKey' is deprecated. Deprecated in Java.
+w: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/src/main/kotlin/org/takt/intellij/highlight/TaktHighlighterColors.kt:36:44 'static fun createTextAttributesKey(p0: String, p1: TextAttributes!): TextAttributesKey' is deprecated. Deprecated in Java.
+
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+> Task :composedJar
+> Task :prepareTestSandbox
+> Task :prepareTest
+> Task :prepareSandbox
+> Task :buildSearchableOptions UP-TO-DATE
+> Task :prepareJarSearchableOptions
+> Task :jarSearchableOptions UP-TO-DATE
+> Task :buildPlugin
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :instrumentTestCode SKIPPED
+> Task :test
+
+[Incubating] Problems report is available at: file:///Users/pastor/.codex/worktrees/a36b/Takt/extensions/intellij-takt/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 9s
+16 actionable tasks: 10 executed, 6 up-to-date

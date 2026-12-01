@@ -24,6 +24,7 @@ object TaktHighlighterColors {
     @JvmField val OPERATOR = key("TAKT_OPERATOR", "operator")
     @JvmField val SEMICOLON = key("TAKT_SEMICOLON", "variable")
     @JvmField val COMMA = key("TAKT_COMMA", "variable")
+    @JvmField val COLON = key("TAKT_COLON", "variable")
     @JvmField val DOT = key("TAKT_DOT", "operator")
     @JvmField val PARENTHESES = key("TAKT_PARENTHESES", "variable")
     @JvmField val BRACES = key("TAKT_BRACES", "variable")
