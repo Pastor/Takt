@@ -134,9 +134,17 @@ fn semantic_tokens_classification() {
     assert_kind(&toks, "Done", "class");
     assert_kind(&toks, "Main", "class");
     // Прочие идентификаторы -> переменная.
-    for v in ["count", "LIMIT", "lvl", "x"] {
+    for v in ["count", "LIMIT", "lvl"] {
         assert_kind(&toks, v, "variable");
     }
+    // TAKT-771: parameter добавлен в конец легенды (индекс 10).
+    assert_eq!(SEMANTIC_TOKEN_TYPES[10].as_str(), "parameter");
+    assert_kind(&toks, "x", "parameter");
+    let parameters: Vec<_> = by_text(&toks, "x")
+        .into_iter()
+        .map(|t| (t.line, t.col, t.len, t.ty))
+        .collect();
+    assert_eq!(parameters, vec![(16, 13, 1, 10), (17, 15, 1, 10)]);
     // Встроенный тип имеет приоритет (TAKT_BUILTIN_TYPES) -> TYPE.
     assert_kind(&toks, "u8", "type");
     assert_kind(&toks, "i16", "type");
