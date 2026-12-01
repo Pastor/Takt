@@ -289,6 +289,15 @@ fn walk_function(def: &ast::FunctionDefine, scopes: &mut Scopes, table: &mut Usa
         // вхождением имя не делаем - это изменило бы поведение `rename`/`references`, а
         // предмет фичи только подсветка.
         mark_type_expression(&param.ty, table);
+        if let (Some(name), ast::Expression::Variable(ty)) = (&param.name, &param.ty)
+            && let Some((file_no, start, _)) = name_range(name.loc)
+        {
+            table.navigation_types.push((
+                super::SymbolId { file_no, start },
+                ast::Type::Alias(ty.clone()),
+            ));
+            reference(ty, &[Namespace::Type], scopes, table);
+        }
     }
     if let Some(ty) = &def.return_type {
         walk_type(ty, scopes, table);
@@ -407,7 +416,8 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
             // Член - это поле структуры или номер бита, а не самостоятельное имя
             // области видимости: разрешать его нечем и не нужно.
             match member {
-                ast::Member::Identifier(_) | ast::Member::Number(_) => {}
+                ast::Member::Identifier(name) => table.field_uses.push(((**base).clone(), name.clone())),
+                ast::Member::Number(_) => {}
             }
         }
         ast::Expression::NamedFunction(_, callee, args) => {
@@ -495,6 +505,16 @@ fn note_model_expression(expr: &ast::Expression, scopes: &Scopes, table: &mut Us
             && symbol.kind == SymbolKind::Model
         {
             table.push_syntax_ref(name, SymbolKind::Model);
+            if let Some((_, start, end)) = name_range(name.loc) {
+                table.navigation_refs.push(Usage {
+                    name: name.name.clone(),
+                    start,
+                    end,
+                    symbol: symbol.id,
+                    symbol_kind: symbol.kind,
+                    kind: UsageKind::Reference,
+                });
+            }
         }
     } else if let ast::Expression::NamedFunction(_, callee, _) = expr {
         note_model_expression(callee, scopes, table);
@@ -824,7 +844,30 @@ fn walk_variable_type(def: &ast::VariableDefine, scopes: &mut Scopes, table: &mu
         | ast::VariableDefine::Constant { typ, .. }
         | ast::VariableDefine::Parameter { typ, .. } => typ,
     };
+    if ty.is_none()
+        && let (Some(name), _) = variable_name_and_kind(def, DeclareIn::Model)
+        && let Some((file_no, start, _)) = name_range(name.loc)
+    {
+        let initializer = match def {
+            ast::VariableDefine::Variable { initializer, .. }
+            | ast::VariableDefine::Port { initializer, .. } => initializer.as_ref(),
+            ast::VariableDefine::Constant { initializer, .. }
+            | ast::VariableDefine::Parameter { initializer, .. } => Some(initializer),
+        };
+        if let Some(expr) = initializer {
+            table
+                .navigation_initializers
+                .push((super::SymbolId { file_no, start }, expr.clone()));
+        }
+    }
     if let Some(ty) = ty {
+        if let (Some(name), _) = variable_name_and_kind(def, DeclareIn::Model)
+            && let Some((file_no, start, _)) = name_range(name.loc)
+        {
+            table
+                .navigation_types
+                .push((super::SymbolId { file_no, start }, ty.clone()));
+        }
         walk_type(ty, scopes, table);
     }
 }
@@ -942,6 +985,17 @@ fn reference(
     let Some((_, start, end)) = name_range(name.loc) else {
         return;
     };
+    if let Some(space) = spaces.first() {
+        let kind = match space {
+            Namespace::Type => SymbolKind::TypeAlias,
+            Namespace::Callable => SymbolKind::Function,
+            Namespace::Model => SymbolKind::Model,
+            Namespace::State => SymbolKind::State,
+            Namespace::Condition => SymbolKind::Condition,
+            Namespace::Value => SymbolKind::Variable,
+        };
+        table.navigation_spaces.push((start, end, kind));
+    }
     match scopes.resolve_any(&name.name, spaces) {
         Some(symbol) => table.push(Usage {
             name: name.name.clone(),

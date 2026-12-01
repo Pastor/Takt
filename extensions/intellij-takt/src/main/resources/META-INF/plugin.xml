@@ -22,6 +22,7 @@
          из gradle.properties — здесь не дублируется (ADR 0022). -->
 
     <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="takt-jcef.xml">com.intellij.modules.jcef</depends>
 
     <!-- Опциональная интеграция LSP4IJ (семантическая подсветка через
          takt-lsp). Без установленного LSP4IJ плагин грузится и работает как
@@ -29,6 +30,9 @@
     <depends optional="true" config-file="takt-lsp4ij.xml">com.redhat.devtools.lsp4ij</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceImplementation="org.takt.intellij.navigation.TaktDefinitionService"/>
+        <postStartupActivity implementation="org.takt.intellij.navigation.TaktDefinitionStartupActivity"/>
+        <actionPromoter implementation="org.takt.intellij.navigation.TaktNavigationActionPromoter"/>
         <toolWindow id="Takt Scheme" anchor="right"
                     factoryClass="org.takt.intellij.scheme.TaktSchemeToolWindowFactory"/>
         <!-- Настройки LSP-слоя (путь к `takt-lsp`). Класс не зависит от
@@ -103,4 +107,8 @@
                 language="Takt"
                 implementationClass="org.takt.intellij.refactoring.TaktNamesValidator"/>
     </extensions>
+    <actions>
+        <action id="Takt.GotoDeclaration" class="org.takt.intellij.navigation.TaktGotoDeclarationAction"
+                text="Перейти к определению Takt" use-shortcut-of="GotoDeclaration"/>
+    </actions>
 </idea-plugin>

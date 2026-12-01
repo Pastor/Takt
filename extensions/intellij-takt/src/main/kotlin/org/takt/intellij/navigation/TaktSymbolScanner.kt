@@ -34,6 +34,27 @@ object TaktSymbolScanner {
         "parameter",
     )
 
+    /** Conservative offline control: a unique declaration in an enclosing scope. */
+    fun visibleDeclaration(text: CharSequence, name: String, offset: Int): TaktDeclaration? {
+        val declaration = scan(text).filter { it.name == name }.singleOrNull() ?: return null
+        fun scope(at: Int): List<Int> {
+            val stack = ArrayList<Int>()
+            for (token in tokenize(text)) {
+                if (token.start >= at) break
+                when (token.type) {
+                    TaktTokenTypes.LBRACE -> stack.add(token.start)
+                    TaktTokenTypes.RBRACE -> if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex)
+                }
+            }
+            return stack
+        }
+        val declarationScope = scope(declaration.range.startOffset).let {
+            if (declaration.kind == "enum-variant" || declaration.kind == "import") it.dropLast(1) else it
+        }
+        val useScope = scope(offset)
+        return declaration.takeIf { useScope.take(declarationScope.size) == declarationScope }
+    }
+
     private data class Tok(val type: IElementType, val start: Int, val end: Int, val text: String)
 
     /** Строит список деклараций в порядке появления в тексте. */

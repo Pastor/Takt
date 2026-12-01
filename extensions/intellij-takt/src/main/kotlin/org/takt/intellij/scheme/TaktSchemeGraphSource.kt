@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture
 /** Реализация LSP4IJ регистрируется только из опционального дескриптора. */
 interface TaktSchemeGraphSource {
     fun request(file: PsiFile): CompletableFuture<String>
+    fun ownsNavigation(file: PsiFile): Boolean = false
 }
 
 internal fun graphFromProcess(file: VirtualFile, source: String): CompletableFuture<String> =

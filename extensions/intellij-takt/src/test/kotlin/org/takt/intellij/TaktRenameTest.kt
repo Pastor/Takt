@@ -23,7 +23,7 @@ import org.takt.intellij.refactoring.TaktNamesValidator
  * `VariableInplaceRenameHandler`). Пока условие выполнено - путь к серверу
  * свободен; сломается оно - сломается и переименование, молча.
  */
-class TaktRenameTest : BasePlatformTestCase() {
+class TaktRenameTest : TaktOfflineNavigationTestCase() {
 
     /**
      * главный контроль: наш символ нативным рефакторингом **не переименовывается**
@@ -43,6 +43,8 @@ class TaktRenameTest : BasePlatformTestCase() {
      */
     fun testDeclarationIsNotRenamableNatively() {
         myFixture.configureByText("test.takt", "model Produ<caret>cer { }\nstart Main = Producer { }\n")
+        myFixture.project.getService(org.takt.intellij.navigation.TaktDefinitionService::class.java)
+            .request(myFixture.file).get(10, java.util.concurrent.TimeUnit.SECONDS)
         val at = myFixture.file.findElementAt(myFixture.editor.caretModel.offset)
         val decl = generateSequence(at) { it.parent }.filterIsInstance<TaktNameDecl>().firstOrNull()
         assertNotNull("узел-декларация на месте: навигация на нём держится", decl)
@@ -63,6 +65,8 @@ class TaktRenameTest : BasePlatformTestCase() {
      */
     fun testDeclarationIsNotNamedElement() {
         myFixture.configureByText("test.takt", "model Produ<caret>cer { }\n")
+        myFixture.project.getService(org.takt.intellij.navigation.TaktDefinitionService::class.java)
+            .request(myFixture.file).get(10, java.util.concurrent.TimeUnit.SECONDS)
         val at = myFixture.file.findElementAt(myFixture.editor.caretModel.offset)
         val decl = generateSequence(at) { it.parent }.filterIsInstance<TaktNameDecl>().firstOrNull()
         assertNotNull("узел-декларация на месте: навигация на нём держится", decl)
@@ -84,6 +88,8 @@ class TaktRenameTest : BasePlatformTestCase() {
      */
     fun testReferenceStillResolvesForNavigation() {
         myFixture.configureByText("test.takt", "model Producer { }\nstart Main = Produ<caret>cer { }\n")
+        myFixture.project.getService(org.takt.intellij.navigation.TaktDefinitionService::class.java)
+            .request(myFixture.file).get(10, java.util.concurrent.TimeUnit.SECONDS)
         val at = myFixture.file.findElementAt(myFixture.editor.caretModel.offset)
         val ref = generateSequence(at) { it.parent }.mapNotNull { it.reference }.firstOrNull()
         assertNotNull("ссылка на использовании обязана остаться", ref)
