@@ -42,6 +42,7 @@ const out=process.env.TAKT_UI_ARTIFACTS||'/tmp/takt807-ui';await mkdir(out,{recu
 const context=await browser.newContext({viewport:{width:1440,height:1000}});
 const page=await context.newPage(),errors=[];
 page.on('pageerror',error=>errors.push(String(error)));
+page.on('dialog',dialog=>dialog.accept());
 await page.addInitScript(()=>{localStorage.setItem('takt.session.v1',JSON.stringify({access:'local',refresh:'local',login:'local',role:'user'}));localStorage.setItem('takt.lang','ru');});
 const settle=async response=>{await (await response).finished();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
 const ready=()=>page.waitForFunction(()=>document.querySelector('#editor')?.contentEditable==='true');
@@ -91,6 +92,11 @@ try{
  // Explicit public project and share snapshot remain valid standalone sources.
  await page.goto(base+'/p/selection');await ready();await page.locator('#editor').waitFor({state:'visible'});assert.equal(await page.locator('#editor').innerText(),source);
  await page.locator('#closeproject').click();await empty();
- const hash=await encodeState({source:legacy});await page.goto(base+'/#'+hash);await ready();await page.locator('#editor').waitFor({state:'visible'});assert.equal(await page.locator('#editor').innerText(),legacy);
+ assert.equal(new URL(page.url()).pathname,'/');await page.reload();await ready();await empty();
+ const hash=await encodeState({source:legacy});await page.goto(base+'/?snapshot=1#'+hash);await ready();await page.locator('#editor').waitFor({state:'visible'});assert.equal(await page.locator('#editor').innerText(),legacy);
+ // A standalone snapshot stays valid until a newer project selection supersedes it.
+ await page.reload();await ready();await page.locator('#editor').waitFor({state:'visible'});assert.equal(await page.locator('#editor').innerText(),legacy);
+ await open();assert.equal(new URL(page.url()).hash,'');
+ await page.locator('#closeproject').click();await empty();await page.reload();await ready();await empty();
  assert.deepEqual(errors,[]);console.log('TAKT-807: empty, retained/recovered draft, text/GIF/markdown/scenario/layout, cross-tab draft, close/reload, failed restore, delayed read close/newer selection, public project and snapshot: PASS');
 }finally{release?.();await browser.close();await new Promise(resolve=>server.close(resolve));}

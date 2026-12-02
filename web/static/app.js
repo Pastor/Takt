@@ -461,6 +461,8 @@ export async function main() {
   account.attach(dom, {
     closeResource: () => gifViewer.close(),
     pending: () => {
+      // Новый выбор заменяет снимок: старый фрагмент не должен ожить при reload.
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       state.document = "none";
       showSource("none");
       refresh();
@@ -493,6 +495,8 @@ export async function main() {
     // Проект закрыт: имя файла уходит из шапки - она называла бы файл, которого
     // на странице больше нет. Работа сохранена в черновиках проекта.
     closed: () => {
+      // Закрыта и адресная модель: ни /p/id, ни снимок больше не являются выбором.
+      history.replaceState(null, "", project.apiRoot(location.pathname) + location.search);
       gifViewer.close();
       state.file = "";
       state.kind = "takt";
