@@ -644,5 +644,15 @@
   "api.sessionChanged": "Session changed",
   "settings.syntaxPalette.a.description": "Teal types and blue functions.",
   "settings.syntaxPalette.b.description": "Fewer accents: blue control flow, forest green functions and ports.",
-  "settings.syntaxPalette.c.description": "Warm control flow and numbers, lavender types and teal ports."
+  "settings.syntaxPalette.c.description": "Warm control flow and numbers, lavender types and teal ports.",
+  "gif.title": "GIF animation",
+  "gif.play": "Play",
+  "gif.pause": "Pause",
+  "gif.reset": "Reset to first frame",
+  "gif.restart": "Restart",
+  "gif.speed": "Playback speed",
+  "gif.error": "Cannot open GIF: the file is damaged or exceeds preview limits.",
+  "gif.move": "Move toolbar",
+  "file.kind.gif": "GIF animation",
+  "tree.kind.gif": "GIF animations"
 }

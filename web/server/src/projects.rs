@@ -125,6 +125,9 @@ pub struct ProjectWithFilesJson {
 /// Файл целиком.
 #[derive(Debug, Serialize)]
 pub struct FileJson {
+    /// GIF contents use standard base64; absent for UTF-8 source files.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub encoding: Option<String>,
     pub name: String,
     pub kind: String,
     pub text: String,
@@ -182,6 +185,8 @@ pub struct PatchRequest {
 /// Запрос записи файла.
 #[derive(Debug, Deserialize)]
 pub struct PutFileRequest {
+    #[serde(default)]
+    pub encoding: Option<String>,
     pub text: String,
     /// Ревизия, которую видел автор. Пусто - только у нового файла.
     #[serde(default)]

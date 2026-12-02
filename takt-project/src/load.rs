@@ -141,7 +141,7 @@ fn load_directory(dir: &Path) -> Result<Project, Error> {
             )));
         }
         files.push(SourceFile {
-            text: read_text(&path)?,
+            text: crate::resource::from_bytes(&name, read_bytes(&path)?)?,
             name,
             kind: kind.as_str().to_string(),
         });

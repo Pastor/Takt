@@ -11,6 +11,7 @@ import * as draft from "./draft.js";
 import { encodeState, decodeState } from "./share.js";
 import * as i18n from "./i18n.js";
 import { t } from "./i18n.js";
+import { GifViewer } from "./gif-viewer.js";
 import { enhance } from "./pick.js";
 import { SyntaxPalette } from "./syntax-palette.js";
 import { attachBuildSettings } from "./build-settings.js";
@@ -454,7 +455,14 @@ export async function main() {
   document.addEventListener("selectionchange", syncCursor);
 
   // Учётная запись и проекты; клиент API настроен в начале запуска.
+  const gifViewer = new GifViewer(dom.editor.parentElement, { t });
   account.attach(dom, {
+    closeResource: () => gifViewer.close(),
+    openResource: (body) => {
+      showSource("gif");
+      dom.openfilename.textContent = body.name;
+      gifViewer.open(body);
+    },
     download,
     source: () => state.editor.value(),
     scenario: () => state.scenario,
@@ -475,6 +483,7 @@ export async function main() {
     // Проект закрыт: имя файла уходит из шапки - она называла бы файл, которого
     // на странице больше нет. Текст остаётся: закрытие проекта не потеря работы.
     closed: () => {
+      gifViewer.close();
       state.file = "";
       state.kind = "takt";
       state.scenarioPanel.invalidate();
@@ -2353,6 +2362,7 @@ function showTree(show) {
  * помнить, где что живёт.
  */
 function showSource(what) {
+  if (what !== "gif") document.dispatchEvent(new Event("takt-resource-close"));
   const scheme = panel("scheme");
   dom["show-simulation"].hidden = state.kind !== "takt";
   dom["show-simulation"].setAttribute("aria-pressed", String(what === "scheme"));
@@ -2365,7 +2375,7 @@ function showSource(what) {
   const own =
     state.kind === "markdown" ? "source.titleDoc" : state.kind === "address_map" ? "source.titleMap" : "source.title";
   const shownKey = what === "scenario" ? "source.titleScenario" : "source.titleScheme";
-  const key = what === "code" || what === "none" ? own : shownKey;
+  const key = what === "gif" ? "gif.title" : what === "code" || what === "none" ? own : shownKey;
   dom.sourcetitle.dataset.i18n = key;
   dom.sourcetitle.textContent = t(key);
   dom.openfilename.textContent = what === "scenario" ? state.scenarioFile : state.file;

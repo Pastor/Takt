@@ -612,7 +612,7 @@ async function uploadFile(file) {
       host.say(t("file.exists", { name }), "warning");
       return;
     }
-    const text = await file.text();
+    const text = name.endsWith(".gif") ? encodeBytes(new Uint8Array(await file.arrayBuffer())) : await file.text();
     if (!current()) return;
     await api.write(id, name, text, null);
     if (!current()) return;
@@ -644,7 +644,7 @@ async function downloadFile() {
   const name = picked();
   try {
     const body = await api.file(state.project.id, name);
-    const url = URL.createObjectURL(new Blob([body.text], { type: "text/plain" }));
+    const url = URL.createObjectURL(new Blob([body.encoding === "base64" ? Uint8Array.from(atob(body.text), c => c.charCodeAt(0)) : body.text], { type: body.encoding === "base64" ? "image/gif" : "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = name;
@@ -1014,6 +1014,8 @@ async function closeProject(say = true) {
 
 /** Отвязывает прежний контекст без записи на сервер и без перезагрузки. */
 function detachProject() {
+  resourceRead++;
+  host.closeResource?.();
   state.project = null;
   state.file = null;
   state.picked = null;
@@ -1074,7 +1076,7 @@ export async function restoreLast() {
  */
 function paintFileKinds() {
   dom.filekinds.replaceChildren();
-  for (const [index, item] of FILE_KINDS.entries()) {
+  for (const [index, item] of FILE_KINDS.filter(item => item.kind !== "gif").entries()) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.kind = item.kind;
@@ -1386,6 +1388,7 @@ function paintTree(files) {
     { kind: "scenario", label: "tree.kind.scenario" },
     { kind: "markdown", label: "tree.kind.markdown" },
     { kind: "address_map", label: "tree.kind.addressMap" },
+    { kind: "gif", label: "tree.kind.gif" },
   ];
   dom.tree.replaceChildren();
   if (files.length === 0) {
@@ -1632,8 +1635,19 @@ async function openFile(id, name) {
   // раскладку открывают, не меняя открытого файла (щелчок по сценарию не
   // подменяет модель). Действия над файлом обращены к выбранному - иначе
   // мусорка и переименование трогали бы не тот файл, на который смотрит автор.
+  const resourceRequest = ++resourceRead;
+  const resourceEpoch = identityEpoch;
   state.picked = name;
+  host.closeResource?.();
   markPicked();
+  if (kindOf(name) === "gif") {
+    try {
+      const body = await api.file(id, name);
+      if (resourceRequest === resourceRead && resourceEpoch === identityEpoch && state.project?.id === id && picked() === name) host.openResource?.(body);
+    } catch (error) { fail(error); }
+    refresh();
+    return;
+  }
   // Сценарий открывается своей областью: он живёт во вкладке прогона, и подмена им
   // модели означала бы, что автор потерял модель из виду, щёлкнув по списку файлов.
   if (kindOf(name) === "scenario") {
@@ -2242,3 +2256,12 @@ function fail(error) {
 function text(error) {
   return t(error?.key ?? "api.failed", error?.params ?? { message: String(error) });
 }
+
+function encodeBytes(bytes) {
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += 32768) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
+  return btoa(chunks.join(""));
+}
+
+// A late resource GET cannot reopen an old selection.
+let resourceRead = 0;

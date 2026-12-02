@@ -3298,3 +3298,18 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
   --tok-operator: #abb4a3;
 }
 /* END GENERATED SYNTAX PALETTES */
+
+/* GIF resource view; docking uses the same toolbar homes as the scheme. */
+.gif-viewer { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--surface); --gap: 8px; }
+.gif-viewer[hidden] { display: none; }
+.gif-viewer canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gif-viewer canvas[hidden] { display: none; }
+.gif-viewer .tool-dock { max-width: calc(100% - 16px); }
+.gif-viewer .tool-dock-tr { right: 8px; }
+.gif-viewer .tool-panel { max-width: 100%; flex-wrap: wrap; }
+.gif-toolbar select { width: 5.5em; min-width: 0; }
+.gif-message { padding: 16px; }
+.gif-viewer.docking .tool-dock { display: flex; min-width: 40px; min-height: 40px; }
+.gif-viewer.docking .tool-dock.hot { outline: 1px solid currentColor; }
+/* Text/model actions refer to the hidden editor, so they yield to GIF controls. */
+.pane-source:has(.gif-viewer:not([hidden])) > .pane-toolbar { display: none; }

@@ -76,8 +76,9 @@ impl Store {
     /// Негодное имя, проекта нет на диске, файл не читается как UTF-8.
     pub fn read(&self, owner: &str, project: &str, name: &str) -> anyhow::Result<String> {
         let path = self.file_path(owner, project, name)?;
-        std::fs::read_to_string(&path)
-            .with_context(|| format!("файл '{name}' проекта {project} не читается"))
+        let bytes = std::fs::read(&path)
+            .with_context(|| format!("файл '{name}' проекта {project} не читается"))?;
+        takt_project::resource::from_bytes(name, bytes).map_err(anyhow::Error::from)
     }
 
     /// Пишет файл проекта, заводя каталоги по пути.
@@ -94,7 +95,7 @@ impl Store {
         // бы половину исходника, и автор увидел бы отказ компилятора в месте, которого
         // не писал.
         let temporary = path.with_extension("part");
-        std::fs::write(&temporary, text)
+        std::fs::write(&temporary, takt_project::resource::to_bytes(name, text)?)
             .with_context(|| format!("файл '{name}' не записывается"))?;
         std::fs::rename(&temporary, &path)
             .with_context(|| format!("файл '{name}' не переименовывается"))?;
@@ -197,7 +198,7 @@ impl Store {
                 .compression_method(zip::CompressionMethod::Deflated);
             for file in &files {
                 zip.start_file(&file.name, options)?;
-                zip.write_all(file.text.as_bytes())?;
+                zip.write_all(&takt_project::resource::to_bytes(&file.name, &file.text)?)?;
             }
             zip.finish()?;
         }
@@ -225,8 +226,9 @@ impl Store {
         for index in 0..zip.len() {
             let mut entry = zip.by_index(index)?;
             let name = entry.name().to_string();
-            let mut text = String::new();
-            entry.read_to_string(&mut text)?;
+            let mut bytes = Vec::new();
+            entry.read_to_end(&mut bytes)?;
+            let text = takt_project::resource::from_bytes(&name, bytes)?;
             self.write(owner, project, &name, &text)?;
         }
         // Архив снимается после распаковки: обратный порядок при обрыве оставляет

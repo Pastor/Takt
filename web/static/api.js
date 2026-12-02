@@ -318,7 +318,7 @@ export async function renameFile(id, name, to) {
 export async function write(id, name, text, revision) {
   return await call(`projects/${encodeURIComponent(id)}/files/${encodeURIComponent(name)}`, {
     method: "PUT",
-    body: revision === null || revision === undefined ? { text } : { text, revision },
+    body: { text, ...(revision === null || revision === undefined ? {} : { revision }), ...(name.endsWith(".gif") ? { encoding: "base64" } : {}) },
   });
 }
 

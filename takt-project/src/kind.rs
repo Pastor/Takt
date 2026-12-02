@@ -12,6 +12,8 @@ pub const NAME_CHARS: usize = 64;
 /// молча.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
+    /// GIF resource, transported as base64 by the text API.
+    Gif,
     /// Модель на Takt.
     Takt,
     /// Сценарий входов и проверок - та же форма, что у файла `-s` эталона (шаги с
@@ -28,7 +30,8 @@ pub enum Kind {
 
 /// Расширения по родам. Раскладка стоит раньше модели: `.takt-ui` кончается не на
 /// `.takt`, но порядок делает правило независимым от формы расширений.
-const EXTENSIONS: [(&str, Kind); 5] = [
+const EXTENSIONS: [(&str, Kind); 6] = [
+    (".gif", Kind::Gif),
     (".takt-ui", Kind::Layout),
     (".takt-map", Kind::AddressMap),
     (".takt", Kind::Takt),
@@ -40,6 +43,7 @@ impl Kind {
     /// Имя рода в манифесте и в базе сервиса.
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Gif => "gif",
             Self::Takt => "takt",
             Self::Scenario => "scenario",
             Self::Markdown => "markdown",
@@ -94,7 +98,7 @@ pub fn check_file_name(name: &str) -> Result<Kind, Error> {
     }
     let Some((stem, kind)) = stem_of(name) else {
         return Err(Error::Invalid(
-            "имя файла: расширение '.takt', '.json', '.md', '.takt-ui' либо '.takt-map'"
+            "имя файла: расширение '.takt', '.json', '.md', '.takt-ui', '.takt-map' либо '.gif'"
                 .to_string(),
         ));
     };

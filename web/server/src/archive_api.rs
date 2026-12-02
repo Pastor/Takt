@@ -61,7 +61,10 @@ pub struct ExportQuery {
 pub fn router() -> Router<Arc<AppState>> {
     Router::new()
         .route("/projects/{id}/archive", get(export))
-        .route("/projects/import", post(import))
+        .route(
+            "/projects/import",
+            post(import).layer(axum::extract::DefaultBodyLimit::max(129 * 1024 * 1024)),
+        )
 }
 
 /// Выгружает проект архивом.
@@ -295,7 +298,11 @@ async fn import(
     let size: i64 = parsed
         .sources
         .iter()
-        .map(|file| file.text.len() as i64)
+        .map(|file| {
+            takt_project::resource::to_bytes(&file.name, &file.text).map(|bytes| bytes.len() as i64)
+        })
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
         .sum();
     quota::check(&transaction, &user.id, size, state.config.user_bytes).await?;
     transaction
@@ -331,7 +338,12 @@ async fn import(
             .execute(
                 "INSERT INTO project_files(project_id, name, kind, size_bytes)
                  VALUES ($1, $2, $3, $4)",
-                &[&id, &file.name, &file.kind, &(file.text.len() as i64)],
+                &[
+                    &id,
+                    &file.name,
+                    &file.kind,
+                    &(takt_project::resource::to_bytes(&file.name, &file.text)?.len() as i64),
+                ],
             )
             .await?;
         state

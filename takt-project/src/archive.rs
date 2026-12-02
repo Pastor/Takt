@@ -24,7 +24,8 @@ use crate::error::Error;
 use crate::kind::check_file_name;
 use crate::manifest::{FORMAT, GENERATED, MANIFEST, Manifest, SOURCES};
 
-/// Один файл проекта: имя, род и текст.
+/// Один файл проекта: имя, род и текст. GIF использует стандартный base64
+/// в поле `text`; на диске и в ZIP лежат исходные бинарные байты.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SourceFile {
     pub name: String,
@@ -87,7 +88,10 @@ pub fn pack(export: &Export) -> Result<Vec<u8>, Error> {
         let manifest = serde_json::to_string_pretty(&export.manifest).map_err(|e| fail(&e))?;
         put(MANIFEST, manifest.as_bytes())?;
         for file in &export.sources {
-            put(&format!("{SOURCES}{}", file.name), file.text.as_bytes())?;
+            put(
+                &format!("{SOURCES}{}", file.name),
+                &crate::resource::to_bytes(&file.name, &file.text)?,
+            )?;
         }
         for (name, text) in &export.generated {
             put(&format!("{GENERATED}{name}"), text.as_bytes())?;
@@ -148,6 +152,7 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
 
     let mut sources: Vec<SourceFile> = Vec::new();
     let mut total = 0usize;
+    let mut resources = 0usize;
     for index in 0..zip.len() {
         let mut entry = zip
             .by_index(index)
@@ -160,8 +165,34 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
             continue;
         }
         let kind = check_file_name(name)?;
-        let text = read_bounded(&mut entry, limits.file_bytes, name)?;
-        total += text.len();
+        let is_gif = kind == crate::Kind::Gif;
+        let limit = if is_gif {
+            crate::resource::GIF_BYTES
+        } else {
+            limits.file_bytes
+        };
+        let mut bytes = Vec::new();
+        entry
+            .by_ref()
+            .take(limit.saturating_add(1) as u64)
+            .read_to_end(&mut bytes)
+            .map_err(|e| Error::Invalid(format!("файл не читается: {e}")))?;
+        if bytes.len() > limit {
+            return Err(Error::exceeded("размер файла в байтах", limit, bytes.len()));
+        }
+        if is_gif {
+            resources += bytes.len();
+        } else {
+            total += bytes.len();
+        }
+        if resources > crate::resource::RESOURCE_BYTES {
+            return Err(Error::exceeded(
+                "размер ресурсов",
+                crate::resource::RESOURCE_BYTES,
+                resources,
+            ));
+        }
+        let text = crate::resource::from_bytes(name, bytes)?;
         if sources.len() >= limits.files {
             return Err(Error::exceeded(
                 "число файлов в проекте",

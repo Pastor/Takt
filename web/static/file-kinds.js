@@ -20,6 +20,7 @@ import { LIMIT_BYTES } from "./draft.js";
 
 /** Роды файлов, которые автор вправе завести, и расширение каждого. */
 export const FILE_KINDS = [
+  { kind: "gif", label: "file.kind.gif", extension: ".gif" },
   { kind: "takt", label: "file.kind.takt", extension: ".takt" },
   { kind: "layout", label: "file.kind.layout", extension: LAYOUT_EXTENSION },
   { kind: "scenario", label: "file.kind.scenario", extension: ".json" },
@@ -72,8 +73,9 @@ export function uploadRefusal(name, size) {
   if (!STEM.test(stem) || name.length > NAME_CHARS) {
     return { key: "file.badUploadName", params: { name } };
   }
-  if (size > LIMIT_BYTES) {
-    return { key: "file.tooBig", params: { name, limit: Math.floor(LIMIT_BYTES / 1024) } };
+  const limit = kind.kind === "gif" ? 32 * 1024 * 1024 : LIMIT_BYTES;
+  if (size > limit) {
+    return { key: "file.tooBig", params: { name, limit: Math.floor(limit / 1024) } };
   }
   return null;
 }

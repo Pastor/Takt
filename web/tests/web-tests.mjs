@@ -2,6 +2,7 @@ import "./import-context-tests.mjs";
 import "./session-tests.mjs";
 import "./page-drafts-tests.mjs";
 import "./syntax-palette-tests.mjs";
+import "./gif-tests.mjs";
 // Проверки веб-части, которые можно снять без браузера.
 //
 // # Что здесь проверяется и почему именно это
@@ -614,6 +615,7 @@ test("язык: порядок выбора — сохранённый, брау
  * `index.html` нет, а забытый модуль остался бы без обеих проверок молча.
  */
 const PAGE_SCRIPTS = [
+  "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
   "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
   "diagnostics.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
@@ -2667,7 +2669,7 @@ test("роды файлов: список страницы совпадает с
 test("загрузка файла: чужое расширение, имя и размер отвергаются до рейса", async () => {
   const { accept, kindOf, uploadRefusal, NAME_CHARS } = await import("../static/file-kinds.js");
   const { LIMIT_BYTES } = await import("../static/draft.js");
-  assert.equal(accept(), ".takt,.takt-ui,.json,.md,.takt-map", "фильтр поля выбора - все пять родов");
+  assert.equal(accept(), ".gif,.takt,.takt-ui,.json,.md,.takt-map", "фильтр включает GIF");
   assert.equal(kindOf("board.takt-map").kind, "address_map");
   assert.equal(kindOf("heater.takt-ui").kind, "layout", "раскладка не принимается за модель");
   assert.equal(kindOf("heater.takt").kind, "takt");

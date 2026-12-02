@@ -29,7 +29,10 @@ pub fn router() -> Router<Arc<AppState>> {
     Router::new()
         .route(
             "/projects/{id}/files/{name}",
-            get(read_file).put(write_file).delete(remove_file),
+            get(read_file)
+                .put(write_file)
+                .delete(remove_file)
+                .layer(axum::extract::DefaultBodyLimit::max(45 * 1024 * 1024)),
         )
         // Переименование - своя ручка, а не пара "записать под новым именем и удалить
         // старое": пара из двух рейсов рвётся посередине, и проект остаётся либо с
@@ -66,6 +69,7 @@ async fn read_file(
         .read(&owner, &id, &name)
         .map_err(ApiError::Internal)?;
     Ok(Json(FileJson {
+        encoding: name.ends_with(".gif").then(|| "base64".to_string()),
         name: row.get(0),
         kind: row.get(1),
         text,
@@ -83,7 +87,18 @@ async fn write_file(
 ) -> Result<Response, ApiError> {
     let user = current_user(&state, &headers).await?;
     let kind = limits::check_file_name(&name)?;
-    limits::check_file(&request.text)?;
+    let is_gif = kind == takt_project::Kind::Gif;
+    if (is_gif && request.encoding.as_deref() != Some("base64"))
+        || (!is_gif && request.encoding.is_some())
+    {
+        return Err(ApiError::BadRequest("неверная кодировка файла".into()));
+    }
+    let size = if is_gif {
+        takt_project::resource::to_bytes(&name, &request.text)?.len() as i64
+    } else {
+        limits::check_file(&request.text)?;
+        request.text.len() as i64
+    };
 
     let mut client = state.pool.get().await?;
     // Вся запись - Одна транзакция со строкой проекта под замком: ревизия, предел числа
@@ -138,7 +153,6 @@ async fn write_file(
         }
     }
 
-    let size = request.text.len() as i64;
     let owner: String = transaction
         .query_one("SELECT owner_id FROM projects WHERE id = $1", &[&id])
         .await?
@@ -148,15 +162,20 @@ async fn write_file(
     let others: i64 = transaction
         .query_one(
             "SELECT coalesce(sum(size_bytes), 0)::bigint FROM project_files
-             WHERE project_id = $1 AND name <> $2",
-            &[&id, &name],
+             WHERE project_id = $1 AND name <> $2 AND (kind = 'gif') = $3",
+            &[&id, &name, &is_gif],
         )
         .await?
         .get(0);
-    if others + size > limits::PROJECT_BYTES {
+    let budget = if is_gif {
+        takt_project::resource::RESOURCE_BYTES as i64
+    } else {
+        limits::PROJECT_BYTES
+    };
+    if others + size > budget {
         return Err(limits::exceeded(
             "размер проекта в байтах",
-            limits::PROJECT_BYTES,
+            budget,
             others + size,
         ));
     }

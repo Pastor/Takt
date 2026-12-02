@@ -42,7 +42,7 @@ use tokio_postgres::NoTls;
 /// прежней версии **отвергается с обоими номерами**, и это видно словами, а не
 /// проявляется потерей данных на стенде. n подняла до `6`: у проекта появился активный
 /// Сценарий (их бывает несколько).
-pub const SCHEMA_VERSION: i64 = 12;
+pub const SCHEMA_VERSION: i64 = 13;
 
 /// Заводит пул соединений по строке подключения.
 ///
@@ -70,6 +70,12 @@ pub fn pool(url: &str) -> anyhow::Result<Pool> {
 /// Каждый шаг обязан быть идемпотентным по построению (`IF NOT EXISTS`): его повторное
 /// применение случается при обрыве связи между `ALTER` и записью номера версии.
 const MIGRATIONS: &[(i64, &str)] = &[
+    (
+        12,
+        "ALTER TABLE project_files DROP CONSTRAINT IF EXISTS project_files_kind_check;
+          ALTER TABLE project_files ADD CONSTRAINT project_files_kind_check
+          CHECK (kind IN ('takt', 'scenario', 'markdown', 'layout', 'address_map', 'gif'));",
+    ),
     // 11 -> 12: персональная палитра, общий default C для существующих аккаунтов.
     (
         11,
@@ -279,7 +285,7 @@ CREATE TABLE project_files (
     -- отказать здесь. Расхождение видно сразу — вставка падает, а не молча
     -- заводит файл, о роде которого страница ничего не знает. Сторож —
     -- проверка родов в `tests/projects.rs`.
-    kind       TEXT NOT NULL CHECK (kind IN ('takt', 'scenario', 'markdown', 'layout', 'address_map')),
+    kind       TEXT NOT NULL CHECK (kind IN ('takt', 'scenario', 'markdown', 'layout', 'address_map', 'gif')),
     size_bytes BIGINT NOT NULL,
     PRIMARY KEY (project_id, name)
 );

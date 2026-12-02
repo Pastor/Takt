@@ -134,6 +134,18 @@ location = ${PREFIX} {
 # стеке.
 #
 # Заголовок кеша не переопределяется: правило живёт в сервисе.
+# GIF resource JSON carries base64; ZIP resources retain binary bytes.
+location ${PREFIX}/api/projects/ {
+    client_max_body_size 45m;
+    proxy_pass http://takt_backend;
+    include ${PROXY_SNIPPET};
+}
+location = ${PREFIX}/api/projects/import {
+    client_max_body_size 129m;
+    proxy_pass http://takt_backend;
+    include ${PROXY_SNIPPET};
+}
+
 location ${PREFIX}/ {
     # Предел тела - тот же, что у сервиса (TAKT_WEB_BODY_LIMIT), и только для
     # наших адресов: у соседа свой, и менять его мы не вправе.
