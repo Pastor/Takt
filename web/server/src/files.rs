@@ -139,14 +139,18 @@ async fn write_file(
     if existing.is_none() {
         let count: i64 = transaction
             .query_one(
-                "SELECT count(*) FROM project_files WHERE project_id = $1",
-                &[&id],
+                "SELECT count(*) FROM project_files WHERE project_id = $1 AND (kind = 'gif') = $2",
+                &[&id, &is_gif],
             )
             .await?
             .get(0);
         if count >= limits::FILES_PER_PROJECT {
             return Err(limits::exceeded(
-                "число файлов в проекте",
+                if is_gif {
+                    "число ресурсов в проекте"
+                } else {
+                    "число текстовых файлов в проекте"
+                },
                 limits::FILES_PER_PROJECT,
                 count + 1,
             ));

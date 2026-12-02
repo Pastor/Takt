@@ -53,7 +53,10 @@ pub struct Import {
     pub sources: Vec<SourceFile>,
 }
 
-/// Пределы разбора: размер файла и проекта в байтах, число файлов.
+/// Пределы текста в байтах и число файлов каждого класса отдельно.
+///
+/// `files` ограничивает независимо текстовые исходники и GIF-ресурсы. Размеры
+/// ресурсов ограничены также пределами модуля `resource`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
     pub file_bytes: usize,
@@ -153,6 +156,8 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
     let mut sources: Vec<SourceFile> = Vec::new();
     let mut total = 0usize;
     let mut resources = 0usize;
+    let mut text_files = 0usize;
+    let mut resource_files = 0usize;
     for index in 0..zip.len() {
         let mut entry = zip
             .by_index(index)
@@ -166,6 +171,15 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
         }
         let kind = check_file_name(name)?;
         let is_gif = kind == crate::Kind::Gif;
+        let (count, what) = if is_gif {
+            (&mut resource_files, "число ресурсов в проекте")
+        } else {
+            (&mut text_files, "число текстовых файлов в проекте")
+        };
+        if *count >= limits.files {
+            return Err(Error::exceeded(what, limits.files, *count + 1));
+        }
+        *count += 1;
         let limit = if is_gif {
             crate::resource::GIF_BYTES
         } else {
@@ -193,13 +207,6 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
             ));
         }
         let text = crate::resource::from_bytes(name, bytes)?;
-        if sources.len() >= limits.files {
-            return Err(Error::exceeded(
-                "число файлов в проекте",
-                limits.files,
-                sources.len() + 1,
-            ));
-        }
         if total > limits.project_bytes {
             return Err(Error::exceeded(
                 "размер проекта в байтах",
@@ -356,6 +363,57 @@ mod tests {
             unpack(&pack(&sample()).expect("архив"), one),
             Err(Error::Limit(_))
         ));
+    }
+
+    #[test]
+    fn source_and_resource_counts_have_independent_limits() {
+        let mut export = sample();
+        for index in 2..32 {
+            export.sources.push(SourceFile {
+                name: format!("note{index}.md"),
+                kind: "markdown".into(),
+                text: "note".into(),
+            });
+        }
+        let gif = crate::resource::from_bytes(
+            "movie.gif",
+            b"GIF89a\x01\0\x01\0\x80\0\0\0\0\0\xff\xff\xff!\xf9\x04\x01\0\0\0\0,\0\0\0\0\x01\0\x01\0\0\x02\x02D\x01\0;".to_vec(),
+        )
+        .unwrap();
+        for index in 0..32 {
+            export.sources.push(SourceFile {
+                name: format!("movie{index}.gif"),
+                kind: "gif".into(),
+                text: gif.clone(),
+            });
+        }
+        let limits = Limits {
+            file_bytes: 65536,
+            files: 32,
+            project_bytes: 512 * 1024,
+        };
+        let packed = pack(&export).unwrap();
+        assert_eq!(unpack(&packed, limits).unwrap().sources, export.sources);
+
+        for (name, kind, text) in [
+            ("extra.md", "markdown", "note"),
+            ("extra.gif", "gif", gif.as_str()),
+        ] {
+            export.sources.push(SourceFile {
+                name: name.into(),
+                kind: kind.into(),
+                text: text.into(),
+            });
+            let packed = pack(&export).unwrap();
+            let error = unpack(&packed, limits).expect_err("33rd file in the same class");
+            assert!(matches!(error, Error::Limit(_)), "{error}");
+            assert!(error.message().contains("33"), "{error}");
+            assert_eq!(
+                unpack(&packed, Limits::NONE).unwrap().sources,
+                export.sources
+            );
+            export.sources.pop();
+        }
     }
 
     /// Архив с одной записью `src/a.takt` из `size` одинаковых байтов.

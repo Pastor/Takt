@@ -154,3 +154,110 @@ async fn gif_upgrade_from_12_is_idempotent() {
     assert!(check.contains("gif"));
     stand.drop_schema().await;
 }
+
+#[tokio::test]
+async fn full_source_project_accepts_resources_and_enforces_each_count() {
+    let Some(stand) = Stand::open("gif_independent_counts").await else {
+        return skipped("GIF independent counts");
+    };
+    let (status, user) = stand
+        .post(
+            "/api/register",
+            serde_json::json!({"login":"gif_count_owner","password":"gif-test-password"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let token = user["access_token"].as_str().unwrap();
+    let (_, project) = stand
+        .post_as(
+            "/api/projects",
+            token,
+            serde_json::json!({"name":"FullSourceProject"}),
+        )
+        .await;
+    let id = project["id"].as_str().unwrap();
+    for index in 0..32 {
+        let path = format!("/api/projects/{id}/files/note{index}.md");
+        let (status, body) = stand
+            .put_as(&path, token, serde_json::json!({"text":"note"}))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    assert_eq!(
+        stand
+            .put_as(
+                &format!("/api/projects/{id}/files/extra.md"),
+                token,
+                serde_json::json!({"text":"note"})
+            )
+            .await
+            .0,
+        StatusCode::PAYLOAD_TOO_LARGE
+    );
+    let bytes = include_bytes!("../../tests/data/gif/disposal.gif");
+    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
+    let path = format!("/api/projects/{id}/files/movie0.gif");
+    let (status, body) = stand
+        .put_as(
+            &path,
+            token,
+            serde_json::json!({"text":encoded,"encoding":"base64"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, archive) = stand
+        .bytes(&format!("/api/projects/{id}/archive"), Some(token))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let parsed = takt_web_server::archive::unpack(&archive).unwrap();
+    assert_eq!(parsed.sources.len(), 33);
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&archive)).unwrap();
+    let mut actual = Vec::new();
+    std::io::Read::read_to_end(&mut zip.by_name("src/movie0.gif").unwrap(), &mut actual).unwrap();
+    assert_eq!(actual, bytes);
+    let (status, imported) = stand.upload("/api/projects/import", token, &archive).await;
+    assert_eq!(status, StatusCode::CREATED, "{imported}");
+    let copy = imported["id"].as_str().unwrap();
+    assert_eq!(
+        stand
+            .get_as(&format!("/api/projects/{copy}/files/movie0.gif"), token)
+            .await
+            .1["text"],
+        encoded
+    );
+    for index in 1..32 {
+        let path = format!("/api/projects/{id}/files/movie{index}.gif");
+        let (status, body) = stand
+            .put_as(
+                &path,
+                token,
+                serde_json::json!({"text":encoded,"encoding":"base64"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    assert_eq!(
+        stand
+            .put_as(
+                &format!("/api/projects/{id}/files/extra.gif"),
+                token,
+                serde_json::json!({"text":encoded,"encoding":"base64"})
+            )
+            .await
+            .0,
+        StatusCode::PAYLOAD_TOO_LARGE
+    );
+    let (_, read) = stand.get_as(&path, token).await;
+    assert_eq!(
+        stand
+            .put_as(
+                &path,
+                token,
+                serde_json::json!({"text":encoded,"encoding":"base64","revision":read["revision"]})
+            )
+            .await
+            .0,
+        StatusCode::OK
+    );
+    stand.drop_schema().await;
+}
