@@ -1,0 +1,28 @@
+:root{--preview-paper:#f8faf9;--preview-ink:#263442;--preview-grid:#dbe3e6;--preview-blue:#176d9c;--preview-load:#c48b23;--preview-danger:#b64435;--preview-night:#111c26;--preview-night-ink:#dbe9ee}
+.stacker-mockup{display:block;height:auto;overflow:auto;min-width:0;background:var(--surface);color:var(--on-surface);font-family:var(--font-ui);margin:0}
+.stacker-mockup *{box-sizing:border-box}
+.mock-head,.stacker-mockup main{max-width:1440px;margin:auto;padding:calc(var(--gap)*3)}
+.mock-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:calc(var(--gap)*2)}
+.mock-head h1{font-size:var(--text-xl);font-weight:400;margin:var(--gap) 0 0}
+.eyebrow,.mock-label{font-size:var(--text-xs);color:var(--on-surface-soft)}
+.mock-label{border:1px solid var(--border);padding:var(--gap)}
+.variant-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-bottom:calc(var(--gap)*2)}
+.variant-tabs button{height:auto;min-height:80px;text-align:left;padding:calc(var(--gap)*2);display:grid;grid-template-columns:32px 1fr;gap:4px var(--gap);background:var(--surface-raised);color:var(--on-surface);border:1px solid var(--border);border-radius:var(--radius)}
+.variant-tabs button[aria-pressed=true]{background:var(--surface-accent);color:var(--on-surface-accent);border-color:var(--accent)}
+.variant-tabs span{grid-row:span 2;font-size:var(--text-sm);opacity:.65}.variant-tabs strong{font-size:var(--text-lg);font-weight:400}.variant-tabs small{font-size:var(--text-xs)}
+.playback{display:flex;gap:calc(var(--gap)*2);align-items:center;flex-wrap:wrap;background:var(--surface-raised);padding:calc(var(--gap)*1.5);border:1px solid var(--border)}
+.playback label{display:flex;align-items:center;gap:var(--gap);font-size:var(--text-sm)}
+.playback select,.playback button{min-height:var(--h-control);font:inherit;color:var(--on-surface);background:var(--surface-field);border:1px solid var(--border);padding:0 var(--gap);border-radius:var(--radius)}
+.playback #scenario{max-width:320px}.transport{display:flex;gap:4px}.transport #play{min-width:72px;background:var(--surface-accent);color:var(--on-surface-accent)}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.timeline{display:flex;gap:calc(var(--gap)*2);align-items:center;padding:calc(var(--gap)*1.5) 0}.timeline input{flex:1;accent-color:var(--accent)}.timeline output{font-size:var(--text-sm);min-width:160px;text-align:right}
+#stage{max-width:1260px;margin:auto;border:1px solid var(--border);background:var(--surface-field)}
+#stage svg,.comparison svg{display:block;width:100%;height:auto}
+.description{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--gap)*2);padding:calc(var(--gap)*2) 0}.description strong{font-size:var(--text-lg);font-weight:400}.description p{margin:var(--gap) 0 0;font-size:var(--text-sm);color:var(--on-surface-soft)}
+#motion-note{font-size:var(--text-xs);padding:var(--gap);background:var(--surface-raised);border:1px solid var(--border);white-space:nowrap}
+.context{border-top:1px solid var(--border);padding-top:var(--gap);font-size:var(--text-xs);color:var(--on-surface-soft)}.context p{margin:var(--gap) 0}
+.comparison{margin-top:calc(var(--gap)*3)}.comparison h2{font-size:var(--text-lg);font-weight:400;margin-bottom:calc(var(--gap)*2)}.comparison-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}.mini{border:1px solid var(--border);background:var(--surface-field);cursor:pointer}.mini p{padding:var(--gap);margin:0;font-size:var(--text-sm)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body.export-mode .mock-head,body.export-mode .variant-tabs,body.export-mode .playback,body.export-mode .timeline,body.export-mode .description,body.export-mode .context,body.export-mode .comparison{display:none}
+body.export-mode main{padding:0;max-width:none}body.export-mode #stage{max-width:none;border:0;width:1260px}
+@media(max-width:850px){.mock-head,.stacker-mockup main{padding:var(--gap)}.variant-tabs{grid-template-columns:1fr}.variant-tabs button{min-height:64px}.comparison-grid{grid-template-columns:1fr}.description{align-items:flex-start;flex-direction:column}.playback{gap:var(--gap)}.playback label{flex-wrap:wrap}.timeline output{min-width:110px}.playback #scenario{max-width:240px}}

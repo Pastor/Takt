@@ -318,6 +318,9 @@ async fn fork(
             &[&copy, &size],
         )
         .await?;
+    let media_size: i64 = transaction.query_one("SELECT coalesce(sum(octet_length(data)),0)::bigint FROM project_media WHERE project_id=$1", &[&id]).await?.get(0);
+    crate::media_archive::check_owner(&transaction, &user.id, media_size).await?;
+    transaction.execute("INSERT INTO project_media(project_id,name,data,width,height,frames) SELECT $1,name,data,width,height,frames FROM project_media WHERE project_id=$2", &[&copy,&id]).await?;
     let body = projects::body_of(&*transaction, &copy, &state.store, &user.id).await?;
     showcase::refresh(&transaction, &copy, &body).await?;
     let row = transaction

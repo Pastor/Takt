@@ -53,24 +53,32 @@ export class GifViewer {
     button.addEventListener("click", action); this.toolbar.append(button); return button;
   }
   open(body) {
-    this.close(); this.root.hidden = false; this.toolbar.hidden = true; this.canvas.hidden = true;
-    this.message.textContent = ""; delete this.message.dataset.i18n; this.speed.value = "1";
-    this.canvas.setAttribute("aria-label", body.name);
     try {
       if (body.encoding !== "base64") throw new Error("encoding");
-      const bytes = Uint8Array.from(atob(body.text), c => c.charCodeAt(0));
+      this.openBytes(Uint8Array.from(atob(body.text), c => c.charCodeAt(0)), body.name);
+    } catch { this.close(); this.root.hidden = false; this.failed(); }
+  }
+  /** Shared adapter for authenticated project-media responses, without base64 copies. */
+  openBytes(bytes, name) {
+    this.close(); this.root.hidden = false; this.toolbar.hidden = true; this.canvas.hidden = true;
+    this.message.textContent = ""; delete this.message.dataset.i18n; this.speed.value = "1";
+    this.canvas.setAttribute("aria-label", name);
+    const generation = this.generation;
+    try {
+      if (!(bytes instanceof Uint8Array)) throw new Error("bytes");
       this.worker = new Worker(new URL("./gif-worker.js", import.meta.url), { type: "module" });
       this.worker.onmessage = ({ data }) => {
+        if (generation !== this.generation) return;
         if (data.error) { this.failed(); return; }
         this.worker.terminate(); this.worker = null;
         try {
           this.renderer = new GifCanvas(this.canvas, data.gif);
           this.clock = new GifClock(data.gif, (index, reset) => { if (reset) this.renderer.reset(); this.renderer.draw(index); });
           this.clock.onchange = () => this.update(); this.clock.onerror = () => this.failed(); this.clock.play();
-          this.canvas.hidden = false; this.toolbar.hidden = false; this.panels.apply(); this.update();
+          this.canvas.hidden = false; this.toolbar.hidden = false; this.panels.apply(); this.update(); this.onready?.();
         } catch { this.failed(); }
       };
-      this.worker.onerror = () => this.failed();
+      this.worker.onerror = () => { if (generation === this.generation) this.failed(); };
       this.worker.postMessage(bytes.buffer, [bytes.buffer]);
     } catch { this.failed(); }
   }
@@ -87,6 +95,7 @@ export class GifViewer {
     this.message.textContent = this.t("gif.error");
   }
   release() {
+    this.generation = (this.generation ?? 0) + 1;
     this.worker?.terminate(); this.worker = null;
     this.clock?.dispose(); this.clock = null; this.renderer = null;
     this.canvas.width = this.canvas.height = 0;

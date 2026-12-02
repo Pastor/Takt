@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Штабелятор — варианты вида сверху</title>
+<link rel="stylesheet" href="../../../web/static/app.css">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body class="stacker-mockup">
+<header class="mock-head"><div><span class="eyebrow">TAKT / ПРОСТРАНСТВЕННЫЙ ПРОГОН</span><h1>Штабелятор. Вид сверху</h1></div><span class="mock-label">Макет · TAKT-791</span></header>
+<main>
+<section class="variant-tabs" aria-label="Варианты отображения">
+<button data-style="operational" aria-pressed="true"><span>01</span><strong>Операционный план</strong><small>Положение, цель, груз</small></button>
+<button data-style="gost" aria-pressed="false"><span>02</span><strong>Чертёж ЕСКД</strong><small>Монохром, линии, основная надпись</small></button>
+<button data-style="diagnostic" aria-pressed="false"><span>03</span><strong>Диагностический вид</strong><small>Путь, события, состояние датчиков</small></button>
+</section>
+<section class="playback" aria-label="Воспроизведение сценария">
+<label>Сценарий <select id="scenario" aria-label="Сценарий"></select></label>
+<div class="transport"><button id="restart" aria-label="В начало">В начало</button><button id="previous" aria-label="Предыдущий такт">Назад</button><button id="play">Пуск</button><button id="next" aria-label="Следующий такт">Вперёд</button></div>
+<label>Скорость <select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<label class="check"><input type="checkbox" id="smooth" checked>Плавные переходы</label>
+</section>
+<div class="timeline"><input id="scrub" type="range" min="0" max="20" step="1" value="5" aria-label="Такт сценария"><output id="step"></output></div>
+<section id="stage" aria-label="План склада"></section>
+<div class="description"><div><strong id="variant-name"></strong><p id="variant-description"></p></div><span id="motion-note">Положение по трассе</span></div>
+<div class="context"><p>План показывает X — штабель и Y — секцию. Высота Z вынесена на отдельную шкалу. Геометрия условная, без препятствий.</p><p>Сценарии содержат дискретные показания датчиков. Плавный участок — визуальная интерполяция между ними.</p></div>
+<section class="comparison" aria-label="Сравнение вариантов"><h2>Один момент — три варианта</h2><div class="comparison-grid" id="comparison"></div></section>
+</main>
+<script src="trace-data.js"></script><script src="mockup.js"></script>
+</body></html>

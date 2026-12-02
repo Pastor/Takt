@@ -322,6 +322,12 @@ export async function write(id, name, text, revision) {
   });
 }
 
+const mediaPath = (id, name) => `projects/${encodeURIComponent(id)}/media${name ? `/${encodeURIComponent(name)}` : ""}`;
+export const media = (id) => call(mediaPath(id));
+export const mediaBlob = (id, name) => call(mediaPath(id, name), { blob: true });
+export const writeMedia = (id, name, file, version = 0) => call(`${mediaPath(id, name)}?version=${version}`, { method: "PUT", raw: file, contentType: "image/gif" });
+export const removeMedia = (id, name, version) => call(`${mediaPath(id, name)}?version=${version}`, { method: "DELETE" });
+
 /** Вход: обе ручки отвечают парой. */
 async function enter(path, body) {
   const started = sessionEpoch;
@@ -356,13 +362,14 @@ async function call(path, options = {}, retry = true) {
   const epoch = sessionEpoch;
   const headers = { accept: "application/json" };
   if (options.body !== undefined) headers["content-type"] = "application/json";
+  if (options.raw !== undefined) headers["content-type"] = options.contentType;
   if (session?.access) headers.authorization = `Bearer ${session.access}`;
   let response;
   try {
     response = await get(`${root}api/${path}`, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.raw ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     });
   } catch (error) {
     throw named({ key: "api.offline", params: { error: error?.message ?? String(error) } });
@@ -373,6 +380,11 @@ async function call(path, options = {}, retry = true) {
   if (response.status === 204) {
     requireSession(epoch);
     return null;
+  }
+  if (response.ok && options.blob) {
+    const blob = await response.blob();
+    requireSession(epoch);
+    return blob;
   }
   let body = null;
   try {

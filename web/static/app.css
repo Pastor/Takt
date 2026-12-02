@@ -3313,3 +3313,11 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 .gif-viewer.docking .tool-dock.hot { outline: 1px solid currentColor; }
 /* Text/model actions refer to the hidden editor, so they yield to GIF controls. */
 .pane-source:has(.gif-viewer:not([hidden])) > .pane-toolbar { display: none; }
+
+/* Просмотр GIF — панель рабочего поля по паттерну справки. */
+.media-tools { display: flex; flex-wrap: wrap; gap: var(--gap-half); align-items: end; padding: var(--gap); }
+.media-tools label { display: flex; flex-direction: column; gap: var(--gap-half); min-width: 0; }
+.media-tools select { max-width: min(24rem, 80vw); height: var(--h-control); }
+.project-media .media-status { margin: 0 var(--gap) var(--gap); }
+.media-body { display: flex; overflow: auto; min-height: 0; flex: 1; padding: var(--gap); background: var(--surface-sunken); }
+.media-body > .gif-viewer { width: 100%; }

@@ -162,6 +162,14 @@ async fn export(
     })
     .map_err(ApiError::Internal)?;
 
+    let permit = crate::media::archive_permit()?;
+    let attachments = crate::media_archive::stored(&client, &id).await?;
+    let bytes = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        crate::media_archive::append(bytes, &attachments)
+    })
+    .await
+    .map_err(|e| ApiError::Internal(e.into()))??;
     let name = archive::file_name(&project.name);
     Ok((
         [
@@ -192,6 +200,13 @@ async fn import(
 ) -> Result<Response, ApiError> {
     let user = current_user(&state, &headers).await?;
     let parsed = archive::unpack(&body)?;
+    let permit = crate::media::decode_permit()?;
+    let attachments = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        crate::media_archive::unpack(&body)
+    })
+    .await
+    .map_err(|e| ApiError::Internal(e.into()))??;
 
     let mut client = state.pool.get().await?;
     // Вся загрузка - Одна транзакция: предел числа проектов, вставка и файлы обязаны
@@ -305,6 +320,12 @@ async fn import(
         .into_iter()
         .sum();
     quota::check(&transaction, &user.id, size, state.config.user_bytes).await?;
+    crate::media_archive::check_owner(
+        &transaction,
+        &user.id,
+        attachments.iter().map(|f| f.data.len() as i64).sum(),
+    )
+    .await?;
     transaction
         .execute(
             "INSERT INTO projects(id, owner_id, name, description, visibility,
@@ -357,6 +378,7 @@ async fn import(
         .query_one(projects::SELECT_PROJECT, &[&id])
         .await?;
     let created: ProjectJson = projects::project_of(&row);
+    crate::media_archive::insert(&transaction, &id, &user.id, &attachments).await?;
     transaction.commit().await?;
     Ok((StatusCode::CREATED, Json(created)).into_response())
 }

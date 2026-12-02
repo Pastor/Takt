@@ -25,6 +25,8 @@ import { layoutName, modelName } from "./layout.js";
 import * as shell from "./shell.js";
 import { SAMPLE } from "./sample.js";
 import { t } from "./i18n.js";
+import { ProjectMedia } from "./project-media.js";
+let projectMedia = null;
 
 /**
  * Как называется первый файл нового проекта.
@@ -107,6 +109,7 @@ let identityEpoch = 0;
 export function attach(nodes, callbacks) {
   dom = nodes;
   host = callbacks;
+  projectMedia = new ProjectMedia(dom.closeproject);
   comparison = new RevisionComparison(dom["revision-comparison"], {
     read: api.file, t, download: host.download,
   });
@@ -1380,6 +1383,7 @@ function row(text, kind) {
  * словарь.
  */
 function paintTree(files) {
+  projectMedia?.setProject(state.project, state.level);
   // Роды перечислены ключами словаря, а не собраны строкой: собранный ключ
   // сверке невидим, и подпись рода пропала бы молча.
   const KINDS = [

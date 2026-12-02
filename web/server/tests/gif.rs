@@ -149,7 +149,7 @@ async fn gif_upgrade_from_12_is_idempotent() {
         .await
         .unwrap()
         .get(0);
-    assert_eq!(version, 13);
+    assert_eq!(version, takt_web_server::db::SCHEMA_VERSION);
     let check:String=client.query_one("SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='project_files'::regclass AND conname='project_files_kind_check'",&[]).await.unwrap().get(0);
     assert!(check.contains("gif"));
     stand.drop_schema().await;

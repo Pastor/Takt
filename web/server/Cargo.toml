@@ -40,6 +40,7 @@ password-hash = { version = "0.5", features = ["rand_core"] }
 # плоский C-ABI, и ничего, кроме памяти, ему не нужно.
 wasmtime = { version = "27", default-features = false, features = ["cranelift", "runtime", "gc-drc"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
+gif = "0.14"
 # Проект на диске и в архиве - роды файлов, манифест, укладка и разбор архива.
 # Носитель знания о проекте один на сервер и командную строку: второй список
 # расширений разошёлся бы с первым молча. Компилятора крейт не содержит.

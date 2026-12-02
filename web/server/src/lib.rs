@@ -20,6 +20,8 @@ pub mod error;
 pub mod files;
 pub mod grants;
 pub mod limits;
+pub mod media;
+pub mod media_archive;
 pub mod module;
 pub mod oauth;
 pub mod preferences;

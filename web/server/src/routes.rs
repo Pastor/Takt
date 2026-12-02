@@ -79,6 +79,10 @@ pub const ROUTES: &[(&str, &str)] = &[
     ("PUT", "/api/projects/{id}/files/{name}"),
     ("DELETE", "/api/projects/{id}/files/{name}"),
     ("POST", "/api/projects/{id}/files/{name}/rename"),
+    ("GET", "/api/projects/{id}/media"),
+    ("GET", "/api/projects/{id}/media/{name}"),
+    ("PUT", "/api/projects/{id}/media/{name}"),
+    ("DELETE", "/api/projects/{id}/media/{name}"),
     ("GET", "/api/public"),
     ("POST", "/api/projects/{id}/fork"),
     ("GET", "/api/projects/{id}/grants/{login}"),
@@ -104,6 +108,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/me", get(me))
         .merge(crate::preferences::router())
         .merge(crate::projects::router())
+        .merge(crate::media::router())
         .merge(crate::grants::router())
         .merge(crate::archive_api::router())
         .merge(crate::oauth::api::router())
@@ -436,6 +441,14 @@ pub fn is_page(path: &str) -> bool {
 async fn cache_headers(request: Request, next: Next) -> Response {
     let path = request.uri().path().to_string();
     let mut response = next.run(request).await;
+    // Авторизованные бинарные ответы задают более строгий запрет кеширования.
+    if response
+        .headers()
+        .get(header::CACHE_CONTROL)
+        .is_some_and(|v| v == "private, no-store")
+    {
+        return response;
+    }
     let value = if response.status() == StatusCode::NOT_ACCEPTABLE {
         // Отказ согласования зависит от запроса, а не от неизменности файла.
         "no-store"
@@ -523,7 +536,7 @@ mod tests {
         }
         assert_eq!(
             seen.len(),
-            30,
+            34,
             "вход, проекты, витрина, копия, права, архив, площадки, запись и палитра"
         );
     }

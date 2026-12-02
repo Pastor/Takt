@@ -42,7 +42,7 @@ use tokio_postgres::NoTls;
 /// прежней версии **отвергается с обоими номерами**, и это видно словами, а не
 /// проявляется потерей данных на стенде. n подняла до `6`: у проекта появился активный
 /// Сценарий (их бывает несколько).
-pub const SCHEMA_VERSION: i64 = 13;
+pub const SCHEMA_VERSION: i64 = 14;
 
 /// Заводит пул соединений по строке подключения.
 ///
@@ -70,6 +70,22 @@ pub fn pool(url: &str) -> anyhow::Result<Pool> {
 /// Каждый шаг обязан быть идемпотентным по построению (`IF NOT EXISTS`): его повторное
 /// применение случается при обрыве связи между `ALTER` и записью номера версии.
 const MIGRATIONS: &[(i64, &str)] = &[
+    // Два выпущенных варианта схемы 13: GIF-файлы и BYTEA-вложения.
+    // Повторяем обе добавки, сохраняя существующие исходники и анимации.
+    (
+        13,
+        "ALTER TABLE project_files DROP CONSTRAINT IF EXISTS project_files_kind_check;
+          ALTER TABLE project_files ADD CONSTRAINT project_files_kind_check
+          CHECK (kind IN ('takt', 'scenario', 'markdown', 'layout', 'address_map', 'gif'));
+          CREATE TABLE IF NOT EXISTS project_media (
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            name TEXT NOT NULL, data BYTEA NOT NULL,
+            width INTEGER NOT NULL CHECK (width > 0), height INTEGER NOT NULL CHECK (height > 0),
+            frames INTEGER NOT NULL CHECK (frames > 0), version BIGINT NOT NULL DEFAULT 1,
+            CHECK (octet_length(data) BETWEEN 1 AND 10485760),
+            PRIMARY KEY (project_id, name)
+          );",
+    ),
     (
         12,
         "ALTER TABLE project_files DROP CONSTRAINT IF EXISTS project_files_kind_check;
@@ -287,6 +303,15 @@ CREATE TABLE project_files (
     -- проверка родов в `tests/projects.rs`.
     kind       TEXT NOT NULL CHECK (kind IN ('takt', 'scenario', 'markdown', 'layout', 'address_map', 'gif')),
     size_bytes BIGINT NOT NULL,
+    PRIMARY KEY (project_id, name)
+);
+
+CREATE TABLE project_media (
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    name TEXT NOT NULL, data BYTEA NOT NULL,
+    width INTEGER NOT NULL CHECK (width > 0), height INTEGER NOT NULL CHECK (height > 0),
+    frames INTEGER NOT NULL CHECK (frames > 0), version BIGINT NOT NULL DEFAULT 1,
+    CHECK (octet_length(data) BETWEEN 1 AND 10485760),
     PRIMARY KEY (project_id, name)
 );
 
