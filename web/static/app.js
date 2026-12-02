@@ -110,6 +110,8 @@ const state = {
   layoutFile: null,
   /** Открытая панель правой области: "output", "trace" либо null. */
   panel: "output",
+  /** Независимый от генерации показ Markdown. */
+  renderDoc: true,
   /** Вкладка внутри панели генерации. */
   tab: "output",
   diagnosticState: new Diagnostics(),
@@ -169,7 +171,11 @@ export async function main() {
   dom.budget.value = shell.setting(localStorage, shell.UI_KEYS.budget, dom.budget.value);
   // Читается только известное значение: в памяти читателя мог остаться выбор
   // области, которой больше нет, и страница открылась бы без вывода вовсе.
-  selectPanel(shell.setting(localStorage, shell.UI_KEYS.panel, "output") === "output" ? "output" : null);
+  const legacyPanel = shell.setting(localStorage, shell.UI_KEYS.panel, "output");
+  // Однократный перенос прежнего общего выбора: затем рендер и генерация независимы.
+  state.renderDoc = shell.setting(localStorage, shell.UI_KEYS.render, legacyPanel === "output" ? "1" : "0") === "1";
+  shell.remember(localStorage, shell.UI_KEYS.render, state.renderDoc ? "1" : "0");
+  selectPanel(legacyPanel === "output" ? "output" : null);
   showDiagnosticsPane(shell.setting(localStorage, shell.UI_KEYS.diagnostics, "1") === "1");
   showTree(shell.setting(localStorage, shell.UI_KEYS.treeShown, "1") === "1");
   showTreeSide(shell.treeSide(localStorage));
@@ -849,7 +855,7 @@ function docks() {
 
 function cache() {
   for (const id of [
-    "verify-panel", "showverify", "editor", "diagnostics", "output", "trace", "version", "target", "args",
+    "verify-panel", "showverify", "showrender", "editor", "diagnostics", "output", "trace", "version", "target", "args",
     "scenario", "budget", "tickdelay", "tickhz", "share", "format", "say", "modes",
     "gentitle", "gensummary", "gentools", "buildsettings", "copyout", "saveout", "genfiles",
     "build-modal", "build-tabs", "build-target", "build-flags", "build-line", "build-save", "build-cancel",
@@ -980,6 +986,11 @@ function wire() {
   // Панель включается своей кнопкой и выключается ею же: нажатая ещё раз кнопка
   // закрывает область - так автор освобождает экран под модель.
   dom.showgen.addEventListener("click", () => selectPanel(state.panel === "output" ? null : "output"));
+  dom.showrender.addEventListener("click", () => {
+    state.renderDoc = !state.renderDoc;
+    shell.remember(localStorage, shell.UI_KEYS.render, state.renderDoc ? "1" : "0");
+    paintResult();
+  });
   // Состояние области спрашивается у страницы, а не у списка: в области две
   // записи, и список диагностик скрыт и тогда, когда показан журнал прогона.
   dom.showdiag.addEventListener("click", () => showDiagnosticsPane(document.body.dataset.diag === "off"));
@@ -1249,14 +1260,7 @@ function onEdit() {
 }
 
 function refresh() {
-  const markdown = state.document === "text" && state.kind === "markdown";
-  if (!markdown) docImages?.clear();
-  const renderKey = markdown ? "panel.render" : "panel.generate";
-  dom.showgen.dataset.i18nAttr = `data-tip:${renderKey};aria-label:${renderKey}`;
-  dom.showgen.dataset.tip = t(renderKey); dom.showgen.setAttribute("aria-label",t(renderKey));
-  dom.showgen.querySelector("svg").innerHTML = markdown
-    ? '<path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/>'
-    : '<path d="M9 8.5 4.5 12 9 15.5"/><path d="M15 8.5 19.5 12 15 15.5"/>';
+  paintResult();
   if (state.document !== "text") {
     state.verifyPanel?.close();
     state.scenarioPanel?.invalidate();
@@ -1346,7 +1350,7 @@ function showDoc() {
     docImages = new DocImages(dom.doc, api.resourceBlob);
     api.onSessionChange(() => docImages.clear());
   }
-  docImages.show(state.editor.value(), account.projectId(), state.file, account.resourcesVersion(), state.panel === "output" && state.document === "text");
+  docImages.show(state.editor.value(), account.projectId(), state.file, account.resourcesVersion(), canRender() && state.renderDoc);
 }
 
 /** Контекст результата включает весь проект, файл, текст и параметры цели. */
@@ -2446,6 +2450,7 @@ function showSource(what) {
   // и раскладку открывают, не меняя рода (щелчок по сценарию не подменяет модель),
   // и по роду кнопка судила бы о невидимом тексте.
   if (dom.format) dom.format.disabled = !HAS_CANON.has(canonOf());
+  paintResult();
 }
 
 /** Канон того, что показано: `takt` - модель, `scenario` - JSON, иначе - никакого. */
@@ -2455,33 +2460,37 @@ function canonOf() {
   return "";
 }
 
-function selectPanel(name) {
-  state.panel = name;
-  dom.showgen.setAttribute("aria-pressed", String(name === "output"));
-  // Пояснение компилировать нечем: вкладка "Ключи сборки" говорила бы о сборке,
-  // которой не будет, и область вывода у пояснения закрыта.
-  const doc = state.kind === "markdown";
-  // У пояснения полоса действий над выводом не нужна: строить нечего, и шапка
-  // называет показ пояснения, а не генерацию.
-  dom.gentools.hidden = doc;
-  dom.gensummary.hidden = doc;
-  const title = doc ? "source.titleDoc" : "gen.title";
+/** Рендер принадлежит только явно выбранному Markdown, а не старому буферу. */
+function canRender() {
+  return state.document === "text" && state.kind === "markdown" && state.shown === "code";
+}
+
+function paintResult() {
+  const markdown = state.kind === "markdown";
+  const renderable = canRender();
+  const render = renderable && state.renderDoc;
+  const output = state.document === "text" && !markdown && state.panel === "output";
+  dom.showrender.hidden = !renderable;
+  dom.showrender.setAttribute("aria-pressed", String(state.renderDoc));
+  dom.showgen.hidden = markdown;
+  dom.showgen.setAttribute("aria-pressed", String(state.panel === "output"));
+  dom.gentools.hidden = markdown;
+  dom.gensummary.hidden = markdown;
+  const title = markdown ? "source.titleDoc" : "gen.title";
   dom.gentitle.dataset.i18n = title;
   dom.gentitle.textContent = t(title);
-  for (const shown of panels("output")) shown.hidden = name !== "output" || doc;
-  // У пояснения место вывода цели занимает показ разметки: компилировать его
-  // нечем, а видеть результат рядом с текстом надо.
-  dom.doc.hidden = !(doc && name === "output");
-  if (doc && name === "output") showDoc();
+  for (const shown of panels("output")) shown.hidden = !output;
+  dom.doc.hidden = !render;
+  document.body.dataset.panel = render || output ? "output" : "none";
+  if (render) showDoc();
   else docImages?.clear();
-  document.body.dataset.panel = name ?? "none";
-  // Погашенная панель пишется словом, а не пустой строкой: пустую запись
-  // `setting` читает как "выбора не было" и отвечает умолчанием - и погашенный
-  // вывод цели возвращался при каждой перезагрузке.
+}
+
+function selectPanel(name) {
+  state.panel = name;
+  paintResult();
+  // Генерация модели помнит свой выбор; рендер Markdown хранится отдельно.
   shell.remember(localStorage, shell.UI_KEYS.panel, name ?? "none");
-  // Открыли генерацию - вывод обязан быть свежим: пока панель была закрыта, правки
-  // модели в него не печатались. Схема - по тому же правилу, и вдобавок вид листа
-  // проверяется: закрыть панель могли с отведённым в сторону холстом.
   if (name === "output") compile();
 }
 

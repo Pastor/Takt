@@ -607,6 +607,8 @@ export const UI_KEYS = {
   budget: "takt.ui.budget",
   /** Открытая панель правой области: `output` либо пусто. */
   panel: "takt.ui.panel",
+  /** Независимый показ разметки выбранного Markdown. */
+  render: "takt.ui.render",
   /** Какая запись показана в области диагностик: `diagnostics` либо `trace`. */
   diagTab: "takt.ui.diagTab",
   /** Видна ли область диагностик под кодом. */
