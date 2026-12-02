@@ -26,7 +26,6 @@ export class ProjectMedia {
       <button type="button" data-action="close" data-i18n="media.close"></button></div>
       <div class="media-tools"><label><span data-i18n="media.scenario"></span><select data-field="scenario"></select></label>
       <label><span data-i18n="media.style"></span><select data-field="style"></select></label>
-      <button type="button" data-action="replay" data-i18n="media.replay"></button>
       <button type="button" data-action="download" data-i18n="media.download"></button>
       <button type="button" data-action="upload" data-i18n="media.upload"></button>
       <button type="button" data-action="delete" data-i18n="media.delete"></button>
@@ -45,7 +44,6 @@ export class ProjectMedia {
     this.panel.addEventListener("click", event => {
       const action = event.target.closest("[data-action]")?.dataset.action;
       if (action === "close") this.close();
-      if (action === "replay") this.display();
       if (action === "download") this.download();
       if (action === "refresh") this.load();
       if (action === "upload") this.input.click();
@@ -78,7 +76,6 @@ export class ProjectMedia {
     this.action("upload").disabled = this.uploading;
     this.action("refresh").disabled = this.uploading;
     this.action("delete").disabled = this.uploading || !this.selected;
-    this.action("replay").disabled = !this.viewer.clock;
     this.action("download").disabled = !this.blob;
   }
   open() { this.panel.hidden = false; apply(this.panel); this.load(); this.action("close").focus(); }
@@ -129,9 +126,6 @@ export class ProjectMedia {
       this.viewer.openBytes(bytes, name); this.controls();
       this.status.textContent = `${this.items.length} GIF · ${this.selected.width}×${this.selected.height} · ${(blob.size/1048576).toFixed(2)} ${t("media.mib")}`;
     } catch (error) { if (request === this.imageRequest && epoch === this.epoch) this.problem(error); }
-  }
-  display() {
-    this.viewer.clock?.restart(); this.viewer.update();
   }
   download() {
     if (!this.url || !this.selected) return;

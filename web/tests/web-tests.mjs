@@ -523,12 +523,13 @@ test("язык: каждый ключ разметки есть в словар�
   );
   const base = await dictionary(i18n.BASE);
 
+  const text = [html, ...scripts].join("\n");
   const used = new Set();
-  for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) used.add(key);
-  for (const [, pairs] of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
+  // Разметка панелей создаётся также шаблонами в модулях страницы.
+  for (const [, key] of text.matchAll(/data-i18n="([^"]+)"/g)) used.add(key);
+  for (const [, pairs] of text.matchAll(/data-i18n-attr="([^"]+)"/g)) {
     for (const pair of pairs.split(";")) used.add(pair.split(":")[1].trim());
   }
-  const text = [html, ...scripts].join("\n");
   for (const [, key] of text.matchAll(/\bt\(\s*"([\w.]+)"/g)) used.add(key);
   // Подписи ключей сборки объявлены описью (`flags.js`), а не разметкой: они
   // приходят в текст через `t(spec.label)`.
@@ -540,6 +541,9 @@ test("язык: каждый ключ разметки есть в словар�
   // нет намеренно. Ключи берутся у него же - иначе
   // сверка объявила бы их мёртвыми и подтолкнула бы завести список в вебе.
   for (const key of await serverLabelKeys()) used.add(key);
+  // Имя оформления выбирается splitMediaName, ключ строится из одного из
+  // четырёх известных вариантов, а не из произвольного имени вложения.
+  for (const key of ["media.style.operational", "media.style.gost", "media.style.diagnostic", "media.style.gif"]) used.add(key);
   // Ключ обязан нести точку (`bar.format`): без этого условия тернарник над
   // парой обычных слов (`fits ? "below" : "above"`) читается как выбор ключа, и
   // сверка требует словарной статьи для слова, которое читателю не показывают.
@@ -618,7 +622,7 @@ const PAGE_SCRIPTS = [
   "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
   "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
-  "diagnostics.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
+  "diagnostics.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project-media.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "signal-explorer.js", "run-history.js",
   "scheme-settings.js",
   "flags.js", "json.js",
