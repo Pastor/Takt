@@ -15,6 +15,10 @@
 # `status` спрашивает `/health`, а не "поднят ли контейнер": контейнер,
 # который поднят и не видит базы, живым не является - ровно за этим `/health`
 # и ходит в базу.
+#
+# TAKT_WASM_ARCHIVE - необязательный каталог резервного архива WASM с index.json.
+# При up он проверяется и добавляется в подготовленный образ; текущий архив
+# контейнера сохраняет приоритет для совпадающих неизменных версий.
 
 set -euo pipefail
 
@@ -101,6 +105,14 @@ wait_for_release() {
 }
 
 up() (
+  if [[ -n "${TAKT_WASM_ARCHIVE:-}" ]]; then
+    if [[ ! -d "$TAKT_WASM_ARCHIVE" ]]; then
+      echo "ОШИБКА: TAKT_WASM_ARCHIVE не является каталогом: $TAKT_WASM_ARCHIVE" >&2
+      return 1
+    fi
+    python3 "$ROOT/scripts/merge-wasm.py" "$TAKT_WASM_ARCHIVE"
+  fi
+
   local release_image="$TAKT_WEB_IMAGE"
   local work previous old_image="" source="" raw_container="" archive_container=""
   work="$(mktemp -d)"
@@ -112,6 +124,11 @@ up() (
     rm -rf "$work"
   }
   trap cleanup EXIT
+
+  if [[ -n "${TAKT_WASM_ARCHIVE:-}" ]]; then
+    cp -R "$TAKT_WASM_ARCHIVE" "$work/restored"
+    python3 "$ROOT/scripts/merge-wasm.py" "$work/restored"
+  fi
 
   # Берём архив даже из остановленного контейнера. После down источником
   # служит локальный тег последнего образа.
@@ -133,6 +150,9 @@ up() (
   TAKT_WEB_IMAGE="$raw_image" compose build server
   raw_container="$(docker create "$raw_image")"
   docker cp "$raw_container:/srv/takt/static/wasm" "$work/wasm"
+  if [[ -n "${TAKT_WASM_ARCHIVE:-}" ]]; then
+    python3 "$ROOT/scripts/merge-wasm.py" "$work/wasm" "$work/restored"
+  fi
   python3 "$ROOT/scripts/merge-wasm.py" "$work/wasm" "$work/published"
 
   # Слой содержит только проверенный архив. Статика прежнего контейнера
@@ -199,7 +219,7 @@ case "${1:-}" in
     exit 1
     ;;
   *)
-    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

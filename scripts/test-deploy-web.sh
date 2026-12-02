@@ -39,6 +39,7 @@ skip_or_fail() {
 }
 
 echo "Сторож выкладки статики (фича 0531)..."
+python3 "$ROOT/scripts/test-stand-archive.py"
 
 # Производственная сборка не должна молча остаться без подготовленного Brotli.
 BROTLI_CHECK="$(mktemp -d)"
