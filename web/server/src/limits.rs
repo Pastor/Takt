@@ -23,8 +23,11 @@ use crate::error::ApiError;
 /// Наибольший размер одного файла.
 pub const FILE_BYTES: usize = 64 * 1024;
 
-/// Наибольшее число текстовых файлов и GIF-ресурсов в проекте, отдельно по классу.
-pub const FILES_PER_PROJECT: i64 = 32;
+/// Наибольшее общее число файлов в project_files, включая прежние GIF.
+pub const FILES_PER_PROJECT: i64 = 64;
+
+/// Число GIF в прежнем хранилище файлов проекта.
+pub const GIF_FILES_PER_PROJECT: i64 = 32;
 
 /// Наибольший суммарный размер проекта.
 pub const PROJECT_BYTES: i64 = 512 * 1024;

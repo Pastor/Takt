@@ -20,8 +20,9 @@
 //!
 //! # Пределы
 //!
-//! Те же, что у ручек (файл 64 КиБ, файлов 32, проект 512 КиБ, проектов 100), и
-//! проверяет их **сервер**: архив приходит извне, и доверять ему нельзя. Имя файла
+//! Те же, что у ручек: файл 64 КиБ, всего файлов 64 (из них до 32 GIF),
+//! текст проекта 512 КиБ, проектов 100. Пределы
+//! проверяет **сервер**: архив приходит извне, и доверять ему нельзя. Имя файла
 //! судится тем же правилом, что при записи.
 
 use crate::db;
@@ -57,6 +58,25 @@ pub fn pack(export: &Export) -> anyhow::Result<Vec<u8>> {
 /// файла либо проекта.
 pub fn unpack(bytes: &[u8]) -> Result<Import, ApiError> {
     let import = takt_project::unpack_sources(bytes, LIMITS)?;
+    if import.sources.len() > limits::FILES_PER_PROJECT as usize {
+        return Err(limits::exceeded(
+            "число файлов в проекте",
+            limits::FILES_PER_PROJECT,
+            import.sources.len(),
+        ));
+    }
+    let gifs = import
+        .sources
+        .iter()
+        .filter(|file| file.kind == "gif")
+        .count();
+    if gifs > limits::GIF_FILES_PER_PROJECT as usize {
+        return Err(limits::exceeded(
+            "число ресурсов в проекте",
+            limits::GIF_FILES_PER_PROJECT,
+            gifs,
+        ));
+    }
     limits::check_project_name(&import.manifest.name)?;
     limits::check_description(&import.manifest.description)?;
     Ok(import)

@@ -320,17 +320,132 @@ async fn the_number_of_files_is_limited_too() {
     };
     let token = owner(&stand, "ivan").await;
     let id = project(&stand, &token, "Проект").await;
+    assert_eq!(limits::FILES_PER_PROJECT, 64);
     let mut revision = 0i64;
     for index in 0..limits::FILES_PER_PROJECT {
         let (status, body) = stand
             .put_as(
-                &format!("/api/projects/{id}/files/f{index}.takt"),
+                &format!(
+                    "/api/projects/{id}/files/{}",
+                    if index == 32 {
+                        "TASK.md".to_string()
+                    } else {
+                        format!("f{index}.takt")
+                    }
+                ),
                 &token,
                 serde_json::json!({"text": "x", "revision": revision}),
             )
             .await;
         assert_eq!(status, StatusCode::OK, "файл {index}: {body}");
         revision = body["revision"].as_i64().expect("ревизия");
+        if index == 32 || index == 63 {
+            let (status, bytes) = stand
+                .bytes(&format!("/api/projects/{id}/archive"), Some(&token))
+                .await;
+            assert_eq!(status, StatusCode::OK);
+            let (status, copy) = stand.upload("/api/projects/import", &token, &bytes).await;
+            assert_eq!(status, StatusCode::CREATED, "{copy}");
+            let copy_id = copy["id"].as_str().unwrap();
+            let (status, files) = stand
+                .get_as(&format!("/api/projects/{copy_id}"), &token)
+                .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(
+                files["files"].as_array().unwrap().len(),
+                (index + 1) as usize
+            );
+            assert!(
+                files["files"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|f| f["name"] == "TASK.md")
+            );
+            if index == 63 {
+                // Смешанный архив: прежние 32 текста + 32 GIF допустимы,
+                // но 33 текста + 32 GIF превышают общий предел 64.
+                let import = takt_web_server::archive::unpack(&bytes).unwrap();
+                let mut export = takt_project::Export {
+                    actions: None,
+                    action_files: vec![],
+                    manifest: import.manifest,
+                    sources: import.sources.into_iter().take(32).collect(),
+                    generated: vec![],
+                    refusal: None,
+                };
+                let gif = takt_project::resource::from_bytes(
+                    "a.gif",
+                    include_bytes!("fixtures/media.gif").to_vec(),
+                )
+                .unwrap();
+                for index in 0..32 {
+                    export.sources.push(takt_project::SourceFile {
+                        name: format!("g{index}.gif"),
+                        kind: "gif".into(),
+                        text: gif.clone(),
+                    });
+                }
+                export.manifest.files = export
+                    .sources
+                    .iter()
+                    .map(|file| takt_project::ManifestFile {
+                        name: file.name.clone(),
+                        kind: file.kind.clone(),
+                    })
+                    .collect();
+                let mixed = takt_project::pack(&export).unwrap();
+                let (status, body) = stand.upload("/api/projects/import", &token, &mixed).await;
+                assert_eq!(status, StatusCode::CREATED, "{body}");
+                let mixed_id = body["id"].as_str().unwrap();
+                let (status, body) = stand
+                    .put_as(
+                        &format!("/api/projects/{mixed_id}/files/extra.md"),
+                        &token,
+                        serde_json::json!({"text":"task"}),
+                    )
+                    .await;
+                assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{body}");
+                export.sources.push(takt_project::SourceFile {
+                    name: "extra.md".into(),
+                    kind: "markdown".into(),
+                    text: "task".into(),
+                });
+                export.manifest.files.push(takt_project::ManifestFile {
+                    name: "extra.md".into(),
+                    kind: "markdown".into(),
+                });
+                let mixed = takt_project::pack(&export).unwrap();
+                let (status, body) = stand.upload("/api/projects/import", &token, &mixed).await;
+                assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{body}");
+                // Подпредел GIF остаётся 32 даже при общем числе файлов 64.
+                export.sources.retain(|file| file.kind == "gif");
+                export.sources.push(takt_project::SourceFile {
+                    name: "extra.gif".into(),
+                    kind: "gif".into(),
+                    text: gif,
+                });
+                export.manifest.files = export
+                    .sources
+                    .iter()
+                    .map(|file| takt_project::ManifestFile {
+                        name: file.name.clone(),
+                        kind: file.kind.clone(),
+                    })
+                    .collect();
+                let gifs = takt_project::pack(&export).unwrap();
+                let (status, body) = stand.upload("/api/projects/import", &token, &gifs).await;
+                assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{body}");
+                use std::io::Write as _;
+                let mut zip = zip::ZipWriter::new_append(std::io::Cursor::new(bytes)).unwrap();
+                zip.start_file("src/over.takt", zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                zip.write_all(b"x").unwrap();
+                let bytes = zip.finish().unwrap().into_inner();
+                let (status, body) = stand.upload("/api/projects/import", &token, &bytes).await;
+                assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{body}");
+            }
+        }
     }
     let (status, body) = stand
         .put_as(

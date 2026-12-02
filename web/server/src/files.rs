@@ -140,22 +140,26 @@ async fn write_file(
     }
 
     if existing.is_none() {
-        let count: i64 = transaction
+        let counts = transaction
             .query_one(
-                "SELECT count(*) FROM project_files WHERE project_id = $1 AND (kind = 'gif') = $2",
-                &[&id, &is_gif],
+                "SELECT count(*), count(*) FILTER (WHERE kind = 'gif') FROM project_files WHERE project_id = $1",
+                &[&id],
             )
-            .await?
-            .get(0);
+            .await?;
+        let count: i64 = counts.get(0);
+        let gifs: i64 = counts.get(1);
         if count >= limits::FILES_PER_PROJECT {
             return Err(limits::exceeded(
-                if is_gif {
-                    "число ресурсов в проекте"
-                } else {
-                    "число текстовых файлов в проекте"
-                },
+                "число файлов в проекте",
                 limits::FILES_PER_PROJECT,
                 count + 1,
+            ));
+        }
+        if is_gif && gifs >= limits::GIF_FILES_PER_PROJECT {
+            return Err(limits::exceeded(
+                "число ресурсов в проекте",
+                limits::GIF_FILES_PER_PROJECT,
+                gifs + 1,
             ));
         }
     }
