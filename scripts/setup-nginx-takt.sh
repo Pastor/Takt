@@ -134,6 +134,13 @@ location = ${PREFIX} {
 # стеке.
 #
 # Заголовок кеша не переопределяется: правило живёт в сервисе.
+# Exact collection path prevents nginx from appending a slash for the proxy prefix.
+location = ${PREFIX}/api/projects {
+    client_max_body_size ${BODY_LIMIT};
+    proxy_pass http://takt_backend;
+    include ${PROXY_SNIPPET};
+}
+
 # GIF resource JSON carries base64; ZIP resources retain binary bytes.
 location ${PREFIX}/api/projects/ {
     client_max_body_size 45m;

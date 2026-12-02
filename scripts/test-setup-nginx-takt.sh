@@ -374,4 +374,6 @@ assert managed in path.read_text().splitlines(), "N13 чужой путь при
 print("  OK: N13 формат включения, собственный дубль, резервная копия и чужие строки")
 PY
 
-echo "  Сторож настройки nginx: все проверки пройдены (N1…N13)."
+python3 "$ROOT/scripts/test-nginx-projects-http.py"
+
+echo "  Сторож настройки nginx: проверки N1…N13 пройдены; статус HTTP N14 указан выше."
