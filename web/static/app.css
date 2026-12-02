@@ -3309,7 +3309,7 @@ body[data-auth="out"] .work > :not(.help) { display: none; }
 .gif-viewer .tool-panel { max-width: 100%; flex-wrap: wrap; }
 .gif-toolbar select { width: 5.5em; min-width: 0; }
 .gif-message { padding: 16px; }
-.gif-viewer.docking .tool-dock { display: flex; min-width: 40px; min-height: 40px; }
+.gif-viewer.docking .tool-dock { display: flex; min-width: calc(var(--h-control) + var(--gap)); min-height: calc(var(--h-control) + var(--gap)); }
 .gif-viewer.docking .tool-dock.hot { outline: 1px solid currentColor; }
 /* Text/model actions refer to the hidden editor, so they yield to GIF controls. */
 .pane-source:has(.gif-viewer:not([hidden])) > .pane-toolbar { display: none; }
