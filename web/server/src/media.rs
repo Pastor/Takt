@@ -143,6 +143,7 @@ async fn write(
         .get(0);
     tx.query_one("SELECT id FROM users WHERE id=$1 FOR UPDATE", &[&owner])
         .await?;
+    crate::actions_api::check_gif_collision(&*tx, &id, &name, true).await?;
     let old = tx.query_opt("SELECT version, octet_length(data)::bigint FROM project_media WHERE project_id=$1 AND name=$2", &[&id,&name]).await?;
     let actual = old.as_ref().map_or(0, |r| r.get::<_, i64>(0));
     check_version(request.version, actual)?;
@@ -179,6 +180,9 @@ async fn write(
         &[&id, &crate::db::now()],
     )
     .await?;
+    if old.is_none() {
+        crate::actions_api::add_gif(&*tx, &id, &name).await?;
+    }
     tx.commit().await?;
     Ok(Json(entry(&row)))
 }
@@ -223,6 +227,7 @@ async fn remove(
         &[&id, &crate::db::now()],
     )
     .await?;
+    crate::actions_api::remove_gif(&*tx, &id, &name).await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }

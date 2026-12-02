@@ -107,6 +107,9 @@ async fn write_file(
     let transaction = client.transaction().await?;
     let (revision, level) = locked(&transaction, &state.store, &id, &user).await?;
     require_level(level, Level::Edit)?;
+    if kind == takt_project::Kind::Gif {
+        crate::actions_api::check_gif_collision(&*transaction, &id, &name, false).await?;
+    }
     let existing: Option<i64> = transaction
         .query_opt(
             "SELECT size_bytes FROM project_files WHERE project_id = $1 AND name = $2",
@@ -201,6 +204,9 @@ async fn write_file(
             &[&id, &name, &kind.as_str(), &size],
         )
         .await?;
+    if kind == takt_project::Kind::Gif && existing.is_none() {
+        crate::actions_api::add_gif(&*transaction, &id, &name).await?;
+    }
     // Диск пишется до фиксации записи в базе: обратный порядок при отказе диска оставил
     // бы в составе файл, которого нет, - а состав читает страница. Отказ диска здесь
     // откатывает транзакцию, и база остаётся согласной.
@@ -247,6 +253,9 @@ async fn rename_file(
         .query_one("SELECT owner_id FROM projects WHERE id = $1", &[&id])
         .await?
         .get(0);
+    if kind == takt_project::Kind::Gif {
+        crate::actions_api::check_gif_collision(&*transaction, &id, &request.to, false).await?;
+    }
     let taken: i64 = transaction
         .query_one(
             "SELECT count(*) FROM project_files WHERE project_id = $1 AND name = $2",
@@ -268,6 +277,10 @@ async fn rename_file(
         .await?;
     if affected == 0 {
         return Err(ApiError::NotFound);
+    }
+    crate::actions_api::scenario_changed(&*transaction, &id, &name, Some(&request.to)).await?;
+    if kind == takt_project::Kind::Gif {
+        crate::actions_api::rename_gif(&*transaction, &id, &name, &request.to).await?;
     }
     // Диск переименовывается до фиксации: отказ диска откатывает транзакцию, и состав
     // остаётся согласным с тем, что лежит на диске.
@@ -347,6 +360,10 @@ async fn remove_file(
     transaction
         .execute(crate::run_settings::FORGET_RUN_SETTINGS, &[&id, &name])
         .await?;
+    crate::actions_api::scenario_changed(&*transaction, &id, &name, None).await?;
+    if name.ends_with(".gif") {
+        crate::actions_api::remove_gif(&*transaction, &id, &name).await?;
+    }
     let written = bump(&transaction, &id, &state.store, &owner).await?;
     transaction.commit().await?;
     Ok(Json(written).into_response())

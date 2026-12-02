@@ -111,6 +111,8 @@ fn an_archive_gives_the_same_pictures_as_its_directory() {
     let work = dir("archive");
     let project = takt_project::load(Path::new(&format!("{DATA}/project"))).expect("проект");
     let zip = takt_project::pack(&takt_project::Export {
+        actions: None,
+        action_files: Vec::new(),
         manifest: project.manifest.clone(),
         sources: project.files.clone(),
         generated: Vec::new(),

@@ -303,7 +303,7 @@ async fn both_deployed_schema_13_variants_upgrade_without_losing_gifs() {
         .await
         .unwrap()
         .get(0);
-    assert_eq!(version, 14);
+    assert_eq!(version, takt_web_server::db::SCHEMA_VERSION);
     assert_eq!(
         binary(&stand, "PUT", &path, Some(&token), GIF).await.0,
         StatusCode::OK

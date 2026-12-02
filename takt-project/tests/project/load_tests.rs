@@ -59,6 +59,8 @@ fn a_directory_with_a_manifest_is_read_as_the_manifest_says() {
 fn an_archive_is_read_back_as_the_same_project() {
     let project = load(&data("directory")).expect("каталог");
     let bytes = pack(&Export {
+        actions: None,
+        action_files: Vec::new(),
         manifest: project.manifest.clone(),
         sources: project.files.clone(),
         generated: vec![("heater.h".into(), "// вывод цели".into())],

@@ -109,6 +109,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(crate::preferences::router())
         .merge(crate::projects::router())
         .merge(crate::media::router())
+        .merge(crate::actions_api::router())
         .merge(crate::grants::router())
         .merge(crate::archive_api::router())
         .merge(crate::oauth::api::router())

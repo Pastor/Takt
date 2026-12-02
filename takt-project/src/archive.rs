@@ -35,6 +35,10 @@ pub struct SourceFile {
 
 /// Что положить в архив.
 pub struct Export {
+    /// Описание actions/ переносится без потери подписей, порядка и optional scenario.
+    pub actions: Option<String>,
+    /// GIF-вложения actions/, не входящие в состав исходников manifest.files.
+    pub action_files: Vec<(String, Vec<u8>)>,
     pub manifest: Manifest,
     pub sources: Vec<SourceFile>,
     /// Вывод цели: пары "имя, текст". Пусто - выгрузка без генерации.
@@ -49,6 +53,9 @@ pub struct Export {
 /// Что прочитано из архива.
 #[derive(Debug)]
 pub struct Import {
+    pub actions: Option<String>,
+    /// GIF-вложения actions/, не входящие в состав исходников manifest.files.
+    pub action_files: Vec<(String, Vec<u8>)>,
     pub manifest: Manifest,
     pub sources: Vec<SourceFile>,
 }
@@ -88,13 +95,61 @@ pub fn pack(export: &Export) -> Result<Vec<u8>, Error> {
             zip.start_file(name, options).map_err(|e| fail(&e))?;
             zip.write_all(bytes).map_err(|e| fail(&e))
         };
-        let manifest = serde_json::to_string_pretty(&export.manifest).map_err(|e| fail(&e))?;
+        let mut manifest = export.manifest.clone();
+        if manifest.format <= FORMAT {
+            manifest.format = FORMAT;
+        }
+        let manifest = serde_json::to_string_pretty(&manifest).map_err(|e| fail(&e))?;
         put(MANIFEST, manifest.as_bytes())?;
         for file in &export.sources {
             put(
-                &format!("{SOURCES}{}", file.name),
+                &format!(
+                    "{}{}",
+                    if file.kind == "gif" {
+                        "actions/"
+                    } else {
+                        SOURCES
+                    },
+                    file.name
+                ),
                 &crate::resource::to_bytes(&file.name, &file.text)?,
             )?;
+        }
+        let mut action_names: BTreeSet<&str> = export
+            .sources
+            .iter()
+            .filter(|f| f.kind == "gif")
+            .map(|f| f.name.as_str())
+            .collect();
+        if export.action_files.len() > 128 {
+            return Err(Error::Invalid("actions/: больше 128 вложений".into()));
+        }
+        let mut action_size = 0usize;
+        for (name, bytes) in &export.action_files {
+            if check_file_name(name)? != crate::Kind::Gif || !action_names.insert(name) {
+                return Err(Error::Invalid(
+                    "actions/: неверное или повторное имя GIF".into(),
+                ));
+            }
+            crate::resource::check_gif(bytes)?;
+            action_size += bytes.len();
+            if action_size > crate::resource::RESOURCE_BYTES {
+                return Err(Error::Invalid("actions/: вложения больше 128 МиБ".into()));
+            }
+            put(&format!("actions/{name}"), bytes)?;
+        }
+        let gifs: Vec<_> = action_names
+            .into_iter()
+            .map(|name| serde_json::json!({"name":name,"views":[{"name":"GIF","file":name}]}))
+            .collect();
+        if let Some(actions) = &export.actions {
+            validate_actions_json(actions)?;
+            put("actions/metadata.json", actions.as_bytes())?;
+        } else if !gifs.is_empty() {
+            let actions = serde_json::to_vec(&serde_json::json!({"version":1,"examples":gifs}))
+                .map_err(|e| fail(&e))?;
+            validate_actions_json(std::str::from_utf8(&actions).map_err(|e| fail(&e))?)?;
+            put("actions/metadata.json", &actions)?;
         }
         for (name, text) in &export.generated {
             put(&format!("{GENERATED}{name}"), text.as_bytes())?;
@@ -140,6 +195,15 @@ pub fn pack_files(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>, Error> {
 /// Не архив, нет манифеста, версия формата новее известной, негодное имя файла,
 /// файл не текст, имя дважды, нет исходников, превышен предел.
 pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
+    unpack_inner(bytes, limits, true)
+}
+
+/// Сервер читает бинарные вложения отдельно, с собственными квотами и полным GIF-декодером.
+pub fn unpack_sources(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
+    unpack_inner(bytes, limits, false)
+}
+
+fn unpack_inner(bytes: &[u8], limits: Limits, carry_actions: bool) -> Result<Import, Error> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes))
         .map_err(|error| Error::Invalid(format!("это не архив: {error}")))?;
 
@@ -163,7 +227,16 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
             .by_index(index)
             .map_err(|error| Error::Invalid(format!("архив повреждён: {error}")))?;
         let path = entry.name().to_string();
-        let Some(name) = path.strip_prefix(SOURCES) else {
+        let name = if let Some(name) = path.strip_prefix(SOURCES) {
+            name
+        } else if let Some(name) = path.strip_prefix("actions/").filter(|name| {
+            manifest
+                .files
+                .iter()
+                .any(|f| f.kind == "gif" && f.name == *name)
+        }) {
+            name
+        } else {
             continue;
         };
         if name.is_empty() || name.ends_with('/') {
@@ -236,7 +309,88 @@ pub fn unpack(bytes: &[u8], limits: Limits) -> Result<Import, Error> {
             )));
         }
     }
-    Ok(Import { manifest, sources })
+    let mut actions = None;
+    let mut action_files = Vec::new();
+    let mut action_names = BTreeSet::new();
+    let mut action_bytes = 0usize;
+    let mut has_actions = false;
+    for index in 0..zip.len() {
+        let mut entry = zip
+            .by_index(index)
+            .map_err(|e| Error::Invalid(e.to_string()))?;
+        if !entry.is_dir() && entry.name().starts_with("actions/") {
+            has_actions = true;
+        }
+        if entry.name() != "actions/metadata.json" {
+            if !carry_actions || entry.is_dir() {
+                continue;
+            }
+            let Some(name) = entry.name().strip_prefix("actions/").map(str::to_owned) else {
+                continue;
+            };
+            if sources.iter().any(|f| f.name == name && f.kind == "gif") {
+                if manifest
+                    .files
+                    .iter()
+                    .any(|f| f.name == name && f.kind == "gif")
+                {
+                    continue;
+                }
+                return Err(Error::Invalid(
+                    "GIF с одним именем есть в src/ и actions/".into(),
+                ));
+            }
+            if check_file_name(&name)? != crate::Kind::Gif
+                || !action_names.insert(name.clone())
+                || action_files.len() >= 128
+            {
+                return Err(Error::Invalid(
+                    "actions/: неверное, повторное или слишком много вложений".into(),
+                ));
+            }
+            let mut bytes = Vec::new();
+            entry
+                .by_ref()
+                .take(crate::resource::GIF_BYTES as u64 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|e| Error::Invalid(e.to_string()))?;
+            crate::resource::check_gif(&bytes)?;
+            action_bytes += bytes.len();
+            if action_bytes > crate::resource::RESOURCE_BYTES {
+                return Err(Error::Invalid(
+                    "actions/: объём вложений больше 128 МиБ".into(),
+                ));
+            }
+            action_files.push((name, bytes));
+            continue;
+        }
+        if actions.is_some() {
+            return Err(Error::Invalid(
+                "actions/metadata.json в архиве дважды".into(),
+            ));
+        }
+        let json = read_bounded(&mut entry, 65536, "actions/metadata.json")?;
+        validate_actions_json(&json)?;
+        actions = Some(json);
+    }
+    if has_actions && actions.is_none() {
+        return Err(Error::Invalid("actions/: отсутствует metadata.json".into()));
+    }
+    Ok(Import {
+        manifest,
+        sources,
+        actions,
+        action_files,
+    })
+}
+
+pub(crate) fn validate_actions_json(text: &str) -> Result<(), Error> {
+    if text.len() > 65536 || serde_json::from_str::<serde_json::Value>(text).is_err() {
+        return Err(Error::Invalid(
+            "actions/metadata.json: неверный JSON или размер больше 64 КиБ".into(),
+        ));
+    }
+    Ok(())
 }
 
 /// Читает запись архива, не беря в память больше предела и одного байта.
@@ -290,8 +444,95 @@ mod tests {
     use super::*;
     use crate::manifest::ManifestFile;
 
+    #[test]
+    fn actions_metadata_and_file_gif_survive_core_roundtrip() {
+        let mut export = sample();
+        let gif = include_bytes!("../../web/server/tests/fixtures/media.gif");
+        export.sources.push(SourceFile {
+            name: "movie.gif".into(),
+            kind: "gif".into(),
+            text: crate::resource::from_bytes("movie.gif", gif.to_vec()).unwrap(),
+        });
+        export.manifest.files.push(ManifestFile {
+            name: "movie.gif".into(),
+            kind: "gif".into(),
+        });
+        export
+            .action_files
+            .push(("attachment.gif".into(), gif.to_vec()));
+        export.actions = Some(r#"{"version":1,"examples":[{"name":"Моё имя","views":[{"name":"Мой вид","file":"movie.gif"},{"name":"Вложение","file":"attachment.gif"}]}]}"#.into());
+        let bytes = pack(&export).unwrap();
+        let mut zip = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap();
+        assert!(zip.by_name("src/movie.gif").is_err());
+        assert!(zip.by_name("actions/movie.gif").is_ok());
+        let loaded = unpack(&bytes, Limits::NONE).unwrap();
+        assert_eq!(loaded.manifest.format, 7);
+        assert_eq!(loaded.actions, export.actions);
+        assert_eq!(loaded.action_files, export.action_files);
+        let again = pack(&Export {
+            actions: loaded.actions,
+            action_files: loaded.action_files,
+            manifest: loaded.manifest,
+            sources: loaded.sources,
+            generated: Vec::new(),
+            refusal: None,
+        })
+        .unwrap();
+        assert_eq!(
+            unpack(&again, Limits::NONE).unwrap().actions,
+            export.actions
+        );
+        let mut invalid = sample();
+        invalid.action_files = vec![("../escape.gif".into(), gif.to_vec())];
+        assert!(pack(&invalid).is_err());
+        let mut duplicate = sample();
+        duplicate.action_files = vec![
+            ("x.gif".into(), gif.to_vec()),
+            ("x.gif".into(), gif.to_vec()),
+        ];
+        assert!(pack(&duplicate).is_err());
+        let mixed = pack_files(&[
+            (
+                MANIFEST.into(),
+                serde_json::to_vec(&sample().manifest).unwrap(),
+            ),
+            ("src/model.takt".into(), b"model A {}".to_vec()),
+            ("src/movie.gif".into(), gif.to_vec()),
+            ("actions/movie.gif".into(), gif.to_vec()),
+            (
+                "actions/metadata.json".into(),
+                br#"{"version":1,"examples":[]}"#.to_vec(),
+            ),
+        ])
+        .unwrap();
+        assert!(unpack(&mixed, Limits::NONE).is_err());
+        // A format-6 archive with its former src/ resource remains readable.
+        let mut old = export.manifest.clone();
+        old.format = 6;
+        let old = pack_files(&[
+            (MANIFEST.into(), serde_json::to_vec(&old).unwrap()),
+            ("src/model.takt".into(), b"model A {}".to_vec()),
+            ("src/movie.gif".into(), gif.to_vec()),
+        ])
+        .unwrap();
+        let legacy = unpack(&old, Limits::NONE).unwrap();
+        assert!(legacy.sources.iter().any(|f| f.name == "movie.gif"));
+        let upgraded = pack(&Export {
+            actions: legacy.actions,
+            action_files: legacy.action_files,
+            manifest: legacy.manifest,
+            sources: legacy.sources,
+            generated: Vec::new(),
+            refusal: None,
+        })
+        .unwrap();
+        assert_eq!(unpack(&upgraded, Limits::NONE).unwrap().manifest.format, 7);
+    }
+
     fn sample() -> Export {
         Export {
+            actions: None,
+            action_files: Vec::new(),
             manifest: Manifest {
                 format: FORMAT,
                 name: "Термореле".into(),

@@ -87,7 +87,8 @@ async fn gif_file_round_trip_permissions_sizes_archive_and_retention() {
     assert_eq!(parsed.sources[0].text, encoded);
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&archive)).unwrap();
     let mut actual = Vec::new();
-    std::io::Read::read_to_end(&mut zip.by_name("src/movie.gif").unwrap(), &mut actual).unwrap();
+    std::io::Read::read_to_end(&mut zip.by_name("actions/movie.gif").unwrap(), &mut actual)
+        .unwrap();
     assert_eq!(actual, bytes);
     let (status, imported) = stand.upload("/api/projects/import", token, &archive).await;
     assert_eq!(status, StatusCode::CREATED, "{imported}");
@@ -213,7 +214,8 @@ async fn full_source_project_accepts_resources_and_enforces_each_count() {
     assert_eq!(parsed.sources.len(), 33);
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&archive)).unwrap();
     let mut actual = Vec::new();
-    std::io::Read::read_to_end(&mut zip.by_name("src/movie0.gif").unwrap(), &mut actual).unwrap();
+    std::io::Read::read_to_end(&mut zip.by_name("actions/movie0.gif").unwrap(), &mut actual)
+        .unwrap();
     assert_eq!(actual, bytes);
     let (status, imported) = stand.upload("/api/projects/import", token, &archive).await;
     assert_eq!(status, StatusCode::CREATED, "{imported}");

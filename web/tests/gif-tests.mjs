@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { decodeGif, GifClock, GifCanvas } from '../static/gif.js';
+import { decodeGif, GifClock, GifCanvas, GIF_SPEEDS } from '../static/gif.js';
 import { uploadRefusal } from '../static/file-kinds.js';
 const tiny = Uint8Array.from(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==','base64'));
 
@@ -66,4 +66,16 @@ test('GIF first subrectangle preserves native Chromium transparent screen, irres
  const gif=decodeGif(new Uint8Array(await readFile(new URL('./data/gif/background.gif',import.meta.url))));
  const expected=JSON.parse(await readFile(new URL('./data/gif/background.json',import.meta.url),'utf8'));
  const canvas=softwareCanvas(gif.width,gif.height),renderer=new GifCanvas(canvas,gif);renderer.reset();renderer.draw(0);assert.deepEqual([...canvas.data],expected[0]);
+});
+
+test('all nine speeds, including 0.01x, preserve GIF time and paused first frame',()=>{
+ assert.deepEqual(GIF_SPEEDS,[0.01,0.025,0.05,0.1,0.25,0.5,1,1.5,2]);
+ for(const speed of GIF_SPEEDS){
+  let delay,now=0,callback;
+  const clock=new GifClock({frames:[{delay:100},{delay:200}],loops:Infinity},()=>{}, {now:()=>now,schedule:(fn,ms)=>{callback=fn;delay=ms;return 1},cancel:()=>{}});
+  clock.setSpeed(speed);assert.equal(clock.index,0);assert.equal(clock.playing,false);assert.equal(delay,undefined);
+  clock.play();assert.equal(delay,100/speed);now=50/speed;clock.pause();assert.equal(clock.remaining,50);
+  clock.play();assert.equal(delay,50/speed);now+=50/speed;callback();assert.equal(clock.index,1);assert.equal(delay,200/speed);
+  clock.dispose();
+ }
 });

@@ -23,6 +23,9 @@ pub enum Form {
 /// Проект: состав и выбор автора.
 #[derive(Debug, Clone)]
 pub struct Project {
+    /// Явные метаданные actions из архива или каталога.
+    pub actions: Option<String>,
+    pub action_files: Vec<(String, Vec<u8>)>,
     /// Как проект пришёл.
     pub form: Form,
     /// Каталог проекта: у каталога - он сам, у модели - её каталог, у архива - его
@@ -99,6 +102,8 @@ pub fn load(path: &Path) -> Result<Project, Error> {
         let bytes = read_bytes(path)?;
         let import = unpack(&bytes, Limits::NONE)?;
         return Ok(Project {
+            actions: import.actions,
+            action_files: import.action_files,
             form: Form::Archive,
             root: parent_of(path),
             manifest: import.manifest,
@@ -134,7 +139,11 @@ fn load_directory(dir: &Path) -> Result<Project, Error> {
     let mut files = Vec::new();
     for name in names {
         let kind = check_file_name(&name)?;
-        let path = dir.join(&name);
+        let path = if kind == Kind::Gif && manifest.format >= 7 {
+            dir.join("actions").join(&name)
+        } else {
+            dir.join(&name)
+        };
         if !path.is_file() {
             return Err(Error::Invalid(format!(
                 "'{MANIFEST}' называет файл '{name}', а его в каталоге нет"
@@ -148,6 +157,21 @@ fn load_directory(dir: &Path) -> Result<Project, Error> {
     }
     files.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(Project {
+        actions: if dir.join("actions/metadata.json").is_file() {
+            if std::fs::metadata(dir.join("actions/metadata.json"))
+                .map_err(|e| Error::Io(e.to_string()))?
+                .len()
+                > 65536
+            {
+                return Err(Error::Invalid("actions/metadata.json больше 64 КиБ".into()));
+            }
+            let json = read_text(&dir.join("actions/metadata.json"))?;
+            crate::archive::validate_actions_json(&json)?;
+            Some(json)
+        } else {
+            None
+        },
+        action_files: action_files_of(dir, &files)?,
         form: Form::Directory,
         root: dir.to_path_buf(),
         manifest,
@@ -203,6 +227,8 @@ fn load_model(model: &Path) -> Result<Project, Error> {
         ..Manifest::default()
     };
     Ok(Project {
+        actions: None,
+        action_files: Vec::new(),
         form: Form::Model,
         root: dir,
         manifest,
@@ -238,4 +264,45 @@ fn read_text(path: &Path) -> Result<String, Error> {
 
 fn read_bytes(path: &Path) -> Result<Vec<u8>, Error> {
     std::fs::read(path).map_err(|error| Error::Io(format!("'{}': {error}", path.display())))
+}
+
+/// Вложения каталога не становятся исходниками компилятора, но не теряются при переносе.
+fn action_files_of(dir: &Path, sources: &[SourceFile]) -> Result<Vec<(String, Vec<u8>)>, Error> {
+    let actions = dir.join("actions");
+    if !actions.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut files = Vec::new();
+    let mut total = 0;
+    for entry in std::fs::read_dir(actions).map_err(|e| Error::Io(e.to_string()))? {
+        let entry = entry.map_err(|e| Error::Io(e.to_string()))?;
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| Error::Invalid("actions/: имя не UTF-8".into()))?;
+        if name == "metadata.json" || sources.iter().any(|f| f.name == name && f.kind == "gif") {
+            continue;
+        }
+        if check_file_name(&name)? != Kind::Gif || files.len() >= 128 {
+            return Err(Error::Invalid(
+                "actions/: неверное имя или число вложений".into(),
+            ));
+        }
+        let size = entry
+            .metadata()
+            .map_err(|e| Error::Io(e.to_string()))?
+            .len();
+        if size > crate::resource::GIF_BYTES as u64 {
+            return Err(Error::Invalid("actions/: вложение больше 32 МиБ".into()));
+        }
+        let bytes = read_bytes(&entry.path())?;
+        crate::resource::check_gif(&bytes)?;
+        total += bytes.len();
+        if total > crate::resource::RESOURCE_BYTES {
+            return Err(Error::Invalid("actions/: вложения больше 128 МиБ".into()));
+        }
+        files.push((name, bytes));
+    }
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(files)
 }

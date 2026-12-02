@@ -56,7 +56,7 @@ pub fn pack(export: &Export) -> anyhow::Result<Vec<u8>> {
 /// Не архив, нет метаданных, чужая версия формата, нарушен предел, негодное имя
 /// файла либо проекта.
 pub fn unpack(bytes: &[u8]) -> Result<Import, ApiError> {
-    let import = takt_project::unpack(bytes, LIMITS)?;
+    let import = takt_project::unpack_sources(bytes, LIMITS)?;
     limits::check_project_name(&import.manifest.name)?;
     limits::check_description(&import.manifest.description)?;
     Ok(import)
@@ -151,6 +151,8 @@ mod tests {
 
     fn sample() -> Export {
         Export {
+            actions: None,
+            action_files: Vec::new(),
             manifest: manifest_of(
                 &project(),
                 &[SourceFile {

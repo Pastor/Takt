@@ -75,12 +75,52 @@ async fn export(
     Query(request): Query<ExportQuery>,
 ) -> Result<Response, ApiError> {
     let viewer = optional_user(&state, &headers).await?;
-    let client = state.pool.get().await?;
-    let (project, level) = projects::resolve(&client, &state.store, &id, viewer.as_ref()).await?;
+    let mut client = state.pool.get().await?;
+    let (_, level) = projects::resolve(&client, &state.store, &id, viewer.as_ref()).await?;
     // Выгрузка - с уровня чтения: текст уже виден тому, кто читает проект.
     projects::require_level(level, Level::View)?;
 
-    let rows = client
+    let permit = crate::media::archive_permit()?;
+
+    // Чтение FS и двух связанных таблиц завершается до освобождения writer-lock.
+    let snapshot = client.transaction().await?;
+    let row = snapshot
+        .query_opt(
+            &format!("{} FOR UPDATE OF p", projects::SELECT_PROJECT),
+            &[&id],
+        )
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    let project = projects::project_of(&row);
+    let owner: String = row.get("owner_id");
+    let granted = if let Some(user) = viewer.as_ref() {
+        snapshot
+            .query_opt(
+                "SELECT level FROM project_grants WHERE project_id=$1 AND user_id=$2",
+                &[&id, &user.id],
+            )
+            .await?
+            .map(|row| row.get::<_, String>(0))
+    } else {
+        None
+    };
+    let level = crate::access::effective(
+        viewer.as_ref().is_some_and(|user| user.id == owner),
+        &project.visibility,
+        granted.as_deref().and_then(Level::grantable),
+    );
+    projects::require_level(level, Level::View)?;
+    crate::retention::touch(
+        &*snapshot,
+        &state.store,
+        &id,
+        &owner,
+        row.get("archived_at"),
+        row.get("touched_at"),
+    )
+    .await
+    .map_err(ApiError::Internal)?;
+    let rows = snapshot
         .query(
             "SELECT f.name, f.kind, p.owner_id FROM project_files f
              JOIN projects p ON p.id = f.project_id
@@ -103,6 +143,11 @@ async fn export(
             text,
         });
     }
+
+    let attachments = crate::media_archive::stored(&*snapshot, &id).await?;
+    let actions = crate::actions_api::stored(&*snapshot, &id).await?.metadata;
+    snapshot.commit().await?;
+    drop(client);
 
     let (generated, refusal, target) = match request.target.as_deref().filter(|t| !t.is_empty()) {
         None => (Vec::new(), None, None),
@@ -155,6 +200,8 @@ async fn export(
 
     let manifest = archive::manifest_of(&project, &sources, target);
     let bytes = archive::pack(&Export {
+        actions: None,
+        action_files: Vec::new(),
         manifest,
         sources,
         generated,
@@ -162,11 +209,9 @@ async fn export(
     })
     .map_err(ApiError::Internal)?;
 
-    let permit = crate::media::archive_permit()?;
-    let attachments = crate::media_archive::stored(&client, &id).await?;
     let bytes = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        crate::media_archive::append(bytes, &attachments)
+        crate::media_archive::append(bytes, &attachments, &actions)
     })
     .await
     .map_err(|e| ApiError::Internal(e.into()))??;
@@ -201,12 +246,55 @@ async fn import(
     let user = current_user(&state, &headers).await?;
     let parsed = archive::unpack(&body)?;
     let permit = crate::media::decode_permit()?;
+    let source_gifs: Vec<String> = parsed
+        .sources
+        .iter()
+        .filter(|f| f.kind == "gif")
+        .map(|f| f.name.clone())
+        .collect();
+    let declared_gifs: Vec<String> = parsed
+        .manifest
+        .files
+        .iter()
+        .filter(|f| f.kind == "gif")
+        .map(|f| f.name.clone())
+        .collect();
     let attachments = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        crate::media_archive::unpack(&body)
+        crate::media_archive::unpack(&body, &source_gifs, &declared_gifs)
     })
     .await
     .map_err(|e| ApiError::Internal(e.into()))??;
+
+    let scenarios: Vec<String> = parsed
+        .sources
+        .iter()
+        .filter(|f| f.kind == "scenario")
+        .map(|f| f.name.clone())
+        .collect();
+    let actions = attachments.metadata.unwrap_or_else(|| {
+        crate::actions::Metadata::legacy(
+            attachments.files.iter().map(|f| f.name.as_str()).chain(
+                parsed
+                    .sources
+                    .iter()
+                    .filter(|f| f.kind == "gif")
+                    .map(|f| f.name.as_str()),
+            ),
+            &scenarios,
+        )
+    });
+    actions.references(
+        attachments.files.iter().map(|f| f.name.as_str()).chain(
+            parsed
+                .sources
+                .iter()
+                .filter(|f| f.kind == "gif")
+                .map(|f| f.name.as_str()),
+        ),
+        scenarios.iter().map(String::as_str),
+    )?;
+    let attachments = attachments.files;
 
     let mut client = state.pool.get().await?;
     // Вся загрузка - Одна транзакция: предел числа проектов, вставка и файлы обязаны
@@ -379,6 +467,9 @@ async fn import(
         .await?;
     let created: ProjectJson = projects::project_of(&row);
     crate::media_archive::insert(&transaction, &id, &user.id, &attachments).await?;
+    if !actions.examples.is_empty() {
+        crate::actions_api::store(&*transaction, &id, &actions).await?;
+    }
     transaction.commit().await?;
     Ok((StatusCode::CREATED, Json(created)).into_response())
 }

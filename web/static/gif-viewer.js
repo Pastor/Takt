@@ -1,4 +1,4 @@
-import { GifCanvas, GifClock } from "./gif.js";
+import { GifCanvas, GifClock, GIF_SPEEDS } from "./gif.js";
 import { Panels, DOCKS } from "./panels.js";
 
 /** Resource view shares the source pane, leaving the editable model intact. */
@@ -37,9 +37,14 @@ export class GifViewer {
     this.speed = document.createElement("select");
     this.speed.dataset.i18nAttr = "data-tip:gif.speed;aria-label:gif.speed";
     this.speed.setAttribute("aria-label", t("gif.speed")); this.speed.dataset.tip = t("gif.speed");
-    for (const value of [0.25, 0.5, 1, 1.5, 2]) { const option = document.createElement("option"); option.value = String(value); option.textContent = `${value}×`; this.speed.append(option); }
-    this.speed.value = "1";
-    this.speed.addEventListener("change", () => this.clock?.setSpeed(Number(this.speed.value)));
+    for (const value of GIF_SPEEDS) { const option = document.createElement("option"); option.value = String(value); option.textContent = `${value}×`; this.speed.append(option); }
+    this.speed.value = String(savedSpeed());
+    this.speed.addEventListener("change", () => {
+      const speed = Number(this.speed.value);
+      if (!GIF_SPEEDS.includes(speed)) return;
+      this.clock?.setSpeed(speed);
+      try { localStorage.setItem("takt:gif-speed:v1", String(speed)); } catch { /* Storage can be disabled; playback still works. */ }
+    });
     this.toolbar.append(this.speed); docks.bl.append(this.toolbar); parent.append(this.root);
     const store = { getItem: () => { try { return localStorage.getItem("takt:gif-panels:v1"); } catch { return null; } }, setItem: (_, value) => { try { localStorage.setItem("takt:gif-panels:v1", value); } catch { /* private storage */ } } };
     this.panels = new Panels({ scheme: this.root, docks, panels: { gif: this.toolbar } }, {
@@ -61,7 +66,7 @@ export class GifViewer {
   /** Shared adapter for authenticated project-media responses, without base64 copies. */
   openBytes(bytes, name) {
     this.close(); this.root.hidden = false; this.toolbar.hidden = true; this.canvas.hidden = true;
-    this.message.textContent = ""; delete this.message.dataset.i18n; this.speed.value = "1";
+    this.message.textContent = ""; delete this.message.dataset.i18n; this.speed.value = String(savedSpeed());
     this.canvas.setAttribute("aria-label", name);
     const generation = this.generation;
     try {
@@ -74,7 +79,7 @@ export class GifViewer {
         try {
           this.renderer = new GifCanvas(this.canvas, data.gif);
           this.clock = new GifClock(data.gif, (index, reset) => { if (reset) this.renderer.reset(); this.renderer.draw(index); });
-          this.clock.onchange = () => this.update(); this.clock.onerror = () => this.failed(); this.clock.play();
+          this.clock.onchange = () => this.update(); this.clock.onerror = () => this.failed(); this.clock.setSpeed(Number(this.speed.value));
           this.canvas.hidden = false; this.toolbar.hidden = false; this.panels.apply(); this.update(); this.onready?.();
         } catch { this.failed(); }
       };
@@ -107,4 +112,11 @@ function icon(path) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "icon"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
   const node = document.createElementNS(svg.namespaceURI, "path"); node.setAttribute("d", path); svg.append(node); return svg;
+}
+
+function savedSpeed() {
+  try {
+    const speed = Number(localStorage.getItem("takt:gif-speed:v1"));
+    return GIF_SPEEDS.includes(speed) ? speed : 1;
+  } catch { return 1; }
 }

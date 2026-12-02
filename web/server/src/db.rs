@@ -42,7 +42,7 @@ use tokio_postgres::NoTls;
 /// прежней версии **отвергается с обоими номерами**, и это видно словами, а не
 /// проявляется потерей данных на стенде. n подняла до `6`: у проекта появился активный
 /// Сценарий (их бывает несколько).
-pub const SCHEMA_VERSION: i64 = 14;
+pub const SCHEMA_VERSION: i64 = 16;
 
 /// Заводит пул соединений по строке подключения.
 ///
@@ -70,6 +70,37 @@ pub fn pool(url: &str) -> anyhow::Result<Pool> {
 /// Каждый шаг обязан быть идемпотентным по построению (`IF NOT EXISTS`): его повторное
 /// применение случается при обрыве связи между `ALTER` и записью номера версии.
 const MIGRATIONS: &[(i64, &str)] = &[
+    // Расширение схемы отдельно от переноса legacy media в явные метаданные.
+    (
+        14,
+        "CREATE TABLE IF NOT EXISTS project_actions (
+        project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+        metadata TEXT NOT NULL CHECK (octet_length(metadata) <= 65536),
+        version BIGINT NOT NULL DEFAULT 1 CHECK (version > 0)
+    );",
+    ),
+    (
+        15,
+        r#"WITH legacy AS (
+      SELECT project_id, name,
+        CASE WHEN name ~ '^(operational|gost|diagnostic)__[A-Za-z0-9_-]+\.gif$'
+          THEN regexp_replace(name, '^(operational|gost|diagnostic)__(.+)\.gif$', '\2')
+          ELSE name END AS example,
+        CASE WHEN name ~ '^operational__[A-Za-z0-9_-]+\.gif$' THEN 'Операционный план'
+             WHEN name ~ '^gost__[A-Za-z0-9_-]+\.gif$' THEN 'Чертёж ЕСКД'
+             WHEN name ~ '^diagnostic__[A-Za-z0-9_-]+\.gif$' THEN 'Диагностический вид'
+             ELSE 'GIF' END AS view
+      FROM (SELECT project_id,name FROM project_media UNION SELECT project_id,name FROM project_files WHERE kind='gif') resources
+    ), examples AS (
+      SELECT project_id, example,
+        jsonb_strip_nulls(jsonb_build_object('name',example,'views',jsonb_agg(jsonb_build_object('name',view,'file',name) ORDER BY name),
+          'scenario',(SELECT f.name FROM project_files f WHERE f.project_id=legacy.project_id AND f.kind='scenario'
+            AND f.name IN (example||'.json','stacker_'||example||'.json') ORDER BY f.name LIMIT 1))) AS body
+      FROM legacy GROUP BY project_id,example
+    ) INSERT INTO project_actions(project_id,metadata)
+      SELECT project_id,jsonb_build_object('version',1,'examples',jsonb_agg(body ORDER BY example))::text
+      FROM examples GROUP BY project_id ON CONFLICT(project_id) DO NOTHING;"#,
+    ),
     // Два выпущенных варианта схемы 13: GIF-файлы и BYTEA-вложения.
     // Повторяем обе добавки, сохраняя существующие исходники и анимации.
     (
@@ -313,6 +344,12 @@ CREATE TABLE project_media (
     frames INTEGER NOT NULL CHECK (frames > 0), version BIGINT NOT NULL DEFAULT 1,
     CHECK (octet_length(data) BETWEEN 1 AND 10485760),
     PRIMARY KEY (project_id, name)
+);
+
+CREATE TABLE project_actions (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    metadata TEXT NOT NULL CHECK (octet_length(metadata) <= 65536),
+    version BIGINT NOT NULL DEFAULT 1 CHECK (version > 0)
 );
 
 CREATE TABLE project_grants (

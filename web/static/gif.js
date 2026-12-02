@@ -1,5 +1,6 @@
 // GIF87a/89a: bounded parser and LZW decoder. Keep indexed patches rather than
 // full composited frames: long animations need only one canvas and one backup.
+export const GIF_SPEEDS = Object.freeze([0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2]);
 export const GIF_BYTES = 32 * 1024 * 1024;
 const MAX_PIXELS = 16 * 1024 * 1024;
 
@@ -139,7 +140,7 @@ export class GifClock {
   arm() { this.started = this.now(); this.timer = this.schedule(() => this.advance(), this.remaining / this.speed); }
   pause() { this.account(); this.playing = false; this.cancel(this.timer); this.timer = null; }
   play() { if (this.playing) return; if (this.ended) this.reset(); this.playing = true; this.arm(); }
-  setSpeed(speed) { if (![0.25, 0.5, 1, 1.5, 2].includes(speed)) return; this.account(); this.cancel(this.timer); this.speed = speed; if (this.playing) this.arm(); }
+  setSpeed(speed) { if (!GIF_SPEEDS.includes(speed)) return; this.account(); this.cancel(this.timer); this.speed = speed; if (this.playing) this.arm(); }
   reset() { this.pause(); this.index = 0; this.cycle = 0; this.ended = false; this.remaining = this.gif.frames[0].delay; this.draw(0, true); }
   restart() { this.reset(); this.play(); }
   advance() {

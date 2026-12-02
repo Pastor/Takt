@@ -84,6 +84,8 @@ fn project_of(request: &ExportRequest) -> Result<Project, String> {
         });
     }
     Ok(Project {
+        actions: None,
+        action_files: Vec::new(),
         form: Form::Directory,
         root: ".".into(),
         manifest: Manifest {

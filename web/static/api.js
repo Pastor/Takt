@@ -502,3 +502,6 @@ function remember(value) {
     // лучше, чем отказ входа.
   }
 }
+
+export const actions = (id) => call(`projects/${encodeURIComponent(id)}/actions`);
+export const writeActions = (id, metadata, version = 0) => call(`projects/${encodeURIComponent(id)}/actions?version=${version}`, { method: "PUT", body: metadata });
