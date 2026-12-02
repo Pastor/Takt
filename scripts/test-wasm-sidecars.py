@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -90,6 +91,37 @@ class Sidecars(unittest.TestCase):
                           for p in self.candidate.rglob("*") if p.is_file()}, before)
         self.verify_encoded()
 
+    def test_private_backup_becomes_readable_public_archive_without_source_changes(self):
+        def snapshot(root):
+            return {str(p.relative_to(root)): (stat.S_IMODE(p.stat().st_mode),
+                                               p.read_bytes() if p.is_file() else None)
+                    for p in [root, *root.rglob("*")]}
+
+        for root in (self.candidate, self.published):
+            for path in [root, *root.rglob("*")]:
+                path.chmod(0o700 if path.is_dir() else 0o600)
+        source = snapshot(self.published)
+        parent_mode = stat.S_IMODE(self.root.stat().st_mode)
+        unrelated = self.root / "private-note"
+        unrelated.write_bytes(b"private")
+        unrelated.chmod(0o600)
+
+        merge_wasm.merge(self.candidate, self.published, index_only=False)
+        payloads = {str(p.relative_to(self.candidate)): p.read_bytes()
+                    for p in self.candidate.rglob("*") if p.is_file()}
+        subprocess.run(["sh", str(ROOT / "scripts/compress-wasm.sh"), str(self.candidate)], check=True)
+
+        for path in [self.candidate, *self.candidate.rglob("*")]:
+            with self.subTest(path=str(path.relative_to(self.candidate))):
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o755 if path.is_dir() else 0o644)
+        for name, data in payloads.items():
+            self.assertEqual((self.candidate / name).read_bytes(), data)
+        self.assertEqual(snapshot(self.published), source)
+        self.assertEqual(stat.S_IMODE(self.root.stat().st_mode), parent_mode)
+        self.assertEqual(stat.S_IMODE(unrelated.stat().st_mode), 0o600)
+        self.assertEqual(unrelated.read_bytes(), b"private")
+        self.verify_encoded()
+
     def test_valid_manifest_cannot_replace_published_module(self):
         module = self.candidate / "0.63.0/takt-export.wasm"
         module.write_bytes(module.read_bytes() + b"different")
@@ -110,7 +142,7 @@ class Sidecars(unittest.TestCase):
         import os
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
-        for name in ("gzip", "cmp", "find", "sh", "mktemp", "rm"):
+        for name in ("gzip", "cmp", "chmod", "find", "sh", "mktemp", "rm"):
             (bin_dir / name).symlink_to(shutil.which(name))
         (bin_dir / "brotli").write_text("#!/bin/sh\nexit 0\n")
         (bin_dir / "brotli").chmod(0o755)

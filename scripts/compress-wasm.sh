@@ -8,7 +8,7 @@ set -eu
   echo "Использование: $0 WASM_ARCHIVE" >&2
   exit 2
 }
-for tool in brotli gzip cmp; do
+for tool in brotli gzip cmp chmod; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Не найден обязательный инструмент сжатия: $tool" >&2
     exit 1
@@ -26,3 +26,8 @@ find "$1" -type f \( -name '*.wasm' -o -name '*.json' \) -exec sh -ec '
     cmp "$file" "$check"
   done
 ' sh {} +
+
+# Архив в образе публичный: службе нужны чтение файлов и проход по каталогам.
+# Права резервной копии не переносятся за пределы стадии подготовки.
+find "$1" -type d -exec chmod 0755 {} +
+find "$1" -type f -exec chmod 0644 {} +

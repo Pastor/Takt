@@ -10,4 +10,7 @@ COPY compress-wasm.sh /compress-wasm.sh
 RUN sh /compress-wasm.sh /wasm
 
 FROM ${RAW_IMAGE}
+USER root
 COPY --from=compressed /wasm/ /srv/takt/static/wasm/
+RUN chmod 0755 /srv/takt/static/wasm
+USER takt
