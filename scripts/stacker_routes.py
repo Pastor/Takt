@@ -34,7 +34,7 @@ def ensure_project(root=None):
     return project
 
 POSITION = ('pos_stack', 'pos_section', 'pos_row')
-# Позиционный формат симулятора использует АЛФАВИТНЫЙ порядок, не декларации.
+# Позиционный формат симулятора использует алфавитный порядок, не декларации.
 OUTPUTS = tuple(sorted(('cmd_target_stack', 'cmd_target_row', 'cmd_target_section',
                        'cmd_fork', 'cmd_ack', 'cmd_done', 'cmd_aborted', 'cmd_reject')))
 

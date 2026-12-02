@@ -125,7 +125,7 @@ def verify_scenarios(manifest):
                 expected_states.append((index, states))
                 comparisons += 19
             previous = step | {'_states': states}
-        # Каждый штатный отсчёт — один соседний узел маршрута, без диагонали.
+        # Каждый штатный отсчёт - один соседний узел маршрута, без диагонали.
         position = None
         for index, step in enumerate(scenario, 1):
             if index == 1:
