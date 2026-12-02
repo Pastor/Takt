@@ -505,3 +505,9 @@ function remember(value) {
 
 export const actions = (id) => call(`projects/${encodeURIComponent(id)}/actions`);
 export const writeActions = (id, metadata, version = 0) => call(`projects/${encodeURIComponent(id)}/actions?version=${version}`, { method: "PUT", body: metadata });
+
+const resourcesPath = (id, name) => `projects/${encodeURIComponent(id)}/resources${name ? `/${encodeURIComponent(name)}` : ""}`;
+export const resources = id => call(resourcesPath(id));
+export const resourceBlob = (id, name) => call(resourcesPath(id, name), {blob:true});
+export const writeResource = (id, name, file, version = 0) => call(`${resourcesPath(id,name)}?version=${version}`, {method:"PUT",raw:file,contentType:name.endsWith(".svg")?"image/svg+xml":"image/png"});
+export const removeResource = (id, name, version) => call(`${resourcesPath(id,name)}?version=${version}`, {method:"DELETE"});

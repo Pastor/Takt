@@ -677,5 +677,7 @@
   "media.chooseScenario": "Выберите сценарий",
   "media.noViews": "Для этого примера нет GIF.",
   "media.invalidMetadata": "Описание примеров должно быть JSON размером не более 64 КиБ.",
-  "media.scenarioFile": "Файл сценария: {name}"
+  "media.scenarioFile": "Файл сценария: {name}",
+  "panel.render": "Рендер",
+  "resources.invalid": "Изображение SVG или PNG до 10 МиБ; имя: латинские буквы, цифры, _ и -."
 }

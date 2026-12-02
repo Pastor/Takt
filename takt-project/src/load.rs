@@ -26,6 +26,7 @@ pub struct Project {
     /// Явные метаданные actions из архива или каталога.
     pub actions: Option<String>,
     pub action_files: Vec<(String, Vec<u8>)>,
+    pub resources: Vec<(String, Vec<u8>)>,
     /// Как проект пришёл.
     pub form: Form,
     /// Каталог проекта: у каталога - он сам, у модели - её каталог, у архива - его
@@ -104,6 +105,7 @@ pub fn load(path: &Path) -> Result<Project, Error> {
         return Ok(Project {
             actions: import.actions,
             action_files: import.action_files,
+            resources: import.resources,
             form: Form::Archive,
             root: parent_of(path),
             manifest: import.manifest,
@@ -172,6 +174,7 @@ fn load_directory(dir: &Path) -> Result<Project, Error> {
             None
         },
         action_files: action_files_of(dir, &files)?,
+        resources: resources_of(dir)?,
         form: Form::Directory,
         root: dir.to_path_buf(),
         manifest,
@@ -229,6 +232,7 @@ fn load_model(model: &Path) -> Result<Project, Error> {
     Ok(Project {
         actions: None,
         action_files: Vec::new(),
+        resources: Vec::new(),
         form: Form::Model,
         root: dir,
         manifest,
@@ -300,6 +304,48 @@ fn action_files_of(dir: &Path, sources: &[SourceFile]) -> Result<Vec<(String, Ve
         total += bytes.len();
         if total > crate::resource::RESOURCE_BYTES {
             return Err(Error::Invalid("actions/: вложения больше 128 МиБ".into()));
+        }
+        files.push((name, bytes));
+    }
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(files)
+}
+
+/// Static images stay separate from compiler source text.
+fn resources_of(dir: &Path) -> Result<Vec<(String, Vec<u8>)>, Error> {
+    let path = dir.join("resources");
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let mut files = Vec::new();
+    let mut total = 0usize;
+    for entry in std::fs::read_dir(path).map_err(|e| Error::Io(e.to_string()))? {
+        let entry = entry.map_err(|e| Error::Io(e.to_string()))?;
+        if !entry
+            .file_type()
+            .map_err(|e| Error::Io(e.to_string()))?
+            .is_file()
+        {
+            return Err(Error::Invalid("resources/: только обычные файлы".into()));
+        }
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| Error::Invalid("resources/: имя не UTF-8".into()))?;
+        crate::images::mime(&name)?;
+        if entry
+            .metadata()
+            .map_err(|e| Error::Io(e.to_string()))?
+            .len()
+            > crate::images::FILE_BYTES as u64
+        {
+            return Err(Error::Invalid("resources/: слишком большой файл".into()));
+        }
+        let bytes = read_bytes(&entry.path())?;
+        crate::images::validate(&name, &bytes)?;
+        total += bytes.len();
+        if files.len() >= crate::images::FILE_COUNT || total > crate::images::PROJECT_BYTES {
+            return Err(Error::Invalid("resources/: превышена квота".into()));
         }
         files.push((name, bytes));
     }

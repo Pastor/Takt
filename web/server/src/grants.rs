@@ -278,6 +278,8 @@ async fn fork(
             ],
         )
         .await?;
+    let resources = crate::resources::stored(&*transaction, &id).await?;
+    crate::resources::insert(&transaction, &copy, &user.id, &resources).await?;
     // Состав копируется запросом, а тексты - на диске: база их больше не хранит.
     transaction
         .execute(

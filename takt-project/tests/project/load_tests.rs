@@ -61,6 +61,7 @@ fn an_archive_is_read_back_as_the_same_project() {
     let bytes = pack(&Export {
         actions: None,
         action_files: Vec::new(),
+        resources: Vec::new(),
         manifest: project.manifest.clone(),
         sources: project.files.clone(),
         generated: vec![("heater.h".into(), "// вывод цели".into())],

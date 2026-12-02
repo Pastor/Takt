@@ -63,7 +63,7 @@ pub fn router() -> Router<Arc<AppState>> {
         .route("/projects/{id}/archive", get(export))
         .route(
             "/projects/import",
-            post(import).layer(axum::extract::DefaultBodyLimit::max(129 * 1024 * 1024)),
+            post(import).layer(axum::extract::DefaultBodyLimit::max(321 * 1024 * 1024)),
         )
 }
 
@@ -146,6 +146,7 @@ async fn export(
 
     let attachments = crate::media_archive::stored(&*snapshot, &id).await?;
     let actions = crate::actions_api::stored(&*snapshot, &id).await?.metadata;
+    let resources = crate::resources::stored(&*snapshot, &id).await?;
     snapshot.commit().await?;
     drop(client);
 
@@ -199,18 +200,19 @@ async fn export(
     };
 
     let manifest = archive::manifest_of(&project, &sources, target);
-    let bytes = archive::pack(&Export {
+    let export = Export {
         actions: None,
         action_files: Vec::new(),
+        resources,
         manifest,
         sources,
         generated,
         refusal,
-    })
-    .map_err(ApiError::Internal)?;
+    };
 
     let bytes = tokio::task::spawn_blocking(move || {
         let _permit = permit;
+        let bytes = archive::pack(&export).map_err(ApiError::Internal)?;
         crate::media_archive::append(bytes, &attachments, &actions)
     })
     .await
@@ -244,24 +246,25 @@ async fn import(
     body: Bytes,
 ) -> Result<Response, ApiError> {
     let user = current_user(&state, &headers).await?;
-    let parsed = archive::unpack(&body)?;
     let permit = crate::media::decode_permit()?;
-    let source_gifs: Vec<String> = parsed
-        .sources
-        .iter()
-        .filter(|f| f.kind == "gif")
-        .map(|f| f.name.clone())
-        .collect();
-    let declared_gifs: Vec<String> = parsed
-        .manifest
-        .files
-        .iter()
-        .filter(|f| f.kind == "gif")
-        .map(|f| f.name.clone())
-        .collect();
-    let attachments = tokio::task::spawn_blocking(move || {
+    let (parsed, attachments) = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        crate::media_archive::unpack(&body, &source_gifs, &declared_gifs)
+        let parsed = archive::unpack(&body)?;
+        let source_gifs: Vec<_> = parsed
+            .sources
+            .iter()
+            .filter(|f| f.kind == "gif")
+            .map(|f| f.name.clone())
+            .collect();
+        let declared_gifs: Vec<_> = parsed
+            .manifest
+            .files
+            .iter()
+            .filter(|f| f.kind == "gif")
+            .map(|f| f.name.clone())
+            .collect();
+        let attachments = crate::media_archive::unpack(&body, &source_gifs, &declared_gifs)?;
+        Ok::<_, ApiError>((parsed, attachments))
     })
     .await
     .map_err(|e| ApiError::Internal(e.into()))??;
@@ -414,6 +417,16 @@ async fn import(
         attachments.iter().map(|f| f.data.len() as i64).sum(),
     )
     .await?;
+    crate::resources::check_owner(
+        &transaction,
+        &user.id,
+        parsed
+            .resources
+            .iter()
+            .map(|(_, data)| data.len() as i64)
+            .sum(),
+    )
+    .await?;
     transaction
         .execute(
             "INSERT INTO projects(id, owner_id, name, description, visibility,
@@ -467,6 +480,7 @@ async fn import(
         .await?;
     let created: ProjectJson = projects::project_of(&row);
     crate::media_archive::insert(&transaction, &id, &user.id, &attachments).await?;
+    crate::resources::insert(&transaction, &id, &user.id, &parsed.resources).await?;
     if !actions.examples.is_empty() {
         crate::actions_api::store(&*transaction, &id, &actions).await?;
     }

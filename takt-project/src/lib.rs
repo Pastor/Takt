@@ -34,5 +34,6 @@ pub use kind::{Kind, check_file_name, stem_of};
 pub use load::{Form, Project, load};
 pub use manifest::{FORMAT, GENERATED, MANIFEST, Manifest, ManifestFile, SOURCES};
 
+pub mod images;
 /// Binary resource adapter for the legacy text-shaped source API.
 pub mod resource;

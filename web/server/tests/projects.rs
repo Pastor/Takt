@@ -369,6 +369,7 @@ async fn the_number_of_files_is_limited_too() {
                 let mut export = takt_project::Export {
                     actions: None,
                     action_files: vec![],
+                    resources: Vec::new(),
                     manifest: import.manifest,
                     sources: import.sources.into_iter().take(32).collect(),
                     generated: vec![],

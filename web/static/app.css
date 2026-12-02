@@ -3337,3 +3337,5 @@ body[data-document="none"] .work-panes,
 body[data-document="gif"] .work-panes { grid-template-columns: minmax(0, 1fr); }
 
 body[data-document="none"], body[data-document="gif"] { --diag-track: 0px; }
+
+.doc img[data-resource] { display: block; width: 100%; height: auto; margin: var(--gap) 0; background: white; }

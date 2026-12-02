@@ -1,3 +1,4 @@
+import { DocImages } from "./doc-images.js";
 // Страница онлайн-редактора Takt.
 //
 // Связывает четыре вещи: редактор (`editor.js`), модуль (`bridge.js`), прогон в
@@ -1248,6 +1249,14 @@ function onEdit() {
 }
 
 function refresh() {
+  const markdown = state.document === "text" && state.kind === "markdown";
+  if (!markdown) docImages?.clear();
+  const renderKey = markdown ? "panel.render" : "panel.generate";
+  dom.showgen.dataset.i18nAttr = `data-tip:${renderKey};aria-label:${renderKey}`;
+  dom.showgen.dataset.tip = t(renderKey); dom.showgen.setAttribute("aria-label",t(renderKey));
+  dom.showgen.querySelector("svg").innerHTML = markdown
+    ? '<path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M9 8.5 4.5 12 9 15.5"/><path d="M15 8.5 19.5 12 15 15.5"/>';
   if (state.document !== "text") {
     state.verifyPanel?.close();
     state.scenarioPanel?.invalidate();
@@ -1330,9 +1339,14 @@ const syncCursor = draft.debounce(() => {
 }, 120);
 
 /** Показывает разметку пояснения: узлы строит `md.js`, а не `innerHTML`. */
+let docImages = null;
 function showDoc() {
   if (state.kind !== "markdown") return;
-  dom.doc.replaceChildren(md.render(state.editor.value(), document));
+  if (!docImages) {
+    docImages = new DocImages(dom.doc, api.resourceBlob);
+    api.onSessionChange(() => docImages.clear());
+  }
+  docImages.show(state.editor.value(), account.projectId(), state.file, account.resourcesVersion(), state.panel === "output" && state.document === "text");
 }
 
 /** Контекст результата включает весь проект, файл, текст и параметры цели. */
@@ -2459,6 +2473,7 @@ function selectPanel(name) {
   // нечем, а видеть результат рядом с текстом надо.
   dom.doc.hidden = !(doc && name === "output");
   if (doc && name === "output") showDoc();
+  else docImages?.clear();
   document.body.dataset.panel = name ?? "none";
   // Погашенная панель пишется словом, а не пустой строкой: пустую запись
   // `setting` читает как "выбора не было" и отвечает умолчанием - и погашенный

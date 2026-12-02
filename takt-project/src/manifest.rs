@@ -26,7 +26,8 @@ pub const GENERATED: &str = "generated/";
 /// - `5` - род `address_map` (карта адресов `.takt-map`);
 /// - `6` - частоты модельных часов прогона по сценариям.
 /// - `7` - GIF-ресурсы находятся в actions/, а не в src/.
-pub const FORMAT: u32 = 7;
+/// - `8` - статические изображения переносятся отдельно в resources/.
+pub const FORMAT: u32 = 8;
 
 /// Метаданные проекта.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

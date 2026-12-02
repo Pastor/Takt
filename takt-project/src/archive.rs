@@ -39,6 +39,7 @@ pub struct Export {
     pub actions: Option<String>,
     /// GIF-вложения actions/, не входящие в состав исходников manifest.files.
     pub action_files: Vec<(String, Vec<u8>)>,
+    pub resources: Vec<(String, Vec<u8>)>,
     pub manifest: Manifest,
     pub sources: Vec<SourceFile>,
     /// Вывод цели: пары "имя, текст". Пусто - выгрузка без генерации.
@@ -56,6 +57,7 @@ pub struct Import {
     pub actions: Option<String>,
     /// GIF-вложения actions/, не входящие в состав исходников manifest.files.
     pub action_files: Vec<(String, Vec<u8>)>,
+    pub resources: Vec<(String, Vec<u8>)>,
     pub manifest: Manifest,
     pub sources: Vec<SourceFile>,
 }
@@ -96,6 +98,15 @@ pub fn pack(export: &Export) -> Result<Vec<u8>, Error> {
             zip.write_all(bytes).map_err(|e| fail(&e))
         };
         let mut manifest = export.manifest.clone();
+        // Source GIFs live under actions/; the manifest must identify them on read.
+        for source in &export.sources {
+            if source.kind == "gif" && !manifest.files.iter().any(|f| f.name == source.name) {
+                manifest.files.push(crate::ManifestFile {
+                    name: source.name.clone(),
+                    kind: source.kind.clone(),
+                });
+            }
+        }
         if manifest.format <= FORMAT {
             manifest.format = FORMAT;
         }
@@ -150,6 +161,21 @@ pub fn pack(export: &Export) -> Result<Vec<u8>, Error> {
                 .map_err(|e| fail(&e))?;
             validate_actions_json(std::str::from_utf8(&actions).map_err(|e| fail(&e))?)?;
             put("actions/metadata.json", &actions)?;
+        }
+        let mut resource_names = BTreeSet::new();
+        let mut resource_bytes = 0usize;
+        for (name, bytes) in &export.resources {
+            crate::images::validate(name, bytes)?;
+            resource_bytes += bytes.len();
+            if !resource_names.insert(name)
+                || resource_names.len() > crate::images::FILE_COUNT
+                || resource_bytes > crate::images::PROJECT_BYTES
+            {
+                return Err(Error::Invalid(
+                    "resources/: повтор имени или превышена квота".into(),
+                ));
+            }
+            put(&format!("resources/{name}"), bytes)?;
         }
         for (name, text) in &export.generated {
             put(&format!("{GENERATED}{name}"), text.as_bytes())?;
@@ -376,7 +402,40 @@ fn unpack_inner(bytes: &[u8], limits: Limits, carry_actions: bool) -> Result<Imp
     if has_actions && actions.is_none() {
         return Err(Error::Invalid("actions/: отсутствует metadata.json".into()));
     }
+    let mut images = Vec::new();
+    let mut image_names = BTreeSet::new();
+    let mut image_bytes = 0usize;
+    for index in 0..zip.len() {
+        let mut entry = zip
+            .by_index(index)
+            .map_err(|e| Error::Invalid(e.to_string()))?;
+        let Some(name) = entry.name().strip_prefix("resources/").map(str::to_owned) else {
+            continue;
+        };
+        if entry.is_dir() {
+            continue;
+        }
+        crate::images::mime(&name)?;
+        if !image_names.insert(name.clone()) || image_names.len() > crate::images::FILE_COUNT {
+            return Err(Error::Invalid(
+                "resources/: повтор имени или слишком много файлов".into(),
+            ));
+        }
+        let mut data = Vec::new();
+        entry
+            .by_ref()
+            .take(crate::images::FILE_BYTES as u64 + 1)
+            .read_to_end(&mut data)
+            .map_err(|e| Error::Invalid(e.to_string()))?;
+        crate::images::validate(&name, &data)?;
+        image_bytes += data.len();
+        if image_bytes > crate::images::PROJECT_BYTES {
+            return Err(Error::Invalid("resources/: превышен объём".into()));
+        }
+        images.push((name, data));
+    }
     Ok(Import {
+        resources: images,
         manifest,
         sources,
         actions,
@@ -445,6 +504,44 @@ mod tests {
     use crate::manifest::ManifestFile;
 
     #[test]
+    fn static_resources_roundtrip_preserves_bytes_and_rejects_duplicates_and_traversal() {
+        let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0L10 10"/></svg>"#.to_vec();
+        let mut export = sample();
+        export.resources = vec![("plan.svg".into(), svg.clone())];
+        let bytes = pack(&export).unwrap();
+        let imported = unpack(&bytes, Limits::NONE).unwrap();
+        assert_eq!(imported.resources, export.resources);
+        assert_eq!(
+            unpack_sources(&bytes, Limits::NONE).unwrap().resources,
+            export.resources
+        );
+        for format in [6, 7] {
+            let mut old = sample();
+            old.manifest.format = format;
+            let old_zip = pack_files(&[
+                (MANIFEST.into(), serde_json::to_vec(&old.manifest).unwrap()),
+                ("src/model.takt".into(), b"model A {}".to_vec()),
+            ])
+            .unwrap();
+            assert!(unpack(&old_zip, Limits::NONE).unwrap().resources.is_empty());
+        }
+        export.resources.push(("plan.svg".into(), svg.clone()));
+        assert!(pack(&export).is_err());
+        for name in ["resources/../bad.svg", "resources/deep/bad.svg"] {
+            let bad = pack_files(&[
+                (
+                    MANIFEST.into(),
+                    serde_json::to_vec(&sample().manifest).unwrap(),
+                ),
+                ("src/model.takt".into(), b"model A {}".to_vec()),
+                (name.into(), svg.clone()),
+            ])
+            .unwrap();
+            assert!(unpack(&bad, Limits::NONE).is_err());
+        }
+    }
+
+    #[test]
     fn actions_metadata_and_file_gif_survive_core_roundtrip() {
         let mut export = sample();
         let gif = include_bytes!("../../web/server/tests/fixtures/media.gif");
@@ -466,12 +563,13 @@ mod tests {
         assert!(zip.by_name("src/movie.gif").is_err());
         assert!(zip.by_name("actions/movie.gif").is_ok());
         let loaded = unpack(&bytes, Limits::NONE).unwrap();
-        assert_eq!(loaded.manifest.format, 7);
+        assert_eq!(loaded.manifest.format, FORMAT);
         assert_eq!(loaded.actions, export.actions);
         assert_eq!(loaded.action_files, export.action_files);
         let again = pack(&Export {
             actions: loaded.actions,
             action_files: loaded.action_files,
+            resources: loaded.resources,
             manifest: loaded.manifest,
             sources: loaded.sources,
             generated: Vec::new(),
@@ -520,19 +618,24 @@ mod tests {
         let upgraded = pack(&Export {
             actions: legacy.actions,
             action_files: legacy.action_files,
+            resources: legacy.resources,
             manifest: legacy.manifest,
             sources: legacy.sources,
             generated: Vec::new(),
             refusal: None,
         })
         .unwrap();
-        assert_eq!(unpack(&upgraded, Limits::NONE).unwrap().manifest.format, 7);
+        assert_eq!(
+            unpack(&upgraded, Limits::NONE).unwrap().manifest.format,
+            FORMAT
+        );
     }
 
     fn sample() -> Export {
         Export {
             actions: None,
             action_files: Vec::new(),
+            resources: Vec::new(),
             manifest: Manifest {
                 format: FORMAT,
                 name: "Термореле".into(),

@@ -42,7 +42,7 @@ use tokio_postgres::NoTls;
 /// прежней версии **отвергается с обоими номерами**, и это видно словами, а не
 /// проявляется потерей данных на стенде. n подняла до `6`: у проекта появился активный
 /// Сценарий (их бывает несколько).
-pub const SCHEMA_VERSION: i64 = 16;
+pub const SCHEMA_VERSION: i64 = 17;
 
 /// Заводит пул соединений по строке подключения.
 ///
@@ -70,6 +70,16 @@ pub fn pool(url: &str) -> anyhow::Result<Pool> {
 /// Каждый шаг обязан быть идемпотентным по построению (`IF NOT EXISTS`): его повторное
 /// применение случается при обрыве связи между `ALTER` и записью номера версии.
 const MIGRATIONS: &[(i64, &str)] = &[
+    (
+        16,
+        "CREATE TABLE IF NOT EXISTS project_resources (
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, data BYTEA NOT NULL,
+        version BIGINT NOT NULL DEFAULT 1 CHECK (version > 0),
+        CHECK (octet_length(data) BETWEEN 1 AND 10485760),
+        PRIMARY KEY (project_id, name)
+    );",
+    ),
     // Расширение схемы отдельно от переноса legacy media в явные метаданные.
     (
         14,
@@ -345,6 +355,14 @@ CREATE TABLE project_media (
     CHECK (octet_length(data) BETWEEN 1 AND 10485760),
     PRIMARY KEY (project_id, name)
 );
+
+CREATE TABLE project_resources (
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, data BYTEA NOT NULL,
+        version BIGINT NOT NULL DEFAULT 1 CHECK (version > 0),
+        CHECK (octet_length(data) BETWEEN 1 AND 10485760),
+        PRIMARY KEY (project_id, name)
+    );
 
 CREATE TABLE project_actions (
     project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,

@@ -13,9 +13,8 @@
  *
  * Заголовки, абзацы, цитаты, списки (маркированные и нумерованные), блоки кода
  * с оградой, таблицы с вертикальной чертой, горизонтальная черта; внутри строки
- * - код, выделение, ссылки. Картинок нет намеренно: показ картинки означает
- * загрузку по чужому адресу со страницы читателя, то есть обращение к чужому
- * серверу от его имени. Это названная граница, а не забытая возможность.
+ * - код, выделение, ссылки и картинки из resources/ своего проекта. Чужие
+ * адреса изображений не загружаются: байты читает авторизованный API.
  *
  * # Безопасность
  *
@@ -249,6 +248,13 @@ function inline(text, line, offset) {
       at += em[0].length;
       continue;
     }
+    const image = /^!\[([^\]]*)\]\(([^)\s]*)\)/.exec(rest);
+    if (image) {
+      flush();
+      parts.push({kind:"image",text:image[1],url:image[2],line,column:offset+at,length:image[0].length});
+      at += image[0].length;
+      continue;
+    }
     const link = /^\[([^\]]*)\]\(([^)\s]*)\)/.exec(rest);
     if (link) {
       flush();
@@ -438,6 +444,13 @@ function fill(node, parts, document_) {
       node.append(document_.createTextNode(part.text));
       continue;
     }
+    if (part.kind === "image") {
+      const name = resourceName(part.url);
+      if (!name) { node.append(document_.createTextNode(`![${part.text}](${part.url})`)); continue; }
+      const image = document_.createElement("img");
+      image.alt = part.text; image.dataset.resource = name; image.decoding = "async";
+      node.append(image); continue;
+    }
     if (part.kind === "link") {
       const href = safeHref(part.url);
       if (href === null) {
@@ -477,4 +490,10 @@ export function safeHref(url) {
   const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(text);
   if (!scheme) return text;
   return ["http", "https", "mailto"].includes(scheme[1].toLowerCase()) ? text : null;
+}
+
+/** Only a flat, bounded project resource path can become an image request. */
+export function resourceName(path) {
+  const match = /^resources\/([A-Za-z0-9_-]+\.(?:svg|png))$/.exec(String(path ?? ""));
+  return match && match[1].length <= 128 ? match[1] : null;
 }

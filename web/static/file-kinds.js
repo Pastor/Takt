@@ -54,7 +54,7 @@ export function kindOf(name) {
  * @returns {string} расширения через запятую
  */
 export function accept() {
-  return FILE_KINDS.map((item) => item.extension).join(",");
+  return FILE_KINDS.map((item) => item.extension).concat([".svg", ".png"]).join(",");
 }
 
 /**

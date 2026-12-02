@@ -677,5 +677,7 @@
   "media.chooseScenario": "Choose a scenario",
   "media.noViews": "No GIF for this example.",
   "media.invalidMetadata": "Example metadata must be JSON no larger than 64 KiB.",
-  "media.scenarioFile": "Scenario file: {name}"
+  "media.scenarioFile": "Scenario file: {name}",
+  "panel.render": "Render",
+  "resources.invalid": "Use an SVG or PNG up to 10 MiB, with an ASCII name (letters, digits, _ or -)."
 }

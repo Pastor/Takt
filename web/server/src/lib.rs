@@ -30,6 +30,7 @@ pub mod preferences;
 pub mod projects;
 pub mod quota;
 pub mod rate;
+pub mod resources;
 pub mod retention;
 pub mod routes;
 pub mod run_settings;

@@ -148,7 +148,7 @@ location ${PREFIX}/api/projects/ {
     include ${PROXY_SNIPPET};
 }
 location = ${PREFIX}/api/projects/import {
-    client_max_body_size 129m;
+    client_max_body_size 321m;
     proxy_pass http://takt_backend;
     include ${PROXY_SNIPPET};
 }

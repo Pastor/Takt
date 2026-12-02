@@ -626,9 +626,17 @@ async function uploadFile(file) {
       return;
     }
     const name = file.name;
-    const refusal = uploadRefusal(name, file.size);
+    const resource = /^[A-Za-z0-9_-]+\.(?:svg|png)$/.test(name) && name.length <= 128;
+    const refusal = resource ? (file.size > 10485760 ? {key:"resources.invalid"} : null) : uploadRefusal(name, file.size);
     if (refusal) {
       host.say(t(refusal.key, refusal.params), "warning");
+      return;
+    }
+    if (resource) {
+      await api.writeResource(id, name, file);
+      if (!current()) return;
+      clear(); await openProjectFiles(id);
+      if (targetCurrent()) host.say(t("file.uploaded", {name:`resources/${name}`}), "ok");
       return;
     }
     if (state.project.files?.some((item) => item.name === name)) {
@@ -1413,7 +1421,7 @@ function paintTree(files) {
     { kind: "gif", label: "tree.kind.gif" },
   ];
   dom.tree.replaceChildren();
-  if (files.length === 0) {
+  if (files.length === 0 && !state.project?.resources?.length) {
     // Пусто по двум разным причинам, и путать их нельзя: у нового проекта
     // файлов ещё нет, но он открыт, и "проект не открыт" здесь было бы ложью -
     // автор как раз в нём и пишет.
@@ -1447,6 +1455,25 @@ function paintTree(files) {
     }
     dom.tree.appendChild(group);
   }
+  if (state.project?.resources?.length) {
+    const group = document.createElement("div"); group.className = "tree-group";
+    const title = document.createElement("div"); title.className = "tree-kind"; title.textContent = "resources/"; group.append(title);
+    for (const resource of state.project.resources) {
+      const button = document.createElement("button"); button.type = "button"; button.className = "tree-file";
+      button.textContent = resource.name; button.dataset.tip = t("media.download");
+      button.addEventListener("click", async () => {
+        const id = state.project?.id;
+        try {
+          const blob = await api.resourceBlob(id, resource.name);
+          if (id !== state.project?.id) return;
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a"); link.href = url; link.download = resource.name; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) { if (id === state.project?.id) fail(error); }
+      }); group.append(button);
+    }
+    dom.tree.append(group);
+  }
   markPicked();
   // Состав дерева сменился - сменилась и его мерка: нижнюю границу ширины
   // страница считает по именам файлов, и считать её надо по нарисованным.
@@ -1469,7 +1496,8 @@ export function paintEmptyTree() {
 async function openProjectFiles(id) {
   const epoch = identityEpoch;
   const request = ++projectRead;
-  const opened = await api.project(id);
+  const [opened, resources] = await Promise.all([api.project(id), api.resources(id)]);
+  opened.resources = resources;
   if (epoch !== identityEpoch || request !== projectRead) {
     throw Object.assign(new Error("api.sessionChanged"), { key: "api.sessionChanged" });
   }
@@ -2318,3 +2346,6 @@ function encodeBytes(bytes) {
 
 // A late resource GET cannot reopen an old selection.
 let resourceRead = 0;
+
+/** Static resource versions invalidate rendered images without changing document text. */
+export function resourcesVersion() { return JSON.stringify((state.project?.resources ?? []).map(item => [item.name,item.version])); }

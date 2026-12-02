@@ -173,6 +173,7 @@ mod tests {
         Export {
             actions: None,
             action_files: Vec::new(),
+            resources: Vec::new(),
             manifest: manifest_of(
                 &project(),
                 &[SourceFile {
