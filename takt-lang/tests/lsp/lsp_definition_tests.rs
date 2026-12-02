@@ -293,10 +293,21 @@ fn navigation_follows_transitive_relative_imports_without_name_guessing() {
     let library = "const LIMIT: u8 := 5;\nstart Ready;";
     let leaf = root.path().join("nested/constants.takt");
     std::fs::write(&leaf, library).unwrap();
-    std::fs::write(root.path().join("bridge.takt"), "import \"nested/constants.takt\";\nstart Root = Constants;").unwrap();
-    let source = "import \"bridge.takt\";\nvar count: u8 := 0;\nstart Root { always { count := LIMIT; } }";
+    std::fs::write(
+        root.path().join("bridge.takt"),
+        "import \"nested/constants.takt\";\nstart Root = Constants;",
+    )
+    .unwrap();
+    let source =
+        "import \"bridge.takt\";\nvar count: u8 := 0;\nstart Root { always { count := LIMIT; } }";
     let path = root.path().join("main.takt");
-    let target = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("LIMIT;").unwrap()), &[]).expect("transitive declaration");
+    let target = goto_declaration_at(
+        path.to_str().unwrap(),
+        source,
+        offset_to_position(source, source.find("LIMIT;").unwrap()),
+        &[],
+    )
+    .expect("transitive declaration");
     assert!(target.uri.ends_with("/nested/constants.takt"));
     assert_eq!(target.range, offset_to_range(library, 6, 11));
 }
@@ -310,11 +321,24 @@ fn navigation_selective_function_and_inferred_struct_variable() {
     std::fs::write(root.path().join("lib.takt"), library).unwrap();
     let source = "import { twice } from \"lib.takt\";\nvar count: u8 := 0;\nstart Idle { always { count := twice(2); } }";
     let path = root.path().join("main.takt");
-    let target = goto_declaration_at(path.to_str().unwrap(), source, offset_to_position(source, source.find("twice(2)").unwrap()), &[]).expect("selective function");
+    let target = goto_declaration_at(
+        path.to_str().unwrap(),
+        source,
+        offset_to_position(source, source.find("twice(2)").unwrap()),
+        &[],
+    )
+    .expect("selective function");
     assert!(target.uri.ends_with("/lib.takt"));
     assert_eq!(target.range, offset_to_range(library, 3, 8));
-    let source = "struct Point { x: u8 }\nvar p: Point;\nstart S { always { var q := p; q.x := 1; } }";
-    let target = goto_declaration_at("main.takt", source, offset_to_position(source, source.find("x :=").unwrap()), &[]).expect("inferred field");
+    let source =
+        "struct Point { x: u8 }\nvar p: Point;\nstart S { always { var q := p; q.x := 1; } }";
+    let target = goto_declaration_at(
+        "main.takt",
+        source,
+        offset_to_position(source, source.find("x :=").unwrap()),
+        &[],
+    )
+    .expect("inferred field");
     let start = source.find("x:").unwrap();
-    assert_eq!(target.range, offset_to_range(source, start, start+1));
+    assert_eq!(target.range, offset_to_range(source, start, start + 1));
 }
