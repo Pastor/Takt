@@ -308,4 +308,70 @@ grep -qF 'TAKT_WEB_BODY_LIMIT: ${TAKT_WEB_BODY_LIMIT:-10485760}' \
   || { echo "  ПРОВАЛ: N12 Compose не передаёт серверу предел 10 МиБ"; exit 1; }
 echo "  OK: N12 предел 10 МиБ, override и передача настройки сервису"
 
-echo "  Сторож настройки nginx: все проверки пройдены (N1…N12)."
+# -- N13 ----------------------------------------------------------------------
+# Одна директива остаётся той же при другом комментарии или оформлении пути.
+python3 - "$SETUP" "$WORK" <<'PY'
+from pathlib import Path
+import stat
+import subprocess
+import sys
+
+setup, work = sys.argv[1], Path(sys.argv[2])
+managed = "    include /etc/nginx/snippets/takt-locations.conf; # Takt (scripts/setup-nginx-takt.sh)"
+original = "    include /etc/nginx/snippets/takt-locations.conf; # сосед"
+template = "server {\n    listen 443 ssl;\n    server_name stand.example.org;\nINCLUDES\n    include snippets/other-locations.conf;\n}\n"
+
+def run(path):
+    subprocess.run([setup, "--insert-only", str(path)], check=True, capture_output=True)
+
+variants = [
+    original,
+    "\tinclude\t/etc/nginx/snippets/takt-locations.conf ; # иной комментарий",
+    '    include "snippets/takt-locations.conf";',
+    "    include '/etc/nginx/snippets/./takt-locations.conf';",
+]
+for index, include in enumerate(variants):
+    path = work / f"existing-{index}"
+    before = template.replace("INCLUDES", include).encode()
+    path.write_bytes(before)
+    run(path)
+    run(path)
+    assert path.read_bytes() == before, f"N13 изменено существующее включение {index}"
+
+path = work / "duplicate"
+before = template.replace("INCLUDES", f"{managed}\n{original}").encode()
+path.write_bytes(before)
+run(path)
+assert path.read_text() == template.replace("INCLUDES", original), "N13 собственный дубль не устранён"
+backups = list(work.glob(".duplicate.takt-backup-*"))
+assert len(backups) == 1 and backups[0].read_bytes() == before, "N13 нет точной резервной копии"
+assert stat.S_IMODE(backups[0].stat().st_mode) == 0o600, "N13 резервная копия доступна другим"
+run(path)
+assert len(list(work.glob(".duplicate.takt-backup-*"))) == 1, "N13 повторный запуск переписал сайт"
+
+target, alias = work / "symlink-target", work / "enabled-site"
+target.write_text(template.replace("INCLUDES", f"{managed}\n{original}"))
+target.chmod(0o640)
+alias.symlink_to(target)
+run(alias)
+assert alias.is_symlink(), "N13 ссылка sites-enabled заменена файлом"
+assert target.read_text() == template.replace("INCLUDES", original), "N13 целевой сайт не исправлен"
+assert stat.S_IMODE(target.stat().st_mode) == 0o640, "N13 изменены права сайта"
+
+path = work / "commented"
+commented = f"# {managed}"
+path.write_text(template.replace("INCLUDES", commented))
+run(path)
+lines = path.read_text().splitlines()
+assert commented in lines and sum(line.strip() == managed.strip() for line in lines) == 1, "N13 комментарий принят за директиву"
+
+path = work / "foreign"
+foreign = "    include /etc/nginx/foreign/takt-locations.conf;"
+path.write_text(template.replace("INCLUDES", foreign))
+run(path)
+assert foreign in path.read_text().splitlines(), "N13 изменён чужой include"
+assert managed in path.read_text().splitlines(), "N13 чужой путь принят за собственный"
+print("  OK: N13 формат включения, собственный дубль, резервная копия и чужие строки")
+PY
+
+echo "  Сторож настройки nginx: все проверки пройдены (N1…N13)."

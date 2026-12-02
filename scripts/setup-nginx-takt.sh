@@ -192,16 +192,21 @@ insert_include() {
   [[ -f "$file" ]] || die "сайта '$file' нет: сначала разверните соседний сервис либо задайте SITE_TARGET"
   command -v python3 >/dev/null 2>&1 || die "нужен python3 для точной вставки; строка для ручной вставки:
 ${INCLUDE_LINE}"
-  python3 - "$file" "$INCLUDE_LINE" <<'PY'
+  python3 - "$file" "$INCLUDE_LINE" "$LOC_SNIPPET" <<'PY'
+import os
+from pathlib import Path
+import posixpath
+import re
+import stat
 import sys
+import tempfile
 
-path, line = sys.argv[1], sys.argv[2]
-text = open(path, encoding="utf-8").read()
-if line.strip() in text:
-    print("включение уже стоит — не дублируем")
-    raise SystemExit(0)
+path, line, snippet = sys.argv[1:]
+target = Path(path).resolve()
+original = target.read_bytes()
+text = original.decode("utf-8")
 
-lines = text.splitlines()
+lines = text.splitlines(keepends=True)
 # Границы server-блоков: считаем фигурные скобки.
 blocks, depth, start = [], 0, None
 for index, raw in enumerate(lines):
@@ -227,13 +232,67 @@ if not candidates:
     sys.exit("все server-блоки только перенаправляют — Takt обслуживать негде")
 # Последний обслуживающий: у соседа это блок 443, когда сертификат есть.
 begin, _ = candidates[-1]
-at = next(
-    (i for i in range(begin, candidates[-1][1]) if lines[i].strip().startswith("server_name")),
-    begin,
+end = candidates[-1][1]
+include = re.compile(
+    r'''^\s*include\s+(?:"([^"]+)"|'([^']+)'|([^;\s]+))\s*;\s*(?:#.*)?$'''
 )
-lines.insert(at + 1, line)
-open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
-print(f"включение добавлено после строки {at + 1}")
+
+def managed(raw):
+    match = include.fullmatch(raw.strip())
+    if not match:
+        return False
+    name = next(value for value in match.groups() if value is not None)
+    # Относительные include nginx разрешает от своего префикса, не от сайта.
+    return posixpath.normpath(posixpath.join("/etc/nginx", name)) == snippet
+
+matches, depth = [], 1
+for index in range(begin + 1, end):
+    raw = lines[index]
+    if depth == 1 and managed(raw):
+        matches.append(index)
+    stripped = raw.split("#", 1)[0]
+    depth += stripped.count("{") - stripped.count("}")
+
+if matches:
+    # Сохраняем прежнюю строку сайта, если рядом стоит добавленный шаблон.
+    keep = next((i for i in matches if lines[i].strip() != line.strip()), matches[0])
+    removed = set(matches) - {keep}
+    if not removed:
+        print("включение уже стоит — не дублируем")
+        raise SystemExit(0)
+    lines = [raw for index, raw in enumerate(lines) if index not in removed]
+    result = "лишние собственные включения удалены"
+else:
+    at = next(
+        (i for i in range(begin, end) if lines[i].strip().startswith("server_name")),
+        begin,
+    )
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines.insert(at + 1, line + newline)
+    result = f"включение добавлено после строки {at + 1}"
+
+# Копия исходного сайта остаётся доступной только запускающему настройку.
+fd, backup = tempfile.mkstemp(prefix=f".{target.name}.takt-backup-", dir=target.parent)
+with os.fdopen(fd, "wb") as output:
+    output.write(original)
+    output.flush()
+    os.fsync(output.fileno())
+
+metadata = target.stat()
+fd, replacement = tempfile.mkstemp(prefix=f".{target.name}.takt-write-", dir=target.parent)
+try:
+    with os.fdopen(fd, "wb") as output:
+        os.fchmod(output.fileno(), stat.S_IMODE(metadata.st_mode))
+        if os.geteuid() == 0:
+            os.fchown(output.fileno(), metadata.st_uid, metadata.st_gid)
+        output.write("".join(lines).encode("utf-8"))
+        output.flush()
+        os.fsync(output.fileno())
+    os.replace(replacement, target)
+finally:
+    if os.path.exists(replacement):
+        os.unlink(replacement)
+print(f"{result}; резервная копия: {backup}")
 PY
 }
 
