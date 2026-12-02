@@ -99,6 +99,8 @@ const state = {
    * него нет диагностик, и печатать по нему отказ значило бы врать.
    */
   kind: "takt",
+  /** Актуальный документ: скрытый черновик не является выбором. */
+  document: "none",
   /** Имя открытого файла проекта; пусто - безымянный буфер. */
   file: "",
   /** Холст схемы: граф от модуля, раскладка из файла рядом с моделью. */
@@ -458,13 +460,21 @@ export async function main() {
   const gifViewer = new GifViewer(dom.editor.parentElement, { t });
   account.attach(dom, {
     closeResource: () => gifViewer.close(),
+    pending: () => {
+      state.document = "none";
+      showSource("none");
+      refresh();
+    },
     openResource: (body) => {
+      state.document = "gif";
       showSource("gif");
+      refresh();
       dom.openfilename.textContent = body.name;
       gifViewer.open(body);
     },
     download,
     source: () => state.editor.value(),
+    hasDocument: () => state.document === "text",
     scenario: () => state.scenario,
     // Цель и ключи берутся у проекта, а не у читателя: проект задаёт умолчание,
     // черновик автора его перекрывает. Пришло пусто - остаётся выбранное на странице: у
@@ -481,11 +491,12 @@ export async function main() {
     // перехода не доживёт.
     keep: () => saveDraft.now(),
     // Проект закрыт: имя файла уходит из шапки - она называла бы файл, которого
-    // на странице больше нет. Текст остаётся: закрытие проекта не потеря работы.
+    // на странице больше нет. Работа сохранена в черновиках проекта.
     closed: () => {
       gifViewer.close();
       state.file = "";
       state.kind = "takt";
+      state.document = "none";
       state.scenarioPanel.invalidate();
       stopRecording();
       dom.openfilename.textContent = "";
@@ -540,8 +551,13 @@ export async function main() {
       state.projectTexts = texts;
       refresh();
     },
-    showTrace: () => showSource("scenario"),
-    showScheme: () => showSource("scheme"),
+    showTrace: () => {
+      state.document = "text";
+      if (!state.file) state.kind = "scenario";
+      showSource("scenario");
+      refresh();
+    },
+    showScheme: () => { state.document = "text"; showSource("scheme"); refresh(); },
     signedIn: showSignedIn,
     // Сценарии модели называет модуль - правилом крейта проекта, тем же, что у
     // командной строки.
@@ -567,12 +583,18 @@ export async function main() {
   // что уже известно, страница не должна. Проект открывает себя сам - состав
   // файлов и активный файл приходят от него.
   const last = opened ? false : await account.restoreLast();
-  const restored = last
-    ? null
-    : opened ?? (returned ? null : await decodeState(location.hash)) ?? draft.load(localStorage);
-  // Без проекта и без черновика области пусты: образец здесь был бы чужой работой
-  // на месте своей.
-  if (!last) applyState(restored ?? { source: "" });
+  const snapshot = opened ?? (returned ? null : await decodeState(location.hash));
+  // Старый общий черновик сохраняем для явного восстановления, но он не выбор
+  // файла: иначе вчерашняя модель открывалась поверх пустого списка проектов.
+  const kept = draft.load(localStorage);
+  if (!last) {
+    if (snapshot) applyState(snapshot);
+    else {
+      account.offerPersonalDraft(kept);
+      state.document = "none";
+      showSource("none");
+    }
+  }
   refresh();
 }
 
@@ -1024,6 +1046,7 @@ function wire() {
 }
 
 const saveDraft = draft.debounce(() => {
+  if (state.document !== "text") return;
   state.dirty = false;
   // Черновик открытого файла проекта ключуется проектом и файлом (`v2`), а безымянный
   // буфер остаётся под прежним ключом: им пользуется тот, кто не входил вовсе, и терять
@@ -1042,6 +1065,7 @@ const saveDraft = draft.debounce(() => {
 }, 400);
 
 function applyState(restored) {
+  state.document = "text";
   state.target = restored.target || state.target;
   state.args = restored.args ?? "";
   // Сценарий не задан - остаётся прежним, а не пустеет: с появлением нескольких
@@ -1220,6 +1244,19 @@ function onEdit() {
 }
 
 function refresh() {
+  if (state.document !== "text") {
+    state.verifyPanel?.close();
+    state.scenarioPanel?.invalidate();
+    state.signalPanel?.invalidate("no-document");
+    state.debugStop?.invalidate("no-document");
+    if (state.running) state.worker?.postMessage({ type: "stop" });
+    stopRecording();
+    dom.output.replaceChildren();
+    state.outFiles = [];
+    state.diagnosticState.clear();
+    drawDiagnostics();
+    return;
+  }
   state.verifyPanel?.observe();
   const source = state.editor.value();
   diagnosticsContext();
@@ -1486,6 +1523,7 @@ function renameSymbol() {
 
 /** Компилирует текущей целью и показывает вывод. */
 function compile() {
+  if (state.document !== "text") return;
   if (state.kind !== "takt") {
     showTargetDiagnostics([]);
     return;
@@ -2362,6 +2400,9 @@ function showTree(show) {
  * помнить, где что живёт.
  */
 function showSource(what) {
+  if (state.document === "none") what = "none";
+  if (state.document === "gif" && what !== "none") what = "gif";
+  document.body.dataset.document = state.document;
   if (what !== "gif") document.dispatchEvent(new Event("takt-resource-close"));
   const scheme = panel("scheme");
   dom["show-simulation"].hidden = state.kind !== "takt";

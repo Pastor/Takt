@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-title" content="Takt">
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-mode="source">
+<body data-document="none" data-mode="source">
 <!-- Системные сообщения: сбои инструмента (модуль не загружен, отказ запроса,
      необработанное исключение). Стоят поверх страницы сверху, потому что застают
      автора в любой из областей; замечания к модели сюда не попадают - у них своя
@@ -225,8 +225,8 @@
       </div>
       <div id="revision-comparison"></div>
     </div>
-    <div id="editor" class="editor" data-i18n-attr="aria-label:source.editor" aria-label="Исходный текст модели"></div>
-    <div id="scenario" class="editor scenario" data-i18n-attr="aria-label:trace.scenario"
+    <div id="editor" class="editor" hidden data-i18n-attr="aria-label:source.editor" aria-label="Исходный текст модели"></div>
+    <div id="scenario" class="editor scenario" hidden data-i18n-attr="aria-label:trace.scenario"
            aria-label="Сценарий входов"></div>
 <div data-panel="scheme" class="panel panel-scheme" hidden>
       <div id="scheme-notice" class="notice conflict" hidden>

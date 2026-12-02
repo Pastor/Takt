@@ -79,6 +79,7 @@
   "share.copied": "link copied, characters: {length}",
   "share.inAddressBar": "the link is in the address bar",
   "draft.pageOnly": "The backup exists only in this page. Reloading or closing the page may lose it. Sign in as the previous account to recover or export it.",
+  "draft.saved": "A saved personal draft is available. Recover it or download the snapshot.",
   "draft.personal": "Personal buffer",
   "draft.choose": "Backup snapshot",
   "draft.recover": "Recover",
