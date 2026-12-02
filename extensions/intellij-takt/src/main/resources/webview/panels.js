@@ -57,8 +57,8 @@ export const PANELS = [
 export const DOCKS = ["tl", "tr", "bl", "br"];
 
 /** Панель по имени; `undefined` - имени в списке нет. */
-export function panelOf(id) {
-  return PANELS.find((panel) => panel.id === id);
+export function panelOf(id, definitions = PANELS) {
+  return definitions.find((panel) => panel.id === id);
 }
 
 /**
@@ -70,10 +70,10 @@ export function panelOf(id) {
  * @param {unknown} raw прочитанное значение
  * @returns {Record<string, {dock?: string, when?: string}>} состояние
  */
-export function cleanState(raw) {
+export function cleanState(raw, definitions = PANELS) {
   const out = {};
   if (!raw || typeof raw !== "object") return out;
-  for (const panel of PANELS) {
+  for (const panel of definitions) {
     const item = raw[panel.id];
     if (!item || typeof item !== "object") continue;
     const kept = {};
@@ -97,10 +97,10 @@ export function visible(when, narrow) {
 }
 
 /** Состояние панелей: место и видимость каждой, с умолчаниями. */
-export function stateOf(saved) {
-  const clean = cleanState(saved);
+export function stateOf(saved, definitions = PANELS) {
+  const clean = cleanState(saved, definitions);
   const out = {};
-  for (const panel of PANELS) {
+  for (const panel of definitions) {
     out[panel.id] = {
       dock: clean[panel.id]?.dock ?? panel.home,
       when: clean[panel.id]?.when ?? panel.when,
@@ -123,11 +123,12 @@ export class Panels {
    */
   constructor(dom, options = {}) {
     this.dom = dom;
+    this.definitions = options.definitions ?? PANELS;
     this.store = options.store ?? safeStorage();
     this.onChange = options.onChange ?? (() => {});
     this.onApply = options.onApply;
     this.narrowQuery = options.media ?? window.matchMedia(NARROW);
-    this.state = stateOf(this.read());
+    this.state = stateOf(this.read(), this.definitions);
     // Открытые панели с кнопкой: открытость - жест текущего сеанса, в память не идёт.
     this.opened = new Set();
     this.wire();
@@ -157,12 +158,12 @@ export class Panels {
 
   /** Ступень видимости панели. */
   whenOf(id) {
-    return this.state[id]?.when ?? panelOf(id)?.when ?? WHEN[0];
+    return this.state[id]?.when ?? panelOf(id, this.definitions)?.when ?? WHEN[0];
   }
 
   /** Ставит ступень видимости; чужое имя и ступень вне набора игнорируются. */
   setWhen(id, when) {
-    if (!panelOf(id) || !WHEN.includes(when)) return;
+    if (!panelOf(id, this.definitions) || !WHEN.includes(when)) return;
     this.state[id].when = when;
     this.apply();
     this.save();
@@ -170,7 +171,7 @@ export class Panels {
 
   /** Открывает либо закрывает панель с кнопкой. */
   setOpen(id, open) {
-    if (!panelOf(id)?.openable) return;
+    if (!panelOf(id, this.definitions)?.openable) return;
     if (open) this.opened.add(id);
     else this.opened.delete(id);
     this.apply();
@@ -188,21 +189,21 @@ export class Panels {
 
   /** Возвращает расстановку к снимку. */
   restore(state) {
-    this.state = stateOf(state);
+    this.state = stateOf(state, this.definitions);
     this.apply();
     this.save();
   }
 
   /** Возвращает панели по домашним местам и показывает все. */
   reset() {
-    this.state = stateOf({});
+    this.state = stateOf({}, this.definitions);
     this.apply();
     this.save();
   }
 
   /** Расставляет панели по местам и применяет видимость. */
   apply() {
-    for (const panel of PANELS) {
+    for (const panel of this.definitions) {
       const node = this.dom.panels?.[panel.id];
       if (!node) continue;
       const { dock, when } = this.state[panel.id];
@@ -233,7 +234,7 @@ export class Panels {
 
   /** Подключает перемещение и слежение за шириной. */
   wire() {
-    for (const panel of PANELS) {
+    for (const panel of this.definitions) {
       const node = this.dom.panels?.[panel.id];
       const grip = node?.querySelector(".tool-grip");
       if (grip) grip.addEventListener("pointerdown", (event) => this.drag(event, panel, node));
@@ -258,8 +259,8 @@ export class Panels {
     node.style.position = "absolute";
 
     const move = (moved) => {
-      node.style.left = `${moved.clientX - area.left - grab.x}px`;
-      node.style.top = `${moved.clientY - area.top - grab.y}px`;
+      node.style.left = `${Math.max(0, Math.min(area.width - box.width, moved.clientX - area.left - grab.x))}px`;
+      node.style.top = `${Math.max(0, Math.min(area.height - box.height, moved.clientY - area.top - grab.y))}px`;
       const near = this.nearestDock(moved);
       for (const name of DOCKS) this.dom.docks[name]?.classList.toggle("hot", this.dom.docks[name] === near);
     };

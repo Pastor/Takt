@@ -644,5 +644,15 @@
   "api.sessionChanged": "Сессия изменилась",
   "settings.syntaxPalette.a.description": "Бирюзовые типы, синие функции.",
   "settings.syntaxPalette.b.description": "Меньше акцентов: синее управление, хвойные функции и порты.",
-  "settings.syntaxPalette.c.description": "Тёплое управление и числа, лавандовые типы, бирюзовые порты."
+  "settings.syntaxPalette.c.description": "Тёплое управление и числа, лавандовые типы, бирюзовые порты.",
+  "gif.title": "Анимация GIF",
+  "gif.play": "Воспроизвести",
+  "gif.pause": "Пауза",
+  "gif.reset": "Сбросить к первому кадру",
+  "gif.restart": "Воспроизвести сначала",
+  "gif.speed": "Скорость воспроизведения",
+  "gif.error": "Не удалось открыть GIF: файл повреждён или превышает пределы просмотра.",
+  "gif.move": "Переместить панель",
+  "file.kind.gif": "Анимация GIF",
+  "tree.kind.gif": "Анимации GIF"
 }

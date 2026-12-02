@@ -46,7 +46,7 @@ BACKEND="${BACKEND:-127.0.0.1:8730}"
 # вне стека, ставит её `scripts/setup-stand-hook.sh`.
 HOOK_BACKEND="${HOOK_BACKEND:-127.0.0.1:8739}"
 PREFIX="${PREFIX:-/takt}"                 # без завершающей косой черты
-BODY_LIMIT="${BODY_LIMIT:-2m}"
+BODY_LIMIT="${BODY_LIMIT:-10m}"
 # Сайт соседа, в чей `server`-блок дописывается включение.
 SITE_TARGET="${SITE_TARGET:-/etc/nginx/sites-available/tamagotchi}"
 

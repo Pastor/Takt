@@ -216,7 +216,7 @@ impl Config {
             jwt_secret: var("TAKT_WEB_JWT_SECRET", DEV_SECRET),
             access_ttl: Duration::from_secs(parse("TAKT_WEB_ACCESS_TTL", "3600", "секунды")?),
             refresh_ttl: Duration::from_secs(parse("TAKT_WEB_REFRESH_TTL", "2592000", "секунды")?),
-            body_limit: parse("TAKT_WEB_BODY_LIMIT", "1048576", "байты")?,
+            body_limit: parse("TAKT_WEB_BODY_LIMIT", "10485760", "байты")?,
             rate_window: Duration::from_secs(parse("TAKT_WEB_RATE_WINDOW", "60", "секунды")?),
             rate_limit: parse("TAKT_WEB_RATE_LIMIT", "10", "число")?,
             user_bytes: check_user_bytes(parse("TAKT_WEB_USER_BYTES", USER_BYTES, "байты")?)?,
@@ -297,6 +297,7 @@ mod tests {
             "час — решение проработки"
         );
         assert_eq!(config.user_bytes, 10 * 1024 * 1024, "квота по умолчанию");
+        assert_eq!(config.body_limit, 10 * 1024 * 1024, "импорт ZIP до 10 МиБ");
     }
 
     #[test]
