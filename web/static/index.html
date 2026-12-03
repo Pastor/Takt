@@ -229,6 +229,8 @@
       <div id="revision-comparison"></div>
     </div>
     <div id="editor" class="editor" hidden data-i18n-attr="aria-label:source.editor" aria-label="Исходный текст модели"></div>
+    <!-- Markdown читают вместо исходника, в той же области открытого файла. -->
+    <div id="doc" class="doc" tabindex="0" hidden></div>
     <div id="scenario" class="editor scenario" hidden data-i18n-attr="aria-label:trace.scenario"
            aria-label="Сценарий входов"></div>
 <div data-panel="scheme" class="panel panel-scheme" hidden>
@@ -438,10 +440,6 @@
               data-tip="Скачать файл" aria-label="Скачать файл"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg></button>
       <span id="genfiles" class="gen-files" role="tablist" data-i18n-attr="aria-label:gen.files" aria-label="Файлы вывода"></span>
     </div>
-
-    <!-- Показ пояснения: он занимает место вывода цели, потому что пояснение
-         компилировать нечем, а видеть разметку рядом с текстом надо. -->
-    <div id="doc" class="doc" hidden></div>
 
     <div data-panel="output" class="panel">
       <!-- Строка ключей - носитель величины: её пишет окно настроек сборки. -->

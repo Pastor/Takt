@@ -2470,6 +2470,8 @@ function paintResult() {
   const renderable = canRender();
   const render = renderable && state.renderDoc;
   const output = state.document === "text" && !markdown && state.panel === "output";
+  // Исходник остаётся в DOM: переключение не трогает текст, undo и позицию.
+  dom.editor.hidden = state.shown !== "code" || state.document !== "text" || render;
   dom.showrender.hidden = !renderable;
   dom.showrender.setAttribute("aria-pressed", String(state.renderDoc));
   dom.showgen.hidden = markdown;
@@ -2481,7 +2483,9 @@ function paintResult() {
   dom.gentitle.textContent = t(title);
   for (const shown of panels("output")) shown.hidden = !output;
   dom.doc.hidden = !render;
-  document.body.dataset.panel = render || output ? "output" : "none";
+  document.body.dataset.panel = output ? "output" : "none";
+  // На узком экране у Markdown нет соседнего вывода: он смотрится в области файла.
+  if (renderable && document.body.dataset.mode === "output") selectMode("source");
   if (render) showDoc();
   else docImages?.clear();
 }
@@ -2503,6 +2507,7 @@ function selectPanel(name) {
  * согласованным с медиазапросом, то есть завести второй носитель порога.
  */
 function selectMode(name) {
+  if (name === "output" && canRender()) name = "source";
   document.body.dataset.mode = name;
   for (const mode of dom.modes.querySelectorAll("[data-mode]")) {
     const active = mode.dataset.mode === name;

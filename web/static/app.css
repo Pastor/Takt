@@ -661,9 +661,8 @@ body {
  * показанный занимает всю её высоту - холсту схемы нужна вертикаль, и без
  * этого правила он схлопывался под легенду. */
 #editor[hidden], #scenario[hidden], #doc[hidden], .panel-scheme[hidden] { display: none; }
-/* Показ пояснения стоит в области вывода: слева его правят как текст, справа
- * видят разметкой. Место вывода цели свободно - компилировать пояснение нечем. */
-.pane-result > #doc { flex: 1; min-height: 0; overflow: auto; }
+/* Рендер заменяет редактор и занимает оставшуюся область выбранного файла. */
+.pane-source > #doc { flex: 1; min-height: 0; overflow: auto; }
 .pane-source > .panel-scheme { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* ── Верхняя строка ─────────────────────────────────────────────────────── */
