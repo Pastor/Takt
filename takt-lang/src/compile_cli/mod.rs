@@ -59,6 +59,8 @@ pub struct CompileOptions {
     pub quiet: bool,
     /// Флаг включения генерации проверок Guard-формул.
     pub guard_enable: bool,
+    /// Генерировать DLL-адаптер SimInTech вместе с обычным C.
+    pub simintech: bool,
     /// Guard границ массива в порождённом коде, флаг `--bounds-check`. Умолчание -
     /// выключен.
     pub bounds_check: bool,
@@ -160,6 +162,7 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
     let mut verbose = false;
     let mut quiet = false;
     let mut guard_enable = true;
+    let mut simintech = false;
     let mut bounds_check = false;
     let mut allow_multiple_writers = false;
     let mut address_map: Option<String> = None;
@@ -229,6 +232,9 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
             // а включение изменило бы вывод корпуса.
             "--allow-multiple-writers" => {
                 allow_multiple_writers = true;
+            }
+            "--simintech" => {
+                simintech = true;
             }
             "--bounds-check" => {
                 bounds_check = true;
@@ -339,6 +345,7 @@ pub fn parse_compile_args(args: &[String]) -> Result<CompileOptions, String> {
         verbose,
         quiet,
         guard_enable,
+        simintech,
         bounds_check,
         allow_multiple_writers,
         address_map,
@@ -455,6 +462,7 @@ fn parse_tick_hz(value: &str) -> Result<u64, String> {
 /// (`generator/st/st_type.rs`).
 pub fn generate_options(options: &CompileOptions) -> crate::GenerateOptions {
     let mut generate = crate::GenerateOptions::new(options.guard_enable);
+    generate.simintech = options.simintech;
     generate.float_width = options.float_width;
     generate.float_as_q = options.float_as_q;
     generate.float_embedded = options.float_embedded;
@@ -577,6 +585,9 @@ pub fn run_compile(args: &[String]) -> i32 {
     let mut raised: Vec<&str> = Vec::new();
     if options.bus.is_some() {
         raised.push("--bus=apb");
+    }
+    if options.simintech {
+        raised.push("--simintech");
     }
     if let Err(message) = target_flags::check(&options.target, &raised) {
         eprintln!("{message}");

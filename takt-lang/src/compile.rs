@@ -141,6 +141,13 @@ impl<'a> CompileInput<'a> {
 /// Вход потребителя без файловой системы: модуля WebAssembly, теста, сверки. Запись на
 /// диск - [`compile_files`].
 pub fn compile_texts(target: Target, input: &CompileInput<'_>) -> Result<Output, Diagnostic> {
+    if input.options.simintech && target != Target::C {
+        return Err(Diagnostic::error(
+            crate::diagnostics::Location::Codegen,
+            crate::msg!(crate::diagnostics::lang::keys::SIT_TARGET),
+        )
+        .with_code("CC-026"));
+    }
     match target {
         // Массив-порт цель `c` не разворачивает: элемент адресуется индексом в
         // обращении HAL, и переменный индекс выразим.

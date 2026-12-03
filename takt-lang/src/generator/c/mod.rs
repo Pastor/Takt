@@ -52,6 +52,7 @@ mod c_params;
 mod c_port_call;
 mod c_port_enums;
 mod c_ports;
+mod c_simintech;
 mod c_source;
 mod c_table;
 /// Механизм времени цели `c`.
@@ -194,7 +195,7 @@ impl AsGenerator for Generator {
         let header = generate_header(map.get_filename(), &map, options)?;
         let source = generate_source(map.get_filename(), &map)?;
         let filename = map.get_filename();
-        Ok(Output {
+        let mut output = Output {
             files: vec![
                 GeneratedFile {
                     name: filename.to_owned() + ".h",
@@ -212,7 +213,13 @@ impl AsGenerator for Generator {
             // Забирать надо после печати обоих файлов: заголовок и исходник печатаются
             // разными проходами, и вызов, выброшенный во втором, иначе потерялся бы.
             warnings: map.take_warnings(),
-        })
+        };
+        if options.simintech {
+            output
+                .files
+                .extend(c_simintech::generate(&map, &output.files[1].text)?);
+        }
+        Ok(output)
     }
 
     fn write_failure(&self, error: &std::io::Error) -> Diagnostic {

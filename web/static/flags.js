@@ -31,6 +31,7 @@ export const FLAGS = [
     fallback: "specialize",
   },
   { key: "--bus", label: "flags.bus", choices: ["apb"], fallback: "apb", only: { apb: ["sv-mmio"] } },
+  { key: "--simintech", label: "flags.simintech", plain: true, only: { true: ["c"] } },
   { key: "--bounds-check", label: "flags.boundsCheck", plain: true },
   { key: "--guard-disable", label: "flags.guardDisable", plain: true, clash: "--guard-enable" },
   { key: "--guard-enable", label: "flags.guardEnable", plain: true, clash: "--guard-disable" },

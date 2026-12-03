@@ -99,6 +99,9 @@ fn prepare(target: &str, args: &str, filename: &str) -> Result<(Target, CompileO
     if options.bus.is_some() {
         raised.push("--bus=apb");
     }
+    if options.simintech {
+        raised.push("--simintech");
+    }
     target_flags::check(parsed.name(), &raised)?;
     Ok((parsed, options))
 }
@@ -283,6 +286,28 @@ start Main = A | B;\n";
             .collect();
         assert_eq!(names, vec!["stacker.h", "stacker.c"]);
         assert_eq!(reply["filename"], Value::String("stacker.takt".into()));
+    }
+
+    #[test]
+    fn simintech_uses_common_flags_and_returns_the_complete_bundle() {
+        let reply = json(&compile(
+            "c",
+            "--simintech",
+            MODEL,
+            "probe.takt",
+            BTreeMap::new(),
+        ));
+        assert_eq!(reply["ok"], true, "{reply}");
+        assert_eq!(reply["files"].as_array().unwrap().len(), 7);
+        assert!(
+            reply["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["name"] == "probe_simintech.def")
+        );
+        assert_eq!(json(&check("rust", "--simintech"))["ok"], false);
+        assert_eq!(json(&check("c-hal", "--simintech"))["ok"], false);
     }
 
     /// Без имени входа берётся [`DEFAULT_FILENAME`].

@@ -1,0 +1,46 @@
+/* TAKT-815. Contract snapshot: Pastor/testing b7d3926 (2021-04-23).
+ * solver_data is deliberately opaque; no solver field offsets are assumed. */
+#ifndef TAKT_@GUARD@_SIMINTECH_ABI_H
+#define TAKT_@GUARD@_SIMINTECH_ABI_H
+#include <stdint.h>
+#if defined(_WIN32) && !defined(_WIN64)
+#define SIT_CALL __stdcall
+#else
+#define SIT_CALL
+#endif
+/* Default: native C layout of the saved header. Explicit opt-in for a host
+ * built with /Zp1. Never apply packing to the generated model itself. */
+#ifdef SIT_PACKED_ABI
+#pragma pack(push, 1)
+#endif
+typedef struct {
+    const char *name;
+    int data_type;
+    int dim[3];
+    int index;
+    int direction;
+    const char *description;
+    const void *default_ptr;
+    int data_size;
+} sit_var_info;
+#ifdef SIT_PACKED_ABI
+#pragma pack(pop)
+#endif
+_Static_assert(sizeof(int) == 4 && sizeof(double) == 8, "SimInTech ABI widths");
+_Static_assert(sizeof(sit_var_info) == (sizeof(void*) == 4 ? 40 :
+#ifdef SIT_PACKED_ABI
+    52
+#else
+    56
+#endif
+), "SimInTech descriptor layout");
+
+int SIT_CALL INFO_FUNC(int*, int*, int*, int*, int*, int*, int*, int*, int*, int*,
+    void**, void**, void**, void**, void**, void*, unsigned int*, char*, void**);
+int SIT_CALL INIT_FUNC(double, double, void**, double*, double*, double*, double*,
+    void*, void*, void*, void*, void*);
+int SIT_CALL RUN_FUNC(int, double, double, void**, double*, double*, double*, double*,
+    void*, void*, void*, void*, void*);
+int SIT_CALL STATE_FUNC(int, double, double, void**, double*, double*, double*, double*,
+    void*, void*, void*, void*, void*);
+#endif

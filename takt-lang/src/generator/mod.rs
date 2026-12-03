@@ -109,6 +109,8 @@ pub enum FloatWidth {
 pub struct GenerateOptions {
     /// Генерировать guard-проверки в целевом коде.
     pub guard_enable: bool,
+    /// Дополнительный C-комплект DLL SimInTech (TAKT-815).
+    pub simintech: bool,
     /// Комментарии автора модели для переноса в вывод.
     ///
     /// `None` - переносить нечего: так работают потребители, у которых нет исходника
@@ -243,6 +245,7 @@ impl GenerateOptions {
     pub fn new(guard_enable: bool) -> Self {
         Self {
             guard_enable,
+            simintech: false,
             comments: None,
             hal: false,
             address_map: std::collections::HashMap::new(),
@@ -265,6 +268,7 @@ impl Default for GenerateOptions {
     fn default() -> Self {
         Self {
             guard_enable: true,
+            simintech: false,
             comments: None,
             hal: false,
             address_map: std::collections::HashMap::new(),
@@ -356,6 +360,13 @@ pub fn generate_texts(
 ) -> Result<Output, Diagnostic> {
     // Позиция оператора - потоковое состояние: без сброса координата последнего
     // оператора пережила бы вызов и досталась бы следующей генерации в том же потоке.
+    if options.simintech && (!matches!(l, Language::C) || options.hal) {
+        return Err(Diagnostic::error(
+            crate::diagnostics::Location::Codegen,
+            crate::msg!(crate::diagnostics::lang::keys::SIT_TARGET),
+        )
+        .with_code("CC-026"));
+    }
     site::reset();
     // Комментарии автора - тоже потоковое состояние, и по той же причине: печатники
     // четырёх целей принимают три разных контекста, и протаскивать носитель через все

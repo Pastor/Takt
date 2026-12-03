@@ -1,0 +1,187 @@
+/* Generated DLL adapter. Compile this file, not the ordinary model .c as well. */
+#include "@NAME@_simintech.h"
+#include "@NAME@.h"
+#include <limits.h>
+#include <math.h>
+#include <setjmp.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef union { uint64_t u; int64_t i; double d; float f; } sit_value;
+typedef struct {
+    @ROOT@ model;
+    sit_value outputs[@CAPACITY@];
+    double committed_time;
+    double initial_time;
+    unsigned int magic;
+} sit_state;
+typedef struct { sit_state candidate; double base_time; int pending; } sit_local;
+_Static_assert(sizeof(sit_state) <= INT_MAX && sizeof(sit_local) <= INT_MAX, "ABI buffer sizes");
+typedef struct {
+    sit_state next;
+    sit_value inputs[@CAPACITY@];
+    double time;
+    jmp_buf trap;
+} sit_work;
+/* Only an error trampoline is thread-local. Model state always belongs to the
+ * instance buffers supplied by the host. Save/restore supports nested calls. */
+static _Thread_local sit_work *sit_active;
+static _Noreturn void sit_fail(void) { longjmp(sit_active->trap, 1); }
+
+static const size_t sit_count = @COUNT@;
+static const sit_value sit_zero = {0};
+@DEFAULTS@
+static const sit_var_info sit_ports[@CAPACITY@] = {
+@METADATA@
+};
+/* One byte-array descriptor exposes the complete committed snapshot to restart.
+ * Callback pointers and userdata are cleared before saving, rebound before use. */
+static const sit_state sit_initial = {0};
+static const sit_var_info sit_states[] = {
+    {"takt_state", 12, {sizeof(sit_state),0,0}, 0, 2, "Takt committed state",
+        &sit_initial, sizeof(sit_state)}
+};
+@CALLBACKS@
+static void sit_bind(@ROOT@ *model, sit_work *w) {
+    (void)model; (void)w;
+@BIND@
+}
+static void sit_unbind(@ROOT@ *model) {
+    (void)model;
+@UNBIND@
+}
+/* Include the SAME generated model with a DLL-safe assertion handler. It is
+ * emitted by the ordinary C generator, not a second implementation of Takt. */
+#ifdef assert
+#undef assert
+#endif
+#define assert(condition) ((condition) ? (void)0 : sit_fail())
+#include "@NAME@_simintech_model.inc"
+#undef assert
+
+static int sit_time(double step, double time) {
+    if (!isfinite(time) || time < 0 || time * 1000.0 >= 18446744073709551616.0 ||
+        !isfinite(step) || step <= 0) return 1;
+    @STEP_CHECK@
+    return 0;
+}
+static int sit_addresses(void **addresses) {
+    if (sit_count && !addresses) return 1;
+    for (size_t i = 0; i < sit_count; ++i) if (!addresses[i]) return 1;
+    return 0;
+}
+static void sit_publish(const sit_state *state, void **addresses) {
+    for (size_t i = 0; i < sit_count; ++i)
+        if (sit_ports[i].direction == 1)
+            memcpy(addresses[i], &state->outputs[i], (size_t)sit_ports[i].data_size);
+}
+int SIT_CALL INFO_FUNC(int *ne, int *nd, int *na, int *ns, int *nc,
+    int *ss, int *cs, int *ls, int *dd, int *ad,
+    void **ei, void **di, void **ai, void **si, void **ci,
+    void *solver, unsigned int *hash, char *name, void **object) {
+    (void)solver; (void)name; (void)sit_zero;
+    if (!ne || !nd || !na || !ns || !nc || !ss || !cs || !ls || !dd || !ad ||
+        !ei || !di || !ai || !si || !ci || !hash || !object) return 1;
+    *ne = @COUNT@; *nd = 0; *na = 0; *ns = 1; *nc = 0;
+    *ss = (int)sizeof(sit_state); *cs = 0; *ls = (int)sizeof(sit_local);
+    *dd = 0; *ad = 0;
+    *ei = @COUNT@ ? (void*)sit_ports : NULL;
+    *di = NULL; *ai = NULL; *si = (void*)sit_states; *ci = NULL;
+    *hash = @HASH@; *object = NULL;
+    return 0;
+}
+int SIT_CALL INIT_FUNC(double step, double time, void **addresses,
+    double *din, double *deri, double *alg, double *fun,
+    void *state, void *constants, void *local, void *solver, void *object) {
+    (void)din; (void)deri; (void)alg; (void)fun;
+    (void)constants; (void)solver; (void)object;
+    if (!state || !local || sit_time(step, time) || sit_addresses(addresses)) return 1;
+    sit_work w = {0};
+    sit_local empty = {0};
+    /* Invalidate old pending results even if initialization fails. */
+    memcpy(local, &empty, sizeof(empty));
+    memset(state, 0, sizeof(sit_state));
+    w.time = time;
+    for (size_t i = 0; i < sit_count; ++i)
+        if (sit_ports[i].direction == 0)
+            memcpy(&w.inputs[i], addresses[i], (size_t)sit_ports[i].data_size);
+    sit_bind(&w.next.model, &w);
+    sit_work *previous = sit_active;
+    sit_active = &w;
+    if (setjmp(w.trap)) { sit_active = previous; return 1; }
+    @ROOT@_init(&w.next.model);
+    sit_active = previous;
+    sit_unbind(&w.next.model);
+    w.next.committed_time = -1.0;
+    w.next.initial_time = time;
+    w.next.magic = 0x54414b54u;
+    memcpy(state, &w.next, sizeof(w.next));
+    sit_publish(&w.next, addresses);
+    return 0;
+}
+int SIT_CALL RUN_FUNC(int action, double step, double time, void **addresses,
+    double *din, double *deri, double *alg, double *fun,
+    void *state, void *constants, void *local, void *solver, void *object) {
+    (void)din; (void)deri; (void)alg; (void)fun;
+    (void)constants; (void)solver; (void)object;
+    if (!state || !local) return 1;
+    sit_work w = {0};
+    memcpy(&w.next, state, sizeof(w.next));
+    if (w.next.magic != 0x54414b54u) return 1;
+    if (action < 1 || action > 14) return 1;
+    if (action == 13) {
+        sit_local empty = {0}; memcpy(local, &empty, sizeof(empty)); return 0;
+    }
+    if (action == 10) {
+        if (sit_addresses(addresses)) return 1;
+        sit_local empty = {0}; memcpy(local, &empty, sizeof(empty));
+        sit_publish(&w.next, addresses); return 0;
+    }
+    if (action != 2 && action != 3) return 0;
+    sit_local pending = {0};
+    memcpy(local, &pending, sizeof(pending));
+    if (sit_time(step, time) || sit_addresses(addresses) ||
+        time < w.next.initial_time || time < w.next.committed_time) return 1;
+    /* After a commit, repeated calculation at that time restores outputs only. */
+    if (time == w.next.committed_time) { sit_publish(&w.next, addresses); return 0; }
+    pending.base_time = w.next.committed_time;
+    w.time = time;
+    for (size_t i = 0; i < sit_count; ++i)
+        if (sit_ports[i].direction == 0)
+            memcpy(&w.inputs[i], addresses[i], (size_t)sit_ports[i].data_size);
+    sit_bind(&w.next.model, &w);
+    sit_work *previous = sit_active;
+    sit_active = &w;
+    if (setjmp(w.trap)) { sit_active = previous; return 1; }
+    @ROOT@_tick(&w.next.model);
+    sit_active = previous;
+    sit_unbind(&w.next.model);
+    w.next.committed_time = time;
+    pending.candidate = w.next; pending.pending = 1;
+    memcpy(local, &pending, sizeof(pending));
+    sit_publish(&w.next, addresses);
+    return 0;
+}
+int SIT_CALL STATE_FUNC(int action, double step, double time, void **addresses,
+    double *din, double *deri, double *alg, double *fun,
+    void *state, void *constants, void *local, void *solver, void *object) {
+    (void)addresses; (void)din; (void)deri; (void)alg; (void)fun;
+    (void)constants; (void)solver; (void)object;
+    if (!state || !local || action < 1 || action > 14) return 1;
+    if (action == 13) { sit_local empty = {0}; memcpy(local, &empty, sizeof(empty)); return 0; }
+    if (action != 6 && action != 3) return 0;
+    if (sit_time(step, time)) return 1;
+    sit_local pending;
+    sit_state current;
+    memcpy(&pending, local, sizeof(pending));
+    memcpy(&current, state, sizeof(current));
+    if (current.magic != 0x54414b54u) return 1;
+    if (!pending.pending) return 0;
+    if (pending.candidate.committed_time != time ||
+        pending.base_time != current.committed_time || time < current.committed_time) return 1;
+    memcpy(state, &pending.candidate, sizeof(current));
+    pending.pending = 0;
+    memcpy(local, &pending, sizeof(pending));
+    return 0;
+}

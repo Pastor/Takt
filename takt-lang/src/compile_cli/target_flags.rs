@@ -15,11 +15,18 @@ struct Restricted {
 }
 
 /// Таблица ограниченных флагов.
-const RESTRICTED: &[Restricted] = &[Restricted {
-    flag: "--bus=apb",
-    what: keys::CLI_COMPILE_BUS_ADAPTER,
-    targets: &["sv-mmio"],
-}];
+const RESTRICTED: &[Restricted] = &[
+    Restricted {
+        flag: "--bus=apb",
+        what: keys::CLI_COMPILE_BUS_ADAPTER,
+        targets: &["sv-mmio"],
+    },
+    Restricted {
+        flag: "--simintech",
+        what: keys::SIT_ADAPTER,
+        targets: &["c"],
+    },
+];
 
 /// Проверяет применимость поднятых флагов к цели.
 ///

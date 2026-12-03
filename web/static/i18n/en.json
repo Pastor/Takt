@@ -189,6 +189,7 @@
   "flags.inline": "Function inlining: attributes only, or the heuristic too",
   "flags.parameters": "Model parameter: instance field or a constant of the copy",
   "flags.bus": "Bus adapter next to the core",
+  "flags.simintech": "SimInTech DLL sources (C only)",
   "flags.boundsCheck": "Array index check and the bounds_fault port",
   "flags.guardDisable": "Drop property checks from the output",
   "flags.guardEnable": "Print property checks even where the target drops them",

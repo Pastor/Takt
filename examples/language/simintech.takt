@@ -1,0 +1,22 @@
+// TAKT-815: счётчик и таймер для подключения через блок «Внешняя DLL».
+model Counter {
+    in enabled: bool;
+    out count: i32 := 0;
+    out ready: bool := false;
+    var n: i32 := 0;
+
+    invariant Range = n <= 1000000;
+
+    start Counting {
+        always {
+            if enabled { n := n + 1; }
+            count := n;
+        }
+        ref Done: after 100ms;
+    }
+    state Done {
+        enter { ready := true; }
+        always { count := n; }
+    }
+}
+start Main = Counter;

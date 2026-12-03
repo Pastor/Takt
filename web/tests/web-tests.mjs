@@ -225,6 +225,15 @@ test("мост: страница и модуль сходятся формой �
   bridge.simClose(opened.id);
 });
 
+test("SimInTech: настоящий WASM возвращает DLL-комплект через мост", async () => {
+  const bridge = await loadBridge();
+  const reply = bridge.compile("c", "--simintech", MODEL, "probe.takt");
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.equal(reply.files.length, 7);
+  assert.ok(reply.files.some((file) => file.name === "probe_simintech.def"));
+  assert.equal(bridge.compile("rust", "--simintech", MODEL, "probe.takt").ok, false);
+});
+
 test("прогон: частота часов страницы - как clock модели", async () => {
   // `after 1s` при 2 Гц - два такта: вход на такте 1, срабатывание на такте 3. Без
   // частоты такт - 1 мс, и за те же такты выдержка не истекает: частота обязана
@@ -939,7 +948,7 @@ test("ключи сборки: опись страницы сверена с р�
     // Ограничение по целям совпадает с таблицей применимости компилятора.
     for (const [value, targets] of Object.entries(spec.only ?? {})) {
       const entry = restricted.match(
-        new RegExp(`flag: "${spec.key}=${value}",[\\s\\S]*?targets: &\\[([^\\]]*)\\]`)
+        new RegExp(`flag: "${spec.key}${spec.plain ? "" : "=" + value}",[\\s\\S]*?targets: &\\[([^\\]]*)\\]`)
       );
       assert.ok(entry, `${spec.key}=${value} объявлен ограниченным, а таблица целей о нём молчит`);
       const listed = [...entry[1].matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
@@ -971,6 +980,8 @@ test("ключи сборки: строка — единственная вел�
   assert.equal(flags.line(flags.parse("--fsm=table"), "sv"), "--fsm=table", "табличную форму принимает любая цель");
   assert.equal(flags.line(flags.parse("--bus=apb"), "sv"), "");
   assert.equal(flags.line(flags.parse("--bus=apb"), "sv-mmio"), "--bus=apb");
+  assert.equal(flags.line(flags.parse("--simintech"), "c"), "--simintech");
+  assert.equal(flags.line(flags.parse("--simintech"), "rust"), "");
 });
 
 test("сценарий: JSON красится своим разбором, и разбор терпим к недописанному", () => {

@@ -80,6 +80,7 @@ mod rust_printers_tests;
 mod rust_shift_width_tests;
 mod same_type_cast_tests;
 mod scalar_port_types_tests;
+mod simintech_tests;
 mod slice_argument_tests;
 mod st_call_order_tests;
 mod st_global_name_clash_tests;
