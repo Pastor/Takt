@@ -1746,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "takt-lang"
-version = "0.70.0"
+version = "0.70.1"
 dependencies = [
  "criterion",
  "itertools 0.15.0",

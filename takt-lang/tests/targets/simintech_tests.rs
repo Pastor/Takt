@@ -27,6 +27,9 @@ fn simintech_bundle_preserves_plain_c() {
     let plain = emit(&[]);
     let dll = emit(&["--simintech"]);
     assert_eq!(&dll.files[..2], &plain.files[..]);
+    assert_eq!(dll.files.len(), 6);
+    assert!(!dll.files.iter().any(|f| f.name.ends_with(".inc")));
+    assert!(dll.files[2].text.contains("#include \"probe.c\""));
     for suffix in [
         "_simintech.c",
         "_simintech.h",

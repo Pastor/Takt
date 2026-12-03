@@ -298,7 +298,7 @@ start Main = A | B;\n";
             BTreeMap::new(),
         ));
         assert_eq!(reply["ok"], true, "{reply}");
-        assert_eq!(reply["files"].as_array().unwrap().len(), 7);
+        assert_eq!(reply["files"].as_array().unwrap().len(), 6);
         assert!(
             reply["files"]
                 .as_array()

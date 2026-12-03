@@ -18,8 +18,8 @@ x86_64-w64-mingw32-gcc -std=c11 -O2 -shared @NAME@_simintech.c @NAME@_simintech.
 Битность DLL и SimInTech должна совпадать. Экспорты: INFO_FUNC @1,
 INIT_FUNC @2, RUN_FUNC @3, STATE_FUNC @4; в x86 — stdcall.
 Проверяйте PE exports через objdump -p или dumpbin /exports.
-Не добавляйте обычный @NAME@.c в эту же команду: адаптер включает его
-вычисления через @NAME@_simintech_model.inc с перехватом Guard/assert.
+Не добавляйте обычный @NAME@.c в эту же команду: адаптер уже включает
+этот файл напрямую с перехватом Guard/assert.
 Все файлы комплекта должны находиться рядом. NDEBUG не отключает проверки
 адаптера. Код не зависит от установленного SDK или соседнего testing.
 

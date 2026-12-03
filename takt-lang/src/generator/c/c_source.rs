@@ -23,7 +23,10 @@ pub(super) fn generate_source(filename: &str, map: &CMap) -> Result<String, Diag
     printer
         .print(format!("#include \"{}.h\"", filename).as_str())
         .nl();
+    // Встраивающая обёртка может задать обработчик Guard вместо abort.
+    printer.print("#ifndef assert").nl();
     printer.print("#include <assert.h>").nl();
+    printer.print("#endif").nl();
     printer.print("#include <math.h>").nl();
     generate_constants_and_ports_and_enums(&mut printer, map)?;
     generate_function_prototypes(&mut printer, map)?;

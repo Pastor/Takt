@@ -336,10 +336,6 @@ pub(super) fn generate(map: &CMap, source: &str) -> Result<Vec<GeneratedFile>, D
         (h ^ u32::from(b)).wrapping_mul(16777619)
     });
     text = text.replace("@HASH@", &format!("{hash}u"));
-    let model = source.replace(
-        "#include <assert.h>",
-        "/* Assertions are trapped by the DLL adapter, including with NDEBUG. */",
-    );
     let mut doc = include_str!("simintech/README.md.in")
         .replace("@NAME@", name)
         .replace("@CHANNELS@", &channels);
@@ -378,10 +374,6 @@ pub(super) fn generate(map: &CMap, source: &str) -> Result<Vec<GeneratedFile>, D
                     })
                     .collect::<String>(),
             ),
-        },
-        GeneratedFile {
-            name: format!("{name}_simintech_model.inc"),
-            text: model,
         },
         GeneratedFile {
             name: format!("{name}_simintech.def"),

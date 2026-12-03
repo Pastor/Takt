@@ -229,7 +229,7 @@ test("SimInTech: настоящий WASM возвращает DLL-комплек
   const bridge = await loadBridge();
   const reply = bridge.compile("c", "--simintech", MODEL, "probe.takt");
   assert.equal(reply.ok, true, JSON.stringify(reply));
-  assert.equal(reply.files.length, 7);
+  assert.equal(reply.files.length, 6);
   assert.ok(reply.files.some((file) => file.name === "probe_simintech.def"));
   assert.equal(bridge.compile("rust", "--simintech", MODEL, "probe.takt").ok, false);
 });

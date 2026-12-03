@@ -57,7 +57,7 @@ static void sit_unbind(@ROOT@ *model) {
 #undef assert
 #endif
 #define assert(condition) ((condition) ? (void)0 : sit_fail())
-#include "@NAME@_simintech_model.inc"
+#include "@NAME@.c"
 #undef assert
 
 static int sit_time(double step, double time) {
