@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Приёмочные проверки цикла вил; ожидания не снимаются с трассы модели."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / 'examples/projects/stacker-source'
+SIM = ROOT / 'target/precheck/debug/takt-sim'
+
+
+class StackerCycleTest(unittest.TestCase):
+    def test_no_success_before_retraction_feedback(self):
+        # На старой модели датчик груза немедленно поднимает lift_done.
+        # Новый интерфейс обязан отдельно принимать подтверждения положения.
+        steps = [
+            {'in_ports': {'task_valid': 0, 'task_type': 0, 'task_stack_no': 5,
+                          'task_row_no': 3, 'task_section_no': 7,
+                          'pos_stack': 0, 'pos_row': 0, 'pos_section': 0,
+                          'sense_loaded': 0, 'sense_at_charge': 1,
+                          'sense_battery_low': 0, 'sense_fork_retracted': 1,
+                          'sense_fork_extended': 0, 'pos_lift': 0, 'fault_reset': 0}},
+            {'in_ports': {'task_valid': 1}}, {},
+            {'in_ports': {'pos_row': 1, 'pos_section': 1, 'sense_at_charge': 0}},
+            {},
+            {'in_ports': {'sense_fork_retracted': 0, 'sense_fork_extended': 1}},
+            {'in_ports': {'pos_lift': 1, 'sense_loaded': 1}},
+            {'in_ports': {'sense_fork_extended': 0},
+             'guard': {'out': {'cmd_move_enable': 0}, 'vars': {'lift_done': 0}}},
+            {'guard': {'out': {'cmd_move_enable': 0}, 'vars': {'lift_done': 0}}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            scenario = Path(tmp) / 'retraction.json'
+            scenario.write_text(json.dumps(steps))
+            run = subprocess.run([str(SIM), str(PROJECT / 'stacker.takt'), '-s', str(scenario)],
+                                 capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
