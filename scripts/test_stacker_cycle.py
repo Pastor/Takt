@@ -12,6 +12,10 @@ SIM = ROOT / 'target/precheck/debug/takt-sim'
 
 
 class StackerCycleTest(unittest.TestCase):
+    def test_authored_scenarios_and_all_state_interlocks(self):
+        from verify_stacker_cycle import verify_scenarios
+        verify_scenarios(json.loads((PROJECT / 'takt-project.json').read_text()))
+
     def test_no_success_before_retraction_feedback(self):
         # На старой модели датчик груза немедленно поднимает lift_done.
         # Новый интерфейс обязан отдельно принимать подтверждения положения.

@@ -18,6 +18,9 @@ def ensure_project(root=None):
     generated/ и media/ здесь не нужны — это вход компилятора, не выгрузка.
     """
     root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
+    source = root / 'examples/projects/stacker-source'
+    if source.is_dir():
+        return source
     project = root / 'examples/projects/stacker'
     if project.exists():
         return project

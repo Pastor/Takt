@@ -1,0 +1,847 @@
+// Автоматизированный штабелятор — самостоятельный проект TAKT-788
+// Производная от examples/stacker.takt; язык 0.19.0.
+// Это дискретная учебная модель: положение и груз задаёт сценарий,
+// команда цели не перемещает каретку сама. ETA — оценка, не таймер.
+// Порядок исполнения ветвей: приём команды → движение → вилы.
+// Каждый изменяемый сигнал имеет ровно одного писателя.
+// Guard проверяется перед телом такта соответствующего контроллера;
+// guard сценария — после такта. LTL проверяется отдельно командой verify.
+//
+// Параметры склада:
+//   - 10 штабелей (ось X, номера 1-10)
+//   - 10 рядов в каждом штабеле (ось Z, высота, номера 1-10)
+//   - 20 секций в каждом штабеле (ось Y, глубина, номера 1-20)
+//   - Проходной склад: приёмка с торца X=0, отгрузка с торца X=11
+//   - Зона подзарядки при простое: X=0, Z=0, Y=0
+//
+// Тип задания (task_type):
+//   0 - Приёмка: забрать паллет из зоны приёмки, уложить в ячейку [stack,row,section]
+//   1 - Отгрузка: забрать паллет из ячейки [stack,row,section], доставить в зону выдачи
+//
+// Оценка ETA и сценарная кинематика (TAKT-792):
+//   Контроллер допускает независимое движение осей и выдаёт конечную цель.
+//   В сценариях привод проходит соседние узлы: смена X только на Y=0,
+//   далее движение вдоль штабеля по Y и подъём по Z на месте.
+//   За такт меняется одна координата на единицу; вилы в пути убраны.
+//   ETA — идеальная нижняя оценка, а не длительность пути по проходам:
+//       time = max(|Δstack|, |Δrow|, |Δsection|)
+//
+// Архитектура - три параллельные модели:
+//   CommandReceiver    - приём и регистрация задания от сус
+//   MovementController - исполнение задания: управление двигателями перемещения
+//   LiftController     - позиционирование хода Z, захват/укладка и возврат вил
+//
+// Внутренний интерфейс между моделями (координационные переменные):
+//   lift_request: MovementController запрашивает операцию вилами
+//   lift_op:      тип операции (0=захват, 1=укладка/выдача)
+//   lift_done:    LiftController подтверждает завершение операции
+
+// ─── Константы ────────────────────────────────────────────────────────────────
+const STACK_COUNT: u8 := 10;
+const ROW_COUNT: u8 := 10;
+const SECTION_COUNT: u8 := 20;
+
+// Зона зарядки (вне рабочего пространства)
+const CHARGE_STACK: u8 := 0;
+const CHARGE_ROW: u8 := 0;
+const CHARGE_SECTION: u8 := 0;
+
+// Зона приёмки (один торец проходного склада)
+const PICKUP_STACK: u8 := 0;
+const PICKUP_ROW: u8 := 1;
+const PICKUP_SECTION: u8 := 1;
+
+// Зона выдачи (другой торец проходного склада)
+const DROPOFF_STACK: u8 := 11;
+const DROPOFF_ROW: u8 := 1;
+const DROPOFF_SECTION: u8 := 1;
+
+// ─── Входные порты (датчики и интерфейс сус) ──────────────────────────────────
+
+// Задание от системы управления складом (WMS)
+in task_valid: bit at 0x100:0; // новое задание готово к приёму
+in task_type: bit at 0x101:0; // 0=приёмка, 1=отгрузка
+in task_stack_no: u8 at 0x102:0; // номер штабеля задания (1–10)
+in task_row_no: u8 at 0x103:0; // номер ряда задания (1–10)
+in task_section_no: u8 at 0x104:0; // номер секции задания (1–20)
+
+// Датчики положения (энкодеры / лазерные метки)
+in pos_stack: u8 at 0x200:0; // текущий штабель
+in pos_row: u8 at 0x201:0; // текущий ряд
+in pos_section: u8 at 0x202:0; // текущая секция
+
+// Датчики состояния
+in sense_loaded: bit at 0x300:0; // груз на вилах
+in sense_at_charge: bit at 0x301:0; // в зоне зарядки
+in sense_battery_low: bit at 0x302:0; // заряд ниже порога
+
+// ─── Выходные порты (управление приводами) ────────────────────────────────────
+out cmd_target_stack: u8 at 0x400:0; // целевой штабель
+out cmd_target_row: u8 at 0x401:0; // целевой ряд
+out cmd_target_section: u8 at 0x402:0; // целевая секция
+out cmd_fork: bit at 0x500:0;
+var fork_command: bit := 0; // 1=выдвинуть вилы, 0=убрать вилы
+out cmd_ack: bit at 0x600:0; // подтверждение приёма задания
+out cmd_done: bit at 0x601:0; // импульс успешного завершения, один такт
+out cmd_aborted: bit at 0x602:0; // задание прервано / аварийная зарядка
+out cmd_reject: bit at 0x603:0; // отказ: неверный адрес или груз до начала работы
+
+// TAKT-816: обратная связь и разрешения приводов.
+// pos_row — уровень; pos_lift — технологический ход относительно уровня:
+// 0 — на опоре / под паллетой, 1 — паллета поднята над опорой.
+in sense_fork_retracted: bit at 0x700:0;
+in sense_fork_extended: bit at 0x701:0;
+in pos_lift: u8 at 0x702:0;
+in fault_reset: bit at 0x703:0;
+out cmd_move_enable: bit at 0x704:0;
+var move_enable_command: bit := 0;
+out cmd_lift_target: u8 at 0x705:0;
+var lift_target_command: u8 := 0;
+out cmd_lift_enable: bit at 0x706:0;
+var lift_enable_command: bit := 0;
+out cmd_fork_enable: bit at 0x707:0;
+var fork_enable_command: bit := 0;
+out cmd_fault: u8 at 0x708:0;
+// Лимиты в тактах, не миллисекундах: при 10 Гц — 2 и 8 секунд.
+const LIFT_TIMEOUT: u8 := 20;
+const MOVE_TIMEOUT: u8 := 80;
+var lift_busy: bit := 0;
+var lift_error: u8 := 0;
+var lift_wait: u8 := 0;
+var active_op: bit := 0;
+var move_wait: u8 := 0;
+cond ForkRetracted = sense_fork_retracted & !sense_fork_extended;
+cond ForkExtended = sense_fork_extended & !sense_fork_retracted;
+cond BadLiftSensors = ((sense_fork_retracted & sense_fork_extended) | pos_lift > 1);
+// Внешние скобки сохраняют группировку при подстановке условия в целях.
+cond CarryHeight = ((sense_loaded & pos_lift = 1) | (!sense_loaded & pos_lift = 0));
+
+// ─── Рабочие переменные ───────────────────────────────────────────────────────
+var tgt_stack: u8 := 0; // параметры текущего задания
+var tgt_row: u8 := 0;
+var tgt_section: u8 := 0;
+var tgt_type: bit := 0; // тип: 0=приёмка, 1=отгрузка
+var busy: bit := 0; // пишет только CommandReceiver; снимается на такт позже cmd_done
+var movement_result: u8 := 0; // 0=нет результата, 1=успех, 2=отмена; пишет движение
+var ready_for_task: bit := 0; // пишет только MovementController: можно принять задание
+var eta: u8 := 0; // расчётное время прибытия к цели (в тактах)
+
+// ─── Координационные переменные (внутренний интерфейс между моделями) ─────────
+var lift_request: bit := 0; // запрос операции вилами (MovementController → LiftController)
+var lift_op: bit := 0; // тип операции: 0=захват (ждём Loaded), 1=укладка (ждём Unloaded)
+var lift_done: bit := 0; // подтверждение завершения (LiftController → MovementController)
+
+// ─── Функции поиска кратчайшего пути ─────────────────────────────────────────
+//
+// Штабелятор движется по всем трём осям одновременно и независимо.
+// Метрика кратчайшего пути - расстояние Чебышёва:
+//
+//     time = max( |Δstack|, |Δrow|, |Δsection| )
+//
+// Т.е. время определяется самой длинной из трёх проекций траектории.
+
+// Абсолютная разность двух u8-значений.
+fn abs_diff(a: u8, b: u8) -> u8 {
+    if a > b {
+        return a - b;
+    }
+    return b - a;
+}
+
+// Максимум из двух u8-значений.
+fn max2(a: u8, b: u8) -> u8 {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+
+// Время движения от текущей позиции (pos_stack, pos_row, pos_section)
+// до целевой ячейки. Возвращает число тактов по метрике Чебышёва.
+fn travel_time(to_stack: u8, to_row: u8, to_section: u8) -> u8 {
+    var ds: u8 := 0;
+    var dr: u8 := 0;
+    var dy: u8 := 0;
+    var t: u8 := 0;
+    if pos_stack > to_stack {
+        ds := pos_stack - to_stack;
+    } else {
+        ds := to_stack - pos_stack;
+    }
+    if pos_row > to_row {
+        dr := pos_row - to_row;
+    } else {
+        dr := to_row - pos_row;
+    }
+    if pos_section > to_section {
+        dy := pos_section - to_section;
+    } else {
+        dy := to_section - pos_section;
+    }
+    t := ds;
+    if dr > t {
+        t := dr;
+    }
+    if dy > t {
+        t := dy;
+    }
+    return t;
+}
+
+// ─── Условия переходов ────────────────────────────────────────────────────────
+cond AtTgtStack = pos_stack = tgt_stack;
+cond AtTgtRow = pos_row = tgt_row;
+cond AtTgtSection = pos_section = tgt_section;
+cond AtTarget = AtTgtStack & AtTgtRow & AtTgtSection;
+
+cond AtPickup = pos_stack = PICKUP_STACK & pos_row = PICKUP_ROW & pos_section = PICKUP_SECTION;
+
+cond AtDropoff = pos_stack = DROPOFF_STACK & pos_row = DROPOFF_ROW & pos_section = DROPOFF_SECTION;
+
+cond AtChargeZone = sense_at_charge & pos_stack = 0 & pos_row = 0 & pos_section = 0;
+
+// WMS удерживает параметры до cmd_ack; новый запрос — только после снятия task_valid.
+cond ValidAddress = task_stack_no >= 1 & task_stack_no <= STACK_COUNT & task_row_no >= 1 & task_row_no <= ROW_COUNT & task_section_no >= 1 & task_section_no <= SECTION_COUNT;
+
+cond IsInbound = !tgt_type;
+cond IsOutbound = tgt_type;
+cond Loaded = sense_loaded;
+cond Unloaded = !sense_loaded;
+cond Charged = !sense_battery_low;
+
+// ─── Модель 1: Приём команды ──────────────────────────────────────────────────
+//
+// Отслеживает поступление задания от сус и фиксирует принятие на исполнение.
+// Устанавливает cmd_ack=1 в момент приёма, сохраняет параметры в tgt_*.
+// busy принадлежит этому контроллеру и снимается по cmd_done/cmd_aborted.
+// Принятое задание не заменяется входными координатами во время работы.
+model CommandReceiver {
+    // AcceptedStackRange: Сохранённый stack активного задания допустим.
+    invariant AcceptedStackRange = !busy | (tgt_stack >= 1 & tgt_stack <= 10);
+    // AcceptedRowRange: Сохранённый row активного задания допустим.
+    invariant AcceptedRowRange = !busy | (tgt_row >= 1 & tgt_row <= 10);
+    // AcceptedSectionRange: Сохранённый section активного задания допустим.
+    invariant AcceptedSectionRange = !busy | (tgt_section >= 1 & tgt_section <= 20);
+    // EtaEnvelope: Оценка Чебышёва не превышает длины самой длинной оси.
+    invariant EtaEnvelope = eta <= 20;
+    // L01: Допустимые состояния следующего такта после WaitingForTask: WaitingForTask, AcceptingTask, RejectingTask.
+    : [LTL] G (WaitingForTask -> X (WaitingForTask | AcceptingTask | RejectingTask));
+    // L02: Допустимые состояния следующего такта после AcceptingTask: TaskActive.
+    : [LTL] G (AcceptingTask -> X (TaskActive));
+    // L03: Допустимые состояния следующего такта после TaskActive: TaskActive, WaitingForRelease.
+    : [LTL] G (TaskActive -> X (TaskActive | WaitingForRelease));
+    // L04: Допустимые состояния следующего такта после WaitingForRelease: WaitingForRelease, WaitingForTask.
+    : [LTL] G (WaitingForRelease -> X (WaitingForRelease | WaitingForTask));
+    // L05: Допустимые состояния следующего такта после RejectingTask: RejectingTask, WaitingForTask.
+    : [LTL] G (RejectingTask -> X (RejectingTask | WaitingForTask));
+    // L21: После отказа повторный приём требует возврата в ожидание.
+    : [LTL] G (RejectingTask -> ((WaitingForTask) R !AcceptingTask));
+    // L22: Повторный приём после результата требует переармирования.
+    : [LTL] G (WaitingForRelease -> ((WaitingForTask) R !AcceptingTask));
+    // L23: Принятое задание проходит обработку результата до ожидания.
+    : [LTL] G (AcceptingTask -> ((WaitingForRelease) R !WaitingForTask));
+    // L31: Начальное состояние контроллера — WaitingForTask.
+    : [LTL] WaitingForTask;
+
+    // Ожидание нового задания (батарея достаточно заряжена)
+    start WaitingForTask {
+        // G10: Ожидание не владеет активным заданием.
+        invariant G10 = !busy;
+
+        enter {
+            cmd_ack := 0;
+        }
+        ref AcceptingTask: task_valid & !busy & ready_for_task & Charged & ValidAddress & Unloaded;
+        ref RejectingTask: task_valid & !busy & ready_for_task & Charged & (!ValidAddress | Loaded);
+    }
+
+    // Фиксация задания: сохранение параметров, вычисление ETA, подтверждение приёма (cmd_ack=1)
+    state AcceptingTask {
+        // G11: Приём владеет заданием.
+        invariant G11 = busy;
+        // G12: Приём не наследует результат предыдущей операции.
+        invariant G12 = movement_result = 0;
+
+        enter {
+            tgt_stack := task_stack_no;
+            tgt_row := task_row_no;
+            tgt_section := task_section_no;
+            tgt_type := task_type;
+            eta := travel_time(task_stack_no, task_row_no, task_section_no);
+            busy := 1;
+            cmd_ack := 1;
+        }
+        next TaskActive;
+    }
+
+    // Задание принято к исполнению; ждём результата MovementController
+    state TaskActive {
+        // G13: До обработки результата задание остаётся активным.
+        invariant G13 = busy;
+
+        enter {
+            cmd_ack := 0;
+        }
+        // Движение выставило результат в предыдущем такте. Снимает busy только этот контроллер.
+        exit {
+            busy := 0;
+        }
+        ref WaitingForRelease: movement_result != 0;
+    }
+    // После результата ждём снятия запроса: удерживаемый task_valid не создаёт дубликаты.
+    state WaitingForRelease {
+        // G14: Ожидание снятия запроса уже освободило задание.
+        invariant G14 = !busy;
+
+        ref WaitingForTask: !task_valid;
+    }
+
+    // Отказ не меняет сохранённые параметры и не запускает приводы.
+    state RejectingTask {
+        // G15: Отказ не запускает работу.
+        invariant G15 = !busy;
+
+        enter {
+            cmd_reject := 1;
+        }
+        exit {
+            cmd_reject := 0;
+        }
+        ref WaitingForTask: !task_valid;
+    }
+}
+
+// ─── Маршрут и межблокировки ─────────────────────────────────────────────────
+// Единственный писатель транспортных целей и move_enable_command.
+// Транспорт XYZ и технологический ход Z имеют взаимно исключающие разрешения.
+model MovementController {
+    invariant SensorStackRange = pos_stack <= 11;
+    invariant SensorRowRange = pos_row <= 10;
+    invariant SensorSectionRange = pos_section <= 20;
+    invariant ChargeSensorConsistent = !sense_at_charge | (pos_stack = 0 & pos_row = 0 & pos_section = 0);
+    invariant ResultDomain = movement_result <= 2;
+    invariant MoveTimerBound = move_wait <= MOVE_TIMEOUT;
+    : [LTL] MovementIdle;
+    : [LTL] G (TaskCompleting -> X ReturningToCharge);
+    : [LTL] G (MovementFault -> X (MovementFault | ReturningToCharge));
+    : [LTL] G (AbortWaiting -> X (AbortWaiting | EmergencyCharge | MovementFault));
+
+    start MovementIdle {
+        enter {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            cmd_target_stack := CHARGE_STACK;
+            cmd_target_row := CHARGE_ROW;
+            cmd_target_section := CHARGE_SECTION;
+            cmd_done := 0;
+            cmd_aborted := 0;
+            cmd_fault := 0;
+            lift_request := 0;
+            movement_result := 0;
+            ready_for_task := 0;
+            move_wait := 0;
+        }
+        always {
+            ready_for_task := 0;
+            if AtChargeZone && Charged && ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                ready_for_task := 1;
+            }
+        }
+        exit {
+            ready_for_task := 0;
+        }
+        ref MovementFault: lift_error != 0 | BadLiftSensors | !ForkRetracted;
+        ref AbortWaiting: sense_battery_low;
+        ref DispatchMove: busy & Charged;
+    }
+    state DispatchMove {
+        ref MovementFault: lift_error != 0 | !ForkRetracted;
+        ref AbortWaiting: sense_battery_low;
+        ref MovingToPickup: IsInbound;
+        ref MovingToStorage: IsOutbound;
+    }
+    state MovingToPickup {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := PICKUP_STACK;
+            cmd_target_row := PICKUP_ROW;
+            cmd_target_section := PICKUP_SECTION;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight | Loaded;
+        ref AbortWaiting: sense_battery_low;
+        ref WaitingForkAtPickup: AtPickup;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state MovingToStorage {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := tgt_stack;
+            cmd_target_row := tgt_row;
+            cmd_target_section := tgt_section;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight | Loaded;
+        ref AbortWaiting: sense_battery_low;
+        ref WaitingForkAtStorage: AtTarget;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state MovingToCell {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := tgt_stack;
+            cmd_target_row := tgt_row;
+            cmd_target_section := tgt_section;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight | Unloaded;
+        ref AbortWaiting: sense_battery_low;
+        ref WaitingForkAtCell: AtTarget;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state MovingToDropoff {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := DROPOFF_STACK;
+            cmd_target_row := DROPOFF_ROW;
+            cmd_target_section := DROPOFF_SECTION;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight | Unloaded;
+        ref AbortWaiting: sense_battery_low;
+        ref WaitingForkAtDropoff: AtDropoff;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state ReturningToCharge {
+        enter {
+            cmd_fault := 0;
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := CHARGE_STACK;
+            cmd_target_row := CHARGE_ROW;
+            cmd_target_section := CHARGE_SECTION;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight;
+        ref AbortWaiting: sense_battery_low;
+        ref MovementIdle: AtChargeZone;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state EmergencyCharge {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            cmd_target_stack := CHARGE_STACK;
+            cmd_target_row := CHARGE_ROW;
+            cmd_target_section := CHARGE_SECTION;
+            cmd_done := 0;
+            move_wait := 0;
+        }
+        always {
+            move_enable_command := 0;
+            if ForkRetracted && !lift_busy && lift_error = 0 && CarryHeight {
+                move_enable_command := 1;
+            }
+            cmd_move_enable := move_enable_command;
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        exit {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+        }
+        ref MovementFault: lift_error != 0 | !ForkRetracted | !CarryHeight;
+        ref MovementIdle: AtChargeZone & Charged & !busy;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    state WaitingForkAtPickup {
+        invariant HoldWaitingForkAtPickup = AtPickup;
+        enter {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            lift_request := 1;
+            lift_op := 0;
+        }
+        ref MovementFault: lift_error != 0;
+        ref AbortWaiting: sense_battery_low;
+        ref MovingToCell: lift_done & ForkRetracted & !lift_busy & CarryHeight;
+    }
+    state WaitingForkAtStorage {
+        invariant HoldWaitingForkAtStorage = AtTarget;
+        enter {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            lift_request := 1;
+            lift_op := 0;
+        }
+        ref MovementFault: lift_error != 0;
+        ref AbortWaiting: sense_battery_low;
+        ref MovingToDropoff: lift_done & ForkRetracted & !lift_busy & CarryHeight;
+    }
+    state WaitingForkAtCell {
+        invariant HoldWaitingForkAtCell = AtTarget;
+        enter {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            lift_request := 1;
+            lift_op := 1;
+        }
+        ref MovementFault: lift_error != 0;
+        ref AbortWaiting: sense_battery_low;
+        ref TaskCompleting: lift_done & ForkRetracted & !lift_busy & CarryHeight;
+    }
+    state WaitingForkAtDropoff {
+        invariant HoldWaitingForkAtDropoff = AtDropoff;
+        enter {
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            lift_request := 1;
+            lift_op := 1;
+        }
+        ref MovementFault: lift_error != 0;
+        ref AbortWaiting: sense_battery_low;
+        ref TaskCompleting: lift_done & ForkRetracted & !lift_busy & CarryHeight;
+    }
+    state TaskCompleting {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            cmd_done := 1;
+            movement_result := 1;
+        }
+        next ReturningToCharge;
+    }
+    // Отмена не разрешает транспорт, пока LiftController не закончит
+    // начатый перенос нагрузки и не подтвердит возврат вил.
+    state AbortWaiting {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            cmd_done := 0;
+            cmd_aborted := 1;
+            movement_result := 2;
+            move_wait := 0;
+        }
+        always {
+            if move_wait < MOVE_TIMEOUT {
+                move_wait := move_wait + 1;
+            }
+        }
+        ref MovementFault: lift_error != 0;
+        ref EmergencyCharge: !lift_busy & ForkRetracted & CarryHeight;
+        ref MovementFault: move_wait >= MOVE_TIMEOUT;
+    }
+    // Ошибка фиксируется; перезапуск только явным сбросом при безопасной
+    // обратной связи. Новое задание требует пустых вил у зарядки.
+    state MovementFault {
+        enter {
+            lift_request := 0;
+            move_enable_command := 0;
+            cmd_move_enable := 0;
+            cmd_done := 0;
+            cmd_aborted := 1;
+            movement_result := 2;
+            ready_for_task := 0;
+            cmd_fault := 10;
+            if lift_error != 0 {
+                cmd_fault := lift_error;
+            }
+        }
+        ref ReturningToCharge: fault_reset & !task_valid & !busy & Charged & ForkRetracted & !lift_busy & lift_error = 0 & CarryHeight;
+    }
+}
+
+// ─── Подъём и вилы ────────────────────────────────────────────────────────────
+// Один писатель команд приводов вил/технологического Z и результата операции.
+// lift_done выдаётся только по факту обратной связи, а не по команде уборки.
+model LiftController {
+    invariant TransportInterlock = !move_enable_command | (ForkRetracted & !lift_busy & !lift_enable_command & !fork_enable_command & lift_error = 0);
+    invariant LiftTimerBound = lift_wait <= LIFT_TIMEOUT;
+    : [LTL] LiftIdle;
+    : [LTL] G (LiftIdle -> X (LiftIdle | LiftPositioning | LiftFault));
+    : [LTL] G (LiftPositioning -> X (LiftPositioning | ForkExtending | LiftCancelling | LiftFault));
+    : [LTL] G (ForkExtending -> X (ForkExtending | LiftTransferring | LiftCancelling | LiftFault));
+    : [LTL] G (LiftTransferring -> X (LiftTransferring | ForkRetracting | LiftFault));
+    : [LTL] G (ForkRetracting -> X (ForkRetracting | LiftDone | LiftCancelled | LiftFault));
+    : [LTL] G (LiftDone -> X (LiftDone | LiftIdle));
+    : [LTL] G (LiftCancelling -> X (LiftCancelling | LiftCancelled | LiftFault));
+    : [LTL] G (LiftCancelled -> X LiftIdle);
+    : [LTL] G (LiftFault -> X (LiftFault | LiftIdle));
+    : [LTL] G (LiftIdle -> ((ForkRetracting) R !LiftDone));
+
+    start LiftIdle {
+        enter {
+            fork_command := 0;
+            cmd_fork := 0;
+            fork_enable_command := 0;
+            cmd_fork_enable := 0;
+            lift_enable_command := 0;
+            cmd_lift_enable := 0;
+            lift_target_command := 0;
+            cmd_lift_target := 0;
+            lift_done := 0;
+            lift_busy := 0;
+            lift_wait := 0;
+            lift_error := 0;
+        }
+        ref LiftFault: BadLiftSensors | !ForkRetracted;
+        ref LiftFault: lift_request & ((!lift_op & Loaded) | (lift_op & Unloaded));
+        ref LiftPositioning: lift_request;
+    }
+    state LiftPositioning {
+        enter {
+            active_op := lift_op;
+            lift_busy := 1;
+            lift_done := 0;
+            lift_wait := 0;
+            lift_target_command := 0;
+            cmd_lift_target := 0;
+            if lift_op {
+                lift_target_command := 1;
+                cmd_lift_target := 1;
+            }
+            lift_enable_command := 1;
+            cmd_lift_enable := 1;
+        }
+        always {
+            if lift_wait < LIFT_TIMEOUT {
+                lift_wait := lift_wait + 1;
+            }
+        }
+        exit {
+            lift_enable_command := 0;
+            cmd_lift_enable := 0;
+        }
+        ref LiftFault: BadLiftSensors | !ForkRetracted | (!active_op & Loaded) | (active_op & Unloaded);
+        ref LiftCancelling: !lift_request;
+        ref ForkExtending: pos_lift = lift_target_command;
+        ref LiftFault: lift_wait >= LIFT_TIMEOUT;
+    }
+    state ForkExtending {
+        enter {
+            fork_command := 1;
+            cmd_fork := 1;
+            fork_enable_command := 1;
+            cmd_fork_enable := 1;
+            lift_wait := 0;
+        }
+        always {
+            if lift_wait < LIFT_TIMEOUT {
+                lift_wait := lift_wait + 1;
+            }
+        }
+        ref LiftFault: BadLiftSensors | pos_lift != lift_target_command | (!active_op & Loaded) | (active_op & Unloaded);
+        ref LiftCancelling: !lift_request;
+        ref LiftTransferring: ForkExtended;
+        ref LiftFault: lift_wait >= LIFT_TIMEOUT;
+    }
+    state LiftTransferring {
+        enter {
+            fork_enable_command := 0;
+            cmd_fork_enable := 0;
+            lift_target_command := 1;
+            cmd_lift_target := 1;
+            if active_op {
+                lift_target_command := 0;
+                cmd_lift_target := 0;
+            }
+            lift_enable_command := 1;
+            cmd_lift_enable := 1;
+            lift_wait := 0;
+        }
+        always {
+            if lift_wait < LIFT_TIMEOUT {
+                lift_wait := lift_wait + 1;
+            }
+        }
+        exit {
+            lift_enable_command := 0;
+            cmd_lift_enable := 0;
+        }
+        ref LiftFault: BadLiftSensors | !ForkExtended;
+        ref ForkRetracting: pos_lift = lift_target_command & ((!active_op & Loaded) | (active_op & Unloaded));
+        ref LiftFault: lift_wait >= LIFT_TIMEOUT;
+    }
+    state ForkRetracting {
+        enter {
+            fork_command := 0;
+            cmd_fork := 0;
+            fork_enable_command := 1;
+            cmd_fork_enable := 1;
+            lift_wait := 0;
+        }
+        always {
+            if lift_wait < LIFT_TIMEOUT {
+                lift_wait := lift_wait + 1;
+            }
+        }
+        exit {
+            fork_enable_command := 0;
+            cmd_fork_enable := 0;
+        }
+        ref LiftFault: BadLiftSensors | pos_lift != lift_target_command | (!active_op & Unloaded) | (active_op & Loaded);
+        ref LiftDone: ForkRetracted & lift_request;
+        ref LiftCancelled: ForkRetracted & !lift_request;
+        ref LiftFault: lift_wait >= LIFT_TIMEOUT;
+    }
+    state LiftDone {
+        invariant DoneFeedback = ForkRetracted & CarryHeight & !fork_command & !fork_enable_command & !lift_enable_command;
+        enter {
+            lift_busy := 0;
+            lift_done := 1;
+        }
+        ref LiftIdle: !lift_request;
+    }
+    state LiftCancelling {
+        enter {
+            fork_command := 0;
+            cmd_fork := 0;
+            fork_enable_command := 1;
+            cmd_fork_enable := 1;
+            lift_enable_command := 0;
+            cmd_lift_enable := 0;
+            lift_wait := 0;
+        }
+        always {
+            if lift_wait < LIFT_TIMEOUT {
+                lift_wait := lift_wait + 1;
+            }
+        }
+        exit {
+            fork_enable_command := 0;
+            cmd_fork_enable := 0;
+        }
+        ref LiftFault: BadLiftSensors;
+        ref LiftCancelled: ForkRetracted;
+        ref LiftFault: lift_wait >= LIFT_TIMEOUT;
+    }
+    state LiftCancelled {
+        enter {
+            lift_busy := 0;
+            lift_done := 0;
+        }
+        next LiftIdle;
+    }
+    state LiftFault {
+        enter {
+            fork_enable_command := 0;
+            cmd_fork_enable := 0;
+            lift_enable_command := 0;
+            cmd_lift_enable := 0;
+            lift_done := 0;
+            lift_busy := 1;
+            lift_error := 1;
+            if lift_wait >= LIFT_TIMEOUT {
+                lift_error := 2;
+            }
+        }
+        ref LiftIdle: fault_reset & !lift_request & ForkRetracted & CarryHeight & !BadLiftSensors;
+    }
+}
+start Stacker = CommandReceiver | MovementController | LiftController;

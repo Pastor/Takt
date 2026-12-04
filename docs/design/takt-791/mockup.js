@@ -7,13 +7,13 @@
   'use strict';
   const scenarios = window.STACKER_SCENARIOS;
   const exportMode = new URLSearchParams(location.search).has('export');
-  if (!Array.isArray(scenarios) || scenarios.length !== 28) throw new Error('Нужны 28 сценариев');
+  if (!Array.isArray(scenarios) || scenarios.length !== 48) throw new Error('Нужны 48 сценариев');
   const styles = {
     operational: { name:'Операционный план', description:'Крупный маркер штабелятора, видимая цель и контрастный груз. Для ежедневного просмотра GIF.', bg:'#f8faf9', panel:'#ffffff', ink:'#263442', soft:'#667989', grid:'#dbe3e6', accent:'#176d9c', tint:'#e5f2f7', load:'#c48b23', alarm:'#b64435', success:'#387a59', font:'Fira Code Web' },
     gost: { name:'Чертёж ЕСКД', description:'Только чёрные линии на белом. Типы линий, чертёжный шрифт, рамка и основная надпись.', bg:'#ffffff', panel:'#ffffff', ink:'#000000', soft:'#000000', grid:'#000000', accent:'#000000', tint:'#ffffff', load:'#000000', alarm:'#000000', success:'#000000', font:'GOST Type A' },
     diagnostic: { name:'Диагностический вид', description:'История пути и лента фаз помогают сопоставить движение с датчиками и отказами.', bg:'#111c26', panel:'#182632', ink:'#dbe9ee', soft:'#8aa2b4', grid:'#304452', accent:'#76cce5', tint:'#1b3847', load:'#e1b45e', alarm:'#ef9c85', success:'#87c1a0', font:'Fira Code Web' },
   };
-  const labels = {MovementIdle:'Простой / цель — зарядка',DispatchMove:'Выбор маршрута',MovingToPickup:'Движение к приёмке',WaitingForkAtPickup:'Захват на приёмке',MovingToCell:'Перевозка в ячейку',WaitingForkAtCell:'Укладка в ячейку',MovingToStorage:'Движение к ячейке',WaitingForkAtStorage:'Захват в ячейке',MovingToDropoff:'Перевозка на выдачу',WaitingForkAtDropoff:'Передача на выдаче',TaskCompleting:'Задание выполнено',EmergencyCharge:'Отмена / возврат к зарядке'};
+  const labels = {ReturningToCharge:'Возврат на зарядку',AbortWaiting:'Безопасная отмена',MovementFault:'Останов: ошибка',MovementIdle:'Простой / цель — зарядка',DispatchMove:'Выбор маршрута',MovingToPickup:'Движение к приёмке',WaitingForkAtPickup:'Захват на приёмке',MovingToCell:'Перевозка в ячейку',WaitingForkAtCell:'Укладка в ячейку',MovingToStorage:'Движение к ячейке',WaitingForkAtStorage:'Захват в ячейке',MovingToDropoff:'Перевозка на выдачу',WaitingForkAtDropoff:'Передача на выдаче',TaskCompleting:'Задание выполнено',EmergencyCharge:'Отмена / возврат к зарядке'};
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const point = p => [145 + p[0]*48, 165 + p[1]*23];
   const pad = n => String(n).padStart(2,'0');
@@ -118,19 +118,21 @@
     const col=824;
     text(col,166,f.fault?'ОСТАНОВ ПО ПРОВЕРКЕ':'СОСТОЯНИЕ',15,f.fault?c.alarm:c.soft);
     const stage=f.fault?`Недостоверный такт: ${f.fault}`:labels[f.states[1]];
+    const liftLabels={LiftIdle:'Ожидание',LiftPositioning:'Подготовка Z',ForkExtending:'Выдвижение',LiftTransferring:'Перенос груза',ForkRetracting:'Возврат вил',LiftDone:'Возврат подтверждён',LiftCancelling:'Отмена: вернуть вилы',LiftCancelled:'Отмена завершена',LiftFault:'Ошибка подъёмника'};
     wrap(stage,25).forEach((row,j)=>text(col,202+j*27,row,22,f.fault?c.alarm:c.ink));
     line(col,253,1184,253,c.grid,thin);
     text(col,282,f.fault?'ПОСЛЕДНИЙ ДОСТОВЕРНЫЙ КАДР':'ПОЛОЖЕНИЕ / ЦЕЛЬ',f.fault?13:15,c.soft);
     text(col,315,`X ${pad(f.p[0])}   Y ${pad(f.p[1])}`,25);
     text(col,346,`Цель: X ${pad(f.target[0])}  Y ${pad(f.target[1])}`,18,c.soft);
     text(col,389,`Высота Z = ${pad(f.p[2])} / 10`,23);
-    text(col,418,`Целевая высота: ${f.target[2]}`,17,c.soft);
+    text(col,418,`Цель Z: ${f.target[2]} · ход: ${f.lift}`,17,c.soft);
+    text(col,441,liftLabels[f.states[2]]||f.states[2],15,c.soft);
     for(let z=0;z<=10;z++) {
       const gy=616-z*15;
       rect(1143,gy,24,11,z===f.p[2]?(draft?`url(#hatch-${style})`:c.accent):'none',c.grid,thin);
       if(z===0||z===5||z===10)text(1180,gy+10,z,13,c.soft);
     }
-    const stats=[['Груз',f.load?'НА ВИЛАХ':'НЕТ'],['Вилы',f.fork?'ВЫДВИНУТЫ':'УБРАНЫ'],['Батарея',f.low?'РАЗРЯЖЕНА':'НОРМА'],['Задание',f.busy?'АКТИВНО':'СВОБОДЕН']];
+    const stats=[['Груз',f.load?'НА ВИЛАХ':'НЕТ'],['Вилы',f.forkExtended?'ВЫДВИНУТЫ':f.forkRetracted?'УБРАНЫ':'В ХОДЕ'],['Батарея',f.low?'РАЗРЯЖЕНА':'НОРМА'],['Задание',f.busy?'АКТИВНО':'СВОБОДЕН']];
     stats.forEach(([name,value],j)=>{text(col,469+j*46,name,15,c.soft);text(col,490+j*46,value,18,j===2&&f.low?c.alarm:c.ink);});
     if(f.fault) text(127,721,`Входные координаты: ${(f.received||f.p).join(' / ')}; выходы не пересчитаны`,16,c.alarm);
     else text(127,721,moving?`Между отсчётами ${f.n} и ${next.n} · интерполяция`:`Отсчёт ${f.n}: положение подтверждено входами сценария`,16,c.soft);

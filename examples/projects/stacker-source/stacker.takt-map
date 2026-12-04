@@ -1,0 +1,40 @@
+// TAKT-790: общая учебная карта для c-hal, st-at и sv-mmio.
+// Адреса — байтовые смещения регистров; каждый слот выровнен по 4 байта.
+// ST использует направление порта для %I/%Q. В C-HAL настройте реальный
+// MMIO/HAL платформы перед исполнением: это не адреса конкретного устройства.
+
+// WMS: запрос и тип в двух битах, координаты — отдельные u8.
+task_valid = 0x100:0;
+task_type = 0x100:1;
+task_stack_no = 0x104;
+task_row_no = 0x108;
+task_section_no = 0x10C;
+
+// Положение и состояние датчиков.
+pos_stack = 0x110;
+pos_row = 0x114;
+pos_section = 0x118;
+sense_loaded = 0x11C:0;
+sense_at_charge = 0x11C:1;
+sense_battery_low = 0x11C:2;
+
+// Цель, вилы и четыре независимых бита результата.
+cmd_target_stack = 0x120;
+cmd_target_row = 0x124;
+cmd_target_section = 0x128;
+cmd_fork = 0x12C:0;
+cmd_ack = 0x130:0;
+cmd_done = 0x130:1;
+cmd_aborted = 0x130:2;
+cmd_reject = 0x130:3;
+
+// TAKT-816: подтверждения и независимые разрешения приводов.
+sense_fork_retracted = 0x134:0;
+sense_fork_extended = 0x134:1;
+fault_reset = 0x134:2;
+pos_lift = 0x138;
+cmd_move_enable = 0x13C:0;
+cmd_lift_enable = 0x13C:1;
+cmd_fork_enable = 0x13C:2;
+cmd_lift_target = 0x140;
+cmd_fault = 0x144;

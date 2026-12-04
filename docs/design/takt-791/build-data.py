@@ -27,7 +27,7 @@ for path in sorted(P.glob('stacker_*.json')):
           target=[o['cmd_target_stack'],o['cmd_target_section'],o['cmd_target_row']],
           load=i['sense_loaded'],fork=o['cmd_fork'],low=i['sense_battery_low'],
           ack=o['cmd_ack'],done=o['cmd_done'],abort=o['cmd_aborted'],reject=o['cmd_reject'],
-          busy=v['busy'],op=v['lift_op'],states=m[2].split(', '),note=steps[n-1].get('_step','Промежуточный отсчёт проезда')))
+          busy=v['busy'],op=v['lift_op'],forkRetracted=i['sense_fork_retracted'],forkExtended=i['sense_fork_extended'],lift=i['pos_lift'],moveEnable=o['cmd_move_enable'],driveFault=o['cmd_fault'],states=m[2].split(', '),note=steps[n-1].get('_step','Промежуточный отсчёт проезда')))
     assert len(frames)==len(steps)-(1 if failure else 0),path
     if failure:
         f=dict(frames[-1]);inp=steps[-1].get('in_ports',{})

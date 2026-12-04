@@ -15,7 +15,8 @@ import re
 import subprocess
 import tempfile
 import zipfile
-from stacker_routes import travel_expectation, POSITION, OUTPUTS, ensure_project
+from stacker_routes import ensure_project
+from verify_stacker_cycle import verify_scenarios
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ensure_project(ROOT)
@@ -25,7 +26,7 @@ SIM = BINS / "takt-sim"
 LSP = BINS / "takt-lsp"
 LIMIT_FILE = 64 * 1024
 LIMIT_PROJECT = 512 * 1024
-LIMIT_FILES = 32
+LIMIT_FILES = 64
 
 
 def require(condition, message):
@@ -68,12 +69,12 @@ def verify_properties():
     require(report["schema_version"] == 1 and report["summary"] == "incomplete", "Неверная форма отчёта verify")
     ltls = [p for p in report["properties"] if p["kind"] == "ltl"]
     guards = [p for p in report["properties"] if p["kind"] == "guard"]
-    require(len(ltls) == 33 and all(p["status"] == "proven" for p in ltls), "LTL не доказаны полностью")
-    require(len(guards) == 41 and all(
+    require(len(ltls) == 24 and all(p["status"] == "proven" for p in ltls), "LTL не доказаны полностью")
+    require(len(guards) == 23 and all(
         p["status"] == "not_checked" and p["reason"] == "runtime_guard_not_model_checked"
         for p in guards), "Неожиданный статус runtime Guard")
-    require(len(report["properties"]) == 74, "Изменился состав обязательств")
-    print("LTL: 33 proven (локальная control_kripke); Guard: 41 runtime, verify их не доказывает")
+    require(len(report["properties"]) == 47, "Изменился состав обязательств")
+    print("LTL: 24 proven (локальная control_kripke); Guard: 23 runtime, verify их не доказывает")
 
 
 def verify_address_map():
@@ -82,96 +83,15 @@ def verify_address_map():
     report = json.loads(result.stdout)
     ports = report["ports"]
     declared = set(re.findall(r"^(?:in|out)\s+(\w+):", (PROJECT / "stacker.takt").read_text(), re.M))
-    require(len(ports) == 19 and {p["name"] for p in ports} == declared,
-            "Карта должна покрывать все 19 портов")
+    require(len(ports) == 28 and {p["name"] for p in ports} == declared,
+            "Карта должна покрывать все 28 портов")
     require(all(p["source"] == "external" and p["address"] is not None for p in ports),
             "Порт не назначен внешней картой")
     require(all(int(p["address"], 16) % 4 == 0 for p in ports), "Нарушено выравнивание MMIO")
-    require(len({(p["address"], p["bit"]) for p in ports}) == 19, "Адреса портов совпадают")
-    print("Карта адресов: 19/19 портов, все из внешней карты, 4-байтовое выравнивание")
+    require(len({(p["address"], p["bit"]) for p in ports}) == 28, "Адреса портов совпадают")
+    print("Карта адресов: 28/28 портов, все из внешней карты, 4-байтовое выравнивание")
     return result.stdout
 
-
-def verify_scenarios(manifest):
-    declared_outputs = tuple(sorted(re.findall(r'^out\s+(\w+):', (PROJECT / 'stacker.takt').read_text(), re.M)))
-    require(declared_outputs == OUTPUTS, 'Изменился позиционный контракт выходов сценариев')
-    scenarios = [f["name"] for f in manifest["files"] if f["kind"] == "scenario"]
-    require(len(scenarios) == 28, "Ожидалось 28 сценариев")
-    positive = negative = steps = comparisons = 0
-    visited = set()
-    for name in scenarios:
-        path = PROJECT / name
-        scenario = json.loads(path.read_text())
-        failure = scenario[-1].get("_failure")
-        expected_states = []
-        states = None
-        inputs = {}
-        previous = None
-        for index, step in enumerate(scenario, 1):
-            inputs.update(step.get('in_ports', {}))
-            # Промежуточные отсчёты хранят все 8 ожидаемых выходов в JSON.
-            # Дополнительно проверяем все 11 переменных и состояния по
-            # независимому правилу ожидания, а не по записанной трассе модели.
-            if '_step' not in step:
-                expected = travel_expectation(previous, inputs)
-                require(step['guard']['out'] == expected['guard']['out'], f'Команда изменилась в пути {name}:{index}')
-                step.update(expected)
-            require("_failure" not in step or index == len(scenario), f"Ранний _failure в {name}")
-            states = step.get("_states", states)
-            require(states is not None and len(states) == 3, f"Нет ожидаемых состояний {name}:{index}")
-            if not step.get("_failure"):
-                require(len(step.get("guard", {}).get("out", {})) == 8, f"Не все выходы проверены {name}:{index}")
-                require(len(step["guard"].get("vars", {})) == 11, f"Не все переменные проверены {name}:{index}")
-                expected_states.append((index, states))
-                comparisons += 19
-            previous = step | {'_states': states}
-        # Каждый штатный отсчёт - один соседний узел маршрута, без диагонали.
-        position = None
-        for index, step in enumerate(scenario, 1):
-            if index == 1:
-                sensors = step['in_ports'].copy()
-            else:
-                sensors.update(step.get('in_ports', {}))
-            current = [sensors[k] for k in POSITION]
-            if position is not None and not step.get('_failure'):
-                delta = [abs(a-b) for a,b in zip(current,position)]
-                require(sum(delta) <= 1, f'Скачок позиции {name}:{index}')
-                require(not delta[0] or current[1] == position[1] == 0, f'X вне поперечного проезда {name}:{index}')
-                if sum(delta):
-                    previous_out = scenario[index-2]['guard']['out']
-                    require(previous_out[OUTPUTS.index('cmd_fork')] == 0, f'Движение с выдвинутыми вилами {name}:{index}')
-            position = current
-        # Нативный JSON тоже проверяется; расширенный вариант добавляет
-        # независимые ожидания переменных к каждому промежуточному отсчёту.
-        with tempfile.TemporaryDirectory(prefix='stacker-check-') as temp:
-            checked = Path(temp) / name
-            checked.write_text(json.dumps(scenario, ensure_ascii=False))
-            run([SIM, '--lang', 'ru', PROJECT / 'stacker.takt', '-s', checked], allowed=(1,) if failure else (0,))
-        result = run([SIM, "--lang", "ru", PROJECT / "stacker.takt", "-s", path],
-                     allowed=(1,) if failure else (0,))
-        diagnostics = [line for line in result.stderr.splitlines() if not any(code in line for code in ('[SE-055]', '[SIM-037]'))]
-        if failure:
-            require(f"нарушен инвариант '{failure}' (SIM-025)" in result.stderr,
-                    f"{name}: не тот инвариант\n{result.stderr}")
-            require(f"на шаге {len(scenario)}:" in result.stderr, f"{name}: останов не на ожидаемом шаге")
-            require(len(diagnostics) == 2, f"{name}: посторонняя ошибка\n{diagnostics}")
-            negative += 1
-        else:
-            require(not diagnostics, f"{name}: посторонние диагностики\n{diagnostics}")
-            require(f"Выполнено {len(scenario)} шагов" in result.stdout, f"{name}: неполный прогон")
-            positive += 1
-        observed = [(int(m[1]), m[2].split(", ")) for m in
-                    re.finditer(r"Шаг\s+(\d+).*?\[([^\]]*)\]", result.stdout)]
-        require(observed == expected_states, f"{name}: последовательность состояний разошлась")
-        for _, states in observed:
-            visited.update(states)
-        steps += len(scenario)
-    graph = json.loads(run([LSP, "--graph", PROJECT / "stacker.takt"]).stdout)
-    require(graph["execution"].get("unavailable") is None, "Граф исполнения недоступен")
-    declared = {n["name"] for s in graph["sheets"] if s["path"] != "/" for n in s["nodes"]}
-    require(visited == declared, f"Непокрытые состояния: {declared - visited}")
-    print(f"Сценарии: {positive} успешных, {negative} ожидаемых SIM-025; {steps} тактов, "
-          f"{comparisons} сравнений значений; посещено {len(visited)} состояний из {len(declared)}")
 
 
 def build(output):
@@ -198,8 +118,7 @@ def build(output):
             print(f"Генерация {target}: OK" + (f"; предупреждения {', '.join(warnings)}" if warnings else ""))
         run([SIM, "export", PROJECT, "--format", "svg", "-o", generated / "viewport"])
         require(len(list((generated / "viewport").glob("*.svg"))) == 5, "Ожидалось пять листов viewport")
-        run([SIM, "export", PROJECT, "--format", "gif", "--sheet", "MovementController",
-             "-s", manifest["main_scenario"], "--pause", "300", "-o", generated / "viewport"])
+        # Анимации сценариев добавляет package-stacker-gifs.py.
         output.parent.mkdir(parents=True, exist_ok=True)
         # Фиксированная дата и порядок записей: одинаковые файлы дают одинаковый ZIP.
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -211,6 +130,8 @@ def build(output):
             put("takt-project.json", (PROJECT / "takt-project.json").read_bytes())
             for file in manifest["files"]:
                 put("src/" + file["name"], (PROJECT / file["name"]).read_bytes())
+            for file in sorted((PROJECT / "resources").glob("*")):
+                put("resources/" + file.name, file.read_bytes())
             for file in sorted(generated.rglob("*")):
                 if file.is_file():
                     put("generated/" + file.relative_to(generated).as_posix(), file.read_bytes())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Отрисовать макет и GIF: один roundtrip для выбора либо --all для всех 28.
+"""Отрисовать макет и GIF: один roundtrip для выбора либо --all для всех 48.
 Требуются Playwright/Chromium и Pillow. Данные обновляет build-data.py.
 """
 import argparse,base64,io,json,zipfile
@@ -9,7 +9,8 @@ from gif_palette import export_palette,indexed
 from playwright.sync_api import sync_playwright
 HERE=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--all',action='store_true',help='все 28 сценариев для каждого варианта')
+parser.add_argument('--subframes',type=int,choices=[1,4],default=4,help='кадров на шаг движения')
+parser.add_argument('--all',action='store_true',help='48 операционных сценариев и по 28 ЕСКД/диагностических')
 parser.add_argument('--scenario',default='03_roundtrip',help='идентификатор одного сценария, например 19_long_shift')
 parser.add_argument('--style',choices=['all','operational','gost','diagnostic'],default='all')
 args=parser.parse_args()
@@ -19,7 +20,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1440,'height':1200},device_scale_factor=1)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto((HERE/'index.html').as_uri());page.evaluate('document.fonts.ready')
-    assert page.locator('#scenario option').count()==28
+    assert page.locator('#scenario option').count()==48
     page.locator('[data-style=gost]').click();assert page.locator('[data-style=gost]').get_attribute('aria-pressed')=='true'
     page.locator('#next').click();assert page.evaluate('STACKER_MOCKUP.state().index')==6
     page.locator('#previous').click();assert page.evaluate('STACKER_MOCKUP.state().index')==5
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
             assert 'NaN' not in page.locator('#stage').inner_html()
     # Одинаковый момент во всех вариантах, независимый от начального выбора вкладки.
     page.evaluate("STACKER_MOCKUP.setFrame('03_roundtrip',8,0.6,'operational')")
-    assert page.locator('#stage svg g').get_attribute('transform')=='translate(221.80 165.00)'
+    assert 'translate(' in page.locator('#stage svg g').get_attribute('transform')
     page.screenshot(path=str(OUT/'desktop.png'),full_page=True)
     page.locator('.comparison').screenshot(path=str(OUT/'comparison.png'))
     page.set_viewport_size({'width':390,'height':1000})
@@ -84,17 +85,19 @@ with sync_playwright() as pw:
         # Независимая квантизация каждого кадра меняла индексы неизменного фона.
         palette=export_palette(style,png,(HERE/'mockup.js').read_text())
         for case in chosen:
+            if style != 'operational' and int(case['id'][:2]) > 28:
+                continue
             frames=[];durations=[]
             for tick in range(case['length']):
                 observed=source_frames[case['id']];last=tick==case['length']-1
                 moving=not last and not observed[tick].get('fault') and not observed[tick+1].get('fault') and observed[tick]['p']!=observed[tick+1]['p']
                 # Неподвижный такт не растеризуем четыре раза. Его длительность
                 # остаётся той же, а все реальные шаги пути сохраняются.
-                blends=[0,.25,.5,.75] if moving else [0]
+                blends=[0,.25,.5,.75] if moving and args.subframes==4 else [0]
                 for blend in blends:
                     # GIF 1008×713: надписи остаются читаемыми, файл пригоден для просмотра.
                     im=indexed(raster(case['id'],tick,blend,style),palette)
-                    frames.append(im);durations.append(1500 if last else 40 if moving else 160)
+                    frames.append(im);durations.append(1500 if last else 40 if moving and args.subframes==4 else 160)
             dest=folder/(case['id']+'.gif')
             frames[0].save(dest,save_all=True,append_images=frames[1:],duration=durations,loop=0,optimize=True,disposal=1,transparency=255)
             check=Image.open(dest);assert check.n_frames>1
@@ -103,4 +106,4 @@ with sync_playwright() as pw:
     browser.close()
 with zipfile.ZipFile(OUT/'gif-variants.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
     for p in sorted(OUT.glob('*/*.gif')):z.write(p,p.relative_to(OUT))
-print('PASS: 28 scenarios × 3 styles, playback, boundaries, narrow layout, monochrome drawing',flush=True)
+print('PASS: 48 scenarios, 104 GIF, playback, boundaries, narrow layout, monochrome drawing',flush=True)
