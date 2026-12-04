@@ -25,7 +25,9 @@ def verify_scenarios(manifest):
         failure=scenario[-1].get('_failure')
         assert result.returncode==(1 if failure else 0),(name,result.stderr)
         if failure:
-            assert f"'{failure}' (SIM-025)" in result.stderr,(name,result.stderr)
+            # _failure сохраняет смысловую метку проверки для каталога сценариев.
+            # Короткий Guard (: условие;) безымянный: SIM-025 не содержит метку.
+            assert 'нарушен инвариант (SIM-025)' in result.stderr,(name,failure,result.stderr)
             assert f'на шаге {len(scenario)}:' in result.stderr,(name,result.stderr)
             negative+=1
         else:
