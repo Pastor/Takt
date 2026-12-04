@@ -12,7 +12,8 @@ LINE = re.compile(r'Шаг\s+(\d+)(?: \([^)]*\))?:\s+\[([^\]]+)\]\s+in:(.*?)\s+o
 
 
 def values(text):
-    return {k:int(v) for k,v in re.findall(r'(\w+)=(-?\d+)',text)}
+    return {k: (v == 'true' if v in ('true', 'false') else int(v))
+            for k, v in re.findall(r'(\w+)=(true|false|-?\d+)', text)}
 
 
 def verify_scenarios(manifest):

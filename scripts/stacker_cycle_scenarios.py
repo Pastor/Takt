@@ -6,6 +6,7 @@
 """
 from copy import deepcopy
 import json
+import re
 from pathlib import Path
 from stacker_routes import route, POSITION
 
@@ -62,7 +63,7 @@ class Scenario:
             inputs.update(intermediate)
             last = i == len(points)-1
             self.tick(inputs, out={'cmd_move_enable': 0 if last else 1},
-                      states=[arrival] if last else None, note='Прибытие' if last else 'Движение по соседнему узлу')
+                      states=[arrival] if last else None, note='Прибытие' if last else 'Шаг маршрута')
         return self
 
     def extend(self, delay=0):
@@ -194,6 +195,16 @@ def cases():
 def write():
     all_cases = cases()
     for name, steps in all_cases.items():
+        flags=set(re.findall(r'^(?:in|out|var) (\w+): bool\b', (PROJECT/'stacker.takt').read_text(), re.M))
+        for step in steps:
+            if step.get('_step') == 'Движение по соседнему узлу':
+                step['_step'] = 'Шаг маршрута'
+            if step.get('in_ports') == {}:
+                step.pop('in_ports')
+            for group in (step.get('in_ports', {}), step.get('guard', {}).get('out', {}), step.get('guard', {}).get('vars', {})):
+                for key, value in group.items():
+                    if key in flags:
+                        group[key]=bool(value)
         (PROJECT/name).write_text(json.dumps(steps,ensure_ascii=False,separators=(',',':'))+'\n')
     manifest=json.loads((PROJECT/'takt-project.json').read_text())
     manifest['files']=[x for x in manifest['files'] if x['kind']!='scenario']+[

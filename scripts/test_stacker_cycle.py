@@ -20,20 +20,20 @@ class StackerCycleTest(unittest.TestCase):
         # На старой модели датчик груза немедленно поднимает lift_done.
         # Новый интерфейс обязан отдельно принимать подтверждения положения.
         steps = [
-            {'in_ports': {'task_valid': 0, 'task_type': 0, 'task_stack_no': 5,
+            {'in_ports': {'task_valid': False, 'task_type': 0, 'task_stack_no': 5,
                           'task_row_no': 3, 'task_section_no': 7,
                           'pos_stack': 0, 'pos_row': 0, 'pos_section': 0,
-                          'sense_loaded': 0, 'sense_at_charge': 1,
-                          'sense_battery_low': 0, 'sense_fork_retracted': 1,
-                          'sense_fork_extended': 0, 'pos_lift': 0, 'fault_reset': 0}},
-            {'in_ports': {'task_valid': 1}}, {},
-            {'in_ports': {'pos_row': 1, 'pos_section': 1, 'sense_at_charge': 0}},
+                          'sense_loaded': False, 'sense_at_charge': True,
+                          'sense_battery_low': False, 'sense_fork_retracted': True,
+                          'sense_fork_extended': False, 'pos_lift': 0, 'fault_reset': False}},
+            {'in_ports': {'task_valid': True}}, {},
+            {'in_ports': {'pos_row': 1, 'pos_section': 1, 'sense_at_charge': False}},
             {},
-            {'in_ports': {'sense_fork_retracted': 0, 'sense_fork_extended': 1}},
-            {'in_ports': {'pos_lift': 1, 'sense_loaded': 1}},
-            {'in_ports': {'sense_fork_extended': 0},
-             'guard': {'out': {'cmd_move_enable': 0}, 'vars': {'lift_done': 0}}},
-            {'guard': {'out': {'cmd_move_enable': 0}, 'vars': {'lift_done': 0}}},
+            {'in_ports': {'sense_fork_retracted': False, 'sense_fork_extended': True}},
+            {'in_ports': {'pos_lift': 1, 'sense_loaded': True}},
+            {'in_ports': {'sense_fork_extended': False},
+             'guard': {'out': {'cmd_move_enable': False}, 'vars': {'lift_done': False}}},
+            {'guard': {'out': {'cmd_move_enable': False}, 'vars': {'lift_done': False}}},
         ]
         with tempfile.TemporaryDirectory() as tmp:
             scenario = Path(tmp) / 'retraction.json'
