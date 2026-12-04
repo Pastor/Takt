@@ -19,5 +19,5 @@
 Проверка: `python3 scripts/test_stacker_cycle.py`.
 Сборка базового архива: `python3 scripts/build-stacker-project.py --output examples/projects/stacker-project.zip`.
 Перегенерация и упаковка GIF описаны в `docs/design/takt-791/README.md`.
-Подробные результаты — в aNaL, TAKT-816. На стенде текущий проект называется
-«Штабелятор», прежний сохранён как «Штабелятор — архив до TAKT-816».
+Подробные результаты — в aNaL, TAKT-816. На стенде обновлён исходный
+«Штабелятор» с сохранением ID `1KcXF9Gd_GcGwqFs1b6RTQ` и прав доступа.
