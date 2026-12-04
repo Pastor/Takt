@@ -110,9 +110,16 @@ var lift_error: u8 := 0;
 var lift_wait: u8 := 0;
 var active_op: bit := 0;
 var move_wait: u8 := 0;
+// Вилы полностью убраны: датчик возврата включён, датчик выдвижения выключен.
+// Это обязательное подтверждение для транспортного движения.
 cond ForkRetracted = sense_fork_retracted & !sense_fork_extended;
+// Вилы полностью выдвинуты, датчик возврата выключен. Только с этим
+// подтверждением разрешён технологический подъём или опускание.
 cond ForkExtended = sense_fork_extended & !sense_fork_retracted;
+// Недостоверная обратная связь: оба концевика вил включены одновременно либо
+// pos_lift вне двух положений 0/1. Ведёт к фиксации ошибки.
 cond BadLiftSensors = ((sense_fork_retracted & sense_fork_extended) | pos_lift > 1);
+// Груз поднят над опорой (pos_lift=1) либо пустые вилы опущены (pos_lift=0).
 // Внешние скобки сохраняют группировку при подстановке условия в целях.
 cond CarryHeight = ((sense_loaded & pos_lift = 1) | (!sense_loaded & pos_lift = 0));
 
@@ -188,26 +195,59 @@ fn travel_time(to_stack: u8, to_row: u8, to_section: u8) -> u8 {
     return t;
 }
 
-// ─── Условия переходов ────────────────────────────────────────────────────────
+// Достигнут штабель принятого задания по оси X. Одного этого признака
+// недостаточно для начала работы вилами.
 cond AtTgtStack = pos_stack = tgt_stack;
+// Достигнут ряд (высотный уровень Z) принятого задания; технологический ход
+// pos_lift проверяется отдельно.
 cond AtTgtRow = pos_row = tgt_row;
+// Достигнута секция принятого задания по глубине Y. Остальные координаты
+// проверяет AtTarget.
 cond AtTgtSection = pos_section = tgt_section;
+// Совпали все три координаты принятого задания: штабель, ряд и секция.
+// Разрешает остановку транспорта и запрос операции вилами у ячейки.
 cond AtTarget = AtTgtStack & AtTgtRow & AtTgtSection;
 
+// Достигнута зона приёмки: X=0, ряд=1, секция=1. Здесь входящую паллету можно
+// захватить после остановки транспорта.
 cond AtPickup = pos_stack = PICKUP_STACK & pos_row = PICKUP_ROW & pos_section = PICKUP_SECTION;
 
+// Достигнута зона выдачи: X=11, ряд=1, секция=1. Здесь можно передать
+// исходящую паллету на опору.
 cond AtDropoff = pos_stack = DROPOFF_STACK & pos_row = DROPOFF_ROW & pos_section = DROPOFF_SECTION;
 
+// Все координаты равны нулю и датчик зоны зарядки включён. Используется для
+// завершения возврата и разрешения нового задания.
 cond AtChargeZone = sense_at_charge & pos_stack = 0 & pos_row = 0 & pos_section = 0;
 
-// WMS удерживает параметры до cmd_ack; новый запрос — только после снятия task_valid.
+// Адрес WMS внутри склада: штабель и ряд 1..10, секция 1..20. Проверяется при
+// приёме; WMS удерживает адрес до cmd_ack.
 cond ValidAddress = task_stack_no >= 1 & task_stack_no <= STACK_COUNT & task_row_no >= 1 & task_row_no <= ROW_COUNT & task_section_no >= 1 & task_section_no <= SECTION_COUNT;
 
+// Принято задание типа 0: захват на приёмке, затем укладка в ячейку.
+// Используется сохранённый код tgt_type, а не меняющийся вход WMS.
 cond IsInbound = !tgt_type;
+// Принято задание типа 1: захват в ячейке, затем укладка на выдаче.
+// Определяет выбор маршрута при диспетчеризации.
 cond IsOutbound = tgt_type;
+// Датчик подтверждает наличие груза на вилах. Сам по себе не подтверждает
+// высоту груза или положение вил.
 cond Loaded = sense_loaded;
+// Датчик не обнаруживает груз на вилах. Для завершения укладки также нужны
+// целевой ход Z и подтверждённый возврат вил.
 cond Unloaded = !sense_loaded;
+// Сигнал низкого заряда снят: работа разрешена по порогу батареи. Это не
+// отдельное подтверждение полного заряда.
 cond Charged = !sense_battery_low;
+
+// Обязательства: короткая запись ": условие;" — Guard времени исполнения.
+// На уровне модели она действует во всех состояниях, внутри состояния — только
+// в нём. Guard проверяется до always и переходов соответствующего контроллера.
+// LTL ниже описывает допустимые пути локального графа: G — на каждом шаге,
+// X — на следующем шаге, A -> B — если A, то B, | — одно из условий.
+// A R B: B обязательно до первого A включительно; если A не наступит — всегда.
+// Эти LTL проверяют порядок фаз управляющей абстракции, без условий переходов
+// и физики привода. Они не доказывают исправность датчиков или время движения.
 
 // ─── Модель 1: Приём команды ──────────────────────────────────────────────────
 //
@@ -216,37 +256,56 @@ cond Charged = !sense_battery_low;
 // busy принадлежит этому контроллеру и снимается по cmd_done/cmd_aborted.
 // Принятое задание не заменяется входными координатами во время работы.
 model CommandReceiver {
-    // AcceptedStackRange: Сохранённый stack активного задания допустим.
-    invariant AcceptedStackRange = !busy | (tgt_stack >= 1 & tgt_stack <= 10);
-    // AcceptedRowRange: Сохранённый row активного задания допустим.
-    invariant AcceptedRowRange = !busy | (tgt_row >= 1 & tgt_row <= 10);
-    // AcceptedSectionRange: Сохранённый section активного задания допустим.
-    invariant AcceptedSectionRange = !busy | (tgt_section >= 1 & tgt_section <= 20);
-    // EtaEnvelope: Оценка Чебышёва не превышает длины самой длинной оси.
-    invariant EtaEnvelope = eta <= 20;
-    // L01: Допустимые состояния следующего такта после WaitingForTask: WaitingForTask, AcceptingTask, RejectingTask.
+    // AcceptedStackRange: При занятом задании сохранённый штабель обязан быть
+    // в 1..10; в простое ограничение на tgt_stack не действует.
+    : !busy | (tgt_stack >= 1 & tgt_stack <= 10);
+    // AcceptedRowRange: При занятом задании сохранённый ряд обязан быть в
+    // 1..10; нулевое начальное значение допустимо до приёма.
+    : !busy | (tgt_row >= 1 & tgt_row <= 10);
+    // AcceptedSectionRange: При занятом задании сохранённая секция обязана
+    // быть в 1..20; начальный ноль вне задания допустим.
+    : !busy | (tgt_section >= 1 & tgt_section <= 20);
+    // EtaEnvelope: Оценка ETA не выходит за 20, максимальную длину оси
+    // учебного склада. Это проверка диапазона оценки, не таймаут.
+    : eta <= 20;
+    // L01. Из ожидания следующий такт допускает только ожидание, приём либо
+    // отказ. Прямой переход в исполнение или обработку результата запрещён.
     : [LTL] G (WaitingForTask -> X (WaitingForTask | AcceptingTask | RejectingTask));
-    // L02: Допустимые состояния следующего такта после AcceptingTask: TaskActive.
+    // L02. После фиксации задания на следующем такте обязательно состояние
+    // исполнения TaskActive; пропуск этой фазы запрещён.
     : [LTL] G (AcceptingTask -> X (TaskActive));
-    // L03: Допустимые состояния следующего такта после TaskActive: TaskActive, WaitingForRelease.
+    // L03. Исполнение либо продолжается, либо переходит к ожиданию снятия
+    // запроса. Непосредственный повторный приём задания запрещён.
     : [LTL] G (TaskActive -> X (TaskActive | WaitingForRelease));
-    // L04: Допустимые состояния следующего такта после WaitingForRelease: WaitingForRelease, WaitingForTask.
+    // L04. После результата можно ждать снятия запроса либо вернуться к
+    // ожиданию задания. В этой фазе нельзя сразу принять новое задание.
     : [LTL] G (WaitingForRelease -> X (WaitingForRelease | WaitingForTask));
-    // L05: Допустимые состояния следующего такта после RejectingTask: RejectingTask, WaitingForTask.
+    // L05. Отказ либо сохраняется, либо возвращает автомат в ожидание. Прямое
+    // принятие или исполнение задания из отказа запрещено.
     : [LTL] G (RejectingTask -> X (RejectingTask | WaitingForTask));
-    // L21: После отказа повторный приём требует возврата в ожидание.
+    // L21. После отказа приём запрещён до возврата в WaitingForTask, включая
+    // такт возврата. Оператор R не требует, чтобы возврат обязательно
+    // наступил.
     : [LTL] G (RejectingTask -> ((WaitingForTask) R !AcceptingTask));
-    // L22: Повторный приём после результата требует переармирования.
+    // L22. После результата нельзя повторно принять удерживаемый запрос до
+    // фазы WaitingForTask. Если ожидание не наступит, запрет приёма действует
+    // постоянно.
     : [LTL] G (WaitingForRelease -> ((WaitingForTask) R !AcceptingTask));
-    // L23: Принятое задание проходит обработку результата до ожидания.
+    // L23. Принятое задание не возвращается в исходное ожидание, минуя
+    // WaitingForRelease. Формула задаёт порядок фаз, но не гарантирует
+    // завершение задания.
     : [LTL] G (AcceptingTask -> ((WaitingForRelease) R !WaitingForTask));
-    // L31: Начальное состояние контроллера — WaitingForTask.
+    // L31. Начальное состояние приёмника — WaitingForTask. Без G эта формула
+    // относится только к началу пути, а не требует вечного простоя.
     : [LTL] WaitingForTask;
 
-    // Ожидание нового задания (батарея достаточно заряжена)
+    // Ожидание нового задания без захваченного busy. Принимает допустимый
+    // адрес при готовности транспорта; неверный адрес или исходный груз дают
+    // отказ.
     start WaitingForTask {
-        // G10: Ожидание не владеет активным заданием.
-        invariant G10 = !busy;
+        // G10: В ожидании задания busy должен быть снят: контроллер ещё не
+        // владеет активным заданием.
+        : !busy;
 
         enter {
             cmd_ack := false;
@@ -255,12 +314,16 @@ model CommandReceiver {
         ref RejectingTask: task_valid & !busy & ready_for_task & Charged & (!ValidAddress | Loaded);
     }
 
-    // Фиксация задания: сохранение параметров, вычисление ETA, подтверждение приёма (cmd_ack=true)
+    // Фиксирует адрес и тип задания в tgt_*, занимает busy, рассчитывает ETA
+    // и выдаёт cmd_ack на один такт. Затем передаёт управление ожиданию
+    // результата.
     state AcceptingTask {
-        // G11: Приём владеет заданием.
-        invariant G11 = busy;
-        // G12: Приём не наследует результат предыдущей операции.
-        invariant G12 = movement_result = 0;
+        // G11: После входа в приём задания busy должен быть установлен до
+        // перехода к исполнению.
+        : busy;
+        // G12: Приём нового задания не должен наследовать результат
+        // предыдущего: movement_result равен 0.
+        : movement_result = 0;
 
         enter {
             tgt_stack := task_stack_no;
@@ -274,10 +337,12 @@ model CommandReceiver {
         next TaskActive;
     }
 
-    // Задание принято к исполнению; ждём результата MovementController
+    // Задание принято и остаётся занятым до результата движения. При выходе
+    // снимает busy; новые значения WMS не заменяют сохранённое задание.
     state TaskActive {
-        // G13: До обработки результата задание остаётся активным.
-        invariant G13 = busy;
+        // G13: До обработки результата исполнения контроллер продолжает
+        // удерживать busy.
+        : busy;
 
         enter {
             cmd_ack := false;
@@ -288,18 +353,22 @@ model CommandReceiver {
         }
         ref WaitingForRelease: movement_result != 0;
     }
-    // После результата ждём снятия запроса: удерживаемый task_valid не создаёт дубликаты.
+    // Результат задания уже обработан. Ждёт снятия task_valid, чтобы
+    // удерживаемый запрос не был принят повторно.
     state WaitingForRelease {
-        // G14: Ожидание снятия запроса уже освободило задание.
-        invariant G14 = !busy;
+        // G14: Ожидание снятия запроса WMS уже не владеет заданием: busy
+        // должен быть снят.
+        : !busy;
 
         ref WaitingForTask: !task_valid;
     }
 
-    // Отказ не меняет сохранённые параметры и не запускает приводы.
+    // Отказ при некорректном адресе или грузе до начала работы. Выдаёт
+    // cmd_reject, не занимает задание и ждёт снятия запроса.
     state RejectingTask {
-        // G15: Отказ не запускает работу.
-        invariant G15 = !busy;
+        // G15: Отказ не занимает задание: busy остаётся снятым, приводы не
+        // запускаются этим состоянием.
+        : !busy;
 
         enter {
             cmd_reject := true;
@@ -315,17 +384,42 @@ model CommandReceiver {
 // Единственный писатель транспортных целей и move_enable_command.
 // Транспорт XYZ и технологический ход Z имеют взаимно исключающие разрешения.
 model MovementController {
-    invariant SensorStackRange = pos_stack <= 11;
-    invariant SensorRowRange = pos_row <= 10;
-    invariant SensorSectionRange = pos_section <= 20;
-    invariant ChargeSensorConsistent = !sense_at_charge | (pos_stack = 0 & pos_row = 0 & pos_section = 0);
-    invariant ResultDomain = movement_result <= 2;
-    invariant MoveTimerBound = move_wait <= MOVE_TIMEOUT;
+    // SensorStackRange: Датчик X не должен выходить за 0..11, включая
+    // торцевые зоны приёмки, выдачи и зарядки.
+    : pos_stack <= 11;
+    // SensorRowRange: Датчик ряда не должен выходить за 0..10, включая
+    // нулевой уровень зоны зарядки.
+    : pos_row <= 10;
+    // SensorSectionRange: Датчик глубины не должен выходить за 0..20, включая
+    // поперечный проезд Y=0.
+    : pos_section <= 20;
+    // ChargeSensorConsistent: Включённый датчик зарядки допустим только при
+    // трёх нулевых координатах. Обратное условие не требуется.
+    : !sense_at_charge | (pos_stack = 0 & pos_row = 0 & pos_section = 0);
+    // ResultDomain: Результат движения обязан быть одним из кодов: 0 нет
+    // результата, 1 успех, 2 прерывание.
+    : movement_result <= 2;
+    // MoveTimerBound: Счётчик ожидания транспорта не превышает MOVE_TIMEOUT;
+    // счёт ведётся с насыщением, без переполнения.
+    : move_wait <= MOVE_TIMEOUT;
+    // Начальное состояние транспорта — MovementIdle. Проверяется запуск в
+    // простое, а не нахождение в нём на каждом такте.
     : [LTL] MovementIdle;
+    // Каждое успешное завершение на следующем такте переходит в возврат к
+    // зарядке. Формула проверяет следующий шаг, но не гарантирует фактическое
+    // прибытие.
     : [LTL] G (TaskCompleting -> X ReturningToCharge);
+    // Из ошибки транспорт может только остаться в ошибке либо начать возврат.
+    // Условия безопасного сброса заданы переходом и отдельно этой LTL не
+    // доказываются.
     : [LTL] G (MovementFault -> X (MovementFault | ReturningToCharge));
+    // После отмены разрешены лишь дальнейшее ожидание вил, аварийный возврат
+    // либо ошибка. Прямой переход к исполнению задания или успеху запрещён.
     : [LTL] G (AbortWaiting -> X (AbortWaiting | EmergencyCharge | MovementFault));
 
+    // Простой у зарядки: приводы отключены, результат сброшен. Готовность
+    // требует разрешённой батареи, убранных вил и безопасной высоты груза;
+    // наличие груза при новом задании отдельно проверяет приёмник.
     start MovementIdle {
         enter {
             move_enable_command := false;
@@ -354,12 +448,17 @@ model MovementController {
         ref AbortWaiting: sense_battery_low;
         ref DispatchMove: busy & Charged;
     }
+    // Выбор маршрута для зафиксированного задания: приёмка либо ячейка
+    // хранения. Ошибки и низкий заряд имеют приоритет над началом движения.
     state DispatchMove {
         ref MovementFault: lift_error != 0 | !ForkRetracted;
         ref AbortWaiting: sense_battery_low;
         ref MovingToPickup: IsInbound;
         ref MovingToStorage: IsOutbound;
     }
+    // Подвод пустых вил к зоне приёмки. Выдаёт транспортную цель и разрешение
+    // только при убранных вилах; прибытие запускает захват, ожидание
+    // ограничено MOVE_TIMEOUT.
     state MovingToPickup {
         enter {
             lift_request := false;
@@ -393,6 +492,9 @@ model MovementController {
         ref WaitingForkAtPickup: AtPickup;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Подвод пустых вил к заданной ячейке для выдачи. Контролирует возврат
+    // вил и высоту; по прибытии запрашивает захват, при просрочке фиксирует
+    // ошибку.
     state MovingToStorage {
         enter {
             lift_request := false;
@@ -426,6 +528,9 @@ model MovementController {
         ref WaitingForkAtStorage: AtTarget;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Перевозка захваченной паллеты к ячейке. Требует груза в поднятом
+    // положении и убранных вил; по прибытии останавливается и запрашивает
+    // укладку.
     state MovingToCell {
         enter {
             lift_request := false;
@@ -459,6 +564,9 @@ model MovementController {
         ref WaitingForkAtCell: AtTarget;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Перевозка паллеты из ячейки к зоне выдачи. При потере груза или
+    // безопасного положения останавливает операцию; прибытие запускает
+    // укладку.
     state MovingToDropoff {
         enter {
             lift_request := false;
@@ -492,6 +600,9 @@ model MovementController {
         ref WaitingForkAtDropoff: AtDropoff;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Возврат к нулевым координатам после результата либо явного сброса
+    // ошибки. Движение разрешается только безопасной обратной связью и
+    // ограничено MOVE_TIMEOUT.
     state ReturningToCharge {
         enter {
             cmd_fault := 0;
@@ -526,6 +637,9 @@ model MovementController {
         ref MovementIdle: AtChargeZone;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Возврат к зарядке после отмены с уже безопасно убранными вилами. Новую
+    // готовность получает в MovementIdle после прибытия, снятия busy и
+    // низкого заряда.
     state EmergencyCharge {
         enter {
             lift_request := false;
@@ -558,8 +672,12 @@ model MovementController {
         ref MovementIdle: AtChargeZone & Charged & !busy;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
+    // Транспорт остановлен на приёмке. Запрашивает захват (lift_op=0) и ждёт
+    // lift_done вместе с подтверждённым возвратом вил и высотой груза.
     state WaitingForkAtPickup {
-        invariant HoldWaitingForkAtPickup = AtPickup;
+        // HoldWaitingForkAtPickup: Пока работают вилы на приёмке, транспорт
+        // обязан оставаться во всех координатах зоны приёмки.
+        : AtPickup;
         enter {
             move_enable_command := false;
             cmd_move_enable := false;
@@ -570,8 +688,12 @@ model MovementController {
         ref AbortWaiting: sense_battery_low;
         ref MovingToCell: lift_done & ForkRetracted & !lift_busy & CarryHeight;
     }
+    // Транспорт удерживает координаты ячейки. Запрашивает захват паллеты для
+    // выдачи; движение к выдаче разрешает только завершённая операция вил.
     state WaitingForkAtStorage {
-        invariant HoldWaitingForkAtStorage = AtTarget;
+        // HoldWaitingForkAtStorage: Пока идёт захват в ячейке, транспорт
+        // обязан удерживать все три целевые координаты.
+        : AtTarget;
         enter {
             move_enable_command := false;
             cmd_move_enable := false;
@@ -582,8 +704,13 @@ model MovementController {
         ref AbortWaiting: sense_battery_low;
         ref MovingToDropoff: lift_done & ForkRetracted & !lift_busy & CarryHeight;
     }
+    // Транспорт удерживает координаты ячейки при укладке (lift_op=1). Ждёт
+    // завершения передачи груза и возврата вил, затем разрешает успешное
+    // завершение задания.
     state WaitingForkAtCell {
-        invariant HoldWaitingForkAtCell = AtTarget;
+        // HoldWaitingForkAtCell: Пока идёт укладка в ячейку, транспорт обязан
+        // удерживать все три целевые координаты.
+        : AtTarget;
         enter {
             move_enable_command := false;
             cmd_move_enable := false;
@@ -594,8 +721,12 @@ model MovementController {
         ref AbortWaiting: sense_battery_low;
         ref TaskCompleting: lift_done & ForkRetracted & !lift_busy & CarryHeight;
     }
+    // Транспорт остановлен на выдаче. Запрашивает передачу груза на опору и
+    // ждёт возврата вил перед успешным завершением задания.
     state WaitingForkAtDropoff {
-        invariant HoldWaitingForkAtDropoff = AtDropoff;
+        // HoldWaitingForkAtDropoff: Пока идёт укладка на выдаче, транспорт
+        // обязан оставаться во всех координатах зоны выдачи.
+        : AtDropoff;
         enter {
             move_enable_command := false;
             cmd_move_enable := false;
@@ -606,6 +737,9 @@ model MovementController {
         ref AbortWaiting: sense_battery_low;
         ref TaskCompleting: lift_done & ForkRetracted & !lift_busy & CarryHeight;
     }
+    // Однотактное успешное завершение: cmd_done=true, movement_result=1,
+    // транспорт и запрос вил отключены. На следующем такте начинается возврат
+    // к зарядке.
     state TaskCompleting {
         enter {
             lift_request := false;
@@ -616,8 +750,9 @@ model MovementController {
         }
         next ReturningToCharge;
     }
-    // Отмена не разрешает транспорт, пока LiftController не закончит
-    // начатый перенос нагрузки и не подтвердит возврат вил.
+    // Отмена задания без успеха: транспорт заблокирован, cmd_aborted=true.
+    // Ждёт безопасного завершения работы вил; только затем разрешает
+    // аварийный возврат к зарядке.
     state AbortWaiting {
         enter {
             lift_request := false;
@@ -637,8 +772,9 @@ model MovementController {
         ref EmergencyCharge: !lift_busy & ForkRetracted & CarryHeight;
         ref MovementFault: move_wait >= MOVE_TIMEOUT;
     }
-    // Ошибка фиксируется; перезапуск только явным сбросом при безопасной
-    // обратной связи. Новое задание требует пустых вил у зарядки.
+    // Зафиксированная ошибка транспорта или подъёмника. Движение и успех
+    // запрещены; выход требует явного fault_reset и безопасных датчиков при
+    // снятом запросе задания.
     state MovementFault {
         enter {
             lift_request := false;
@@ -661,20 +797,55 @@ model MovementController {
 // Один писатель команд приводов вил/технологического Z и результата операции.
 // lift_done выдаётся только по факту обратной связи, а не по команде уборки.
 model LiftController {
-    invariant TransportInterlock = !move_enable_command | (ForkRetracted & !lift_busy & !lift_enable_command & !fork_enable_command & lift_error = 0);
-    invariant LiftTimerBound = lift_wait <= LIFT_TIMEOUT;
+    // TransportInterlock: При разрешённом транспорте вилы обязаны быть
+    // убраны, подъёмник свободен, оба привода вил/Z отключены и ошибки нет.
+    cond TransportInterlock = !move_enable_command | (ForkRetracted & !lift_busy & !lift_enable_command & !fork_enable_command & lift_error = 0);
+    // Guard действует во всех состояниях подъёмника; именованный cond
+    // сохраняет видимость общей переменной для инструментов целей.
+    : TransportInterlock;
+    // LiftTimerBound: Счётчик ожидания текущей фазы подъёмника не превышает
+    // LIFT_TIMEOUT; в новой фазе он сбрасывается.
+    : lift_wait <= LIFT_TIMEOUT;
+    // Начальное состояние подъёмника — LiftIdle: операция ещё не начата.
+    // Формула не утверждает, что подъёмник всегда останется свободен.
     : [LTL] LiftIdle;
+    // Из простоя допускаются ожидание, позиционирование или ошибка. Пропуск
+    // подготовки и прямой переход к передаче груза либо успеху запрещён.
     : [LTL] G (LiftIdle -> X (LiftIdle | LiftPositioning | LiftFault));
+    // Позиционирование может продолжиться, завершиться выдвижением, отменой
+    // или ошибкой. Нельзя сразу перейти к передаче груза либо успешному
+    // завершению.
     : [LTL] G (LiftPositioning -> X (LiftPositioning | ForkExtending | LiftCancelling | LiftFault));
+    // После выдвижения разрешены ожидание, передача нагрузки, отмена либо
+    // ошибка. Нельзя объявить успех сразу после команды выдвижения.
     : [LTL] G (ForkExtending -> X (ForkExtending | LiftTransferring | LiftCancelling | LiftFault));
+    // Передача нагрузки может продолжиться, перейти к возврату вил или
+    // ошибке. Даже при отмене нельзя пропустить безопасный перенос нагрузки.
     : [LTL] G (LiftTransferring -> X (LiftTransferring | ForkRetracting | LiftFault));
+    // Возврат вил допускает ожидание, подтверждённый успех, подтверждённую
+    // отмену либо ошибку. Разрешённые исходы проверяются на следующем такте.
     : [LTL] G (ForkRetracting -> X (ForkRetracting | LiftDone | LiftCancelled | LiftFault));
+    // Подтверждённая операция либо удерживает lift_done, либо возвращается в
+    // ожидание. Новая рабочая фаза требует прохода через LiftIdle.
     : [LTL] G (LiftDone -> X (LiftDone | LiftIdle));
+    // Отмена до передачи нагрузки допускает лишь ожидание возврата,
+    // завершение отмены либо ошибку. Успешное выполнение операции отсюда
+    // запрещено.
     : [LTL] G (LiftCancelling -> X (LiftCancelling | LiftCancelled | LiftFault));
+    // Подтверждённая отмена длится один такт; затем подъёмник возвращается в
+    // LiftIdle. Это не импульс успешного завершения.
     : [LTL] G (LiftCancelled -> X LiftIdle);
+    // Ошибка может удерживаться либо сбрасываться в простой. Рабочую фазу
+    // нельзя возобновить прямо из ошибки, минуя LiftIdle.
     : [LTL] G (LiftFault -> X (LiftFault | LiftIdle));
+    // После каждого LiftIdle успех запрещён до фазы ForkRetracting
+    // включительно. Если возврат вил не наступит, запрет остаётся; формула не
+    // гарантирует успех.
     : [LTL] G (LiftIdle -> ((ForkRetracting) R !LiftDone));
 
+    // Ожидание операции вил: оба привода отключены, lift_done=false.
+    // Проверяет исходное положение и наличие груза; допустимый запрос
+    // запускает позиционирование.
     start LiftIdle {
         enter {
             fork_command := false;
@@ -694,6 +865,9 @@ model LiftController {
         ref LiftFault: lift_request & ((!lift_op & Loaded) | (lift_op & Unloaded));
         ref LiftPositioning: lift_request;
     }
+    // Выставляет исходный технологический ход: 0 для захвата, 1 для укладки.
+    // Вилы должны оставаться убраны; ждёт положения, допускает отмену и
+    // контролирует таймаут.
     state LiftPositioning {
         enter {
             active_op := lift_op;
@@ -723,6 +897,8 @@ model LiftController {
         ref ForkExtending: pos_lift = lift_target_command;
         ref LiftFault: lift_wait >= LIFT_TIMEOUT;
     }
+    // Выдвигает вилы при неподвижном технологическом Z. Ждёт однозначного
+    // концевика выдвижения; отсутствие подтверждения ограничено LIFT_TIMEOUT.
     state ForkExtending {
         enter {
             fork_command := true;
@@ -741,6 +917,9 @@ model LiftController {
         ref LiftTransferring: ForkExtended;
         ref LiftFault: lift_wait >= LIFT_TIMEOUT;
     }
+    // Передача нагрузки: подъём до 1 с появлением груза либо опускание до 0
+    // со снятием груза. Вилы должны быть выдвинуты; при отмене заканчивает
+    // перенос нагрузки.
     state LiftTransferring {
         enter {
             fork_enable_command := false;
@@ -768,6 +947,9 @@ model LiftController {
         ref ForkRetracting: pos_lift = lift_target_command & ((!active_op & Loaded) | (active_op & Unloaded));
         ref LiftFault: lift_wait >= LIFT_TIMEOUT;
     }
+    // Возвращает вилы после подтверждённой передачи груза. Успех либо отмену
+    // выдаёт только после концевика возврата; неверная высота, груз или
+    // таймаут дают ошибку.
     state ForkRetracting {
         enter {
             fork_command := false;
@@ -790,14 +972,21 @@ model LiftController {
         ref LiftCancelled: ForkRetracted & !lift_request;
         ref LiftFault: lift_wait >= LIFT_TIMEOUT;
     }
+    // Подтверждённое завершение операции: вилы убраны, приводы отключены,
+    // высота соответствует грузу. Выдаёт lift_done и ждёт снятия
+    // lift_request.
     state LiftDone {
-        invariant DoneFeedback = ForkRetracted & CarryHeight & !fork_command & !fork_enable_command & !lift_enable_command;
+        // DoneFeedback: В LiftDone подтверждены возврат вил и безопасная
+        // высота груза; команда выдвижения и оба разрешения приводов сняты.
+        : ForkRetracted & CarryHeight & !fork_command & !fork_enable_command & !lift_enable_command;
         enter {
             lift_busy := false;
             lift_done := true;
         }
         ref LiftIdle: !lift_request;
     }
+    // Возврат вил при отмене до передачи нагрузки. Подъём выключен, успех не
+    // выдаётся; ждёт концевика возврата с контролем датчиков и таймаута.
     state LiftCancelling {
         enter {
             fork_command := false;
@@ -821,6 +1010,8 @@ model LiftController {
         ref LiftCancelled: ForkRetracted;
         ref LiftFault: lift_wait >= LIFT_TIMEOUT;
     }
+    // Подтверждённая отмена после возврата вил. Снимает lift_busy, оставляет
+    // lift_done=false и на следующем такте переходит в ожидание.
     state LiftCancelled {
         enter {
             lift_busy := false;
@@ -828,6 +1019,9 @@ model LiftController {
         }
         next LiftIdle;
     }
+    // Зафиксированная ошибка датчиков или таймаут: приводы отключены, успех
+    // снят, lift_busy удержан. Сброс возможен только без запроса и при
+    // безопасной обратной связи.
     state LiftFault {
         enter {
             fork_enable_command := false;
