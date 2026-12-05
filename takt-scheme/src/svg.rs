@@ -183,13 +183,18 @@ fn defs(form: &str, inks: &Inks, edge: f64) -> String {
 
 /// Знак с номером нижним индексом: `S` и `1`, `K` и `2`.
 fn mark_text(mark: &str) -> String {
-    let (head, tail) = mark.split_at(mark.chars().next().map_or(0, char::len_utf8));
-    format!(
-        r#"{}<tspan dy="0.3em" font-size="{}em">{}</tspan>"#,
-        escape(head),
-        num(INDEX_EM),
-        escape(tail)
-    )
+    mark.split(", ")
+        .map(|part| {
+            let (head, tail) = part.split_at(part.chars().next().map_or(0, char::len_utf8));
+            format!(
+                r#"{}<tspan dy="0.3em" font-size="{}em">{}</tspan>"#,
+                escape(head),
+                num(INDEX_EM),
+                escape(tail)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(r#"<tspan dy="-0.3em">, </tspan>"#)
 }
 
 /// Текст гарнитурой `face`: знаки, которых в ней нет, - отрезками запасной
@@ -663,7 +668,18 @@ fn legend(sheet: &DrawSheet, levels: &Levels) -> Table {
         .iter()
         .map(|n| (n.name.as_str(), n.mark.as_str()))
         .collect();
-    for edge in sheet.edges.iter().filter(|e| e.cond.is_some()) {
+    for edge in sheet
+        .edges
+        .iter()
+        .flat_map(|e| {
+            if e.members.is_empty() {
+                std::slice::from_ref(e)
+            } else {
+                &e.members
+            }
+        })
+        .filter(|e| e.cond.is_some())
+    {
         let pair = format!(
             "{} → {}",
             marks.get(edge.from.as_str()).copied().unwrap_or(&edge.from),

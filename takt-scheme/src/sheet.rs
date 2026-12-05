@@ -52,6 +52,8 @@ impl DrawNode {
 /// Ребро листа.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DrawEdge {
+    /// Исходные условные переходы общей стрелки; пусто у одиночного.
+    pub members: Vec<DrawEdge>,
     pub key: String,
     pub from: String,
     pub to: String,
@@ -199,6 +201,7 @@ fn model_sheet(
                 String::new()
             };
             DrawEdge {
+                members: Vec::new(),
                 key,
                 from: e.from.clone(),
                 to: e.to.clone(),
@@ -213,6 +216,30 @@ fn model_sheet(
             }
         })
         .collect();
+    let mut grouped: Vec<DrawEdge> = Vec::new();
+    for edge in edges {
+        let group = grouped.iter_mut().find(|g| {
+            g.from == edge.from
+                && g.to == edge.to
+                && g.kind == edge.kind
+                && g.cond.is_some()
+                && edge.cond.is_some()
+        });
+        if let Some(group) = group {
+            if group.members.is_empty() {
+                group.members.push(group.clone());
+            }
+            group.mark.push_str(&format!(", {}", edge.mark));
+            if let (Some(all), Some(cond)) = (&mut group.cond, &edge.cond) {
+                all.push('\n');
+                all.push_str(cond);
+            }
+            group.members.push(edge);
+        } else {
+            grouped.push(edge);
+        }
+    }
+    let edges = grouped;
     // Своё место знака - тоже часть рисунка: лист обязан его вместить, как излом.
     let mut extra: Vec<Point> = edges
         .iter()
@@ -315,6 +342,7 @@ fn composition_sheet(
             let key = edge_key(from, to, *ordinal);
             let record = stored.edges.get(&key).cloned().unwrap_or_default();
             DrawEdge {
+                members: Vec::new(),
                 key,
                 from: from.clone(),
                 to: to.clone(),
@@ -358,6 +386,22 @@ mod tests {
     use crate::layout::parse;
 
     const SOURCE: &str = "model E { start A { ref B: go; } state B; }\nstart Main = E + (E | E) { next Done; }\nstate Done;\n";
+
+    #[test]
+    fn conditional_routes_are_grouped_without_losing_members() {
+        let source = "start A { ref B: one; ref B: two; ref B: three; } state B { ref A: back; ref B: loop1; ref B: loop2; }";
+        let graph = takt_lang::layout::graph_of(source).expect("graph");
+        let layout = parse(r#"{"format":1,"sheets":{"/":{"nodes":{"A":{"x":72,"y":72},"B":{"x":72,"y":192}},"edges":{"A>B:1":{"name":"second"}}}}}"#).expect("layout");
+        let all = sheets(&graph, &layout).expect("sheets");
+        let edges = &all[0].edges;
+        assert_eq!(edges.len(), 3);
+        assert_eq!(edges[0].mark, "K1, K2, K3");
+        assert_eq!(edges[0].cond.as_deref(), Some("one\ntwo\nthree"));
+        assert_eq!(edges[0].members.len(), 3);
+        assert_eq!(edges[0].members[1].alias, "second");
+        assert_eq!(edges[1].mark, "K4");
+        assert_eq!(edges[2].mark, "K5, K6");
+    }
 
     #[test]
     fn every_sheet_needs_every_node_in_the_file() {

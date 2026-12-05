@@ -128,7 +128,7 @@ export function sheetRun(sheet, run, place) {
     (place.root ? check.path.length === 0 : check.model === place.model) &&
     (!place.instancePath || samePath(check.path, place.instancePath)));
   const checkedEdges = new Set(sheet.path === null ? [] : sheet.edges.filter(edge =>
-    checked.some(check => check.from === edge.from && check.to === edge.to && (!edge.cond || check.guard === edge.cond))).map(edge => edge.key));
+    checked.some(check => check.from === edge.from && check.to === edge.to && (edge.members ?? [edge]).some(member => !member.cond || check.guard === member.cond))).map(edge => edge.key));
   const running = new Set(counts.keys());
   const reachable = new Set(
     sheet.edges

@@ -135,7 +135,7 @@ export function paintLegend(container, ctx) {
   );
   const marks = new Map(sheet.nodes.map((n) => [n.name, n.mark]));
   let any = false;
-  for (const edge of sheet.edges) {
+  for (const edge of sheet.edges.flatMap(group => (group.members ?? [group]).map(edge => ({ ...edge, groupKey: group.key })))) {
     if (!edge.cond) continue;
     any = true;
     const cond = span("legend-cond", edge.cond);
@@ -153,9 +153,9 @@ export function paintLegend(container, ctx) {
         : span("legend-name", edge.alias ?? ""),
       span("legend-edge", `${marks.get(edge.from) ?? edge.from} → ${marks.get(edge.to) ?? edge.to}`),
     ]);
-    if (edge.key === ctx.selectedEdge) line.setAttribute("aria-selected", "true");
+    if (edge.groupKey === ctx.selectedEdge) line.setAttribute("aria-selected", "true");
     line.addEventListener("click", (event) => {
-      if (event.target.tagName !== "INPUT") ctx.onEdge(edge.key);
+      if (event.target.tagName !== "INPUT") ctx.onEdge(edge.groupKey);
     });
     conds.appendChild(line);
   }

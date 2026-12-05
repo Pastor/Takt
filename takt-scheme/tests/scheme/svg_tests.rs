@@ -89,6 +89,22 @@ fn step(step: usize, state: &str, done: bool) -> Active {
 }
 
 #[test]
+fn grouped_arrow_keeps_each_condition_in_the_legend() {
+    let source = "start A { ref B: one; ref B: two; } state B;";
+    let layout = r#"{"format":1,"sheets":{"/":{"nodes":{"A":{"x":72,"y":72},"B":{"x":300,"y":72}},"edges":{"A>B:1":{"name":"second"}}}}}"#;
+    let out = render_all(source, layout, &draft(true)).expect("drawing");
+    let svg = &out[0].1;
+    assert_eq!(svg.matches("marker-end=\"url(#arrow-open)\"").count(), 1);
+    for text in ["one", "two", "second"] {
+        assert!(svg.contains(text), "{text}");
+    }
+    assert!(svg.contains(r#"<tspan dy="-0.3em">, </tspan>K"#));
+    if let Ok(path) = std::env::var("TAKT_GROUPED_SVG") {
+        std::fs::write(path, svg).expect("svg");
+    }
+}
+
+#[test]
 fn the_drawing_is_deterministic_and_has_no_canvas_view() {
     for name in ["elevator", "pid_heater", "line"] {
         let a = render(name, &draft(true));

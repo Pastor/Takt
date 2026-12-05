@@ -60,10 +60,18 @@ function backing(parent, cx, cy, text, cls) {
  * оказывался бы почти на его базовой линии.
  */
 function markText(node, mark, numClass) {
-  node.textContent = mark.slice(0, 1);
-  const num = mk("tspan", { class: numClass, dy: "0.3em" });
-  num.textContent = mark.slice(1);
-  node.appendChild(num);
+  node.textContent = "";
+  for (const [i, part] of mark.split(", ").entries()) {
+    if (i) {
+      const separator = mk("tspan", { dy: "-0.3em" });
+      separator.textContent = ", ";
+      node.appendChild(separator);
+    }
+    node.appendChild(document.createTextNode(part.slice(0, 1)));
+    const num = mk("tspan", { class: numClass, dy: "0.3em" });
+    num.textContent = part.slice(1);
+    node.appendChild(num);
+  }
 }
 
 /**
@@ -446,7 +454,7 @@ export class Scheme {
       };
     });
     let k = 0;
-    const edges = found.edges.map((e) => {
+    const transitions = found.edges.map((e) => {
       const key = layoutFile.edgeKey(e);
       const record = stored.edges?.[key] ?? {};
       return {
@@ -465,6 +473,23 @@ export class Scheme {
         mark: e.condition ? `K${(k += 1)}` : "",
       };
     });
+    // Раскладка общей стрелки берётся у первого перехода. Остальные записи
+    // остаются в файле, чтобы не терять авторские подписи и старую раскладку.
+    const groups = new Map();
+    const edges = [];
+    for (const edge of transitions) {
+      const pair = JSON.stringify([edge.from, edge.to, edge.kind]);
+      const group = edge.cond ? groups.get(pair) : null;
+      if (group) {
+        group.members.push(edge);
+        group.mark += `, ${edge.mark}`;
+        group.cond += `\n${edge.cond}`;
+      } else {
+        const drawn = { ...edge, members: [edge] };
+        edges.push(drawn);
+        if (edge.cond) groups.set(pair, drawn);
+      }
+    }
     // Своё место знака - тоже часть рисунка: автор отводит знак от линии, и лист
     // обязан его вместить так же, как излом.
     const spots = edges.flatMap((e) => (e.label?.place === "own" ? [[e.label.x, e.label.y]] : []));
