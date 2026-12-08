@@ -1,1 +1,607 @@
-{"version":1,"examples":[{"name":"01. Приёмка","scenario":"stacker_01_inbound.json","views":[{"name":"Операционный план","file":"operational__01_inbound.gif"},{"name":"Чертёж ЕСКД","file":"gost__01_inbound.gif"},{"name":"Диагностический вид","file":"diagnostic__01_inbound.gif"}]},{"name":"02. Отгрузка","scenario":"stacker_02_outbound.json","views":[{"name":"Операционный план","file":"operational__02_outbound.gif"},{"name":"Чертёж ЕСКД","file":"gost__02_outbound.gif"},{"name":"Диагностический вид","file":"diagnostic__02_outbound.gif"}]},{"name":"03. Приёмка и отгрузка","scenario":"stacker_03_roundtrip.json","views":[{"name":"Операционный план","file":"operational__03_roundtrip.gif"},{"name":"Чертёж ЕСКД","file":"gost__03_roundtrip.gif"},{"name":"Диагностический вид","file":"diagnostic__03_roundtrip.gif"}]},{"name":"04. Приёмка: крайние ячейки","scenario":"stacker_04_inbound_corners.json","views":[{"name":"Операционный план","file":"operational__04_inbound_corners.gif"},{"name":"Чертёж ЕСКД","file":"gost__04_inbound_corners.gif"},{"name":"Диагностический вид","file":"diagnostic__04_inbound_corners.gif"}]},{"name":"05. Отгрузка: крайние ячейки","scenario":"stacker_05_outbound_corners.json","views":[{"name":"Операционный план","file":"operational__05_outbound_corners.gif"},{"name":"Чертёж ЕСКД","file":"gost__05_outbound_corners.gif"},{"name":"Диагностический вид","file":"diagnostic__05_outbound_corners.gif"}]},{"name":"06. Маршруты по осям","scenario":"stacker_06_axis_routes.json","views":[{"name":"Операционный план","file":"operational__06_axis_routes.gif"},{"name":"Чертёж ЕСКД","file":"gost__06_axis_routes.gif"},{"name":"Диагностический вид","file":"diagnostic__06_axis_routes.gif"}]},{"name":"07. Изменение задания при занятости","scenario":"stacker_07_busy_updates.json","views":[{"name":"Операционный план","file":"operational__07_busy_updates.gif"},{"name":"Чертёж ЕСКД","file":"gost__07_busy_updates.gif"},{"name":"Диагностический вид","file":"diagnostic__07_busy_updates.gif"}]},{"name":"08. Удерживаемый запрос","scenario":"stacker_08_held_request.json","views":[{"name":"Операционный план","file":"operational__08_held_request.gif"},{"name":"Чертёж ЕСКД","file":"gost__08_held_request.gif"},{"name":"Диагностический вид","file":"diagnostic__08_held_request.gif"}]},{"name":"09. Повторное задание","scenario":"stacker_09_request_edges.json","views":[{"name":"Операционный план","file":"operational__09_request_edges.gif"},{"name":"Чертёж ЕСКД","file":"gost__09_request_edges.gif"},{"name":"Диагностический вид","file":"diagnostic__09_request_edges.gif"}]},{"name":"10. Недопустимые адреса","scenario":"stacker_10_invalid_addresses.json","views":[{"name":"Операционный план","file":"operational__10_invalid_addresses.gif"},{"name":"Чертёж ЕСКД","file":"gost__10_invalid_addresses.gif"},{"name":"Диагностический вид","file":"diagnostic__10_invalid_addresses.gif"}]},{"name":"11. Начальный груз","scenario":"stacker_11_initial_load.json","views":[{"name":"Операционный план","file":"operational__11_initial_load.gif"},{"name":"Чертёж ЕСКД","file":"gost__11_initial_load.gif"},{"name":"Диагностический вид","file":"diagnostic__11_initial_load.gif"}]},{"name":"12. Разряд в простое","scenario":"stacker_12_low_battery_idle.json","views":[{"name":"Операционный план","file":"operational__12_low_battery_idle.gif"},{"name":"Чертёж ЕСКД","file":"gost__12_low_battery_idle.gif"},{"name":"Диагностический вид","file":"diagnostic__12_low_battery_idle.gif"}]},{"name":"13. Отмена приёмки","scenario":"stacker_13_inbound_abort.json","views":[{"name":"Операционный план","file":"operational__13_inbound_abort.gif"},{"name":"Чертёж ЕСКД","file":"gost__13_inbound_abort.gif"},{"name":"Диагностический вид","file":"diagnostic__13_inbound_abort.gif"}]},{"name":"14. Отмена отгрузки","scenario":"stacker_14_outbound_abort.json","views":[{"name":"Операционный план","file":"operational__14_outbound_abort.gif"},{"name":"Чертёж ЕСКД","file":"gost__14_outbound_abort.gif"},{"name":"Диагностический вид","file":"diagnostic__14_outbound_abort.gif"}]},{"name":"15. Задержка прибытия","scenario":"stacker_15_partial_position.json","views":[{"name":"Операционный план","file":"operational__15_partial_position.gif"},{"name":"Чертёж ЕСКД","file":"gost__15_partial_position.gif"},{"name":"Диагностический вид","file":"diagnostic__15_partial_position.gif"}]},{"name":"16. Задержки захвата","scenario":"stacker_16_delayed_grip.json","views":[{"name":"Операционный план","file":"operational__16_delayed_grip.gif"},{"name":"Чертёж ЕСКД","file":"gost__16_delayed_grip.gif"},{"name":"Диагностический вид","file":"diagnostic__16_delayed_grip.gif"}]},{"name":"17. Задержки укладки","scenario":"stacker_17_delayed_release.json","views":[{"name":"Операционный план","file":"operational__17_delayed_release.gif"},{"name":"Чертёж ЕСКД","file":"gost__17_delayed_release.gif"},{"name":"Диагностический вид","file":"diagnostic__17_delayed_release.gif"}]},{"name":"18. Приоритет разряда","scenario":"stacker_18_battery_priority.json","views":[{"name":"Операционный план","file":"operational__18_battery_priority.gif"},{"name":"Чертёж ЕСКД","file":"gost__18_battery_priority.gif"},{"name":"Диагностический вид","file":"diagnostic__18_battery_priority.gif"}]},{"name":"19. Длительная смена","scenario":"stacker_19_long_shift.json","views":[{"name":"Операционный план","file":"operational__19_long_shift.gif"},{"name":"Чертёж ЕСКД","file":"gost__19_long_shift.gif"},{"name":"Диагностический вид","file":"diagnostic__19_long_shift.gif"}]},{"name":"20. Восстановление с грузом","scenario":"stacker_20_loaded_recovery.json","views":[{"name":"Операционный план","file":"operational__20_loaded_recovery.gif"},{"name":"Чертёж ЕСКД","file":"gost__20_loaded_recovery.gif"},{"name":"Диагностический вид","file":"diagnostic__20_loaded_recovery.gif"}]},{"name":"21. Неверный X","scenario":"stacker_21_bad_stack.json","views":[{"name":"Операционный план","file":"operational__21_bad_stack.gif"},{"name":"Чертёж ЕСКД","file":"gost__21_bad_stack.gif"},{"name":"Диагностический вид","file":"diagnostic__21_bad_stack.gif"}]},{"name":"22. Неверный Z","scenario":"stacker_22_bad_row.json","views":[{"name":"Операционный план","file":"operational__22_bad_row.gif"},{"name":"Чертёж ЕСКД","file":"gost__22_bad_row.gif"},{"name":"Диагностический вид","file":"diagnostic__22_bad_row.gif"}]},{"name":"23. Неверный Y","scenario":"stacker_23_bad_section.json","views":[{"name":"Операционный план","file":"operational__23_bad_section.gif"},{"name":"Чертёж ЕСКД","file":"gost__23_bad_section.gif"},{"name":"Диагностический вид","file":"diagnostic__23_bad_section.gif"}]},{"name":"24. Ложная зарядка","scenario":"stacker_24_false_charge.json","views":[{"name":"Операционный план","file":"operational__24_false_charge.gif"},{"name":"Чертёж ЕСКД","file":"gost__24_false_charge.gif"},{"name":"Диагностический вид","file":"diagnostic__24_false_charge.gif"}]},{"name":"25. Потеря груза: приёмка","scenario":"stacker_25_lost_load.json","views":[{"name":"Операционный план","file":"operational__25_lost_load.gif"},{"name":"Чертёж ЕСКД","file":"gost__25_lost_load.gif"},{"name":"Диагностический вид","file":"diagnostic__25_lost_load.gif"}]},{"name":"26. Потеря груза: отгрузка","scenario":"stacker_26_lost_load.json","views":[{"name":"Операционный план","file":"operational__26_lost_load.gif"},{"name":"Чертёж ЕСКД","file":"gost__26_lost_load.gif"},{"name":"Диагностический вид","file":"diagnostic__26_lost_load.gif"}]},{"name":"27. Смещение при захвате","scenario":"stacker_27_pickup_drift.json","views":[{"name":"Операционный план","file":"operational__27_pickup_drift.gif"},{"name":"Чертёж ЕСКД","file":"gost__27_pickup_drift.gif"},{"name":"Диагностический вид","file":"diagnostic__27_pickup_drift.gif"}]},{"name":"28. Смещение в ячейке","scenario":"stacker_28_cell_drift.json","views":[{"name":"Операционный план","file":"operational__28_cell_drift.gif"},{"name":"Чертёж ЕСКД","file":"gost__28_cell_drift.gif"},{"name":"Диагностический вид","file":"diagnostic__28_cell_drift.gif"}]},{"name":"29. Потеря подтверждения выдвижения","scenario":"stacker_29_extension_sensor_loss.json","views":[{"name":"Операционный план","file":"operational__29_extension_sensor_loss.gif"}]},{"name":"30. Таймаут выдвижения","scenario":"stacker_30_extension_timeout.json","views":[{"name":"Операционный план","file":"operational__30_extension_timeout.gif"}]},{"name":"31. Таймаут хода Z","scenario":"stacker_31_transfer_timeout.json","views":[{"name":"Операционный план","file":"operational__31_transfer_timeout.gif"}]},{"name":"32. Таймаут возврата вил","scenario":"stacker_32_retraction_timeout.json","views":[{"name":"Операционный план","file":"operational__32_retraction_timeout.gif"}]},{"name":"33. Нет подтверждения груза","scenario":"stacker_33_load_sensor_timeout.json","views":[{"name":"Операционный план","file":"operational__33_load_sensor_timeout.gif"}]},{"name":"34. Таймаут подготовки высоты","scenario":"stacker_34_position_timeout.json","views":[{"name":"Операционный план","file":"operational__34_position_timeout.gif"}]},{"name":"35. Задержка возврата вил","scenario":"stacker_35_delayed_retraction.json","views":[{"name":"Операционный план","file":"operational__35_delayed_retraction.gif"}]},{"name":"36. Противоречие датчиков","scenario":"stacker_36_contradictory_sensors.json","views":[{"name":"Операционный план","file":"operational__36_contradictory_sensors.gif"}]},{"name":"37. Блокировка движения","scenario":"stacker_37_motion_interlock.json","views":[{"name":"Операционный план","file":"operational__37_motion_interlock.gif"}]},{"name":"38. Таймаут движения","scenario":"stacker_38_motion_timeout.json","views":[{"name":"Операционный план","file":"operational__38_motion_timeout.gif"}]},{"name":"39. Отмена: подготовка Z","scenario":"stacker_39_cancel_position.json","views":[{"name":"Операционный план","file":"operational__39_cancel_position.gif"}]},{"name":"40. Отмена: выдвижение","scenario":"stacker_40_cancel_extension.json","views":[{"name":"Операционный план","file":"operational__40_cancel_extension.gif"}]},{"name":"41. Отмена: перенос нагрузки","scenario":"stacker_41_cancel_transfer.json","views":[{"name":"Операционный план","file":"operational__41_cancel_transfer.gif"}]},{"name":"42. Отмена: возврат вил","scenario":"stacker_42_cancel_retraction.json","views":[{"name":"Операционный план","file":"operational__42_cancel_retraction.gif"}]},{"name":"43. Сброс и повторное задание","scenario":"stacker_43_fault_reset.json","views":[{"name":"Операционный план","file":"operational__43_fault_reset.gif"}]},{"name":"44. Потеря груза при возврате","scenario":"stacker_44_load_loss_retracting.json","views":[{"name":"Операционный план","file":"operational__44_load_loss_retracting.gif"}]},{"name":"45. Неверное положение хода Z","scenario":"stacker_45_invalid_lift_position.json","views":[{"name":"Операционный план","file":"operational__45_invalid_lift_position.gif"}]},{"name":"46. Таймаут укладки","scenario":"stacker_46_release_timeout.json","views":[{"name":"Операционный план","file":"operational__46_release_timeout.gif"}]},{"name":"47. Подтверждение на границе","scenario":"stacker_47_confirmation_deadline.json","views":[{"name":"Операционный план","file":"operational__47_confirmation_deadline.gif"}]},{"name":"48. Запоздалое подтверждение","scenario":"stacker_48_confirmation_too_late.json","views":[{"name":"Операционный план","file":"operational__48_confirmation_too_late.gif"}]}]}
+{
+  "version": 1,
+  "examples": [
+    {
+      "name": "01. Приёмка",
+      "scenario": "stacker_01_inbound.json",
+      "views": [
+        { "name": "Операционный план", "file": "operational__01_inbound.gif" },
+        { "name": "Чертёж ЕСКД", "file": "gost__01_inbound.gif" },
+        { "name": "Диагностический вид", "file": "diagnostic__01_inbound.gif" }
+      ]
+    },
+    {
+      "name": "02. Отгрузка",
+      "scenario": "stacker_02_outbound.json",
+      "views": [
+        { "name": "Операционный план", "file": "operational__02_outbound.gif" },
+        { "name": "Чертёж ЕСКД", "file": "gost__02_outbound.gif" },
+        { "name": "Диагностический вид", "file": "diagnostic__02_outbound.gif" }
+      ]
+    },
+    {
+      "name": "03. Приёмка и отгрузка",
+      "scenario": "stacker_03_roundtrip.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__03_roundtrip.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__03_roundtrip.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__03_roundtrip.gif"
+        }
+      ]
+    },
+    {
+      "name": "04. Приёмка: крайние ячейки",
+      "scenario": "stacker_04_inbound_corners.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__04_inbound_corners.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__04_inbound_corners.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__04_inbound_corners.gif"
+        }
+      ]
+    },
+    {
+      "name": "05. Отгрузка: крайние ячейки",
+      "scenario": "stacker_05_outbound_corners.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__05_outbound_corners.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__05_outbound_corners.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__05_outbound_corners.gif"
+        }
+      ]
+    },
+    {
+      "name": "06. Маршруты по осям",
+      "scenario": "stacker_06_axis_routes.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__06_axis_routes.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__06_axis_routes.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__06_axis_routes.gif"
+        }
+      ]
+    },
+    {
+      "name": "07. Изменение задания при занятости",
+      "scenario": "stacker_07_busy_updates.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__07_busy_updates.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__07_busy_updates.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__07_busy_updates.gif"
+        }
+      ]
+    },
+    {
+      "name": "08. Удерживаемый запрос",
+      "scenario": "stacker_08_held_request.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__08_held_request.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__08_held_request.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__08_held_request.gif"
+        }
+      ]
+    },
+    {
+      "name": "09. Повторное задание",
+      "scenario": "stacker_09_request_edges.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__09_request_edges.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__09_request_edges.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__09_request_edges.gif"
+        }
+      ]
+    },
+    {
+      "name": "10. Недопустимые адреса",
+      "scenario": "stacker_10_invalid_addresses.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__10_invalid_addresses.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__10_invalid_addresses.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__10_invalid_addresses.gif"
+        }
+      ]
+    },
+    {
+      "name": "11. Начальный груз",
+      "scenario": "stacker_11_initial_load.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__11_initial_load.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__11_initial_load.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__11_initial_load.gif"
+        }
+      ]
+    },
+    {
+      "name": "12. Разряд в простое",
+      "scenario": "stacker_12_low_battery_idle.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__12_low_battery_idle.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__12_low_battery_idle.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__12_low_battery_idle.gif"
+        }
+      ]
+    },
+    {
+      "name": "13. Отмена приёмки",
+      "scenario": "stacker_13_inbound_abort.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__13_inbound_abort.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__13_inbound_abort.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__13_inbound_abort.gif"
+        }
+      ]
+    },
+    {
+      "name": "14. Отмена отгрузки",
+      "scenario": "stacker_14_outbound_abort.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__14_outbound_abort.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__14_outbound_abort.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__14_outbound_abort.gif"
+        }
+      ]
+    },
+    {
+      "name": "15. Задержка прибытия",
+      "scenario": "stacker_15_partial_position.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__15_partial_position.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__15_partial_position.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__15_partial_position.gif"
+        }
+      ]
+    },
+    {
+      "name": "16. Задержки захвата",
+      "scenario": "stacker_16_delayed_grip.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__16_delayed_grip.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__16_delayed_grip.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__16_delayed_grip.gif"
+        }
+      ]
+    },
+    {
+      "name": "17. Задержки укладки",
+      "scenario": "stacker_17_delayed_release.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__17_delayed_release.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__17_delayed_release.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__17_delayed_release.gif"
+        }
+      ]
+    },
+    {
+      "name": "18. Приоритет разряда",
+      "scenario": "stacker_18_battery_priority.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__18_battery_priority.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__18_battery_priority.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__18_battery_priority.gif"
+        }
+      ]
+    },
+    {
+      "name": "19. Длительная смена",
+      "scenario": "stacker_19_long_shift.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__19_long_shift.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__19_long_shift.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__19_long_shift.gif"
+        }
+      ]
+    },
+    {
+      "name": "20. Восстановление с грузом",
+      "scenario": "stacker_20_loaded_recovery.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__20_loaded_recovery.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__20_loaded_recovery.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__20_loaded_recovery.gif"
+        }
+      ]
+    },
+    {
+      "name": "21. Неверный X",
+      "scenario": "stacker_21_bad_stack.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__21_bad_stack.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__21_bad_stack.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__21_bad_stack.gif"
+        }
+      ]
+    },
+    {
+      "name": "22. Неверный Z",
+      "scenario": "stacker_22_bad_row.json",
+      "views": [
+        { "name": "Операционный план", "file": "operational__22_bad_row.gif" },
+        { "name": "Чертёж ЕСКД", "file": "gost__22_bad_row.gif" },
+        { "name": "Диагностический вид", "file": "diagnostic__22_bad_row.gif" }
+      ]
+    },
+    {
+      "name": "23. Неверный Y",
+      "scenario": "stacker_23_bad_section.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__23_bad_section.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__23_bad_section.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__23_bad_section.gif"
+        }
+      ]
+    },
+    {
+      "name": "24. Ложная зарядка",
+      "scenario": "stacker_24_false_charge.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__24_false_charge.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__24_false_charge.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__24_false_charge.gif"
+        }
+      ]
+    },
+    {
+      "name": "25. Потеря груза: приёмка",
+      "scenario": "stacker_25_lost_load.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__25_lost_load.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__25_lost_load.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__25_lost_load.gif"
+        }
+      ]
+    },
+    {
+      "name": "26. Потеря груза: отгрузка",
+      "scenario": "stacker_26_lost_load.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__26_lost_load.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__26_lost_load.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__26_lost_load.gif"
+        }
+      ]
+    },
+    {
+      "name": "27. Смещение при захвате",
+      "scenario": "stacker_27_pickup_drift.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__27_pickup_drift.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__27_pickup_drift.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__27_pickup_drift.gif"
+        }
+      ]
+    },
+    {
+      "name": "28. Смещение в ячейке",
+      "scenario": "stacker_28_cell_drift.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__28_cell_drift.gif"
+        },
+        { "name": "Чертёж ЕСКД", "file": "gost__28_cell_drift.gif" },
+        {
+          "name": "Диагностический вид",
+          "file": "diagnostic__28_cell_drift.gif"
+        }
+      ]
+    },
+    {
+      "name": "29. Потеря подтверждения выдвижения",
+      "scenario": "stacker_29_extension_sensor_loss.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__29_extension_sensor_loss.gif"
+        }
+      ]
+    },
+    {
+      "name": "30. Таймаут выдвижения",
+      "scenario": "stacker_30_extension_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__30_extension_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "31. Таймаут хода Z",
+      "scenario": "stacker_31_transfer_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__31_transfer_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "32. Таймаут возврата вил",
+      "scenario": "stacker_32_retraction_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__32_retraction_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "33. Нет подтверждения груза",
+      "scenario": "stacker_33_load_sensor_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__33_load_sensor_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "34. Таймаут подготовки высоты",
+      "scenario": "stacker_34_position_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__34_position_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "35. Задержка возврата вил",
+      "scenario": "stacker_35_delayed_retraction.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__35_delayed_retraction.gif"
+        }
+      ]
+    },
+    {
+      "name": "36. Противоречие датчиков",
+      "scenario": "stacker_36_contradictory_sensors.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__36_contradictory_sensors.gif"
+        }
+      ]
+    },
+    {
+      "name": "37. Блокировка движения",
+      "scenario": "stacker_37_motion_interlock.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__37_motion_interlock.gif"
+        }
+      ]
+    },
+    {
+      "name": "38. Таймаут движения",
+      "scenario": "stacker_38_motion_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__38_motion_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "39. Отмена: подготовка Z",
+      "scenario": "stacker_39_cancel_position.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__39_cancel_position.gif"
+        }
+      ]
+    },
+    {
+      "name": "40. Отмена: выдвижение",
+      "scenario": "stacker_40_cancel_extension.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__40_cancel_extension.gif"
+        }
+      ]
+    },
+    {
+      "name": "41. Отмена: перенос нагрузки",
+      "scenario": "stacker_41_cancel_transfer.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__41_cancel_transfer.gif"
+        }
+      ]
+    },
+    {
+      "name": "42. Отмена: возврат вил",
+      "scenario": "stacker_42_cancel_retraction.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__42_cancel_retraction.gif"
+        }
+      ]
+    },
+    {
+      "name": "43. Сброс и повторное задание",
+      "scenario": "stacker_43_fault_reset.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__43_fault_reset.gif"
+        }
+      ]
+    },
+    {
+      "name": "44. Потеря груза при возврате",
+      "scenario": "stacker_44_load_loss_retracting.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__44_load_loss_retracting.gif"
+        }
+      ]
+    },
+    {
+      "name": "45. Неверное положение хода Z",
+      "scenario": "stacker_45_invalid_lift_position.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__45_invalid_lift_position.gif"
+        }
+      ]
+    },
+    {
+      "name": "46. Таймаут укладки",
+      "scenario": "stacker_46_release_timeout.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__46_release_timeout.gif"
+        }
+      ]
+    },
+    {
+      "name": "47. Подтверждение на границе",
+      "scenario": "stacker_47_confirmation_deadline.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__47_confirmation_deadline.gif"
+        }
+      ]
+    },
+    {
+      "name": "48. Запоздалое подтверждение",
+      "scenario": "stacker_48_confirmation_too_late.json",
+      "views": [
+        {
+          "name": "Операционный план",
+          "file": "operational__48_confirmation_too_late.gif"
+        }
+      ]
+    }
+  ]
+}

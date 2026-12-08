@@ -145,7 +145,7 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
     JAVA_HOME="$JDK_FOUND"
     echo "==> Пусковой JDK: $JAVA_HOME (найден автоматически, версия $(jdk_major "$JAVA_HOME"))"
   else
-    echo "!!  JDK из диапазона $JDK_MIN…$JDK_MAX не найден; сборка пойдёт на текущем JDK (версия $(current_major || echo 'неизвестна'))." >&2
+    echo "!!  JDK из диапазона $JDK_MIN $JDK_MAX не найден; сборка пойдёт на текущем JDK (версия $(current_major || echo 'неизвестна'))." >&2
     echo "    Измерено фичей 0224: работают $JDK_MIN и $JDK_MAX; выше не проверялось, ниже требует Gradle." >&2
     echo "    Свой JDK можно указать явно: --jdk /путь/к/jdk" >&2
   fi
