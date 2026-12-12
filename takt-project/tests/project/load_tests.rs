@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use takt_project::{Error, Export, Form, Kind, Limits, load, pack, unpack};
+use takt_project::{Error, Export, FORMAT, Form, Kind, Limits, load, pack, unpack};
 
 fn data(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -58,6 +58,7 @@ fn a_directory_with_a_manifest_is_read_as_the_manifest_says() {
 #[test]
 fn an_archive_is_read_back_as_the_same_project() {
     let project = load(&data("directory")).expect("каталог");
+    assert_eq!(project.manifest.format, 5, "фикстура старого формата");
     let bytes = pack(&Export {
         actions: None,
         action_files: Vec::new(),
@@ -73,7 +74,10 @@ fn an_archive_is_read_back_as_the_same_project() {
     std::fs::write(&path, &bytes).expect("запись");
     let back = load(&path).expect("архив");
     assert_eq!(back.form, Form::Archive);
-    assert_eq!(back.manifest, project.manifest);
+    assert_eq!(back.manifest.format, FORMAT, "формат архива обновлён");
+    let mut expected_manifest = project.manifest.clone();
+    expected_manifest.format = FORMAT;
+    assert_eq!(back.manifest, expected_manifest);
     assert_eq!(back.files, project.files, "вывод цели в состав не попал");
     assert_eq!(back.root, dir.path());
     // Сервис судит архив своими пределами, командная строка - без них.
