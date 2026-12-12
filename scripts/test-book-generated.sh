@@ -13,6 +13,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATE="$ROOT/scripts/check-book-generated.sh"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -26,7 +27,14 @@ echo "Сторож гейта снимков book/ (фича 0274)..."
 mkdir -p "$TMP/tree/book"
 cp -R "$ROOT/book/src" "$TMP/tree/book/src"
 
-run_gate() { BG_ROOT="$TMP/tree" TAKTC="$ROOT/target/precheck/debug/taktc" sh "$GATE" >"$TMP/out" 2>&1; }
+run_gate() { BG_ROOT="$TMP/tree" TAKTC="$TAKTC" sh "$GATE" >"$TMP/out" 2>&1; }
+
+# Фикстура принадлежит этой проверке: устаревшие снимки исходного дерева
+# отдельно отвергает check-book-generated.sh, они не подменяют тест мутации.
+BG_ROOT="$TMP/tree" TAKTC="$TAKTC" sh "$GATE" --update >"$TMP/out" 2>&1 || {
+    cat "$TMP/out" >&2
+    exit 1
+}
 
 # --- 1. Согласованное дерево принимается ------------------------------------
 if run_gate; then
@@ -55,7 +63,7 @@ else
 fi
 
 # --- 3. Обновление приводит дерево в порядок --------------------------------
-if BG_ROOT="$TMP/tree" TAKTC="$ROOT/target/precheck/debug/taktc" sh "$GATE" --update >/dev/null 2>&1 && run_gate; then
+if BG_ROOT="$TMP/tree" TAKTC="$TAKTC" sh "$GATE" --update >/dev/null 2>&1 && run_gate; then
     ok "--update возвращает согласие"
 else
     fail "--update не восстановил согласие: $(cat "$TMP/out")"

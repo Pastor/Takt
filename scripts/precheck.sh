@@ -17,6 +17,10 @@ fi
 # когда тестовые бинарники и промежуточные файлы уже не нужны.
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 PRECHECK_TARGET_DIR="${PRECHECK_TARGET_DIR:-$REPO_ROOT/target/precheck}"
+case "$PRECHECK_TARGET_DIR" in
+  /*) ;;
+  *) PRECHECK_TARGET_DIR="$REPO_ROOT/$PRECHECK_TARGET_DIR" ;;
+esac
 export CARGO_TARGET_DIR="$PRECHECK_TARGET_DIR"
 export CARGO_INCREMENTAL=0
 EXAMPLE_FLAGS="$REPO_ROOT/scripts/example-flags.sh"
@@ -514,8 +518,9 @@ python3 "$(dirname "$0")/check-scheme-fonts.py"
 # в `$PRECHECK_TARGET_DIR`. Работало это лишь потому, что в рабочем каталоге
 # случайно лежал ранее собранный бинарник; после первой его чистки проверка падал -
 # и падал С ложной причиной: "Примеры не в каноне" вместо "нет taktc".
-TAKTC="$PRECHECK_TARGET_DIR/debug/taktc"
-TAKT_SIM="$PRECHECK_TARGET_DIR/debug/takt-sim"
+export TAKTC="$PRECHECK_TARGET_DIR/debug/taktc"
+export TAKT_SIM="$PRECHECK_TARGET_DIR/debug/takt-sim"
+python3 "$(dirname "$0")/test-book-tool-paths.py" "$TAKTC" "$TAKT_SIM"
 python3 "$(dirname "$0")/check-target-capabilities.py" --probe "$TAKTC"
 
 # Инструмент снятия замера. Стоит здесь, после сборки:
@@ -534,7 +539,7 @@ python3 "$(dirname "$0")/check-target-capabilities.py" --probe "$TAKTC"
 # и обязаны быть в каноне. Фикстуры `tests/data/` намеренно не
 # проверяются: часть тестов завязана на их раскладку и позиции.
 echo "Проверка формата примеров (taktc fmt --check)..."
-$TAKTC fmt --check examples/ || {
+"$TAKTC" fmt --check examples/ || {
   echo "  Примеры не в каноне. Исправить: $TAKTC fmt examples/"
   exit 1
 }
@@ -610,7 +615,7 @@ for takt_file in examples/*.takt; do
   writer_flags="$(sh "$EXAMPLE_FLAGS" "$takt_file" "$REPO_ROOT")"
   echo "  $takt_file → $C_OUTPUT/${name}.c / ${name}.h"
   generation_log="$(mktemp)"
-  if ! $TAKTC compile "$takt_file" $writer_flags -o "$C_OUTPUT" >"$generation_log" 2>&1; then
+  if ! "$TAKTC" compile "$takt_file" $writer_flags -o "$C_OUTPUT" >"$generation_log" 2>&1; then
     cat "$generation_log"
     if grep -q 'SE-133' "$generation_log"; then
       rm -f "$generation_log"
@@ -625,20 +630,20 @@ for takt_file in examples/*.takt; do
   # Цель st. Отказ не валит предкоммит: генератор дописывается
   # и на непокрытом узле он закономерно
   # отвечает ST-011 - это замысел ("никакого тихого пропуска"), а не поломка.
-  $TAKTC compile "$takt_file" $writer_flags -t st -o "$ST_OUTPUT" \
+  "$TAKTC" compile "$takt_file" $writer_flags -t st -o "$ST_OUTPUT" \
     || echo "    [предупреждение] цель st: $takt_file не транслируется (бэкенд не закончен)"
   # Цель rust. Отказ не валит предкоммит по той же причине, что и у
   # st: на непокрытом узле генератор закономерно отвечает RS-0xx - это замысел
   # ("никакого тихого пропуска"), а не поломка. Что именно не покрыто -
   # перечислено в README, раздел "Генерация Rust".
-  $TAKTC compile "$takt_file" $writer_flags -t rust -o "$RUST_OUTPUT" \
+  "$TAKTC" compile "$takt_file" $writer_flags -t rust -o "$RUST_OUTPUT" \
     || echo "    [предупреждение] цель rust: $takt_file не транслируется (бэкенд не закончен)"
   # Цель sv. Отказ здесь не валит предкоммит, но и не остаётся
   # безнаказанным: список обязательных примеров проверяется ниже отдельно
   # ($SV_TRANSLATABLE) - иначе выпадение примера из проверки прошло бы молча.
   # float-примерам добавляется --float-as-q (иначе SV-003).
   # shellcheck disable=SC2046,SC2086
-  $TAKTC compile "$takt_file" $writer_flags -t sv $(sv_float_flags "$name") -o "$SV_OUTPUT" \
+  "$TAKTC" compile "$takt_file" $writer_flags -t sv $(sv_float_flags "$name") -o "$SV_OUTPUT" \
     || echo "    [предупреждение] цель sv: $takt_file не транслируется"
 done
 
@@ -649,7 +654,7 @@ done
 # добавляет рядом с ядром обёртку `<name>_apb.sv`, ядро при этом не меняется.
 # Проверки ниже проверяют оба файла - и линтом с синтезом, и тестбенчем.
 for name in $SV_MMIO_TRANSLATABLE; do
-  $TAKTC compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t sv-mmio --bus=apb -o "$SV_MMIO_OUTPUT" \
+  "$TAKTC" compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t sv-mmio --bus=apb -o "$SV_MMIO_OUTPUT" \
     || echo "    [предупреждение] цель sv-mmio: examples/${name}.takt не транслируется"
 done
 echo "Готово. Файлы в $C_OUTPUT/"
@@ -699,11 +704,11 @@ for takt_file in examples/*.takt; do
     d3="$(mktemp -d)"
     d4="$(mktemp -d)"
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $writer_flags $flag -o "$d1" >/dev/null 2>&1 || true
+    "$TAKTC" compile "$takt_file" $writer_flags $flag -o "$d1" >/dev/null 2>&1 || true
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $writer_flags $flag -o "$d2" >/dev/null 2>&1 || true
+    "$TAKTC" compile "$takt_file" $writer_flags $flag -o "$d2" >/dev/null 2>&1 || true
     # shellcheck disable=SC2086
-    $TAKTC compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d3" >/dev/null 2>&1 || true
+    "$TAKTC" compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d3" >/dev/null 2>&1 || true
     # Объявляет ли параметры сам пример либо файл, который он подключает:
     # параметры может объявлять библиотека, а форма вывода меняется у импортёра.
     # Проверяется именно этот пример, а не корпус целиком - иначе один
@@ -720,7 +725,7 @@ for takt_file in examples/*.takt; do
     fi
     if [ "$parameterized" -eq 1 ]; then
       # shellcheck disable=SC2086
-      $TAKTC compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d4" >/dev/null 2>&1 || true
+      "$TAKTC" compile "$takt_file" $writer_flags $flag --parameters=specialize -o "$d4" >/dev/null 2>&1 || true
     fi
     if ! diff -r "$d1" "$d2" >/dev/null 2>&1; then
       echo "  $name [$tgt] → НЕДЕТЕРМИНИЗМ (два прогона разошлись):"
@@ -761,7 +766,7 @@ float_embed_failed=0
 for name in $FLOAT_AS_Q_EXAMPLES; do
   for etgt in c-hal st-at; do
     d="$(mktemp -d)"
-    if $TAKTC compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t "$etgt" \
+    if "$TAKTC" compile "examples/${name}.takt" $(sh "$EXAMPLE_FLAGS" "examples/${name}.takt" "$REPO_ROOT") -t "$etgt" \
          --float-embedded --float-as-q="$FLOAT_AS_Q_PREC" -o "$d" >/dev/null 2>&1; then
       echo "  $name [$etgt] → q сформирован (--float-embedded --float-as-q=$FLOAT_AS_Q_PREC)"
     else

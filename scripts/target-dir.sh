@@ -13,9 +13,36 @@
 # 3) target - умолчание cargo.
 #
 # Использование: BIN_DIR="$("$(dirname "$0")/target-dir.sh")"
+# Для исполняемого файла: target-dir.sh --tool taktc "${TAKTC:-}".
+# Явный относительный путь считается от каталога вызова; каталог Cargo
+# считается от корня исходников, независимо от подмены корпуса проверки.
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [ "${1:-}" = "--tool" ]; then
+    case "${2:-}" in
+        taktc|takt-sim) TOOL="$2" ;;
+        *) echo "target-dir: неизвестный инструмент ${2:-}" >&2; exit 1 ;;
+    esac
+    if [ -n "${3:-}" ]; then
+        TOOL_PATH="$3"
+        TOOL_ROOT="$(pwd -P)"
+    else
+        TOOL_PATH="$("$0")/$TOOL"
+        TOOL_ROOT="$ROOT"
+    fi
+    case "$TOOL_PATH" in
+        /*) ;;
+        *) TOOL_PATH="$TOOL_ROOT/$TOOL_PATH" ;;
+    esac
+    if [ ! -f "$TOOL_PATH" ] || [ ! -x "$TOOL_PATH" ]; then
+        echo "target-dir: не найден исполняемый инструмент $TOOL_PATH" >&2
+        exit 1
+    fi
+    printf '%s\n' "$TOOL_PATH"
+    exit 0
+fi
 
 if [ -n "${CARGO_TARGET_DIR:-}" ]; then
     printf '%s/debug\n' "$CARGO_TARGET_DIR"

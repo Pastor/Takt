@@ -13,7 +13,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATE="$ROOT/scripts/check-readme-commands.sh"
-TAKTC="$ROOT/target/precheck/debug/taktc"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

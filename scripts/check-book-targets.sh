@@ -31,7 +31,7 @@ set -eu
 . "$(dirname "$0")/gatelib.sh"
 
 ROOT="${BT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-TAKTC="${TAKTC:-$ROOT/target/precheck/debug/taktc}"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 IEC_LIB="${IEC2C_LIB:-$HOME/.local/share/matiec/lib}"
 STRICT="${PRECHECK_STRICT:-0}"
 

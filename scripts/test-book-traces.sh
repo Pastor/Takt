@@ -11,7 +11,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATE="$ROOT/scripts/check-book-traces.py"
-TAKT_SIM="${TAKT_SIM:-$ROOT/target/precheck/debug/takt-sim}"
+TAKT_SIM="$("$(dirname "$0")/target-dir.sh" --tool takt-sim "${TAKT_SIM:-}")"
 
 if [ ! -x "$TAKT_SIM" ]; then
     echo "test-book-traces: не найден симулятор $TAKT_SIM" >&2

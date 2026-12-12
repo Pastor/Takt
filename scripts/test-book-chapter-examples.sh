@@ -11,7 +11,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATE="$ROOT/scripts/check-book-chapter-examples.py"
-TAKTC="${TAKTC:-$ROOT/target/precheck/debug/taktc}"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 
 if [ ! -x "$TAKTC" ]; then
     echo "test-book-chapter-examples: не найден компилятор $TAKTC" >&2

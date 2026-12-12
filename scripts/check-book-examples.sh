@@ -6,8 +6,8 @@
 set -eu
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 REPO_ROOT="${BE_ROOT:-$(dirname "$SCRIPT_DIR")}"
-TAKTC="${TAKTC:-$REPO_ROOT/target/precheck/debug/taktc}"
-TAKT_SIM="${TAKT_SIM:-$REPO_ROOT/target/precheck/debug/takt-sim}"
+TAKTC="$("$SCRIPT_DIR/target-dir.sh" --tool taktc "${TAKTC:-}")"
+TAKT_SIM="$("$SCRIPT_DIR/target-dir.sh" --tool takt-sim "${TAKT_SIM:-}")"
 EXAMPLE_FLAGS="$SCRIPT_DIR/example-flags.sh"
 . "$SCRIPT_DIR/gatelib.sh"
 BOOK_TICKS="${BOOK_TICKS:-10}"

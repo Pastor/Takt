@@ -35,7 +35,7 @@ set -eu
 . "$(dirname "$0")/gatelib.sh"
 
 ROOT="${BG_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-TAKTC="${TAKTC:-$ROOT/target/precheck/debug/taktc}"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 UPDATE=0
 [ "${1:-}" = "--update" ] && UPDATE=1
 

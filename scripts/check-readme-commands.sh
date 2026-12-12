@@ -30,7 +30,7 @@ set -eu
 . "$(dirname "$0")/gatelib.sh"
 
 ROOT="${RC_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-TAKTC="${TAKTC:-$ROOT/target/precheck/debug/taktc}"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 README="$ROOT/README.md"
 
 echo "Гейт команд README (фича 0275)..."

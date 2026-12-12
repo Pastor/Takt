@@ -15,7 +15,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GATE="$ROOT/scripts/check-book-targets.sh"
-TAKTC="${TAKTC:-$ROOT/target/precheck/debug/taktc}"
+TAKTC="$("$(dirname "$0")/target-dir.sh" --tool taktc "${TAKTC:-}")"
 
 if [ ! -x "$TAKTC" ]; then
     echo "test-book-targets: не найден компилятор $TAKTC" >&2
@@ -56,21 +56,21 @@ else
 fi
 
 # 2. Вывод, отвергнутый инструментом, ловится.
-cat > "$TMP/spoil-taktc" <<SPOIL
+export BOOK_TARGET_REAL_TAKTC="$TAKTC"
+cat > "$TMP/spoil-taktc" <<'SPOIL'
 #!/bin/sh
-"$TAKTC" "\$@" || exit \$?
-for f in \$(find "\$TMP" -name '*.c' 2>/dev/null); do :; done
+"$BOOK_TARGET_REAL_TAKTC" "$@" || exit $?
 # Каталог вывода - аргумент после -o.
 OUT=""
 prev=""
-for a in "\$@"; do
-    [ "\$prev" = "-o" ] && OUT="\$a"
-    prev="\$a"
+for a in "$@"; do
+    [ "$prev" = "-o" ] && OUT="$a"
+    prev="$a"
 done
-[ -n "\$OUT" ] || exit 0
-for f in "\$OUT"/*.c; do
-    [ -e "\$f" ] || continue
-    printf 'int takt_gate_probe(void) { int x; return x; }\n' >> "\$f"
+[ -n "$OUT" ] || exit 0
+for f in "$OUT"/*.c; do
+    [ -e "$f" ] || continue
+    printf 'int takt_gate_probe(void) { int x; return x; }\n' >> "$f"
 done
 SPOIL
 chmod +x "$TMP/spoil-taktc"

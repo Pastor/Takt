@@ -13,9 +13,20 @@ from pathlib import Path
 
 
 SCRIPTS = Path(__file__).resolve().parent
-ROOT = SCRIPTS.parent
-COMPILER = os.environ.get("TAKTC", str(ROOT / "target/precheck/debug/taktc"))
-SIMULATOR = os.environ.get("TAKT_SIM", str(ROOT / "target/precheck/debug/takt-sim"))
+
+
+def selected_tool(name, variable):
+    result = subprocess.run(
+        [str(SCRIPTS / "target-dir.sh"), "--tool", name, os.environ.get(variable, "")],
+        text=True, capture_output=True, check=False,
+    )
+    if result.returncode:
+        sys.exit(result.stderr.strip())
+    return result.stdout.rstrip("\n")
+
+
+COMPILER = selected_tool("taktc", "TAKTC")
+SIMULATOR = selected_tool("takt-sim", "TAKT_SIM")
 LIBRARY = "model M { start Run {} }\n"
 RUNNABLE = "start Run {}\n"
 
