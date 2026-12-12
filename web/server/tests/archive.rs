@@ -81,6 +81,7 @@ fn entries(bytes: &[u8]) -> std::collections::BTreeMap<String, String> {
 
 #[tokio::test]
 async fn the_archive_makes_a_round_trip_through_the_service() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("a_round").await else {
         return skipped("круговой рейс архива");
     };
@@ -177,6 +178,7 @@ async fn the_archive_makes_a_round_trip_through_the_service() {
 
 #[tokio::test]
 async fn a_broken_archive_is_refused_by_words() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("a_broken").await else {
         return skipped("испорченный архив");
     };
@@ -228,6 +230,7 @@ async fn a_broken_archive_is_refused_by_words() {
 
 #[tokio::test]
 async fn the_archive_follows_visibility() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("a_access").await else {
         return skipped("доступ к архиву");
     };
@@ -266,6 +269,7 @@ async fn the_archive_follows_visibility() {
 
 #[tokio::test]
 async fn generation_goes_into_the_archive_when_asked() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("a_generated").await else {
         return skipped("генерация в архиве");
     };
@@ -330,6 +334,7 @@ async fn generation_goes_into_the_archive_when_asked() {
 
 #[tokio::test]
 async fn a_target_that_refuses_says_so_in_the_archive() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("a_refusal").await else {
         return skipped("отказ цели в архиве");
     };
@@ -376,6 +381,7 @@ async fn a_target_that_refuses_says_so_in_the_archive() {
 
 #[tokio::test]
 async fn the_build_target_and_flags_survive_the_round_trip() {
+    let _scenario = common::archive_scenario().await;
     // Пара проверяется модулем и при загрузке: без статики загрузка берёт умолчания, и
     // проверка судила бы не то.
     if std::env::var("TAKT_WEB_TEST_STATIC").is_err() {
@@ -450,4 +456,86 @@ fn without_build_pair() -> Vec<u8> {
         zip.finish().expect("конец");
     }
     buffer.into_inner()
+}
+
+/// Захваченный бюджет архива отказывает соседнему запросу до снятия writer-lock.
+#[tokio::test]
+async fn concurrent_archive_is_refused_until_the_snapshot_finishes() {
+    use http_body_util::BodyExt as _;
+    use std::time::Duration;
+    use tower::ServiceExt as _;
+
+    let _scenario = common::archive_scenario().await;
+    let Some(stand) = Stand::open("a_concurrent").await else {
+        return skipped("конкурентная выгрузка архива");
+    };
+    let author = person(&stand, "archive_owner").await;
+    let id = project(&stand, &author, "ConcurrentArchive").await;
+    let pool = takt_web_server::db::pool(&stand.scoped()).unwrap();
+    let mut locker = pool.get().await.unwrap();
+    let observer = pool.get().await.unwrap();
+    let locker_pid: i32 = locker
+        .query_one("SELECT pg_backend_pid()", &[])
+        .await
+        .unwrap()
+        .get(0);
+    let writer = locker.transaction().await.unwrap();
+    writer
+        .query_one("SELECT id FROM projects WHERE id=$1 FOR UPDATE", &[&id])
+        .await
+        .unwrap();
+    let app = stand.app.clone();
+    let request = Request::get(format!("/api/projects/{id}/archive"))
+        .header("authorization", format!("Bearer {author}"))
+        .body(Body::empty())
+        .unwrap();
+    let export = tokio::spawn(async move {
+        let response = app.oneshot(request).await.unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (status, bytes)
+    });
+    // В export permit берётся до FOR UPDATE OF p. Ждём именно этот SQL,
+    // а не произвольную задержку, которая могла бы оставить запрос до permit.
+    let blocked = tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let waiting: bool = observer.query_one(
+                "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query LIKE '%FOR UPDATE OF p%')",
+                &[&locker_pid],
+            ).await.unwrap().get(0);
+            if waiting { break; }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }).await;
+    if blocked.is_err() {
+        writer.rollback().await.unwrap();
+        export.abort();
+        panic!("export did not reach its snapshot lock after acquiring the archive permit");
+    }
+    let competing = tokio::time::timeout(
+        Duration::from_secs(5),
+        stand.bytes(&format!("/api/projects/{id}/archive"), Some(&author)),
+    )
+    .await;
+    // Снимаем замок и при ошибке конкурирующего запроса: тест не оставляет
+    // фоновую выгрузку заблокированной при изменении порядка замков.
+    writer.commit().await.unwrap();
+    let (first_status, bytes) = tokio::time::timeout(Duration::from_secs(10), export)
+        .await
+        .expect("snapshot export timed out")
+        .unwrap();
+    let (status, body) = competing.expect("competing export must refuse without waiting");
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    let error: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(error["error"], "too_many_requests");
+    assert_eq!(first_status, StatusCode::OK);
+    assert!(entries(&bytes).contains_key("src/model.takt"));
+    let recovered = tokio::time::timeout(
+        Duration::from_secs(5),
+        stand.bytes(&format!("/api/projects/{id}/archive"), Some(&author)),
+    )
+    .await
+    .expect("archive permit was not released after the snapshot finished");
+    assert_eq!(recovered.0, StatusCode::OK);
+    stand.drop_schema().await;
 }

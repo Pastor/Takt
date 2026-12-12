@@ -25,6 +25,14 @@ use takt_web_server::projects;
 use takt_web_server::rate::Window;
 use takt_web_server::routes::{self, AppState};
 
+// Схемы базы независимы, но бюджет памяти архива общий для процесса тестового
+// бинарника. Изолируем сценарии, не меняя продуктовый отказ конкурентному запросу.
+static ARCHIVE_SCENARIOS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+pub async fn archive_scenario() -> tokio::sync::MutexGuard<'static, ()> {
+    ARCHIVE_SCENARIOS.lock().await
+}
+
 /// Живой стенд: роутер и его состояние.
 pub struct Stand {
     pub app: axum::Router,

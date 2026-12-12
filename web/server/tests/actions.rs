@@ -7,8 +7,6 @@ use common::{Stand, skipped};
 use http_body_util::BodyExt as _;
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
-// Archive capture uses a process-wide memory permit; independent fixtures serialize exports.
-static SERIAL: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 const GIF: &[u8] = include_bytes!("fixtures/media.gif");
 async fn binary(
     s: &Stand,
@@ -59,7 +57,7 @@ async fn export(s: &Stand, id: &str, token: &str) -> Vec<u8> {
 }
 #[tokio::test]
 async fn metadata_permissions_versions_both_gif_paths_and_archive_roundtrip() {
-    let _serial = SERIAL.lock().await;
+    let _scenario = common::archive_scenario().await;
     let Some(s) = Stand::open("actions_roundtrip").await else {
         return skipped("actions");
     };
@@ -364,7 +362,7 @@ fn metadata_validation_and_legacy_import_collision() {
 
 #[tokio::test]
 async fn migration14_preserves_mixed_legacy_resources_and_persists_explicit_names() {
-    let _serial = SERIAL.lock().await;
+    let _scenario = common::archive_scenario().await;
     let Some(s) = Stand::open("actions_migrate").await else {
         return skipped("actions migration");
     };
@@ -424,7 +422,7 @@ async fn migration14_preserves_mixed_legacy_resources_and_persists_explicit_name
 
 #[tokio::test]
 async fn export_waits_for_atomic_resource_metadata_write_before_capture() {
-    let _serial = SERIAL.lock().await;
+    let _scenario = common::archive_scenario().await;
     let Some(s) = Stand::open("actions_capture").await else {
         return skipped("actions snapshot");
     };

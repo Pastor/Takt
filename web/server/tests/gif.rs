@@ -6,6 +6,7 @@ use common::{Stand, skipped};
 
 #[tokio::test]
 async fn gif_file_round_trip_permissions_sizes_archive_and_retention() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open_with("gif_resource", |c| c.user_bytes = 256 * 1024 * 1024).await
     else {
         return skipped("GIF resources");
@@ -158,6 +159,7 @@ async fn gif_upgrade_from_12_is_idempotent() {
 
 #[tokio::test]
 async fn full_source_project_accepts_resources_and_enforces_each_count() {
+    let _scenario = common::archive_scenario().await;
     let Some(stand) = Stand::open("gif_independent_counts").await else {
         return skipped("GIF independent counts");
     };
@@ -177,7 +179,7 @@ async fn full_source_project_accepts_resources_and_enforces_each_count() {
         )
         .await;
     let id = project["id"].as_str().unwrap();
-    for index in 0..32 {
+    for index in 0..takt_web_server::limits::FILES_PER_PROJECT {
         let path = format!("/api/projects/{id}/files/note{index}.md");
         let (status, body) = stand
             .put_as(&path, token, serde_json::json!({"text":"note"}))
@@ -195,6 +197,13 @@ async fn full_source_project_accepts_resources_and_enforces_each_count() {
             .0,
         StatusCode::PAYLOAD_TOO_LARGE
     );
+    // Общий предел включает GIF: освобождаем их долю, сохраняя заполненный проект.
+    for index in 0..takt_web_server::limits::GIF_FILES_PER_PROJECT {
+        let (status, body) = stand
+            .delete_as(&format!("/api/projects/{id}/files/note{index}.md"), token)
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
     let bytes = include_bytes!("../../tests/data/gif/disposal.gif");
     let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
     let path = format!("/api/projects/{id}/files/movie0.gif");
@@ -206,12 +215,26 @@ async fn full_source_project_accepts_resources_and_enforces_each_count() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{body}");
+    for index in 1..takt_web_server::limits::GIF_FILES_PER_PROJECT {
+        let path = format!("/api/projects/{id}/files/movie{index}.gif");
+        let (status, body) = stand
+            .put_as(
+                &path,
+                token,
+                serde_json::json!({"text":encoded,"encoding":"base64"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
     let (status, archive) = stand
         .bytes(&format!("/api/projects/{id}/archive"), Some(token))
         .await;
     assert_eq!(status, StatusCode::OK);
     let parsed = takt_web_server::archive::unpack(&archive).unwrap();
-    assert_eq!(parsed.sources.len(), 33);
+    assert_eq!(
+        parsed.sources.len(),
+        takt_web_server::limits::FILES_PER_PROJECT as usize
+    );
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&archive)).unwrap();
     let mut actual = Vec::new();
     std::io::Read::read_to_end(&mut zip.by_name("actions/movie0.gif").unwrap(), &mut actual)
@@ -227,27 +250,31 @@ async fn full_source_project_accepts_resources_and_enforces_each_count() {
             .1["text"],
         encoded
     );
-    for index in 1..32 {
-        let path = format!("/api/projects/{id}/files/movie{index}.gif");
-        let (status, body) = stand
-            .put_as(
-                &path,
-                token,
-                serde_json::json!({"text":encoded,"encoding":"base64"}),
-            )
-            .await;
-        assert_eq!(status, StatusCode::OK, "{body}");
-    }
+    // Слот свободен: следующий отказ проверяет отдельный предел GIF.
+    let text_index = takt_web_server::limits::GIF_FILES_PER_PROJECT;
+    let (status, body) = stand
+        .delete_as(
+            &format!("/api/projects/{id}/files/note{text_index}.md"),
+            token,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = stand
+        .put_as(
+            &format!("/api/projects/{id}/files/extra.gif"),
+            token,
+            serde_json::json!({"text":encoded,"encoding":"base64"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{body}");
+    assert_eq!(body["error"], "limit_exceeded");
     assert_eq!(
-        stand
-            .put_as(
-                &format!("/api/projects/{id}/files/extra.gif"),
-                token,
-                serde_json::json!({"text":encoded,"encoding":"base64"})
-            )
-            .await
-            .0,
-        StatusCode::PAYLOAD_TOO_LARGE
+        body["message"],
+        format!(
+            "число ресурсов в проекте: предел {}, получено {}",
+            takt_web_server::limits::GIF_FILES_PER_PROJECT,
+            takt_web_server::limits::GIF_FILES_PER_PROJECT + 1
+        )
     );
     let (_, read) = stand.get_as(&path, token).await;
     assert_eq!(

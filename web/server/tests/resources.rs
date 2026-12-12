@@ -50,6 +50,7 @@ async fn binary(
 
 #[tokio::test]
 async fn resources_acl_cas_archive_and_fork_are_lossless() {
+    let _scenario = common::archive_scenario().await;
     let stand = Stand::open("resources_roundtrip")
         .await
         .expect("TAKT_WEB_TEST_DB required");
@@ -310,6 +311,7 @@ async fn resources_quotas_and_active_payloads_are_refused() {
 
 #[tokio::test]
 async fn owner_resource_quota_refuses_fork_and_import_before_filesystem_writes() {
+    let _scenario = common::archive_scenario().await;
     let stand = Stand::open("resources_owner_quota")
         .await
         .expect("TAKT_WEB_TEST_DB required");
