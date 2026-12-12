@@ -38,7 +38,7 @@ def verify_scenarios(manifest):
         for step,m in zip(scenario,frames):
             n=int(m[1]);states=m[2].split(', ');i=values(m[3]);o=values(m[4]);v=values(m[5]);visited.update(states)
             assert set(step.get('_expect',[]))<=set(states),(name,n,step.get('_expect'),states)
-            # Интерлоки проверяются по реальной обратной связи на КАЖДОМ такте,
+            # Интерлоки проверяются по реальной обратной связи на каждом такте,
             # независимо от частных ожидаемых значений JSON и Guard модели.
             if o['cmd_move_enable']:
                 assert i['sense_fork_retracted']==1 and i['sense_fork_extended']==0,(name,n,'вилы не убраны')
