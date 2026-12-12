@@ -9,14 +9,20 @@ model Counter {
 
     start Counting {
         always {
-            if enabled { n := n + 1; }
+            if enabled {
+                n := n + 1;
+            }
             count := n;
         }
         ref Done: after 100ms;
     }
     state Done {
-        enter { ready := true; }
-        always { count := n; }
+        enter {
+            ready := true;
+        }
+        always {
+            count := n;
+        }
     }
 }
 start Main = Counter;
