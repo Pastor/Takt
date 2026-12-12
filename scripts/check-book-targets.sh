@@ -18,8 +18,8 @@
 # проверки - "цель напечатала файл, а её инструмент этот файл отверг".
 #
 # Библиотечные примеры (импортируемые другими) пропускаются: у них нет
-# верхнеуровневого входа, и проверяет их импортёр. Признак выводится грепом -
-# тем же приёмом, что у проверки примеров документа.
+# верхнеуровневого входа, и проверяет их достижимый исполняемый импортёр.
+# Список файлов общий с проверкой компиляции и симуляции книги.
 #
 # Использование:
 # scripts/check-book-targets.sh # шаг precheck.sh
@@ -75,16 +75,19 @@ tick_flag_of() {
     printf -- '--tick-hz=%s' "$HZ"
 }
 
-for SRC in $(find "$ROOT/book/src" -name '*.takt' | sort); do
+python3 "$(dirname "$0")/book-example-files.py" "$ROOT" "$TAKTC" > "$TMP/files"
+while IFS="$(printf '\t')" read -r KIND SRC; do
     BASE="$(basename "$SRC")"
     NAME="${BASE%.takt}"
-    if grep -rql "from \"$BASE\"" "$ROOT/book/src" --include='*.takt' 2>/dev/null; then
+    if [ "$KIND" = library ]; then
         continue
     fi
     TICK="$(tick_flag_of "$SRC")"
+    SOURCE_CHECKED=0
 
     for TARGET in c st rust sv; do
-        DIR="$TMP/$NAME-$TARGET"
+        DIR="$TMP/output-$TARGET"
+        rm -rf "$DIR"
         mkdir -p "$DIR"
         # shellcheck disable=SC2086
         if ! "$TAKTC" compile "$SRC" $(sh "$(dirname "$0")/example-flags.sh" "$SRC" "$ROOT") -t "$TARGET" $TICK -o "$DIR" >"$DIR/gen.log" 2>&1; then
@@ -97,6 +100,7 @@ for SRC in $(find "$ROOT/book/src" -name '*.takt' | sort); do
             continue
         fi
         CHECKED=$((CHECKED + 1))
+        SOURCE_CHECKED=$((SOURCE_CHECKED + 1))
         case "$TARGET" in
             c)
                 have cc || { missing cc c; CHECKED=$((CHECKED - 1)); continue; }
@@ -140,7 +144,12 @@ for SRC in $(find "$ROOT/book/src" -name '*.takt' | sort); do
                 ;;
         esac
     done
-done
+    if [ "$SOURCE_CHECKED" -eq 0 ]; then
+        echo "  ОШИБКА: пример $SRC не компилируется ни для одной цели:" >&2
+        sed -n '1,4p' "$DIR/gen.log" >&2
+        BAD=1
+    fi
+done < "$TMP/files"
 
 NOTE="$(require_input "пары пример-цель" "$CHECKED" 1 "book/src")" || exit 1
 echo "  Проверено: $NOTE; отказов самой цели (границы): $SKIPPED."
