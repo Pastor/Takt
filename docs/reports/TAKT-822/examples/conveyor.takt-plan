@@ -1,0 +1,39 @@
+{
+  "format": "takt-plan",
+  "version": 1,
+  "space": {
+    "lengthUnit": "m",
+    "angleUnit": "deg"
+  },
+  "nodes": [
+    {
+      "id": "belt",
+      "kind": "rect",
+      "shape": {
+        "width": 4,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "box",
+      "kind": "rect",
+      "repeat": {
+        "items": {
+          "ref": "sample.boxes"
+        },
+        "key": "id"
+      },
+      "visible": {
+        "ref": "entity.present"
+      },
+      "x": {
+        "ref": "entity.position"
+      },
+      "y": 0.1,
+      "shape": {
+        "width": 0.2,
+        "height": 0.2
+      }
+    }
+  ]
+}

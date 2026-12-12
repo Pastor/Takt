@@ -1,0 +1,92 @@
+{
+  "format": "takt-plan",
+  "version": 1,
+  "space": {
+    "lengthUnit": "layout",
+    "angleUnit": "deg"
+  },
+  "nodes": [
+    {
+      "id": "shaft",
+      "kind": "rect",
+      "x": 406,
+      "y": 180,
+      "shape": {
+        "width": 140,
+        "height": 410
+      }
+    },
+    {
+      "id": "cabin",
+      "kind": "rect",
+      "x": 418,
+      "y": {
+        "op": "map",
+        "args": [
+          {
+            "ref": "sample.cabin_step_position"
+          },
+          0,
+          4000,
+          574,
+          254
+        ]
+      },
+      "shape": {
+        "width": 116,
+        "height": 63
+      }
+    },
+    {
+      "id": "door_left",
+      "kind": "rect",
+      "parent": "cabin",
+      "x": {
+        "op": "map",
+        "args": [
+          {
+            "ref": "sample.door_step_position"
+          },
+          0,
+          100,
+          0,
+          -48
+        ]
+      },
+      "y": -60,
+      "shape": {
+        "width": 55,
+        "height": 57
+      }
+    },
+    {
+      "id": "passenger",
+      "kind": "rect",
+      "repeat": {
+        "items": {
+          "ref": "sample.passengers"
+        },
+        "key": "id"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "ref": "entity.state"
+          },
+          "waiting"
+        ]
+      },
+      "x": {
+        "ref": "entity.x"
+      },
+      "y": {
+        "ref": "entity.y"
+      },
+      "shape": {
+        "width": 18,
+        "height": 42
+      }
+    }
+  ]
+}

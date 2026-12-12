@@ -1,0 +1,78 @@
+{
+  "format": "takt-plan",
+  "version": 1,
+  "space": {
+    "lengthUnit": "layout",
+    "angleUnit": "deg"
+  },
+  "nodes": [
+    {
+      "id": "racks",
+      "kind": "grid",
+      "shape": {
+        "columns": 10,
+        "rows": 20,
+        "step": [
+          48,
+          23
+        ],
+        "cell": [
+          18,
+          23
+        ]
+      },
+      "x": 157,
+      "y": 176
+    },
+    {
+      "id": "vehicle",
+      "kind": "rect",
+      "x": {
+        "op": "add",
+        "args": [
+          145,
+          {
+            "op": "multiply",
+            "args": [
+              48,
+              {
+                "ref": "sample.pos_stack"
+              }
+            ]
+          }
+        ]
+      },
+      "y": {
+        "op": "add",
+        "args": [
+          165,
+          {
+            "op": "multiply",
+            "args": [
+              23,
+              {
+                "ref": "sample.pos_section"
+              }
+            ]
+          }
+        ]
+      },
+      "shape": {
+        "width": 18,
+        "height": 20
+      }
+    },
+    {
+      "id": "cargo",
+      "kind": "rect",
+      "parent": "vehicle",
+      "visible": {
+        "ref": "sample.loaded"
+      },
+      "shape": {
+        "width": 12,
+        "height": 14
+      }
+    }
+  ]
+}

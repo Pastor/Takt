@@ -1,0 +1,55 @@
+{
+  "format": "takt-plan",
+  "version": 1,
+  "space": {
+    "lengthUnit": "m",
+    "angleUnit": "deg"
+  },
+  "nodes": [
+    {
+      "id": "base",
+      "kind": "circle",
+      "shape": {
+        "radius": 0.1
+      }
+    },
+    {
+      "id": "link1",
+      "kind": "rect",
+      "parent": "base",
+      "angle": {
+        "ref": "sample.shoulder_deg"
+      },
+      "shape": {
+        "width": 1,
+        "height": 0.05
+      }
+    },
+    {
+      "id": "link2",
+      "kind": "rect",
+      "parent": "link1",
+      "x": 1,
+      "angle": {
+        "ref": "sample.elbow_deg"
+      },
+      "shape": {
+        "width": 0.5,
+        "height": 0.05
+      }
+    },
+    {
+      "id": "load",
+      "kind": "rect",
+      "parent": "link2",
+      "x": 0.5,
+      "visible": {
+        "ref": "sample.grip_closed"
+      },
+      "shape": {
+        "width": 0.1,
+        "height": 0.1
+      }
+    }
+  ]
+}
