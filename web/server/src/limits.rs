@@ -30,7 +30,7 @@ pub const FILES_PER_PROJECT: i64 = 64;
 pub const GIF_FILES_PER_PROJECT: i64 = 32;
 
 /// Наибольший суммарный размер проекта.
-pub const PROJECT_BYTES: i64 = 512 * 1024;
+pub const PROJECT_BYTES: i64 = 1024 * 1024;
 
 /// Наибольшее число проектов у одного владельца.
 pub const PROJECTS_PER_USER: i64 = 100;
