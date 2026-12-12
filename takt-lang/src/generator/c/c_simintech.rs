@@ -30,9 +30,9 @@ fn integer_literal(value: i128) -> String {
     }
 }
 
-fn unsupported(port: &str, ty: &TypeNode, float: bool) -> Diagnostic {
+fn unsupported(loc: Location, port: &str, ty: &TypeNode, float: bool) -> Diagnostic {
     Diagnostic::error(
-        Location::Codegen,
+        loc,
         crate::msg!(
             keys::SIT_PORT,
             port = port,
@@ -57,19 +57,19 @@ fn ports(map: &CMap) -> Result<Vec<Port>, Diagnostic> {
             for (owner, name, declared) in by_class.get(&(class, direction)).into_iter().flatten() {
                 let raw = map.raw_model_at(owner.clone())?;
                 let raw = raw.borrow();
-                let VariableNode::Port { ty, .. } = &raw.variables[name] else {
+                let VariableNode::Port { loc, ty, .. } = &raw.variables[name] else {
                     unreachable!()
                 };
                 let label = format!("{owner}.{name}");
                 let (count, scalar) = match ty {
                     TypeNode::Array(n, t) if *n > 0 && *n <= 256 => (*n, t.as_ref()),
-                    TypeNode::Array(..) => return Err(unsupported(&label, ty, false)),
+                    TypeNode::Array(..) => return Err(unsupported(*loc, &label, ty, false)),
                     ty => (1, ty),
                 };
                 let valid = if let TypeNode::Enum(name) = scalar {
                     Some(
                         raw.search_enum(name)
-                            .ok_or_else(|| unsupported(&label, ty, false))?
+                            .ok_or_else(|| unsupported(*loc, &label, ty, false))?
                             .variants
                             .iter()
                             .map(|(_, v)| *v)
@@ -79,18 +79,18 @@ fn ports(map: &CMap) -> Result<Vec<Port>, Diagnostic> {
                     None
                 };
                 if valid.as_ref().is_some_and(|values| values.is_empty()) {
-                    return Err(unsupported(&label, ty, false));
+                    return Err(unsupported(*loc, &label, ty, false));
                 }
                 let ctype = if matches!(scalar, TypeNode::Bit | TypeNode::Bool) {
                     "uint8_t".to_string()
                 } else {
                     super::map_c_type(scalar, &raw, map.float_width())
-                        .map_err(|_| unsupported(&label, ty, false))?
+                        .map_err(|_| unsupported(*loc, &label, ty, false))?
                 };
                 let type_id = match scalar {
                     TypeNode::Bit | TypeNode::Bool => 1,
                     TypeNode::Rational if map.float_width() == FloatWidth::W32 => 4,
-                    TypeNode::Rational => return Err(unsupported(&label, ty, true)),
+                    TypeNode::Rational => return Err(unsupported(*loc, &label, ty, true)),
                     TypeNode::Fixed { m: 16, n: 16, .. } => 5,
                     TypeNode::Integer { .. } | TypeNode::Enum(_) => match ctype.as_str() {
                         "int8_t" => 11,
@@ -100,9 +100,9 @@ fn ports(map: &CMap) -> Result<Vec<Port>, Diagnostic> {
                         "int32_t" => 2,
                         "uint32_t" => 14,
                         "int64_t" => 6,
-                        _ => return Err(unsupported(&label, ty, false)),
+                        _ => return Err(unsupported(*loc, &label, ty, false)),
                     },
-                    _ => return Err(unsupported(&label, ty, false)),
+                    _ => return Err(unsupported(*loc, &label, ty, false)),
                 };
                 ports.push(Port {
                     class,
