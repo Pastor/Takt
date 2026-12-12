@@ -15,6 +15,11 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BIN_DIR="$("$ROOT/scripts/target-dir.sh")"
+case "$BIN_DIR" in
+    /*) ;;
+    *) BIN_DIR="$ROOT/$BIN_DIR" ;;
+esac
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -119,5 +124,7 @@ grep -q 'запись протухла' "$TMP/out" || {
     exit 1
 }
 echo "  OK: протухшая запись долга позиций ловится (D2)"
+
+python3 "$ROOT/scripts/test-diagnostic-target.py" "$BIN_DIR/taktc" "$CORPUS"
 
 echo "Сторож гейта качества диагностик: все проверки пройдены"

@@ -112,12 +112,22 @@ def corpus():
 
 
 def taktc():
-    """Бинарник компилятора: собранный предкоммитом либо обычный `target`."""
-    for candidate in ("target/precheck/debug/taktc", "target/debug/taktc"):
-        path = ROOT / candidate
-        if path.is_file():
-            return path
-    fail("бинарник taktc не собран — соберите `cargo build --bin taktc`")
+    """Бинарник компилятора из общего каталога сборки."""
+    selected = subprocess.run(
+        [str(ROOT / "scripts/target-dir.sh")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if selected.returncode:
+        fail("не удалось определить каталог бинарников: " + selected.stderr.strip())
+    if not selected.stdout.strip():
+        fail("не удалось определить каталог бинарников: пустой путь")
+    directory = Path(selected.stdout.strip())
+    path = (ROOT / directory / "taktc").resolve()
+    if path.is_file() and os.access(path, os.X_OK):
+        return path
+    fail(f"бинарник taktc не собран: {path} — соберите `cargo build --bin taktc`")
 
 
 def main():
