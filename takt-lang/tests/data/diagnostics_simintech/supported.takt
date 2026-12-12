@@ -1,0 +1,9 @@
+// Поддержанный порт: обычный C и DLL-адаптер должны успешно собираться.
+in value: i32;
+out result: i32;
+
+start Run {
+    always {
+        result := value;
+    }
+}

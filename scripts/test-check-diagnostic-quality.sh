@@ -126,5 +126,6 @@ grep -q 'запись протухла' "$TMP/out" || {
 echo "  OK: протухшая запись долга позиций ловится (D2)"
 
 python3 "$ROOT/scripts/test-diagnostic-target.py" "$BIN_DIR/taktc" "$CORPUS"
+python3 "$ROOT/scripts/test-diagnostic-modes.py" "$BIN_DIR/taktc"
 
 echo "Сторож гейта качества диагностик: все проверки пройдены"

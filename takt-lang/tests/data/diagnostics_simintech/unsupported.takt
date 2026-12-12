@@ -1,0 +1,9 @@
+// Обычный C поддерживает порт; DLL-адаптер отказывает из-за точности ABI.
+in value: u64;
+out result: u64;
+
+start Run {
+    always {
+        result := value;
+    }
+}

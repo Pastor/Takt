@@ -5,7 +5,8 @@
 в реестре, и наоборот. Чего он не проверяет — **что видит автор модели**:
 достижим ли код вообще и отвечает ли сообщение правилам проекта.
 
-Гейт прогоняет корпус `.takt` через все семь целей и судит каждую
+Гейт прогоняет корпус `.takt` через все семь целей и заданные варианты флагов,
+затем судит каждую
 напечатанную диагностику:
 
   D1 — у диагностики есть КОД (`[SE-036]`): без кода её не найти ни в
@@ -24,6 +25,7 @@
 свой. Граница названа, а не забыта: реестр покрытия эти префиксы не считает.
 """
 
+import json
 import os
 import re
 import subprocess
@@ -50,6 +52,15 @@ COVERAGE_DEBT = Path(
 COMPILER_PREFIXES = ("LE", "SY", "SE", "CC", "RS", "SV", "ST", "AM", "DF")
 
 TARGETS = ["c", "c-hal", "st", "st-at", "rust", "sv", "sv-mmio"]
+
+# Дополнительные варианты корпуса выбирают только известные режимы: метаданные
+# не передают компилятору произвольные аргументы или путь вывода.
+COMPILE_MODES = {"simintech": ("--simintech",)}
+
+# Эти коды принадлежат библиотечному API, а не диагностике `taktc compile`.
+# Если код начнёт печатать CLI, границу придётся пересмотреть: она не разрешает
+# оставлять новую безадресную диагностику незамеченной.
+LIBRARY_ONLY = {"CC-026"}  # compile_texts: CLI отклоняет сочетание флагов раньше.
 
 # Маркеры внутреннего представления в тексте.
 DEBUG_MARKERS = (
@@ -130,6 +141,34 @@ def taktc():
     fail(f"бинарник taktc не собран: {path} — соберите `cargo build --bin taktc`")
 
 
+def variants(source):
+    """Семь целей и явно заданные варианты из соседнего `.diagnostic.json`."""
+    metadata = source.with_suffix(".diagnostic.json")
+    modes = []
+    if metadata.is_file():
+        try:
+            if metadata.stat().st_size > 4096:
+                raise ValueError("метаданные больше 4096 байт")
+            data = json.loads(metadata.read_text(encoding="utf-8"))
+            if not isinstance(data, dict) or set(data) != {"modes"}:
+                raise ValueError("ожидается объект с единственным полем modes")
+            modes = data["modes"]
+            if (
+                not isinstance(modes, list)
+                or not modes
+                or any(not isinstance(mode, str) or mode not in COMPILE_MODES for mode in modes)
+                or len(modes) != len(set(modes))
+            ):
+                raise ValueError("неизвестные или повторные режимы компиляции")
+        except (ValueError, OSError) as error:
+            fail(f"неверные варианты корпуса {metadata}: {error}")
+    for target in TARGETS:
+        yield target, target, ()
+    for mode in modes:
+        for target in TARGETS:
+            yield f"{target}+{mode}", target, COMPILE_MODES[mode]
+
+
 def main():
     binary = taktc()
     position_debt = read_debt(POSITION_DEBT)
@@ -144,13 +183,14 @@ def main():
     problems = []
     checked = 0
     for source in corpus():
-        for target in TARGETS:
+        for variant, target, flags in variants(source):
             run = subprocess.run(
                 [
                     str(binary),
                     "compile",
                     "-t",
                     target,
+                    *flags,
                     str(source),
                     "-o",
                     str(out_dir),
@@ -165,14 +205,14 @@ def main():
                     if line.startswith("Ошибка компиляции") or line.startswith(
                         "Предупреждение"
                     ):
-                        problems.append(f"D1 {source.name}/{target}: {line[:100]}")
+                        problems.append(f"D1 {source.name}/{variant}: {line[:100]}")
                     continue
                 code, text = found.group(1), found.group(2)
                 if code.split("-")[0] not in COMPILER_PREFIXES:
                     continue
                 seen.add(code)
                 checked += 1
-                where = f"{code} ({source.name}, цель {target})"
+                where = f"{code} ({source.name}, цель {variant})"
                 has_position = (
                     NOTE_POSITION.match(line)
                     if NOTE.match(line)
@@ -201,13 +241,20 @@ def main():
 
     # D5: покрытие реестра корпусом.
     all_codes = registry_codes()
+    for code in sorted(LIBRARY_ONLY - all_codes):
+        problems.append(f"D5 {code}: библиотечный код границы отсутствует в реестре")
     unreached = sorted(all_codes - seen)
     for code in unreached:
-        if code not in coverage_debt:
+        if code not in coverage_debt and code not in LIBRARY_ONLY:
             problems.append(
                 f"D5 {code}: код в реестре, но ни один вход корпуса его не даёт "
                 f"и в реестре недостижимых его нет"
             )
+    for code in sorted(LIBRARY_ONLY & seen):
+        problems.append(
+            f"D5 {code}: записан как библиотечный, но CLI его печатает — "
+            "граница проверки протухла"
+        )
     # D2: запись долга позиций, чей код корпус даёт всегда с координатой.
     for code in sorted(position_debt):
         if code in seen and code not in seen_without_position:
@@ -236,7 +283,8 @@ def main():
     note = require_input("сообщения корпуса", checked, source="корпус матрицы")
     print(
         f"Качество диагностик: {note}, "
-        f"кодов достигнуто {len(seen)} из {len(all_codes)}, "
+        f"кодов CLI достигнуто {len(seen)} из {len(all_codes - LIBRARY_ONLY)}, "
+        f"библиотечных кодов вне CLI {len(LIBRARY_ONLY)}, "
         f"долг позиций {len(position_debt)}, долг покрытия {len(coverage_debt)}."
     )
     if unchecked_positions:
