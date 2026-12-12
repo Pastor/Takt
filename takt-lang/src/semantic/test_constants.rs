@@ -59,6 +59,7 @@ state Next10 = (A | B) + (A + B) + (A | B) + (A + B) + (A | B) + (A + B) + (A + 
             loc: Location::Codegen,
             upper: parent.as_ref().map(Rc::downgrade),
             models: Default::default(),
+            library_imports: Default::default(),
             named_blocks: vec![],
             functions: Default::default(),
             variables: Default::default(),

@@ -8,13 +8,17 @@ pub(in crate::semantic) mod build;
 pub mod importers; // "кто подключает эту библиотеку" - подсказка SE-102
 pub mod memory; // состав проекта вместо диска - модуль в браузере
 pub(in crate::semantic) mod select;
+pub(in crate::semantic) mod whole;
 
 use crate::diagnostics::Diagnostic;
 use crate::diagnostics::lang::keys;
 use crate::msg;
 use crate::parser::ast::ImportPath;
+use crate::semantic::{ModelNode, ModelOrigin};
 use itertools::Itertools;
+use std::cell::RefCell;
 use std::fs::{exists, read_to_string};
+use std::rc::Rc;
 
 /// Читает содержимое файла импорта, используя путь [`ImportPath`].
 ///
@@ -193,6 +197,21 @@ pub(crate) fn read_import_file(
     })?;
 
     Ok((content, filename.clone()))
+}
+
+/// Помечает узел как пришедший через `import`.
+///
+/// Вызывается в **каждой** из трёх точек вставки импорта - `Plain`, `GlobalSymbol` и
+/// `Rename`: иначе импортированная модель неотличима от локальной вложенной (обе живут
+/// в одном [`ModelNode::models`]), и область проверки `taktc verify --scope file` молча
+/// пропустит форму, которую забыли.
+///
+/// Для `Rename` узел приходит `Rc::clone`-ом чужого дерева. Гонки за него нет:
+/// дерево-источник дропается сразу после блока, а один и тот же файл при повторном
+/// импорте разбирается заново (кэша импортов нет).
+pub(in crate::semantic) fn mark_imported(model: Rc<RefCell<ModelNode>>) -> Rc<RefCell<ModelNode>> {
+    model.borrow_mut().origin = ModelOrigin::Imported;
+    model
 }
 
 // --- Тесты --------------------------------------------------------------------

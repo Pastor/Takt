@@ -1,0 +1,4 @@
+import "devices.takt";
+
+// Импорт открыл объявления; запуск определяется этой композицией.
+start Lift = Cabin | Doors;

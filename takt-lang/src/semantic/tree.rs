@@ -17,10 +17,10 @@ use crate::semantic::condition::{extract_conditions, resolve_condition};
 use crate::semantic::declaration;
 use crate::semantic::extend::Extend;
 use crate::semantic::formula;
-use crate::semantic::import::adopt as import_adopt;
 use crate::semantic::import::build as import_build;
-use crate::semantic::import::read_import_file;
 use crate::semantic::import::select as import_select;
+use crate::semantic::import::whole as import_whole;
+use crate::semantic::import::{mark_imported, read_import_file};
 use crate::semantic::named_block::resolve_named_blocks;
 use crate::semantic::naming::normalize_camelcase_name;
 use crate::semantic::type_node::{TypeNode, construct_type};
@@ -30,7 +30,7 @@ use crate::semantic::validate::{
 };
 use crate::semantic::{
     ConditionDefinitionNode, ConditionNode, ExpressionNode, Formula, FunctionDefinitionNode,
-    ModelNode, ModelOrigin, NamedCodeBlockDefinitionNode, ParameterNode, ReferenceNode, StateNode,
+    ModelNode, NamedCodeBlockDefinitionNode, ParameterNode, ReferenceNode, StateNode,
     StateNodeKind, StatementNode, extend,
 };
 use std::cell::RefCell;
@@ -142,21 +142,6 @@ fn note_imported_here(
     d.with_note(import_loc, message)
 }
 
-/// Помечает узел как пришедший через `import`.
-///
-/// Вызывается в **каждой** из трёх точек вставки импорта - `Plain`, `GlobalSymbol` и
-/// `Rename`: иначе импортированная модель неотличима от локальной вложенной (обе живут
-/// в одном [`ModelNode::models`]), и область проверки `taktc verify --scope file` молча
-/// пропустит форму, которую забыли.
-///
-/// Для `Rename` узел приходит `Rc::clone`-ом чужого дерева. Гонки за него нет:
-/// дерево-источник дропается сразу после блока, а один и тот же файл при повторном
-/// импорте разбирается заново (кэша импортов нет).
-fn mark_imported(model: Rc<RefCell<ModelNode>>) -> Rc<RefCell<ModelNode>> {
-    model.borrow_mut().origin = ModelOrigin::Imported;
-    model
-}
-
 /// `specialize` - режим `--parameters=specialize`. Стадия сама им не пользуется, но
 /// **передаёт** подключаемым файлам: они строятся тем же конвейером, и режим сборки
 /// обязан быть у них тот же, иначе специализация обходит библиотеку стороной.
@@ -256,13 +241,6 @@ pub(super) fn construct_model_stage0(
                         })?
                         .to_string_lossy();
                     let model_name = normalize_camelcase_name(&stem);
-                    if models.contains_key(&model_name) {
-                        return Err(Diagnostic::declaration_error(
-                            *import_loc,
-                            msg!(keys::SE_006_MODEL_ALREADY_DECLARED, name = model_name),
-                        )
-                        .with_code("SE-006"));
-                    }
                     match parse(&content, files.add(&filename)) {
                         Ok((model, _)) => {
                             // Добавляем файл в стек, обрабатываем, убираем
@@ -280,18 +258,19 @@ pub(super) fn construct_model_stage0(
                             let node = result.map_err(|d| {
                                 note_imported_here(d, *import_loc, &filename, importer)
                             })?;
-                            // Усыновление: корень подключённого файла становится
-                            // под-моделью импортёра и получает имя, под которым внесён
-                            // в список. Без имени цель `c` отказывает `CC-004` на
-                            // пустом имени модели.
-                            import_adopt::adopt_whole_file(
-                                &node,
-                                &model_node,
+                            import_whole::apply(
+                                import_select::Target {
+                                    models: &mut models,
+                                    variables: &mut variables,
+                                    conditions: &mut conditions,
+                                    model_node: &model_node,
+                                },
+                                node,
                                 &model_name,
-                                &mut variables,
+                                *import_loc,
+                                mark_imported,
                             )
                             .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
-                            models.insert(model_name, mark_imported(node));
                         }
                         Err(d) => {
                             return Err(note_imported_here(
@@ -308,13 +287,6 @@ pub(super) fn construct_model_stage0(
                     // Проверяем цикл до рекурсивной обработки файла
                     check_import_cycle(import_stack, &filename, *import_loc)?;
                     let model_name = id.name.clone();
-                    if models.contains_key(&model_name) {
-                        return Err(Diagnostic::declaration_error(
-                            id.loc,
-                            msg!(keys::SE_006_MODEL_ALREADY_DECLARED, name = model_name),
-                        )
-                        .with_code("SE-006"));
-                    }
                     match parse(&content, files.add(&filename)) {
                         Ok((model, _)) => {
                             // Добавляем файл в стек, обрабатываем, убираем
@@ -332,18 +304,19 @@ pub(super) fn construct_model_stage0(
                             let node = result.map_err(|d| {
                                 note_imported_here(d, *import_loc, &filename, importer)
                             })?;
-                            // Усыновление: корень подключённого файла становится
-                            // под-моделью импортёра и получает имя, под которым внесён
-                            // в список. Без имени цель `c` отказывает `CC-004` на
-                            // пустом имени модели.
-                            import_adopt::adopt_whole_file(
-                                &node,
-                                &model_node,
+                            import_whole::apply(
+                                import_select::Target {
+                                    models: &mut models,
+                                    variables: &mut variables,
+                                    conditions: &mut conditions,
+                                    model_node: &model_node,
+                                },
+                                node,
                                 &model_name,
-                                &mut variables,
+                                id.loc,
+                                mark_imported,
                             )
                             .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
-                            models.insert(model_name, mark_imported(node));
                         }
                         Err(d) => {
                             return Err(note_imported_here(
@@ -360,8 +333,7 @@ pub(super) fn construct_model_stage0(
                 // Загружает файл, строит его семантическую модель, затем выборочно
                 // экспортирует указанные имена в текущий контекст.
                 //
-                // Поддерживаемые категории: модели, псевдонимы типов, переменные,
-                // условия. Приоритет поиска: модель -> тип -> переменная -> условие.
+                // Категории и перепривязка имён - в import/select.rs.
                 ImportDefine::Rename(path, symbols, import_loc) => {
                     let (content, filename) = read_import_file(&import_paths, path)?;
                     // Проверяем цикл до рекурсивной обработки файла

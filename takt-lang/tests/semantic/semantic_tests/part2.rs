@@ -137,11 +137,11 @@ fn std_but_import_works() {
         "импорт std.takt должен завершаться без ошибок"
     );
     let root = root.unwrap();
-    // Нормализованное имя файла std.takt -> Std
     assert!(
-        root.borrow().search_model("Std").is_some(),
-        "модель Std должна быть зарегистрирована после импорта std.takt"
+        root.borrow().search_model("Std").is_none(),
+        "библиотека типов не создаёт исполняемую модель Std"
     );
+    assert!(root.borrow().types.contains_key("u128"));
 }
 
 // --- Тесты выборочного импорта (ImportDefine::Rename) ------------------------
@@ -438,7 +438,7 @@ fn example_rename_import_missing_is_error() {
     );
 }
 
-/// После импорта `std.takt` объявленные ею типы доступны внутри импортированной модели.
+/// После импорта `std.takt` объявленные ею типы доступны потребителю напрямую.
 ///
 /// Типы `u8` и `u16` здесь не годятся: библиотека объявляла их псевдонимами `[bit; N]` -
 /// наследие эпохи до встроенных целых. С занять имя встроенного типа нельзя (`SE-107`),
@@ -449,13 +449,12 @@ fn std_takt_contains_declared_types() {
     let src = r#"import "std.takt";"#;
     let (ast, _) = parse(src, 0).unwrap();
     let root = construct_model(&ast, None, &["tests/data/include".to_string()]).unwrap();
-    let std_model = root.borrow().search_model("Std").unwrap();
     assert!(
-        std_model.borrow().types.contains_key("u128"),
+        root.borrow().types.contains_key("u128"),
         "std.takt должен содержать тип u128"
     );
     assert!(
-        !std_model.borrow().types.contains_key("u8"),
+        !root.borrow().types.contains_key("u8"),
         "u8 — встроенный тип: библиотека объявлять его не вправе (SE-107)"
     );
 }

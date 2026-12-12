@@ -198,6 +198,63 @@ mod navigation_import_controls {
     };
 
     #[test]
+    fn whole_library_without_start_keeps_declaration_navigation() {
+        let root = tempfile::tempdir().unwrap();
+        let lib = root.path().join("lib.takt");
+        let library = "type Byte = u8;\nvar count: Byte := 0;\nfn advance(value: u8) -> u8 { return value + 1; }\ncond Allowed = true;\nmodel Cabin { start Idle; }";
+        std::fs::write(&lib, library).unwrap();
+        let path = root.path().join("main.takt");
+        let source = "import \"lib.takt\" as Hardware;\nvar seen: Byte := 0;\nstart Lift = Cabin { always { seen := advance(count); } ref Lift: Allowed; }";
+        for (needle, declaration) in [
+            ("Byte :=", "Byte"),
+            ("Cabin {", "Cabin"),
+            ("advance(count)", "advance"),
+            ("count);", "count"),
+            ("Allowed;", "Allowed"),
+        ] {
+            let target = goto_declaration_at(
+                path.to_str().unwrap(),
+                source,
+                offset_to_position(source, source.find(needle).unwrap()),
+                &[],
+            )
+            .unwrap_or_else(|| panic!("нет перехода на {needle}"));
+            assert!(target.uri.ends_with("/lib.takt"), "{needle}: {target:?}");
+            let start = library.find(declaration).unwrap();
+            assert_eq!(
+                target.range,
+                offset_to_range(library, start, start + declaration.len()),
+                "{needle}"
+            );
+        }
+    }
+
+    #[test]
+    fn transitive_library_navigates_to_models_and_executable_file_bindings() {
+        let root = tempfile::tempdir().unwrap();
+        let base = "model Cabin { start Idle; }";
+        std::fs::write(root.path().join("base.takt"), base).unwrap();
+        std::fs::write(root.path().join("boot.takt"), "start Running;").unwrap();
+        std::fs::write(
+            root.path().join("middle.takt"),
+            "import \"base.takt\"; import \"boot.takt\" as Boot;",
+        )
+        .unwrap();
+        let path = root.path().join("main.takt");
+        let source = "import \"middle.takt\"; start Lift = Cabin | Boot;";
+        for (name, file) in [("Cabin", "/base.takt"), ("Boot", "/boot.takt")] {
+            let target = goto_declaration_at(
+                path.to_str().unwrap(),
+                source,
+                offset_to_position(source, source.find(name).unwrap()),
+                &[],
+            )
+            .unwrap_or_else(|| panic!("нет перехода на {name}"));
+            assert!(target.uri.ends_with(file), "{name}: {target:?}");
+        }
+    }
+
+    #[test]
     fn named_model_condition_alias_and_original_have_exact_targets() {
         let root = tempfile::tempdir().unwrap();
         let lib = root.path().join("lib.takt");

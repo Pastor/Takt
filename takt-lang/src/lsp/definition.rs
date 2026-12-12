@@ -62,6 +62,16 @@ impl Document {
             end: end as usize,
         }
     }
+
+    /// A declaration library has no executable root; nested models are exports.
+    fn declarations_only(&self) -> bool {
+        self.ast.implements.is_none()
+            && !self
+                .ast
+                .elements
+                .iter()
+                .any(|element| matches!(element, ast::ModelElement::State(_)))
+    }
 }
 
 pub(super) fn definition_at(
@@ -291,8 +301,8 @@ fn resolve(
             let Some(target) = imported_document(doc, import, files) else {
                 continue;
             };
-            // Plain/global imports adopt top-level values and types. Selective imports
-            // expose only their declared bindings, resolved above.
+            // Whole libraries expose declarations, including models. Executable files
+            // keep their root model; selective bindings were resolved above.
             if matches!(import, ast::ImportDefine::Rename(..)) {
                 continue;
             }
@@ -305,7 +315,8 @@ fn resolve(
                 &mut seen.clone(),
             ) {
                 targets.push(found);
-            } else if matches!(import, ast::ImportDefine::Plain(..)) {
+            } else if matches!(import, ast::ImportDefine::Plain(..)) && !target.declarations_only()
+            {
                 let stem = Path::new(&target.path).file_stem()?.to_str()?;
                 let model_name = semantic::naming::normalize_camelcase_name(stem);
                 if name.name == model_name {
@@ -353,8 +364,12 @@ fn exported(
             ast::ModelElement::Type(t) => (Some(&t.name), SymbolKind::TypeAlias),
             ast::ModelElement::Enum(e) => (e.name.as_ref(), SymbolKind::TypeAlias),
             ast::ModelElement::Function(f) => (f.name.as_ref(), SymbolKind::Function),
-            ast::ModelElement::Condition(c) => (c.name.as_ref(), SymbolKind::Condition),
-            ast::ModelElement::Model(m) if selective => (m.name.as_ref(), SymbolKind::Model),
+            ast::ModelElement::Condition(c) if selective || doc.declarations_only() => {
+                (c.name.as_ref(), SymbolKind::Condition)
+            }
+            ast::ModelElement::Model(m) if selective || doc.declarations_only() => {
+                (m.name.as_ref(), SymbolKind::Model)
+            }
             _ => continue,
         };
         if let Some(id) = id
@@ -394,11 +409,25 @@ fn exported(
                     inherited.push(target);
                 }
             }
-        } else if let Some(imported) = imported_document(doc, import, files)
-            && let Some(target) =
+        } else if let Some(imported) = imported_document(doc, import, files) {
+            let model_name = match import {
+                ast::ImportDefine::GlobalSymbol(_, alias, _) => Some(alias.name.clone()),
+                ast::ImportDefine::Plain(..) => Path::new(&imported.path)
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .map(semantic::naming::normalize_camelcase_name),
+                ast::ImportDefine::Rename(..) => None,
+            };
+            if !imported.declarations_only()
+                && model_name.as_deref() == Some(name)
+                && expected.is_none_or(|kind| kind == SymbolKind::Model)
+            {
+                inherited.push(model_target(&imported));
+            } else if let Some(target) =
                 exported(&imported, name, expected, false, files, &mut seen.clone())
-        {
-            inherited.push(target);
+            {
+                inherited.push(target);
+            }
         }
     }
     inherited.sort_by(|a, b| (&a.path, a.start).cmp(&(&b.path, b.start)));

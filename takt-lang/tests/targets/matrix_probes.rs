@@ -63,11 +63,9 @@ pub(crate) enum Touch {
     ImportSelective,
     /// Тип (структура) из подключённого файла.
     ImportType,
-    /// Модель подключённого файла реализует состояние обёртки - выборочным импортом,
-    /// потому что полный вносит только контейнер файла.
+    /// Модель подключённого файла реализует состояние обёртки - выборочным импортом.
     ImportModel,
-    /// Полный импорт + попытка взять вложенную модель: законный отказ (`SE-106`), и он
-    /// часть таблицы.
+    /// Полный импорт библиотеки без состояний и явный запуск её модели.
     ImportNestedModel,
     /// Транзитивный импорт: подключённый файл сам подключает третий.
     ImportTransitive,
@@ -709,9 +707,8 @@ pub(crate) struct ProbeFile {
 
 /// Подключаемые файлы случая: пусто у всех видов, кроме импортов.
 ///
-/// Имена библиотек - `helper.takt` и `base.takt`: имя файла становится именем
-/// модели-контейнера, и совпадение с именем пробы (`probe`) дало бы столкновение, а не
-/// проверку импорта.
+/// Библиотека без состояний подключается как набор объявлений, а исполняемый файл
+/// сохраняет свою модель. Имена файлов отличаются от имён проб.
 pub(crate) fn library_files(touch: Touch) -> Vec<ProbeFile> {
     let helper = |extra: &str| ProbeFile {
         name: "helper.takt",
@@ -825,13 +822,7 @@ pub(crate) fn source(shape: Shape, touch: Touch, kind: Kind) -> String {
         return text;
     }
     if matches!(touch, Touch::ImportModel | Touch::ImportNestedModel) {
-        let implementation = if touch == Touch::ImportModel {
-            "Engine"
-        } else {
-            // Полный импорт вносит только контейнер файла; вложенная модель снаружи не
-            // видна - законный отказ, часть таблицы.
-            "Helper"
-        };
+        let implementation = "Engine";
         text.push_str(&format!(
             "model Wrap {{\n    start Only = {implementation};\n}}\n\n"
         ));

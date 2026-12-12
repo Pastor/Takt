@@ -40,6 +40,7 @@ mod implicit_bool_delivery_tests;
 mod import_adopt_tests;
 mod import_enum_match_tests;
 mod import_function_tests;
+mod import_library_tests;
 mod import_type_definition_tests;
 mod importers_hint_tests;
 mod init_forward_reference_tests;

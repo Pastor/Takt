@@ -51,6 +51,7 @@ mod conformance_fsm_table_st_tests;
 mod conformance_fsm_table_sv_tests;
 mod conformance_fsm_table_tests;
 mod conformance_function_local_shadow_tests;
+mod conformance_import_library_tests;
 mod conformance_import_name_clash_tests;
 mod conformance_import_specialize_tests;
 mod conformance_inline_tests;

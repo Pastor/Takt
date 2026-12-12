@@ -1,0 +1,19 @@
+// Библиотека: общие объявления и автоматы без стартового состояния файла.
+var cabin_position: u8 := 0;
+var doors_closed: bool := true;
+
+model Cabin {
+    start AtFloor {
+        enter {
+            cabin_position := 0;
+        }
+    }
+}
+
+model Doors {
+    start Closed {
+        enter {
+            doors_closed := true;
+        }
+    }
+}

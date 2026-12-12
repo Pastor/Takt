@@ -183,7 +183,7 @@ fn parallelize(left: Extend, right: Extend) -> Extend {
 
 /// Владелец вложенной модели с таким именем - для подсказки к `SE-001`.
 ///
-/// `import "lib.takt";` вносит к импортёру **обёртку** по имени файла, а объявленная
+/// Полнофайловый импорт **исполняемого** файла вносит обёртку по его имени, а объявленная
 /// внутри неё модель снаружи не видна. Запись `start Main = Helper;` естественна и
 /// получает "Модель 'Helper' не найдена" - утверждение, которое автор читает как "такой
 /// модели нет" и идёт переносить состояния на верхний уровень. На деле
@@ -192,7 +192,8 @@ fn parallelize(left: Extend, right: Extend) -> Extend {
 /// квалифицированную ссылку").
 ///
 /// Обход - **один уровень** вложенности и по `BTreeMap`, то есть детерминированный.
-/// Глубже подсказка молчит: граница названа, а не забыта.
+/// Библиотеки без собственных состояний открывают модели напрямую; им подсказка
+/// не нужна. Глубже одного уровня вложенности подсказка молчит.
 fn nested_owner_of(
     model: &Rc<RefCell<ModelNode>>,
     name: &str,
@@ -214,6 +215,14 @@ fn nested_owner_of(
 fn model_not_found(model: &Rc<RefCell<ModelNode>>, id: &ast::Identifier) -> Diagnostic {
     let diagnostic = Diagnostic::error(id.loc, msg!(keys::SE_001_MODEL_NOT_FOUND, name = id.name))
         .with_code("SE-001");
+    if let Some(import_loc) =
+        crate::semantic::import::whole::library_import_location(model, &id.name)
+    {
+        return diagnostic.with_note(
+            import_loc,
+            msg!(keys::NOTE_LIBRARY_IMPORT_NOT_EXECUTABLE, name = id.name),
+        );
+    }
     match nested_owner_of(model, &id.name) {
         // Позиция заметки - Объявление вложенной модели, то есть чужой файл. Координата
         // там не печатается, и текст остаётся чистым - а сама позиция доезжает до

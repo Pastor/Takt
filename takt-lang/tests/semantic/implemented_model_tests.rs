@@ -185,20 +185,20 @@ fn library_file_as_entry_is_still_se102() {
 // -- Сноска о ловушке именования при `import` -----------------------------
 
 #[test]
-fn note_points_at_the_nested_model_that_has_states() {
+fn library_binding_is_not_mistaken_for_an_executable_wrapper() {
     let found = diagnostics("uses_wrapper.takt");
     let (path, source) = fixture("uses_wrapper.takt");
     let diagnostics = collect_compile_diagnostics(&path, &source, &[DIR.to_string()], false);
-    let se106 = diagnostics
+    let se001 = diagnostics
         .iter()
-        .find(|d| d.code.as_deref() == Some("SE-106"))
-        .unwrap_or_else(|| panic!("ожидалась SE-106, получено: {found:#?}"));
-    let notes: Vec<&str> = se106.notes.iter().map(|n| n.message.as_str()).collect();
+        .find(|d| d.code.as_deref() == Some("SE-001"))
+        .unwrap_or_else(|| panic!("ожидалась SE-001, получено: {found:#?}"));
+    let notes: Vec<&str> = se001.notes.iter().map(|n| n.message.as_str()).collect();
     assert!(
-        notes.iter().any(|n| n.contains("'Helper'")),
-        "сноска обязана назвать вложенную модель, у которой состояния ЕСТЬ: без \
-         неё сообщение выглядит ложью — `start` в подключённом файле написан. \
-         Получено: {notes:#?}"
+        notes
+            .iter()
+            .any(|note| note.contains("библиотеки без состояний")),
+        "сноска объясняет, что имя подключения не запускает библиотеку: {notes:#?}"
     );
 }
 

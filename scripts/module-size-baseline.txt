@@ -9,5 +9,4 @@
 # 1000 строк, обязан быть удалён из реестра: иначе храповик провернётся назад.
 #
 # Формат: <строк> <путь от корня репозитория>
-1424 takt-lang/src/semantic/tree.rs
-1007 takt-lang/src/semantic/mod.rs
+1396 takt-lang/src/semantic/tree.rs

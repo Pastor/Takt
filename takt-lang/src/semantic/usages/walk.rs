@@ -500,11 +500,20 @@ fn walk_expression(expr: &ast::Expression, scopes: &mut Scopes, table: &mut Usag
     }
 }
 
-/// Модельное выражение уже разобрано AST; подсветка дополняет только позиции,
-/// которые существующий однофайловый usages оставляет unresolved. Его поведение
-/// для rename/references/definition намеренно остаётся прежним.
+/// Позиция композиции уточняет пространство имён для подсветки и навигации.
+/// Сами лексические usages, используемые rename/references, не меняются.
 fn note_model_expression(expr: &ast::Expression, scopes: &Scopes, table: &mut UsageTable) {
     if let ast::Expression::Variable(name) | ast::Expression::Function(_, name, _) = expr {
+        // Позиция композиции задаёт пространство моделей даже для объявления из
+        // другого файла. Общий обход выражения перед этим пометил имя как значение.
+        if let Some((_, start, end)) = name_range(name.loc) {
+            table
+                .navigation_spaces
+                .retain(|&(left, right, _)| (left, right) != (start, end));
+            table
+                .navigation_spaces
+                .push((start, end, SymbolKind::Model));
+        }
         if let Some(symbol) = scopes.resolve(&name.name, Namespace::Model)
             && symbol.kind == SymbolKind::Model
         {
