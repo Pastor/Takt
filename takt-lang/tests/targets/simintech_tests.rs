@@ -45,6 +45,42 @@ fn simintech_bundle_preserves_plain_c() {
 }
 
 #[test]
+fn simintech_channel_table_and_parameters_follow_message_language() {
+    use takt_lang::diagnostics::lang;
+
+    for (language, header, parameters) in [
+        (
+            "ru",
+            "| Канал SimInTech | Порт Takt | Тип ABI |",
+            "Параметры блока:",
+        ),
+        (
+            "en",
+            "| SimInTech channel | Takt port | ABI type |",
+            "Block parameters:",
+        ),
+    ] {
+        lang::activate(lang::parse(language).unwrap());
+        let output = emit(&["--simintech"]);
+        let documentation = &output
+            .files
+            .iter()
+            .find(|file| file.name == "probe_simintech.md")
+            .unwrap()
+            .text;
+        assert!(
+            documentation.contains(header),
+            "{language}: {documentation}"
+        );
+        assert!(documentation.contains(".enabled[0]"));
+        assert!(documentation.contains(".count[0]"));
+        assert!(documentation.contains(&format!(
+            "{parameters} nport=1, outdims=[1], dllnames=probe.dll."
+        )));
+    }
+}
+
+#[test]
 fn simintech_c_contract_and_phases() {
     run_c(MODEL, &["--simintech"], include_str!("simintech_harness.c"));
 }

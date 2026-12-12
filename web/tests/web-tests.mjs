@@ -632,7 +632,7 @@ const PAGE_SCRIPTS = [
   "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
   "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
-  "diagnostics.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project-media.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
+  "diagnostics.js", "doc-images.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project-media.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "signal-explorer.js", "run-history.js",
   "scheme-settings.js",
   "flags.js", "json.js",
@@ -1637,9 +1637,26 @@ test("погашенный вывод цели переживает переза
     "погашенная панель пишется пустой строкой");
   assert.match(app, /remember\(localStorage, shell\.UI_KEYS\.panel, name \?\? "none"\)/,
     "погашенная панель не пишется словом");
-  // Чтение обязано отличать погашенную от незаданной: умолчание - показ.
-  assert.match(app, /setting\(localStorage, shell\.UI_KEYS\.panel, "output"\) === "output"/,
-    "чтение панели не отличает погашенную");
+  // Исполняется настоящий фрагмент восстановления: погашенный выбор и
+  // независимый рендер Markdown обязаны пережить повторную загрузку.
+  const from = app.indexOf("const legacyPanel =");
+  const to = app.indexOf("\n  showDiagnosticsPane(", from);
+  assert.ok(from >= 0 && to > from, "восстановление настроек не найдено");
+  const initialize = new Function("shell", "localStorage", "state", "selectPanel", app.slice(from, to));
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const restore = () => {
+    const state = {};
+    initialize(shell, storage, state, (panel) => { state.panel = panel; });
+    return state;
+  };
+  assert.deepEqual(restore(), { panel: "output", renderDoc: true }, "незаданный выбор показывает вывод");
+  shell.remember(storage, shell.UI_KEYS.panel, "none");
+  shell.remember(storage, shell.UI_KEYS.render, "0");
+  assert.deepEqual(restore(), { panel: null, renderDoc: false }, "погашенные области не возвращаются");
+  assert.deepEqual(restore(), { panel: null, renderDoc: false }, "повторная загрузка сохраняет выбор");
+  shell.remember(storage, shell.UI_KEYS.render, "1");
+  assert.deepEqual(restore(), { panel: null, renderDoc: true }, "рендер не открывает генерацию");
 });
 
 test("журнал диагностик: заглушка догоняет словарь", async () => {
@@ -2685,7 +2702,7 @@ test("роды файлов: список страницы совпадает с
 test("загрузка файла: чужое расширение, имя и размер отвергаются до рейса", async () => {
   const { accept, kindOf, uploadRefusal, NAME_CHARS } = await import("../static/file-kinds.js");
   const { LIMIT_BYTES } = await import("../static/draft.js");
-  assert.equal(accept(), ".gif,.takt,.takt-ui,.json,.md,.takt-map", "фильтр включает GIF");
+  assert.equal(accept(), ".gif,.takt,.takt-ui,.json,.md,.takt-map,.svg,.png", "фильтр включает GIF и ресурсы");
   assert.equal(kindOf("board.takt-map").kind, "address_map");
   assert.equal(kindOf("heater.takt-ui").kind, "layout", "раскладка не принимается за модель");
   assert.equal(kindOf("heater.takt").kind, "takt");

@@ -131,8 +131,7 @@ pub(super) fn generate(map: &CMap, source: &str) -> Result<Vec<GeneratedFile>, D
     let root = map.root_name().unique_camelcase();
     let count = ports.iter().map(|p| usize::from(p.count)).sum::<usize>();
     let mut metadata = String::new();
-    let mut channels =
-        String::from("| Канал SimInTech | Порт Takt | Тип ABI |\n| --- | --- | --- |\n");
+    let mut channels = crate::msg!(keys::SIT_CHANNELS_HEADER);
     let mut defaults = String::new();
     for (port_index, p) in ports.iter().enumerate() {
         let default = if let Some(value) = p.valid.as_ref().and_then(|v| v.first()) {
@@ -349,11 +348,12 @@ pub(super) fn generate(map: &CMap, source: &str) -> Result<Vec<GeneratedFile>, D
         .map(|p| p.count.to_string())
         .collect::<Vec<_>>()
         .join(", ");
-    write!(
-        doc,
-        "\nПараметры блока: nport={inputs}, outdims=[{outputs}], dllnames={name}.dll.\n"
-    )
-    .unwrap();
+    doc.push_str(&crate::msg!(
+        keys::SIT_BLOCK_PARAMETERS,
+        inputs = inputs,
+        outputs = outputs,
+        name = name
+    ));
     Ok(vec![
         GeneratedFile {
             name: format!("{name}_simintech.c"),

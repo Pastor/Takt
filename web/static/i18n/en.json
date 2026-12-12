@@ -676,7 +676,6 @@
   "media.style.diagnostic": "Diagnostic view",
   "media.style.gif": "GIF",
   "media.chooseScenario": "Choose a scenario",
-  "media.noViews": "No GIF for this example.",
   "media.invalidMetadata": "Example metadata must be JSON no larger than 64 KiB.",
   "media.scenarioFile": "Scenario file: {name}",
   "panel.render": "Render",

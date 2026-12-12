@@ -1435,3 +1435,5 @@ sit.port = SimInTech: порт {port} типа {ty} не поддержан: {re
 sit.float = C API использует callback float32; укажите --float-width=32, чтобы исключить скрытую потерю точности.
 sit.type = Нет точного отображения этого типа в ABI адаптера.
 sit.adapter = генерация DLL-адаптера SimInTech
+sit.channels-header = | Канал SimInTech | Порт Takt | Тип ABI |\n| --- | --- | --- |\n
+sit.block-parameters = \nПараметры блока: nport={inputs}, outdims=[{outputs}], dllnames={name}.dll.\n
