@@ -90,6 +90,8 @@
    * поверхности области и обязан отличаться и от неё, и от карточек узлов. */
   --raw-sheet: #F7F7F2;
   --raw-sheet-ink: #2E332B;
+  /* Иллюстрация несёт собственные чернила и белую бумагу в обеих темах. */
+  --raw-resource-paper: #FFFFFF;
 
   /* ── Роли: заливка и чернила парами ───────────────────────────────────
    * Пара - не украшение, а механизм: слой отклика красится чернилами своей
@@ -124,6 +126,7 @@
   /* Поле листа схемы: у поверхности свои чернила, даже когда совпадают. */
   --surface-sheet: var(--raw-sheet);
   --on-surface-sheet: var(--raw-sheet-ink);
+  --resource-paper: var(--raw-resource-paper);
 
   /* Одиночные чернила: ложатся на ту заливку, которая уже есть, и парой не
    * являются - реестр их не перечисляет. */
@@ -3337,4 +3340,4 @@ body[data-document="gif"] .work-panes { grid-template-columns: minmax(0, 1fr); }
 
 body[data-document="none"], body[data-document="gif"] { --diag-track: 0px; }
 
-.doc img[data-resource] { display: block; width: 100%; height: auto; margin: var(--gap) 0; background: white; }
+.doc img[data-resource] { display: block; width: 100%; height: auto; margin: var(--gap) 0; background: var(--resource-paper); }
