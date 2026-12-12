@@ -42,10 +42,10 @@ cargo fmt --check || {
   echo "  ОШИБКА: код сервера не отформатирован (cargo fmt)"
   exit 1
 }
-cargo clippy --all-targets -- -D warnings 2>&1 | grep -E "^(error|warning)" && {
+if ! cargo clippy --all-targets -- -D warnings; then
   echo "  ОШИБКА: clippy недоволен кодом сервера"
   exit 1
-}
+fi
 
 # -- 2. Проверки без базы -----------------------------------------------------
 cargo test --lib || {

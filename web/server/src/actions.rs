@@ -63,12 +63,11 @@ impl Metadata {
             if !label(&example.name) || !names.insert(&example.name) {
                 return Err(invalid("пустое, длинное или повторное имя примера"));
             }
-            if let Some(scenario) = &example.scenario {
-                if takt_project::check_file_name(scenario).ok()
+            if let Some(scenario) = &example.scenario
+                && takt_project::check_file_name(scenario).ok()
                     != Some(takt_project::Kind::Scenario)
-                {
-                    return Err(invalid("неверный файл сценария"));
-                }
+            {
+                return Err(invalid("неверный файл сценария"));
             }
             let mut views = BTreeSet::new();
             let mut files = BTreeSet::new();
