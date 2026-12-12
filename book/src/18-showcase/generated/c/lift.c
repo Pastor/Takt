@@ -2,7 +2,9 @@
 // Do not edit by hand: this file is overwritten on every generation.
 // Takt language version 0.19.0.
 #include "lift.h"
+#ifndef assert
 #include <assert.h>
+#endif
 #include <math.h>
 #define CONST_LIFT_DWELL_TICKS 3
 void Lift_init(Lift *model) {

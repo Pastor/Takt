@@ -2,7 +2,9 @@
 // Do not edit by hand: this file is overwritten on every generation.
 // Takt language version 0.19.0.
 #include "fan.h"
+#ifndef assert
 #include <assert.h>
+#endif
 #include <math.h>
 static void FanFan_init(FanFan *model);
 static void FanFan_tick(FanFan *model, Fan *main);
