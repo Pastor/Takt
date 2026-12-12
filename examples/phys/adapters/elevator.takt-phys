@@ -1,0 +1,285 @@
+{
+  "format": "takt-phys",
+  "version": 1,
+  "name": "Лифт: положение из модели",
+  "model": "elevator.takt",
+  "scenarios": [
+    {
+      "name": "Один пассажир",
+      "file": "elevator_01_single.json"
+    },
+    {
+      "name": "Большая очередь и долгое ожидание",
+      "file": "elevator_41_crowd_long.json"
+    },
+    {
+      "name": "Заклинивание привода внутри модели",
+      "file": "elevator_25_jam_cab.json"
+    }
+  ],
+  "space": {
+    "width": 14,
+    "height": 17,
+    "unit": "m"
+  },
+  "frequency": 20,
+  "steps": 100000,
+  "modelTime": {
+    "source": {
+      "port": "simulation_time_ticks",
+      "scale": 0.1
+    },
+    "unit": "s"
+  },
+  "bodies": [
+    {
+      "id": "cabin",
+      "name": "Кабина",
+      "initial": {
+        "x": 10,
+        "y": 1
+      },
+      "observe": {
+        "y": {
+          "port": "cabin_step_position",
+          "scale": 0.0035,
+          "offset": 1
+        }
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 2.4,
+        "height": 2.2
+      }
+    },
+    {
+      "id": "door_left",
+      "name": "Левая створка",
+      "parent": "cabin",
+      "initial": {
+        "x": -0.6
+      },
+      "observe": {
+        "x": {
+          "port": "door_step_position",
+          "scale": -0.009,
+          "offset": -0.6
+        }
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 1.1,
+        "height": 2
+      }
+    },
+    {
+      "id": "door_right",
+      "name": "Правая створка",
+      "parent": "cabin",
+      "initial": {
+        "x": 0.6
+      },
+      "observe": {
+        "x": {
+          "port": "door_step_position",
+          "scale": 0.009,
+          "offset": 0.6
+        }
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 1.1,
+        "height": 2
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "floor_0",
+      "pose": {
+        "x": 6.5,
+        "y": 0.0
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 12,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "queue_0",
+      "pose": {
+        "x": 1,
+        "y": 0.8
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.36,
+        "height": 1.25
+      },
+      "repeat": {
+        "count": {
+          "port": "floor_zero_queue"
+        },
+        "limit": 128,
+        "columns": 16,
+        "dx": 0.43,
+        "dy": 0.1
+      }
+    },
+    {
+      "id": "floor_1",
+      "pose": {
+        "x": 6.5,
+        "y": 3.5
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 12,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "queue_1",
+      "pose": {
+        "x": 1,
+        "y": 4.3
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.36,
+        "height": 1.25
+      },
+      "repeat": {
+        "count": {
+          "port": "floor_one_queue"
+        },
+        "limit": 128,
+        "columns": 16,
+        "dx": 0.43,
+        "dy": 0.1
+      }
+    },
+    {
+      "id": "floor_2",
+      "pose": {
+        "x": 6.5,
+        "y": 7.0
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 12,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "queue_2",
+      "pose": {
+        "x": 1,
+        "y": 7.8
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.36,
+        "height": 1.25
+      },
+      "repeat": {
+        "count": {
+          "port": "floor_two_queue"
+        },
+        "limit": 128,
+        "columns": 16,
+        "dx": 0.43,
+        "dy": 0.1
+      }
+    },
+    {
+      "id": "floor_3",
+      "pose": {
+        "x": 6.5,
+        "y": 10.5
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 12,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "queue_3",
+      "pose": {
+        "x": 1,
+        "y": 11.3
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.36,
+        "height": 1.25
+      },
+      "repeat": {
+        "count": {
+          "port": "floor_three_queue"
+        },
+        "limit": 128,
+        "columns": 16,
+        "dx": 0.43,
+        "dy": 0.1
+      }
+    },
+    {
+      "id": "floor_4",
+      "pose": {
+        "x": 6.5,
+        "y": 14.0
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 12,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "queue_4",
+      "pose": {
+        "x": 1,
+        "y": 14.8
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.36,
+        "height": 1.25
+      },
+      "repeat": {
+        "count": {
+          "port": "floor_four_queue"
+        },
+        "limit": 128,
+        "columns": 16,
+        "dx": 0.43,
+        "dy": 0.1
+      }
+    },
+    {
+      "id": "cabin_passengers",
+      "parent": "cabin",
+      "pose": {
+        "x": -0.75,
+        "y": -0.2
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.38,
+        "height": 1.4
+      },
+      "repeat": {
+        "count": {
+          "port": "cabin_passengers"
+        },
+        "limit": 4,
+        "columns": 4,
+        "dx": 0.5,
+        "dy": 0
+      }
+    }
+  ]
+}

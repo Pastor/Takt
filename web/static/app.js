@@ -469,6 +469,7 @@ export async function main() {
   const gifViewer = new GifViewer(dom.editor.parentElement, { t });
   account.attach(dom, {
     closeResource: () => gifViewer.close(),
+    physRuntime: () => ({ wasmUrl: state.build?.wasm ?? new URL(WASM_DEFAULT, location.href).href, lang: i18n.language(), files: projectFiles(), file: state.file, kind: state.kind, source: state.editor.value(), scenarioFile: state.scenarioFile, scenario: state.scenario }),
     pending: () => {
       // Новый выбор заменяет снимок: старый фрагмент не должен ожить при reload.
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -1290,6 +1291,11 @@ function refresh() {
   // Пояснение не компилируется и не судится: у текста нет ни диагностик, ни вывода
   // цели, и позвать компилятор значило бы напечатать отказ на том, что моделью не
   // является.
+  if (state.kind === "phys") {
+    state.editor.highlight({ marks: jsonSpans.spans(source) }, []);
+    showDiagnostics([]);
+    return;
+  }
   if (state.kind === "markdown") {
     state.editor.highlight({ marks: md.spans(source) }, []);
     showDiagnostics([]);
@@ -1329,7 +1335,7 @@ function refresh() {
  */
 function drawScheme(opened = false) {
   if (state.shown !== "scheme" || !state.bridge || !state.scheme) return;
-  if (state.kind === "markdown" || state.kind === "address_map") {
+  if (state.kind === "markdown" || state.kind === "address_map" || state.kind === "phys") {
     state.scheme.setGraph(null);
     return;
   }
@@ -2442,7 +2448,7 @@ function showSource(what) {
   // файле: сценарий и раскладку открывают, не меняя рода, и подпись "Модель" над
   // сценарием читалась бы как потерянная модель.
   const own =
-    state.kind === "markdown" ? "source.titleDoc" : state.kind === "address_map" ? "source.titleMap" : "source.title";
+    state.kind === "markdown" ? "source.titleDoc" : state.kind === "phys" ? "phys.title" : state.kind === "address_map" ? "source.titleMap" : "source.title";
   const shownKey = what === "scenario" ? "source.titleScenario" : "source.titleScheme";
   const key = what === "gif" ? "gif.title" : what === "code" || what === "none" ? own : shownKey;
   dom.sourcetitle.dataset.i18n = key;

@@ -1,0 +1,29 @@
+// The controller owns commands; phys owns travel and equipment feedback.
+const SENSOR_DETECTED: u8 := 0;
+const MOTOR_FORWARD: u8 := 1;
+const MOTOR_STOP: u8 := 0;
+
+in enabled: bool;
+in sensors: [u8; 2];
+out command: u8;
+out detected_count: u32;
+var was_detected: bool := false;
+var detection_count: u32 := 0;
+
+cond DetectionEdge = sensors[SENSOR_DETECTED] = 1 & !was_detected;
+
+start Run {
+    always {
+        if DetectionEdge {
+            detection_count := detection_count + 1;
+        }
+        detected_count := detection_count;
+        was_detected := sensors[SENSOR_DETECTED] = 1;
+        if enabled {
+            command := MOTOR_FORWARD;
+        } else {
+            command := MOTOR_STOP;
+        }
+    }
+    ref Run: 1 = 1;
+}

@@ -81,7 +81,7 @@ export class ProjectMedia {
     this.action("delete").disabled = this.uploading || !this.selected || this.selected.source;
     this.action("download").disabled = !this.blob;
   }
-  open() { this.panel.hidden = false; apply(this.panel); this.load(); this.action("close").focus(); }
+  open() { document.dispatchEvent(new Event("takt-resource-close")); this.panel.hidden = false; apply(this.panel); this.load(); this.action("close").focus(); }
   close() {
     const wasOpen = !this.panel.hidden;
     this.panel.hidden = true; this.epoch++; this.imageRequest++; this.clearImage();

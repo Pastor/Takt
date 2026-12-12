@@ -26,12 +26,15 @@ pub enum Kind {
     Layout,
     /// Внешняя карта адресов портов (`.takt-map`) - формат ключа `--address-map`.
     AddressMap,
+    /// Описание физической сцены и устройств.
+    Phys,
 }
 
 /// Расширения по родам. Раскладка стоит раньше модели: `.takt-ui` кончается не на
 /// `.takt`, но порядок делает правило независимым от формы расширений.
-const EXTENSIONS: [(&str, Kind); 6] = [
+const EXTENSIONS: [(&str, Kind); 7] = [
     (".gif", Kind::Gif),
+    (".takt-phys", Kind::Phys),
     (".takt-ui", Kind::Layout),
     (".takt-map", Kind::AddressMap),
     (".takt", Kind::Takt),
@@ -49,6 +52,7 @@ impl Kind {
             Self::Markdown => "markdown",
             Self::Layout => "layout",
             Self::AddressMap => "address_map",
+            Self::Phys => "phys",
         }
     }
 
@@ -98,7 +102,7 @@ pub fn check_file_name(name: &str) -> Result<Kind, Error> {
     }
     let Some((stem, kind)) = stem_of(name) else {
         return Err(Error::Invalid(
-            "имя файла: расширение '.takt', '.json', '.md', '.takt-ui', '.takt-map' либо '.gif'"
+            "имя файла: расширение '.takt', '.json', '.md', '.takt-ui', '.takt-map', '.takt-phys' либо '.gif'"
                 .to_string(),
         ));
     };

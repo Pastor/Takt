@@ -22,6 +22,7 @@ import { LIMIT_BYTES } from "./draft.js";
 export const FILE_KINDS = [
   { kind: "gif", label: "file.kind.gif", extension: ".gif" },
   { kind: "takt", label: "file.kind.takt", extension: ".takt" },
+  { kind: "phys", label: "file.kind.phys", extension: ".takt-phys" },
   { kind: "layout", label: "file.kind.layout", extension: LAYOUT_EXTENSION },
   { kind: "scenario", label: "file.kind.scenario", extension: ".json" },
   { kind: "markdown", label: "file.kind.markdown", extension: ".md" },

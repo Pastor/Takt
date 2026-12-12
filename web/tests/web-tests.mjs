@@ -1,4 +1,8 @@
 import "./project-graph-tests.mjs";
+import "./phys-tests.mjs";
+import "./phys-wasm-tests.mjs";
+import "./phys-packed-tests.mjs";
+import "./phys-examples-tests.mjs";
 import "./scheme-group-tests.mjs";
 import "./import-context-tests.mjs";
 import "./session-tests.mjs";
@@ -631,9 +635,11 @@ test("язык: порядок выбора — сохранённый, брау
  * `index.html` нет, а забытый модуль остался бы без обеих проверок молча.
  */
 const PAGE_SCRIPTS = [
+  "phys-viewer.js", "phys-worker.js", "project-phys.js",
+  "phys/status.js", "phys/values.js", "phys/schema.js", "phys/world.js", "phys/scenario.js", "phys/history.js", "phys/session.js", "phys/renderer.js",
   "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
-  "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "build.js", "build-settings.js",
+  "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "exact-json.js", "build.js", "build-settings.js",
   "diagnostics.js", "doc-images.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project-media.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "signal-explorer.js", "run-history.js",
   "scheme-settings.js",
@@ -2016,7 +2022,7 @@ test("язык: список модулей страницы полон", async 
   // Модуль, забытый в списке, ускользает от обеих проверок разом - и от
   // сверки ключей, и от поиска текста мимо словаря. Список тем самым перестаёт
   // быть списком, оставаясь на вид полным.
-  const files = (await readdir(new URL("../static/", import.meta.url)))
+  const files = (await readdir(new URL("../static/", import.meta.url), { recursive: true }))
     .filter((name) => name.endsWith(".js"))
     .sort();
   assert.deepEqual(PAGE_SCRIPTS.slice().sort(), files, "список модулей отстал от каталога");
@@ -2704,7 +2710,7 @@ test("роды файлов: список страницы совпадает с
 test("загрузка файла: чужое расширение, имя и размер отвергаются до рейса", async () => {
   const { accept, kindOf, uploadRefusal, NAME_CHARS } = await import("../static/file-kinds.js");
   const { LIMIT_BYTES } = await import("../static/draft.js");
-  assert.equal(accept(), ".gif,.takt,.takt-ui,.json,.md,.takt-map,.svg,.png", "фильтр включает GIF и ресурсы");
+  assert.equal(accept(), ".gif,.takt,.takt-phys,.takt-ui,.json,.md,.takt-map,.svg,.png", "фильтр включает GIF и ресурсы");
   assert.equal(kindOf("board.takt-map").kind, "address_map");
   assert.equal(kindOf("heater.takt-ui").kind, "layout", "раскладка не принимается за модель");
   assert.equal(kindOf("heater.takt").kind, "takt");

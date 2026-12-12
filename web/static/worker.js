@@ -69,6 +69,14 @@ self.onmessage = async (event) => {
  * @returns {Promise<boolean>} сессия готова к тактам
  */
 async function ensure({ wasmUrl, source, scenario, tickMs, tickHz, files, steps, lang, editScenario, recordId, signalEpoch, debugEpoch }) {
+  let physicalScenario = false;
+  try { physicalScenario = JSON.parse(scenario || "null")?.format === "takt-phys-scenario"; }
+  catch { /* The reference reports malformed regular scenarios. */ }
+  if (physicalScenario) {
+    stopped = true; close_();
+    post({ type: "failed", key: "phys.graphScenario" });
+    return false;
+  }
   if (!bridge) bridge = await Bridge.load(wasmUrl);
   // Язык - не часть ключа сессии: модель от него не меняется, а каждый такт несёт
   // язык сам.

@@ -1,4 +1,5 @@
 import { SYNTAX } from "./syntax-colors.js";
+import { stringifyExact } from "./exact-json.js";
 // Мост к модулю WebAssembly: буфер, JSON, операции.
 //
 // Здесь нет ни одного знания о языке Takt - только протокол обмена. Всё, что умеет
@@ -39,9 +40,13 @@ export class Bridge {
 
   /** Зовёт операцию модуля и возвращает разобранный ответ. */
   call(operation, request) {
+    return this.#call(operation, request, JSON.stringify);
+  }
+
+  #call(operation, request, stringify) {
     const wasm = this.wasm;
     const body = this.lang ? { ...(request ?? {}), lang: this.lang } : (request ?? {});
-    const bytes = encoder.encode(JSON.stringify(body));
+    const bytes = encoder.encode(stringify(body));
     wasm.takt_io_reserve(bytes.length);
     new Uint8Array(wasm.memory.buffer, wasm.takt_io_ptr(), bytes.length).set(bytes);
     const length = wasm[operation](bytes.length);
@@ -171,6 +176,11 @@ export class Bridge {
 
   simInputs(id, inPorts, inout) {
     return this.call("takt_sim_inputs", { id, in_ports: inPorts ?? {}, inout: inout ?? {} });
+  }
+
+  /** Isolated Phys feedback can contain exact packed integer words. */
+  simInputsExact(id, inPorts, inout) {
+    return this.#call("takt_sim_inputs", { id, in_ports: inPorts ?? {}, inout: inout ?? {} }, stringifyExact);
   }
 
   simClose(id) {

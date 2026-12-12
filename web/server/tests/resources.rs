@@ -443,7 +443,7 @@ async fn schema_16_upgrade_adds_resources_without_changing_existing_sources() {
             .await
             .unwrap()
             .get::<_, i64>(0),
-        17
+        takt_web_server::db::SCHEMA_VERSION
     );
     assert_eq!(
         client

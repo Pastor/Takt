@@ -1,0 +1,26 @@
+{
+  "format": "takt-phys-scenario",
+  "version": 1,
+  "duration": 9,
+  "events": [
+    {
+      "at": 1.25,
+      "faults": [
+        {
+          "id": "jam",
+          "target": "rotation_motor",
+          "type": "jam"
+        }
+      ]
+    },
+    {
+      "at": 2.25,
+      "faults": [
+        {
+          "id": "jam",
+          "clear": true
+        }
+      ]
+    }
+  ]
+}

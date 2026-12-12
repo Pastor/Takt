@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>TAKT-830 — физическая симуляция</title>
+<link rel="stylesheet" href="../../../web/static/app.css">
+<body>
+<main class="work">
+<section class="help project-media project-phys" aria-label="Физическая симуляция">
+<div class="help-head"><span class="help-title">Физическая симуляция</span><button type="button">Закрыть</button></div>
+<div class="media-tools"><label>Сценарий<select><option>Отказы оборудования</option><option>Обычный цикл</option></select></label><label>Отображение<select><option>Конвейер</option></select></label><button type="button">Обновить</button></div>
+<p class="muted media-status">controller_faults.json · модель controller.takt</p>
+<div class="media-body"><div class="gif-viewer">
+<svg class="phys-canvas" viewBox="0 0 1008 713" role="img" aria-label="Конвейер с остановленным грузом">
+<g class="phys-node"><rect x="60" y="420" width="880" height="20"/></g>
+<g class="phys-body phys-fault"><rect x="340" y="345" width="50" height="75"/></g>
+<g class="phys-node"><rect x="600" y="325" width="8" height="95"/></g>
+</svg>
+<div class="tool-dock tool-dock-bl"><div class="tool-panel gif-toolbar phys-toolbar" role="toolbar" aria-label="Управление прогоном"><span class="tool-grip" aria-hidden="true">⠿</span><button type="button" aria-label="Запустить">▶</button><button type="button" aria-label="В начало">⏮</button><button type="button" aria-label="Шаг назад">◀</button><button type="button" aria-label="Шаг вперёд">▶|</button><input type="number" value="20" min="1" max="10000" aria-label="Частота">Гц<select aria-label="Замедление"><option>1×</option><option>0.1×</option></select><output>Шаг 32 · 1.550 с</output></div></div>
+<p class="gif-message" role="status">Сохранено состояний: 33 · Активных отказов: 1</p>
+</div></div>
+</section>
+</main>
+</body>
+</html>

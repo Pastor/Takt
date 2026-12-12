@@ -1,0 +1,82 @@
+{
+  "format": "takt-phys",
+  "version": 1,
+  "name": "Штабелятор: положение из сценария",
+  "model": "stacker.takt",
+  "scenarios": [
+    {
+      "name": "Приёмка",
+      "file": "stacker_01_inbound.json"
+    },
+    {
+      "name": "Длинная смена",
+      "file": "stacker_19_long_shift.json"
+    }
+  ],
+  "space": {
+    "width": 14,
+    "height": 23,
+    "unit": "cell"
+  },
+  "frequency": 5,
+  "steps": 10000,
+  "bodies": [
+    {
+      "id": "forklift",
+      "initial": {
+        "x": 1,
+        "y": 1
+      },
+      "observe": {
+        "x": {
+          "port": "pos_stack",
+          "offset": 1
+        },
+        "y": {
+          "port": "pos_section",
+          "offset": 1
+        }
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.65,
+        "height": 0.8
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rack",
+      "pose": {
+        "x": 2,
+        "y": 2
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.8,
+        "height": 0.85
+      },
+      "repeat": {
+        "count": 200,
+        "limit": 200,
+        "columns": 10,
+        "dx": 1,
+        "dy": 1
+      }
+    },
+    {
+      "id": "cargo",
+      "parent": "forklift",
+      "pose": {},
+      "visible": {
+        "port": "sense_loaded"
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.4,
+        "height": 0.45,
+        "fill": "#8ea8bd"
+      }
+    }
+  ]
+}

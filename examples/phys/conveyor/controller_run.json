@@ -1,0 +1,44 @@
+{
+  "format": "takt-phys-scenario",
+  "version": 1,
+  "duration": 9,
+  "events": [
+    {
+      "name": "Запуск",
+      "at": 0,
+      "inputs": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "Груз достиг конца",
+      "when": {
+        "op": "ge",
+        "args": [
+          {
+            "body": "load",
+            "field": "x"
+          },
+          11.5
+        ]
+      },
+      "timeout": 6,
+      "bodies": [
+        {
+          "id": "load",
+          "action": "remove"
+        }
+      ]
+    },
+    {
+      "name": "Новый груз",
+      "after": 0.5,
+      "bodies": [
+        {
+          "id": "load",
+          "action": "appear"
+        }
+      ]
+    }
+  ]
+}

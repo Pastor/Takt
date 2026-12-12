@@ -203,7 +203,7 @@ fn load_model(model: &Path) -> Result<Project, Error> {
     let scenarios = scenarios_of(&stem, neighbours.iter().map(String::as_str), &models);
     // Соседи по соглашению имён: раскладка, пояснение и карта адресов той же основы.
     let mut chosen = vec![name.clone()];
-    for kind in [Kind::Layout, Kind::Markdown, Kind::AddressMap] {
+    for kind in [Kind::Layout, Kind::Markdown, Kind::AddressMap, Kind::Phys] {
         let own = format!("{stem}{}", kind.extension());
         if neighbours.contains(&own) {
             chosen.push(own);

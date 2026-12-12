@@ -1,0 +1,78 @@
+{
+  "format": "takt-phys-scenario",
+  "version": 1,
+  "duration": 9,
+  "events": [
+    {
+      "name": "Запуск",
+      "at": 0,
+      "inputs": {
+        "enabled": true
+      }
+    },
+    {
+      "name": "Заклинивание при действующей команде",
+      "at": 0.75,
+      "faults": [
+        {
+          "id": "jammed",
+          "target": "motor",
+          "type": "jam"
+        }
+      ]
+    },
+    {
+      "name": "Восстановление",
+      "at": 1.75,
+      "faults": [
+        {
+          "id": "jammed",
+          "clear": true
+        }
+      ]
+    },
+    {
+      "name": "Залипание датчика",
+      "at": 2,
+      "faults": [
+        {
+          "id": "stuck_gate",
+          "target": "gate",
+          "type": "stuck",
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "Датчик восстановлен",
+      "at": 4,
+      "faults": [
+        {
+          "id": "stuck_gate",
+          "clear": true
+        }
+      ]
+    },
+    {
+      "name": "Потеря питания",
+      "at": 4.25,
+      "faults": [
+        {
+          "id": "unpowered",
+          "target": "motor",
+          "type": "power_loss"
+        }
+      ]
+    },
+    {
+      "name": "Питание восстановлено",
+      "at": 4.75,
+      "faults": [
+        {
+          "id": "unpowered",
+          "clear": true
+        }
+      ]
+    }
+  ]
+}

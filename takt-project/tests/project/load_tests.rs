@@ -190,3 +190,106 @@ fn plain_files_pack_into_a_deterministic_archive() {
         "повтор имени - отказ"
     );
 }
+
+/// Old format-8 archives and the new physical file travel through the same API.
+#[test]
+fn format8_upgrade_and_phys_round_trip_preserve_all_source_kinds() {
+    use takt_project::{FORMAT, ManifestFile, SourceFile};
+    let original = load(&data("directory")).expect("old project");
+    let mut export = Export {
+        actions: None,
+        action_files: Vec::new(),
+        resources: Vec::new(),
+        manifest: original.manifest.clone(),
+        sources: original.files.clone(),
+        generated: Vec::new(),
+        refusal: None,
+    };
+    use base64::Engine as _;
+    let gif = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../web/tests/data/gif/disposal.gif"
+    ));
+    for source in [
+        SourceFile {
+            name: "heater.takt-map".into(),
+            kind: "address_map".into(),
+            text: "{}".into(),
+        },
+        SourceFile {
+            name: "movie.gif".into(),
+            kind: "gif".into(),
+            text: base64::engine::general_purpose::STANDARD.encode(gif),
+        },
+    ] {
+        export.manifest.files.push(ManifestFile {
+            name: source.name.clone(),
+            kind: source.kind.clone(),
+        });
+        export.sources.push(source);
+    }
+    export.resources.push(("diagram.svg".into(), br#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>"#.to_vec()));
+    export.actions = Some(r#"{"version":1,"examples":[{"name":"Legacy GIF","views":[{"name":"GIF","file":"movie.gif"}]}]}"#.into());
+    export.manifest.format = 8;
+    // Construct a genuine old-format archive without teaching the production packer
+    // to emit an obsolete version.
+    let mut old = std::io::Cursor::new(Vec::new());
+    {
+        use std::io::Write as _;
+        let mut zip = zip::ZipWriter::new(&mut old);
+        let options: zip::write::FileOptions<'_, ()> = zip::write::FileOptions::default();
+        zip.start_file("takt-project.json", options).unwrap();
+        zip.write_all(serde_json::to_string(&export.manifest).unwrap().as_bytes())
+            .unwrap();
+        for file in &export.sources {
+            zip.start_file(
+                format!(
+                    "{}{}",
+                    if file.kind == "gif" {
+                        "actions/"
+                    } else {
+                        "src/"
+                    },
+                    file.name
+                ),
+                options,
+            )
+            .unwrap();
+            let bytes = takt_project::resource::to_bytes(&file.name, &file.text).unwrap();
+            zip.write_all(&bytes).unwrap();
+        }
+        zip.start_file("actions/metadata.json", options).unwrap();
+        zip.write_all(export.actions.as_ref().unwrap().as_bytes())
+            .unwrap();
+        for (name, bytes) in &export.resources {
+            zip.start_file(format!("resources/{name}"), options)
+                .unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        zip.finish().unwrap();
+    }
+    let imported = unpack(old.get_ref(), Limits::NONE).expect("format 8 remains supported");
+    assert_eq!(imported.manifest.format, 8);
+    assert_eq!(imported.sources, export.sources);
+    assert_eq!(imported.resources, export.resources);
+    assert_eq!(imported.actions, export.actions);
+    let phys = SourceFile {
+        name: "heater.takt-phys".into(),
+        kind: "phys".into(),
+        text: "{\"format\":\"takt-phys\",\"version\":1}".into(),
+    };
+    export.manifest.files.push(ManifestFile {
+        name: phys.name.clone(),
+        kind: phys.kind.clone(),
+    });
+    export.sources.push(phys);
+    let bytes = pack(&export).expect("new export");
+    let imported = unpack(&bytes, Limits::NONE).expect("new import");
+    assert_eq!(imported.manifest.format, FORMAT);
+    let mut expected = export.manifest;
+    expected.format = FORMAT;
+    assert_eq!(imported.manifest, expected);
+    assert_eq!(imported.sources, export.sources);
+    assert_eq!(imported.resources, export.resources);
+    assert_eq!(imported.actions, export.actions);
+}

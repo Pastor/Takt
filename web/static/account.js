@@ -26,7 +26,9 @@ import * as shell from "./shell.js";
 import { SAMPLE } from "./sample.js";
 import { t } from "./i18n.js";
 import { ProjectMedia } from "./project-media.js";
+import { ProjectPhys } from "./project-phys.js";
 let projectMedia = null;
+let projectPhys = null;
 
 /**
  * Как называется первый файл нового проекта.
@@ -111,6 +113,7 @@ export function attach(nodes, callbacks) {
   dom = nodes;
   host = callbacks;
   projectMedia = new ProjectMedia(dom.closeproject);
+  projectPhys = new ProjectPhys(dom.closeproject, () => host.physRuntime());
   comparison = new RevisionComparison(dom["revision-comparison"], {
     read: api.file, t, download: host.download,
   });
@@ -1410,11 +1413,13 @@ function row(text, kind) {
  */
 function paintTree(files) {
   projectMedia?.setProject(state.project, state.level);
+  projectPhys?.setProject(state.project);
   // Роды перечислены ключами словаря, а не собраны строкой: собранный ключ
   // сверке невидим, и подпись рода пропала бы молча.
   const KINDS = [
     { kind: "takt", label: "tree.kind.takt" },
     { kind: "layout", label: "tree.kind.layout" },
+    { kind: "phys", label: "tree.kind.phys" },
     { kind: "scenario", label: "tree.kind.scenario" },
     { kind: "markdown", label: "tree.kind.markdown" },
     { kind: "address_map", label: "tree.kind.addressMap" },

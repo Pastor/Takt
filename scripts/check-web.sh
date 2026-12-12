@@ -89,13 +89,13 @@ DICTS_NOTE="$(require_input "словари оболочки" "$dicts" 1 "web/st
 
 # -- 3. Разбор каждого скрипта ------------------------------------------------
 scripts_seen=0
-for script in "$ROOT"/web/static/*.js; do
+while IFS= read -r -d '' script; do
   scripts_seen=$((scripts_seen + 1))
   "$NODE" --check "$script" || {
     echo "  ОШИБКА: не разбирается $script"
     exit 1
   }
-done
+done < <(find "$ROOT/web/static" -type f -name '*.js' -print0)
 SCRIPTS_NOTE="$(require_input "модули веб-части" "$scripts_seen" 1 "web/static")" || exit 1
 echo "  Веб-часть: $DICTS_NOTE, $SCRIPTS_NOTE."
 

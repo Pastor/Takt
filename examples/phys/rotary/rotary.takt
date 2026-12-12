@@ -1,0 +1,8 @@
+// The same drive contract rotates a parent body and its attached arm.
+out command: u8;
+start Run {
+    always {
+        command := 1;
+    }
+    ref Run: 1 = 1;
+}
