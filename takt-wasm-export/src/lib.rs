@@ -158,4 +158,26 @@ mod tests {
         assert_eq!(reply["takt_lang"], takt_lang::version::COMPILER_VERSION);
         assert_eq!(reply["languages"], serde_json::json!(["en", "ru"]));
     }
+
+    #[test]
+    fn imported_run_error_is_formatted_from_the_project_source() {
+        let files = serde_json::json!({
+            "app.takt": "import {Device} from \"ports.takt\"; start Main=Device;",
+            "ports.takt": "\n// Русский комментарий\nmodel Device {\n  start Idle {\n\n    always { missing := 1; }\n  }\n}\n",
+            "app.takt-ui": "{\"format\":1,\"sheets\":{\"/\":{\"nodes\":{\"Main\":{\"x\":72,\"y\":72}}}}}",
+        });
+        let reply = round_trip(
+            serde_json::json!({ "files": files, "main_file": "app.takt",
+                "model": "app.takt", "view": "run", "formats": ["svg"], "steps": 1 }),
+            takt_export,
+        );
+        assert_eq!(reply["ok"], false, "{reply}");
+        assert!(
+            reply["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("ports.takt:6:14: [SE-003]"),
+            "{reply}"
+        );
+    }
 }

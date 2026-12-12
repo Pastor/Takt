@@ -50,8 +50,9 @@ pub fn compile_to_sv_mmio(
 /// [`compile_texts`](crate::compile::compile_texts).
 pub(crate) fn compile_sv_mmio_texts(
     input: &CompileInput<'_>,
+    unit: crate::pipeline::Compilation,
+    external_sources: crate::compile::ExternalSources,
 ) -> Result<generator::Output, Diagnostic> {
-    let unit = crate::compile::named_unit(input)?;
     let default_env = AddressEnv::default();
     let (external, env, options) = (
         input.external,
@@ -103,7 +104,7 @@ pub(crate) fn compile_sv_mmio_texts(
 
     // Предупреждения генератора (`SV-009`) присоединяются к адресным.
     let mut output = unit.emit_texts(generator::Language::SvMmio, &mmio_options)?;
-    let mut warnings = resolution.diagnostics;
+    let mut warnings = external_sources.stamp(&unit, resolution.diagnostics);
     warnings.append(&mut output.warnings);
     output.warnings = warnings;
 

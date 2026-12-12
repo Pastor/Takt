@@ -4,9 +4,9 @@ use crate::reply;
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::BTreeMap;
-use takt_lang::diagnostics::Location;
+use takt_lang::diagnostics::{FileTable, Location};
 use takt_lang::semantic::{ModelNode, import::memory};
-use takt_lang::{VerifyScope, parse, semantic::tree::construct_model};
+use takt_lang::{VerifyScope, parse, semantic::tree::construct_model_with_files};
 
 /// Снимок исходников и непрозрачный идентификатор ревизии потребителя.
 #[derive(Debug, Deserialize)]
@@ -27,9 +27,19 @@ pub fn verify(request: Request) -> String {
         Ok((ast, _)) => ast,
         Err(errors) => return reply::failed(&errors[0], &request.source),
     };
-    let model = match construct_model(&ast, None, &crate::compile::project_search_paths()) {
+    let mut files = FileTable::new(&request.filename);
+    let model = match construct_model_with_files(
+        &ast,
+        None,
+        &crate::compile::project_search_paths(),
+        &mut files,
+        false,
+    ) {
         Ok(model) => model,
-        Err(error) => return reply::failed(&error, &request.source),
+        Err(error) => {
+            let path = files.path_of(&error.loc);
+            return reply::failed(&error.with_file_if_unset(path), &request.source);
+        }
     };
     let mut nodes = Vec::new();
     collect_nodes(&model.borrow(), &[], &mut nodes);

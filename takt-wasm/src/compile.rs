@@ -136,12 +136,13 @@ pub fn compile(
     };
 
     let generate = generate_options(&options);
+    let mut source_files = takt_lang::diagnostics::FileTable::new(&options.input_file);
     // Карта адресов (`--address-map`) берётся из состава проекта, как и подключения:
     // диска у модуля нет, а ключ, принятый и не исполненный, собрал бы прошивку по
     // адресам модели молча.
     let external = match options.address_map.as_deref() {
         None => Vec::new(),
-        Some(name) => match address_map_of(name, &files) {
+        Some(name) => match address_map_of(name, &files, &mut source_files) {
             Ok(entries) => entries,
             Err(message) => return reply::refused(message),
         },
@@ -154,7 +155,7 @@ pub fn compile(
         external: &external,
         ..CompileInput::new(&options.input_file, source, &search, &generate)
     };
-    match takt_lang::compile::compile_texts(target, &input) {
+    match takt_lang::compile::compile_texts_with_files(target, &input, source_files) {
         Ok(output) => reply::ok(CompiledJson {
             target: target.name(),
             filename: options.input_file.clone(),
@@ -180,11 +181,13 @@ pub fn compile(
 fn address_map_of(
     name: &str,
     files: &BTreeMap<String, String>,
+    source_files: &mut takt_lang::diagnostics::FileTable,
 ) -> Result<Vec<takt_lang::AddressMapEntry>, String> {
     let Some(text) = files.get(memory::key_of(name)) else {
         return Err(msg!(keys::WASM_ADDRESS_MAP_MISSING, name = name));
     };
-    takt_lang::parse_address_map(text, 1).map_err(|diagnostics| {
+    let file_no = source_files.add(name);
+    takt_lang::parse_address_map(text, file_no).map_err(|diagnostics| {
         let reasons: Vec<String> = diagnostics
             .iter()
             .map(|d| format!("[{}] {}", d.code.as_deref().unwrap_or("?"), d.message))

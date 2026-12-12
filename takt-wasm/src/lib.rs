@@ -35,6 +35,9 @@ pub mod project;
 pub mod sim;
 pub mod verify;
 
+#[cfg(test)]
+mod import_positions_tests;
+
 /// Форма ответа - общая с модулем экспорта.
 pub use takt_wasm_io::reply;
 use takt_wasm_io::{call, write_reply};

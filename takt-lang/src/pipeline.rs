@@ -34,9 +34,8 @@ pub(crate) fn parse_and_construct(
     source: &str,
     search_paths: &[String],
     options: &crate::generator::GenerateOptions,
+    mut files: diagnostics::FileTable,
 ) -> Result<Compilation, Diagnostic> {
-    let mut files = diagnostics::FileTable::new(filename);
-
     // Корневой файл - номер 0 (его зарегистрировал `FileTable::new`).
     let (model_ast, source_comments) = parse(source, 0).map_err(|ds| {
         let d = ds.into_iter().next().unwrap();
@@ -160,9 +159,8 @@ impl Compilation {
         let mut output = crate::generator::generate_texts(language, &self.model.borrow(), &options)
             .map_err(|d| stamp_file(d, &self.files))?;
         output.port_usage = crate::generator::port_usage::collect(&self.model);
-        output
-            .warnings
-            .extend(self.warnings.iter().cloned().map(|d| self.stamp(d)));
+        output.warnings.extend(self.warnings.iter().cloned());
+        output.warnings = output.warnings.into_iter().map(|d| self.stamp(d)).collect();
         Ok(output)
     }
 }

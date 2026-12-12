@@ -2,6 +2,7 @@
 
 use serde::Serialize;
 use takt_lang::diagnostics::{Diagnostic, Level, Location};
+use takt_lang::semantic::import::memory;
 
 /// Диагностика в форме, пригодной для страницы.
 ///
@@ -26,6 +27,7 @@ pub struct DiagnosticJson {
 
 impl DiagnosticJson {
     /// Переводит диагностику компилятора в форму страницы.
+    /// `source` - текст корня; импорты читаются из активного состава проекта.
     pub fn of(diagnostic: &Diagnostic, source: &str) -> Self {
         let (line, column) = position_of(diagnostic, source);
         Self {
@@ -53,13 +55,22 @@ impl DiagnosticJson {
 /// же кириллической строке - и подчёркивание в браузере уехало бы относительно позиции,
 /// которую печатает компилятор.
 ///
-/// Текст берётся из памяти, а не с диска: `position_prefix` читает файл по пути, а в
-/// браузере файла нет вовсе.
+/// Корневой текст принадлежит файлу 0. Текст импорта берётся по пути, назначенному
+/// FileTable, из того же набора, который читал загрузчик. Неизвестный импорт не
+/// подменяется корнем: лучше отсутствие позиции, чем координаты другого файла.
 fn position_of(diagnostic: &Diagnostic, source: &str) -> (Option<usize>, Option<usize>) {
-    let Location::Source(_, start, _) = diagnostic.loc else {
+    let Location::Source(file, start, _) = diagnostic.loc else {
         return (None, None);
     };
-    let (line, column) = takt_lang::diagnostics::line_column(source, start as usize);
+    let position = |text: &str| takt_lang::diagnostics::line_column(text, start as usize);
+    let (line, column) = if u64::from(file) == takt_lang::diagnostics::ROOT_FILE_NO {
+        position(source)
+    } else {
+        let Some(text) = diagnostic.file.as_deref().and_then(memory::read) else {
+            return (None, None);
+        };
+        position(&text)
+    };
     (Some(line), Some(column))
 }
 
@@ -127,3 +138,6 @@ fn to_json<T: Serialize>(value: &T) -> String {
         )
     })
 }
+
+#[cfg(test)]
+mod tests;

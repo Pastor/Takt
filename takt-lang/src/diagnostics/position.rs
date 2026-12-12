@@ -20,8 +20,8 @@ use super::{Diagnostic, Location, Note, line_column};
 /// - Файл не читается: префикс вырождается в `путь: `. Сообщить о причине важнее,
 ///   чем промолчать из-за проблемы с показом.
 ///
-/// Чтение файла с диска здесь осознанно: путь в [`Diagnostic::file`] уже разрешён, а
-/// тащить тексты всех файлов в каждый бинарник - хуже.
+/// Путь в [`Diagnostic::file`] уже разрешён. В проекте из памяти текст читает тот же
+/// загрузчик, без обращения к диску; в обычном CLI файл читается по этому пути.
 pub fn position_prefix(diag: &Diagnostic) -> String {
     let Some(path) = diag.file.as_deref() else {
         return String::new();
@@ -30,7 +30,7 @@ pub fn position_prefix(diag: &Diagnostic) -> String {
         return String::new();
     };
     // Текст нужен, чтобы перевести байтовое смещение в строку и колонку.
-    let Ok(text) = std::fs::read_to_string(path) else {
+    let Some(text) = source_text(path) else {
         return format!("{path}: ");
     };
     let (line, column) = line_column(&text, start as usize);
@@ -62,9 +62,18 @@ pub fn note_position_prefix(diag: &Diagnostic, note: &Note) -> String {
     if !same_file {
         return String::new();
     }
-    let Ok(text) = std::fs::read_to_string(path) else {
+    let Some(text) = source_text(path) else {
         return String::new();
     };
     let (line, column) = line_column(&text, start as usize);
     format!("{line}:{column}: ")
+}
+
+/// Активный состав проекта закрывает диск и для диагностики, как для импорта.
+fn source_text(path: &str) -> Option<String> {
+    if crate::semantic::import::memory::active() {
+        crate::semantic::import::memory::read(path)
+    } else {
+        std::fs::read_to_string(path).ok()
+    }
 }

@@ -1,7 +1,7 @@
 //! Компиляция по имени цели: одна точка выбора для всех потребителей.
 
 use crate::address_map::{AddressEnv, AddressMapEntry};
-use crate::diagnostics::Diagnostic;
+use crate::diagnostics::{Diagnostic, FileTable};
 use crate::generator::{GenerateOptions, Language, Output};
 use crate::pipeline::{self, Compilation};
 use crate::semantic::condition::port_split::PortSplit;
@@ -139,8 +139,51 @@ impl<'a> CompileInput<'a> {
 /// Компилирует цель, отдавая файлы **в память**.
 ///
 /// Вход потребителя без файловой системы: модуля WebAssembly, теста, сверки. Запись на
-/// диск - [`compile_files`].
+/// диск - [`compile_files`]. Позиции внешних входов без их реестра сохраняются без
+/// догадки о пути; для файла карты вместе с импортами нужен [`compile_texts_with_files`].
 pub fn compile_texts(target: Target, input: &CompileInput<'_>) -> Result<Output, Diagnostic> {
+    compile_texts_context(
+        target,
+        input,
+        FileTable::new(input.filename),
+        ExternalSources::Unknown,
+    )
+}
+
+/// Компилирует с реестром, которым уже разобраны дополнительные входы.
+///
+/// Корень реестра принадлежит `input.filename`; внешняя карта и импорты получают
+/// номера в нём же, поэтому их позиции не могут обозначать разные файлы одним ID.
+pub fn compile_texts_with_files(
+    target: Target,
+    input: &CompileInput<'_>,
+    files: FileTable,
+) -> Result<Output, Diagnostic> {
+    compile_texts_context(target, input, files, ExternalSources::Registered)
+}
+
+/// Внешние позиции старого входа не принадлежат реестру импортов.
+#[derive(Clone, Copy)]
+pub(crate) enum ExternalSources {
+    Unknown,
+    Registered,
+}
+
+impl ExternalSources {
+    pub(crate) fn stamp(self, unit: &Compilation, diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
+        match self {
+            Self::Unknown => diagnostics,
+            Self::Registered => diagnostics.into_iter().map(|d| unit.stamp(d)).collect(),
+        }
+    }
+}
+
+fn compile_texts_context(
+    target: Target,
+    input: &CompileInput<'_>,
+    files: FileTable,
+    external_sources: ExternalSources,
+) -> Result<Output, Diagnostic> {
     if input.options.simintech && target != Target::C {
         return Err(Diagnostic::error(
             crate::diagnostics::Location::Codegen,
@@ -148,16 +191,39 @@ pub fn compile_texts(target: Target, input: &CompileInput<'_>) -> Result<Output,
         )
         .with_code("CC-026"));
     }
+    let unit = named_unit(input, files)?;
     match target {
         // Массив-порт цель `c` не разворачивает: элемент адресуется индексом в
         // обращении HAL, и переменный индекс выразим.
-        Target::C => plain(input, PortSplit::StructsOnly, false, true, Language::C),
-        Target::CHal => with_addresses(input, PortSplit::StructsOnly, Language::C),
-        Target::St => plain(input, PortSplit::ArraysOnly, true, true, Language::ST),
-        Target::StAt => with_addresses(input, PortSplit::All, Language::ST),
-        Target::Rust => plain(input, PortSplit::StructsOnly, true, true, Language::Rust),
-        Target::Sv => sv(input),
-        Target::SvMmio => crate::compile_sv_mmio::compile_sv_mmio_texts(input),
+        Target::C => plain(
+            input,
+            unit,
+            PortSplit::StructsOnly,
+            false,
+            true,
+            Language::C,
+        ),
+        Target::CHal => with_addresses(
+            input,
+            unit,
+            external_sources,
+            PortSplit::StructsOnly,
+            Language::C,
+        ),
+        Target::St => plain(input, unit, PortSplit::ArraysOnly, true, true, Language::ST),
+        Target::StAt => with_addresses(input, unit, external_sources, PortSplit::All, Language::ST),
+        Target::Rust => plain(
+            input,
+            unit,
+            PortSplit::StructsOnly,
+            true,
+            true,
+            Language::Rust,
+        ),
+        Target::Sv => sv(input, unit),
+        Target::SvMmio => {
+            crate::compile_sv_mmio::compile_sv_mmio_texts(input, unit, external_sources)
+        }
     }
 }
 
@@ -169,7 +235,28 @@ pub fn compile_files(
     input: &CompileInput<'_>,
     output_path: &str,
 ) -> Result<Vec<Diagnostic>, Diagnostic> {
-    let output = compile_texts(target, input)?;
+    write_output(target, compile_texts(target, input)?, output_path)
+}
+
+/// Записывает цель с тем же реестром файлов, которым разобрана внешняя карта.
+pub fn compile_files_with_files(
+    target: Target,
+    input: &CompileInput<'_>,
+    output_path: &str,
+    files: FileTable,
+) -> Result<Vec<Diagnostic>, Diagnostic> {
+    write_output(
+        target,
+        compile_texts_with_files(target, input, files)?,
+        output_path,
+    )
+}
+
+fn write_output(
+    target: Target,
+    output: Output,
+    output_path: &str,
+) -> Result<Vec<Diagnostic>, Diagnostic> {
     crate::generator::write_files(target.language(), &output.files, output_path)?;
     Ok(output.warnings)
 }
@@ -180,12 +267,13 @@ pub fn compile_files(
 ///
 /// Корневая (файловая) модель всегда анонимна - имя берётся из имени файла; запасное
 /// имя `Root` нужно там, где имени файла нет (путь оканчивается на `/`, не-UTF-8 путь).
-pub(crate) fn named_unit(input: &CompileInput<'_>) -> Result<Compilation, Diagnostic> {
+fn named_unit(input: &CompileInput<'_>, files: FileTable) -> Result<Compilation, Diagnostic> {
     let unit = pipeline::parse_and_construct(
         input.filename,
         input.source,
         input.search_paths,
         input.options,
+        files,
     )?;
     if unit.model.borrow().name.is_none() {
         let stem = Path::new(input.filename)
@@ -204,12 +292,12 @@ pub(crate) fn named_unit(input: &CompileInput<'_>) -> Result<Compilation, Diagno
 /// напрямую, `st`/`rust` получают переменную и запись в `enter`.
 fn plain(
     input: &CompileInput<'_>,
+    unit: Compilation,
     split: PortSplit,
     fold_state_observe: bool,
     embedded_float: bool,
     language: Language,
 ) -> Result<Output, Diagnostic> {
-    let unit = named_unit(input)?;
     unit.lower_for_target(split, fold_state_observe)?;
     apply_float_lowering(&unit.model, input.options, embedded_float)?;
     unit.emit_texts(language, input.options)
@@ -222,10 +310,11 @@ fn plain(
 /// обязана быть одна судьба, иначе часть диагностики глушится `--quiet`, а часть - нет.
 fn with_addresses(
     input: &CompileInput<'_>,
+    unit: Compilation,
+    external_sources: ExternalSources,
     split: PortSplit,
     language: Language,
 ) -> Result<Output, Diagnostic> {
-    let unit = named_unit(input)?;
     unit.lower_for_target(split, !matches!(language, Language::C))?;
 
     apply_float_lowering(&unit.model, input.options, true)?;
@@ -258,7 +347,7 @@ fn with_addresses(
     hal_options.address_map = resolution.map;
 
     let mut output = unit.emit_texts(language, &hal_options)?;
-    let mut warnings = resolution.diagnostics;
+    let mut warnings = external_sources.stamp(&unit, resolution.diagnostics);
     warnings.append(&mut output.warnings);
     output.warnings = warnings;
     Ok(output)
@@ -266,8 +355,7 @@ fn with_addresses(
 
 /// Цель `sv`: `float` понижается до понижения портов и всегда, без `--float-embedded`
 /// (нативного float в синтезируемом RTL нет).
-fn sv(input: &CompileInput<'_>) -> Result<Output, Diagnostic> {
-    let unit = named_unit(input)?;
+fn sv(input: &CompileInput<'_>, unit: Compilation) -> Result<Output, Diagnostic> {
     apply_float_lowering(&unit.model, input.options, false)?;
     unit.lower_for_target(PortSplit::ArraysOnly, false)?; // 0417: порт-массив
     unit.emit_texts(Language::SV, input.options)

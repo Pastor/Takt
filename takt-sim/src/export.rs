@@ -360,6 +360,9 @@ fn run(
     notes: &mut Vec<String>,
     warnings: &mut Vec<Diagnostic>,
 ) -> Result<Vec<crate::runner::Step>, String> {
+    // Тексты живут до печати диагностик и замечаний, а не только до построения.
+    let _memory = (project.form != Form::Model)
+        .then(|| takt_lang::semantic::import::memory::install(project.models()));
     let source = project
         .file(file)
         .map(|f| f.text.clone())
@@ -375,15 +378,14 @@ fn run(
     // читает соседей с диска, как прогон без подкоманды.
     let mut options = takt_lang::GenerateOptions::default();
     options.allow_multiple_writers = request.allow_multiple_writers;
-    let built = if project.form == Form::Model {
+    let search = if project.form == Form::Model {
         let mut search = vec![project.root.to_string_lossy().into_owned()];
         search.extend(request.search.iter().cloned());
-        construct_model_with_options(&ast, &search, &mut table, &options)
+        search
     } else {
-        let _memory = takt_lang::semantic::import::memory::install(project.models());
-        let search = takt_lang::compile::project_search_paths();
-        construct_model_with_options(&ast, &search, &mut table, &options)
+        takt_lang::compile::project_search_paths()
     };
+    let built = construct_model_with_options(&ast, &search, &mut table, &options);
     let (model, found) = built.map_err(|d| shown(&d, &table))?;
     warnings.extend(found);
     if let Some(d) = takt_lang::pipeline::validate_entry_model(&model) {

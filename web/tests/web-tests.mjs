@@ -54,6 +54,7 @@ import * as api from "../static/api.js";
 // Файл раскладки и граф модуля - своим набором.
 import "./revision-diff-tests.mjs";
 import "./diagnostics-tests.mjs";
+import "./import-positions-tests.mjs";
 import "./layout-tests.mjs";
 import "./execution-tests.mjs";
 import "./verify-tests.mjs";

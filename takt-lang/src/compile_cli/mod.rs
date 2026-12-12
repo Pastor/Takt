@@ -765,7 +765,12 @@ pub fn run_compile(args: &[String]) -> i32 {
         env: Some(&address_env),
         options: &generate_options(&options),
     };
-    let result = crate::compile::compile_files(target, &input, &options.output_path);
+    let result = crate::compile::compile_files_with_files(
+        target,
+        &input,
+        &options.output_path,
+        files.clone(),
+    );
 
     // У цели `c` своё сообщение об успехе - оно старше общего и называет число путей
     // поиска, а не имя цели. Сохранено дословно: вывод CLI - контракт с пользователем и

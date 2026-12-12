@@ -126,14 +126,16 @@ pub fn open(
             return reply::failed(&first, source);
         }
     };
-    // Состав проекта стоит на время построения модели: подключения читаются из него.
-    let project = takt_lang::semantic::import::memory::install(project_files);
+    // Состав живёт до ответа: диагностике построения и эталона нужен свой исходник.
+    let _project = takt_lang::semantic::import::memory::install(project_files);
     let search = crate::compile::project_search_paths();
     let built = construct_model_with_files(&ast, None, &search, &mut files, false);
-    drop(project);
     let model = match built {
         Ok(model) => model,
-        Err(diagnostic) => return reply::failed(&diagnostic, source),
+        Err(diagnostic) => {
+            let path = files.path_of(&diagnostic.loc);
+            return reply::failed(&diagnostic.with_file_if_unset(path), source);
+        }
     };
     // Библиотечный файл исполнять нечем - `SE-102`. Правило то же, что у CLI симулятора
     // и у целей компиляции: два ответа на один вход расходиться не должны.
@@ -146,7 +148,10 @@ pub fn open(
     let clock_hz = model.borrow().clock_hz;
     let unit = match build_unit(model) {
         Ok(unit) => unit,
-        Err(diagnostic) => return reply::failed(&diagnostic, source),
+        Err(diagnostic) => {
+            let path = files.path_of(&diagnostic.loc);
+            return reply::failed(&diagnostic.with_file_if_unset(path), source);
+        }
     };
 
     let scenario_steps: Vec<SimStep> = if scenario.trim().is_empty() {
