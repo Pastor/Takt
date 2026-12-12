@@ -46,3 +46,4 @@ mod example_policy;
 mod port_operator_tests;
 
 mod array_contract_tests;
+mod packed_condition_tests;

@@ -189,7 +189,7 @@ pub fn resolve_condition(
             // `semantic::bit_vector`, общим с выражениями.
             if crate::semantic::bit_vector::indexes_a_bit(
                 base::cond_base_type(&base, &model.borrow()).as_ref(),
-            ) && let ConditionNode::Number(bit) = resolved_idx
+            ) && let Some(bit) = port_index::condition(&resolved_idx)
                 && bit >= 0
             {
                 return Ok(ConditionNode::BitAccess(

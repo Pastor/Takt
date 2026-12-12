@@ -799,11 +799,7 @@ fn cond_path(cond: &ConditionNode) -> Option<(String, Vec<Step>, Location)> {
             Some((name, path, loc))
         }
         ConditionNode::ArraySubscript(base, index) => {
-            let value = match index.as_ref() {
-                ConditionNode::Number(value) => *value,
-                ConditionNode::Variable(var, loc) => super::port_index::variable(var, *loc)?,
-                _ => return None,
-            };
+            let value = super::port_index::condition(index)?;
             let (name, mut path, loc) = cond_path(base)?;
             path.push(Step::Index(value));
             Some((name, path, loc))
