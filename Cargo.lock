@@ -1746,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "takt-lang"
-version = "0.71.1"
+version = "0.72.0"
 dependencies = [
  "criterion",
  "itertools 0.15.0",
@@ -1776,7 +1776,7 @@ dependencies = [
 
 [[package]]
 name = "takt-scheme"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "gif",

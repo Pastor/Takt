@@ -770,7 +770,7 @@ pub fn file_stem(key: &str, root: &str) -> String {
     let base = if owner == "/" {
         root.to_string()
     } else {
-        owner.replace('/', ".")
+        owner.replace('/', ".").replace(':', "-")
     };
     match state {
         Some(state) => format!("{base}#{state}"),

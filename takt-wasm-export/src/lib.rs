@@ -63,6 +63,10 @@ pub extern "C" fn takt_export(len: u32) -> u32 {
 #[derive(Debug, Deserialize)]
 struct SchemeRequest {
     source: String,
+    #[serde(default)]
+    file: Option<String>,
+    #[serde(default)]
+    files: std::collections::BTreeMap<String, String>,
     layout: String,
     /// Такт прогона: с ним ответ несёт и подсветку каждого листа.
     #[serde(default)]
@@ -77,10 +81,12 @@ struct SchemeRequest {
 pub extern "C" fn takt_scheme_geometry(len: u32) -> u32 {
     call(
         len,
-        |r: SchemeRequest| match takt_scheme::drawn::geometry_json(
+        |r: SchemeRequest| match takt_scheme::drawn::geometry_project_json(
             &r.source,
             &r.layout,
             r.tick.as_ref(),
+            r.file.as_deref(),
+            &r.files,
         ) {
             Ok(json) => {
                 let sheets: serde_json::Value = serde_json::from_str(&json).unwrap_or_default();

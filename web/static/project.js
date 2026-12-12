@@ -215,3 +215,20 @@ export function withAddressMap(args, map) {
   if (namesAddressMap(line)) return line;
   return line ? `${line} --address-map ${map}` : `--address-map ${map}`;
 }
+
+/** Снимок экспорта общего UI: открытый исходник остаётся под своим именем. */
+export function schemeExport(snapshot, current) {
+  const model = current.projectRoot ?? snapshot?.model ?? current.file ?? "playground.takt";
+  const stem = model.replace(/\.takt$/, "");
+  const files = { ...(snapshot?.files ?? {}) };
+  const edited = current.file || model;
+  if (current.kind === "takt" || !snapshot) files[edited] = current.source;
+  files[current.layoutFile ?? layoutName(model)] = current.layout;
+  const atRoot = !current.projectRoot || edited === model;
+  let scenario = (atRoot ? snapshot?.scenario : snapshot?.main_scenario) ?? null;
+  if (atRoot && current.scenario.trim()) {
+    scenario ??= `${stem}.json`;
+    files[scenario] = current.scenario;
+  }
+  return { model, stem, files, scenario };
+}

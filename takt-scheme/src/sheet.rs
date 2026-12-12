@@ -137,7 +137,16 @@ pub fn sheets(graph: &Graph, layout: &Layout) -> Result<Vec<DrawSheet>, Unplaced
         Err(miss) => missing.push(miss),
     };
     for found in &graph.sheets {
-        check(model_sheet(found, layout));
+        if let Some(implement) = &found.implements {
+            check(composition_sheet(
+                found,
+                takt_lang::semantic::extend::MODEL_IMPLEMENT_STATE,
+                implement,
+                layout,
+            ));
+        } else {
+            check(model_sheet(found, layout));
+        }
         for node in &found.nodes {
             if let Some(implement) = &node.implements
                 && !matches!(implement, Implement::Model { .. })
@@ -158,7 +167,7 @@ fn model_sheet(
     layout: &Layout,
 ) -> Result<DrawSheet, (String, Vec<String>)> {
     let key = found.path.clone();
-    let stored = layout.sheets.get(&key).cloned().unwrap_or_default();
+    let stored = layout.record_of(&key).cloned().unwrap_or_default();
     let mut ordered: Vec<&takt_lang::layout::Node> = found.nodes.iter().collect();
     ordered.sort_by_key(|n| (n.rank, n.order));
     let missing: Vec<String> = ordered
@@ -301,7 +310,7 @@ fn composition_sheet(
     layout: &Layout,
 ) -> Result<DrawSheet, (String, Vec<String>)> {
     let key = composition_key(&found.path, state);
-    let stored = layout.sheets.get(&key).cloned().unwrap_or_default();
+    let stored = layout.record_of(&key).cloned().unwrap_or_default();
     let tree = tree_of(implement);
     let (steps, links) = compose(&tree);
     let missing: Vec<String> = steps

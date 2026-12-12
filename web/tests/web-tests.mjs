@@ -1,3 +1,4 @@
+import "./project-graph-tests.mjs";
 import "./scheme-group-tests.mjs";
 import "./import-context-tests.mjs";
 import "./session-tests.mjs";

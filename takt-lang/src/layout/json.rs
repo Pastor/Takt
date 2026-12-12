@@ -46,6 +46,8 @@ impl RangeJson {
 /// Граф модели: листы в порядке объявления, корень первым.
 #[derive(Debug, Serialize)]
 pub struct GraphJson {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    project_preview: Option<bool>,
     /// Порядок экземпляров и возможные зависимости текущего исходника.
     pub execution: super::execution::Execution,
     /// Листы: корень первым, далее вложенные модели в порядке объявления.
@@ -56,6 +58,10 @@ pub struct GraphJson {
 #[derive(Debug, Serialize)]
 pub struct SheetJson {
     path: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_file: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    runtime_path: Option<Vec<super::project::RuntimeSegment>>,
     name: String,
     range: Option<RangeJson>,
     name_range: Option<RangeJson>,
@@ -115,6 +121,7 @@ pub enum ImplementJson {
 /// Граф в форме потребителя.
 pub fn graph_json(graph: Graph, source: &str) -> GraphJson {
     GraphJson {
+        project_preview: None,
         execution: super::execution::of(source),
         sheets: graph
             .sheets
@@ -124,9 +131,44 @@ pub fn graph_json(graph: Graph, source: &str) -> GraphJson {
     }
 }
 
+/// Общий граф: диапазоны принадлежат исходному файлу каждого листа.
+pub fn project_graph_json(project: super::project::ProjectGraph, root: &str) -> GraphJson {
+    let root = crate::semantic::import::memory::key_of(root);
+    let _memory = crate::semantic::import::memory::install(project.sources.clone());
+    let source = project
+        .sources
+        .get(root)
+        .map(String::as_str)
+        .unwrap_or_default();
+    GraphJson {
+        project_preview: Some(project.preview),
+        execution: super::execution::of_file(source, Some(root)),
+        sheets: project
+            .graph
+            .sheets
+            .into_iter()
+            .map(|sheet| {
+                let runtime_path = project.instance_paths.get(&sheet.path).cloned();
+                let file = project.origins.get(&sheet.path).cloned();
+                let source = file
+                    .as_ref()
+                    .and_then(|name| project.sources.get(name))
+                    .map(String::as_str)
+                    .unwrap_or_default();
+                let mut json = sheet_json(sheet, source);
+                json.source_file = file;
+                json.runtime_path = runtime_path;
+                json
+            })
+            .collect(),
+    }
+}
+
 fn sheet_json(sheet: Sheet, source: &str) -> SheetJson {
     SheetJson {
         path: sheet.path,
+        source_file: None,
+        runtime_path: None,
         name: sheet.name,
         range: range_of(sheet.loc, source),
         name_range: sheet.name_loc.and_then(|loc| range_of(loc, source)),

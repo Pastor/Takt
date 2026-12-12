@@ -23,6 +23,7 @@
 
 #[cfg(feature = "lsp")]
 pub mod execution;
+pub mod project;
 pub mod rank;
 #[cfg(test)]
 mod tests;

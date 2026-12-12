@@ -197,6 +197,18 @@ export function canonical(layout) {
   return `${JSON.stringify(normalize(layout), null, 2)}\n`;
 }
 
+/** Ключ объявления для fallback раскладки экземпляра. */
+export function definitionKey(key) {
+  const [owner, state] = key.split("#");
+  const base = owner.split("~")[0];
+  return state === undefined ? base : `${base}#${state}`;
+}
+
+/** Запись экземпляра либо совместимая запись объявления. */
+export function recordOf(layout, key) {
+  return layout?.sheets?.[key] ?? layout?.sheets?.[definitionKey(key)];
+}
+
 /** Ключ ребра в файле: `от>к:номер`. */
 export function edgeKey(edge) {
   return `${edge.from}>${edge.to}:${edge.ordinal ?? 0}`;
@@ -217,7 +229,7 @@ export function parseEdgeKey(key) {
  */
 export function sheet(layout, path) {
   if (!isObject(layout.sheets)) layout.sheets = {};
-  if (!isObject(layout.sheets[path])) layout.sheets[path] = { edges: {}, names: {}, nodes: {} };
+  if (!isObject(layout.sheets[path])) layout.sheets[path] = JSON.parse(JSON.stringify(recordOf(layout, path) ?? { edges: {}, names: {}, nodes: {} }));
   const found = layout.sheets[path];
   if (!isObject(found.nodes)) found.nodes = {};
   if (!isObject(found.edges)) found.edges = {};
@@ -399,7 +411,10 @@ export function setView(layout, key, value) {
 export function preferDraft(draftText, savedText) {
   const saved = savedText ?? "";
   if (typeof draftText !== "string" || draftText === "") return { text: saved, fromDraft: false };
-  const own = canonical(parse(draftText).layout);
+  const parsedSaved = parse(saved).layout;
+  const parsedDraft = parse(draftText).layout;
+  if (parsedSaved.project && parsedDraft.project !== parsedSaved.project) return { text: saved, fromDraft: false };
+  const own = canonical(parsedDraft);
   if (own === canonical(empty()) || own === canonical(parse(saved).layout)) return { text: saved, fromDraft: false };
   return { text: draftText, fromDraft: true };
 }
@@ -456,7 +471,7 @@ export function endsOf(record) {
 
 /** Точка привязки стрелки начального состояния листа. */
 export function entryOf(layout, path) {
-  const port = layout?.sheets?.[path]?.entry;
+  const port = recordOf(layout, path)?.entry;
   return isPort(port) ? port : ENTRY_PORT;
 }
 
@@ -519,12 +534,18 @@ export function reconcile(layout, graph) {
   let extras = 0;
   const compare = (key, names, keys) => {
     known.add(key);
-    const found = compareSheet(layout?.sheets?.[key], names, keys);
+    known.add(definitionKey(key));
+    const found = compareSheet(recordOf(layout, key), names, keys);
     extras += found.extraNodes.length + found.extraEdges.length;
     sheets[key] = found;
   };
   for (const sheetOfGraph of graph?.sheets ?? []) {
-    compare(sheetOfGraph.path, sheetOfGraph.nodes.map((n) => n.name), sheetOfGraph.edges.map(edgeKey));
+    if (sheetOfGraph.implements) {
+      const composed = composeSheet(sheetOfGraph.implements);
+      compare(compositionKey(sheetOfGraph.path, sheetOfGraph.implementation_owner ?? "Implement"), composed.nodes.map(n => n.name), composed.edges.map(edgeKey));
+    } else {
+      compare(sheetOfGraph.path, sheetOfGraph.nodes.map((n) => n.name), sheetOfGraph.edges.map(edgeKey));
+    }
     for (const node of sheetOfGraph.nodes) {
       if (!node.implements) continue;
       const key = compositionKey(sheetOfGraph.path, node.name);
@@ -555,6 +576,10 @@ export function reconcile(layout, graph) {
 export function placeAll(graph) {
   const out = empty();
   for (const sheetOfGraph of graph?.sheets ?? []) {
+    if (sheetOfGraph.implements) {
+      const key = compositionKey(sheetOfGraph.path, sheetOfGraph.implementation_owner ?? "Implement");
+      for (const step of composeSheet(sheetOfGraph.implements).nodes) place(out, key, step.name, step.x, step.y);
+    }
     const placed = autoPlace(sheetOfGraph.nodes);
     for (const node of sheetOfGraph.nodes) {
       const at = placed[node.name];
@@ -590,6 +615,7 @@ function compareSheet(stored, names, keys) {
  * @returns {object} новая раскладка
  */
 export function prune(layout, graph) {
+  if (graph?.project_preview) return normalize(layout);
   const report = reconcile(layout, graph);
   const out = normalize(layout);
   for (const path of report.extraSheets) delete out.sheets[path];
@@ -686,6 +712,7 @@ export function renameModel(layout, from, to) {
 function normalize(raw) {
   const out = empty();
   if (CORNERS.includes(raw?.corners)) out.corners = raw.corners;
+  if (typeof raw?.project === "string" && raw.project.endsWith(".takt")) out.project = raw.project;
   if (["start", "end"].includes(raw?.labelPlace)) out.labelPlace = raw.labelPlace;
   const meta = cleanMeta(raw?.meta);
   if (meta) out.meta = meta;

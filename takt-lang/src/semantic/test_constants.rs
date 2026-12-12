@@ -55,6 +55,7 @@ state Next10 = (A | B) + (A + B) + (A | B) + (A + B) + (A | B) + (A + B) + (A + 
         parent: Option<Rc<RefCell<ModelNode>>>,
     ) -> Rc<RefCell<ModelNode>> {
         let model = ModelNode {
+            name_loc: None,
             name: Some(name.to_string()),
             loc: Location::Codegen,
             upper: parent.as_ref().map(Rc::downgrade),

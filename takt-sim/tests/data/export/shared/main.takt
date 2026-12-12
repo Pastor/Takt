@@ -1,0 +1,1 @@
+import { Machine as Left, Machine as Right, Motor } from "lib.takt"; start Run = Left | Right;

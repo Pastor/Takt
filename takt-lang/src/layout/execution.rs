@@ -65,11 +65,25 @@ pub struct Execution {
 
 /// Анализ исходника для общей формы графа LSP/WASM.
 pub fn of(source: &str) -> Execution {
+    of_file(source, None)
+}
+
+/// Анализ именованного файла с тем же реестром импортов, что у компиляции.
+pub fn of_file(source: &str, file: Option<&str>) -> Execution {
     let result = crate::parse(source, 0)
         .map_err(|_| "parse".to_string())
         .and_then(|(ast, _)| {
-            crate::semantic::tree::construct_model(&ast, None, &[])
-                .map_err(|d| d.code.unwrap_or_else(|| "semantic".into()))
+            let resolved = match file {
+                Some(file) => crate::semantic::tree::construct_model_with_files(
+                    &ast,
+                    None,
+                    &[".".to_string()],
+                    &mut crate::diagnostics::FileTable::new(file),
+                    false,
+                ),
+                None => crate::semantic::tree::construct_model(&ast, None, &[]),
+            };
+            resolved.map_err(|d| d.code.unwrap_or_else(|| "semantic".into()))
         });
     match result {
         Ok(root) => analyze(&root),

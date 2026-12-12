@@ -1437,3 +1437,6 @@ se-138.packed-element = a bit-vector element must be false/true or 0/1
 rs.what.array-read = array read
 rs.what.array-element-read = array element read
 rs.what.array-write = array write
+layout.project-limit = Project graph exceeds a limit (sources; bytes; sheets; depth): {limit}.
+layout.project-origin = The diagram sheet could not be linked to its resolved model declaration.
+layout.project-name = Project graph source names must be unique relative paths without directory traversal.

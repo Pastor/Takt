@@ -10,7 +10,7 @@
 //! объёма - отказ всего экспорта с перечнем причин. Частичный вывод прошёл бы за
 //! полный.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use takt_lang::diagnostics::{Diagnostic, FileTable};
 use takt_lang::pipeline::construct_model_with_options;
@@ -164,7 +164,8 @@ fn part(
     out: &mut Export,
 ) -> Result<(), String> {
     let files = scope(project, request, video)?;
-    let drawn = draw_all(project, &files, request.model.is_some())?;
+    let selected = request.model.is_some() || video || request.sheet.is_some();
+    let drawn = draw_all(project, &files, selected)?;
     let run_view = video || request.view == Some(View::Run);
     let view = if run_view { "run" } else { "draft" };
     for model in &drawn {
@@ -275,21 +276,74 @@ fn main_model(project: &Project, models: &[String]) -> Result<String, String> {
 /// Модель без единого состояния - библиотека: рисовать в ней нечего, и раскладки
 /// у неё нет. Названная явно, она попадает в объём как есть.
 fn draw_all(project: &Project, files: &[String], named: bool) -> Result<Vec<Drawn>, String> {
+    let _memory = takt_lang::semantic::import::memory::install(project.models());
     let mut drawn = Vec::new();
     let mut refusals = Vec::new();
+    let mut covered = BTreeMap::<String, BTreeSet<String>>::new();
+    // Общая раскладка - явный контракт, а не догадка по числу UI-файлов.
+    // Покрытие хранится по объявлениям, а не по файлам: импорт может использовать
+    // одну модель библиотеки, оставляя остальные самостоятельными листами.
+    for layout_file in project.of_kind(Kind::Layout) {
+        let Ok(layout) = takt_scheme::layout::parse(&layout_file.text) else {
+            continue;
+        };
+        let Some(root) = &layout.project else {
+            continue;
+        };
+        if !files.contains(root)
+            || !project
+                .layout_of(root)
+                .is_some_and(|paired| paired.name == layout_file.name)
+        {
+            continue;
+        }
+        let graph = takt_lang::layout::project::graph_of(root, &project.models())
+            .and_then(|graph| graph.instances())
+            .map_err(|d| shown(&d, &FileTable::new(root)))?;
+        let sheets =
+            takt_scheme::sheet::sheets(&graph.graph, &layout).map_err(|e| e.to_string())?;
+        covered.insert(
+            root.clone(),
+            graph
+                .graph
+                .sheets
+                .iter()
+                .map(|sheet| takt_lang::layout::project::definition_key(&sheet.path))
+                .collect(),
+        );
+        drawn.push(Drawn {
+            stem: stem_of(root).map_or(root.clone(), |(s, _)| s.to_string()),
+            file: root.clone(),
+            sheets,
+            layout,
+        });
+    }
     for file in files {
+        // Явно названный общий корень сохраняет прежний объём: его экземпляры.
+        if named && covered.contains_key(file) {
+            continue;
+        }
         let text = &project
             .file(file)
             .map(|f| f.text.clone())
             .unwrap_or_default();
-        let graph = match takt_lang::layout::graph_of(text) {
+        let mut graph = match takt_lang::layout::graph_of(text) {
             Ok(graph) => graph,
             Err(d) => {
-                refusals.push(format!("`{file}`: {}", d.message));
+                refusals.push(format!("`{file}`: {}", shown(&d, &FileTable::new(file))));
                 continue;
             }
         };
-        if !named && graph.sheets.iter().all(|s| s.nodes.is_empty()) {
+        graph.sheets.retain(|sheet| {
+            !covered.iter().any(|(root, definitions)| {
+                definitions.contains(&takt_lang::layout::project::sheet_path(
+                    root,
+                    file,
+                    &sheet.path,
+                ))
+            })
+        });
+        if graph.sheets.is_empty() || (!named && graph.sheets.iter().all(|s| s.nodes.is_empty())) {
             continue;
         }
         let Some(layout_file) = project.layout_of(file) else {

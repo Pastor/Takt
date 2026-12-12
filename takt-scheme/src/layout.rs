@@ -65,6 +65,8 @@ pub struct SheetRecord {
 /// Раскладка схемы.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Layout {
+    /// Входной файл общей проектной раскладки; отсутствие сохраняет старый режим.
+    pub project: Option<String>,
     pub corners: Corners,
     /// Умолчание места знака условия.
     pub label_place: LabelPlace,
@@ -77,6 +79,7 @@ pub struct Layout {
 impl Default for Layout {
     fn default() -> Self {
         Self {
+            project: None,
             corners: Corners::Square,
             label_place: LabelPlace::Center,
             view: BTreeMap::new(),
@@ -87,6 +90,14 @@ impl Default for Layout {
 }
 
 impl Layout {
+    /// Запись экземпляра либо прежняя запись объявления.
+    pub fn record_of(&self, key: &str) -> Option<&SheetRecord> {
+        self.sheets.get(key).or_else(|| {
+            self.sheets
+                .get(&takt_lang::layout::project::definition_key(key))
+        })
+    }
+
     /// Ступень вида: записанная либо умолчание.
     pub fn view_of(&self, key: &str) -> &str {
         self.view
@@ -111,8 +122,7 @@ impl Layout {
 
     /// Точка стрелки начального состояния листа.
     pub fn entry_of(&self, key: &str) -> u32 {
-        self.sheets
-            .get(key)
+        self.record_of(key)
             .and_then(|s| s.entry)
             .unwrap_or(ENTRY_PORT)
     }
@@ -154,6 +164,11 @@ pub fn parse(text: &str) -> Result<Layout, Unreadable> {
         )));
     }
     let mut layout = Layout {
+        project: raw
+            .get("project")
+            .and_then(Value::as_str)
+            .filter(|s| s.ends_with(".takt"))
+            .map(str::to_string),
         corners: match raw.get("corners").and_then(Value::as_str) {
             Some("round") => Corners::Round,
             Some("bezier") => Corners::Bezier,

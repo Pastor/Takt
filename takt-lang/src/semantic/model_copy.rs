@@ -20,6 +20,7 @@ impl ModelNode {
         ModelNode {
             name,
             loc: self.loc,
+            name_loc: self.name_loc,
             upper: upper.map(|p| Rc::downgrade(&p)),
             models: self.models.clone(),
             library_imports: self.library_imports.clone(),
@@ -56,7 +57,7 @@ impl ModelNode {
 
 impl PartialEq for ModelNode {
     fn eq(&self, other: &Self) -> bool {
-        // upper, loc, type_locs игнорируются: не являются частью идентичности модели
+        // upper, loc, name_loc, type_locs не являются частью идентичности модели
         self.name == other.name
             && self.models == other.models
             && self.named_blocks == other.named_blocks
@@ -72,3 +73,25 @@ impl PartialEq for ModelNode {
 }
 
 impl Eq for ModelNode {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::diagnostics::Location;
+
+    #[test]
+    fn renaming_a_model_copy_preserves_its_declaration_identity() {
+        let model = ModelNode {
+            name: Some("Motor".to_string()),
+            loc: Location::Source(4, 0, 40),
+            name_loc: Some(Location::Source(4, 6, 11)),
+            ..ModelNode::default()
+        };
+        let copied = model.copy(Some("Renamed".to_string()), None);
+        assert_eq!(copied.name.as_deref(), Some("Renamed"));
+        assert_eq!(copied.loc, model.loc);
+        assert_eq!(copied.name_loc, model.name_loc);
+        let root = ModelNode::default().copy(Some("Boot".to_string()), None);
+        assert!(root.name_loc.is_none(), "alias не становится объявлением");
+    }
+}

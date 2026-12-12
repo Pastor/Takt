@@ -174,7 +174,46 @@ pub fn geometry_json(
     layout_text: &str,
     tick: Option<&crate::run::Tick>,
 ) -> Result<String, String> {
-    let graph = takt_lang::layout::graph_of(source).map_err(|d| d.message.clone())?;
+    geometry_project_json(source, layout_text, tick, None, &BTreeMap::new())
+}
+
+/// Геометрия общего графа проекта; прежний вызов без имени остаётся однофайловым.
+pub fn geometry_project_json(
+    source: &str,
+    layout_text: &str,
+    tick: Option<&crate::run::Tick>,
+    file: Option<&str>,
+    files: &BTreeMap<String, String>,
+) -> Result<String, String> {
+    let graph = if let Some(file) = file {
+        let mut files = files.clone();
+        files.insert(file.to_string(), source.to_string());
+        let _memory = takt_lang::semantic::import::memory::install(
+            files
+                .iter()
+                .map(|(name, text)| {
+                    (
+                        takt_lang::semantic::import::memory::key_of(name).to_string(),
+                        text.clone(),
+                    )
+                })
+                .collect(),
+        );
+        let shown = |diagnostic: takt_lang::diagnostics::Diagnostic| {
+            format!(
+                "{}{}",
+                takt_lang::diagnostics::position_prefix(&diagnostic),
+                diagnostic.message
+            )
+        };
+        takt_lang::layout::project::graph_of(file, &files)
+            .map_err(shown)?
+            .instances()
+            .map_err(shown)?
+            .graph
+    } else {
+        takt_lang::layout::graph_of(source).map_err(|d| d.message)?
+    };
     let layout = crate::layout::parse(layout_text).map_err(|e| e.0)?;
     let sheets = crate::sheet::sheets(&graph, &layout).map_err(|e| e.to_string())?;
     let all: Vec<SheetJson> = sheets

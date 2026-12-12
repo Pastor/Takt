@@ -5,6 +5,7 @@
 //! страница, и расхождение пришло бы молча.
 
 use takt_lang::layout::{self, json};
+use takt_lang::semantic::import::memory;
 
 use crate::reply;
 
@@ -15,6 +16,33 @@ use crate::reply;
 pub fn graph(source: &str) -> String {
     match layout::graph_of(source) {
         Ok(graph) => reply::ok(json::graph_json(graph, source)),
+        Err(diagnostic) => reply::failed(&diagnostic, source),
+    }
+}
+
+/// Граф именованной входной модели и её подключений из состава проекта.
+pub fn project_graph(
+    source: &str,
+    file: &str,
+    mut files: std::collections::BTreeMap<String, String>,
+    instances: bool,
+) -> String {
+    files.insert(file.to_string(), source.to_string());
+    let _memory = memory::install(
+        files
+            .iter()
+            .map(|(name, text)| (memory::key_of(name).to_string(), text.clone()))
+            .collect(),
+    );
+    match layout::project::graph_of(file, &files) {
+        Ok(graph) => match if instances {
+            graph.instances()
+        } else {
+            Ok(graph)
+        } {
+            Ok(graph) => reply::ok(json::project_graph_json(graph, file)),
+            Err(diagnostic) => reply::failed(&diagnostic, source),
+        },
         Err(diagnostic) => reply::failed(&diagnostic, source),
     }
 }

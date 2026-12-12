@@ -51,6 +51,7 @@ pub struct Tick {
 /// Чей лист и где он стоит.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Place {
+    instance_path: Option<Vec<Segment>>,
     pub root: bool,
     pub model: String,
     pub owner: Option<String>,
@@ -58,9 +59,27 @@ pub struct Place {
 
 impl Place {
     pub fn of(sheet: &DrawSheet) -> Self {
+        let instance_path = sheet.owner_path.split_once('~').and_then(|(_, suffix)| {
+            suffix
+                .split('/')
+                .map(|part| {
+                    let mut parts = part.splitn(3, ':');
+                    Some(Segment {
+                        owner: parts.next()?.to_string(),
+                        step: parts.next()?.parse().ok()?,
+                        model: parts.next()?.to_string(),
+                    })
+                })
+                .collect::<Option<Vec<_>>>()
+        });
+        let model = instance_path
+            .as_ref()
+            .and_then(|path| path.last())
+            .map_or_else(|| sheet.model_name.clone(), |segment| segment.model.clone());
         Self {
+            instance_path,
             root: sheet.owner_path == "/",
-            model: sheet.model_name.clone(),
+            model,
             owner: sheet.owner.clone(),
         }
     }
@@ -105,7 +124,9 @@ pub fn steps_of<'a>(
         let path = &address.path;
         let at = path.iter().enumerate().position(|(i, s)| {
             s.owner == owner
-                && (if place.root {
+                && (if let Some(prefix) = &place.instance_path {
+                    path.get(..i) == Some(prefix.as_slice())
+                } else if place.root {
                     i == 0
                 } else {
                     i > 0 && path[i - 1].model == place.model
@@ -171,7 +192,12 @@ pub fn sheet_run(sheet: &DrawSheet, tick: &Tick) -> Lit {
             } else {
                 address.model.as_deref() == Some(place.model.as_str())
             };
-            if mine {
+            if mine
+                && place
+                    .instance_path
+                    .as_ref()
+                    .is_none_or(|prefix| &address.path == prefix)
+            {
                 *lit.counts.entry(address.state.clone()).or_default() += 1;
             }
         }

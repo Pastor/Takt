@@ -1,0 +1,19 @@
+{
+  "format": 8,
+  "name": "Shared imported instances",
+  "main_file": "main.takt",
+  "files": [
+    {
+      "name": "main.takt",
+      "kind": "takt"
+    },
+    {
+      "name": "lib.takt",
+      "kind": "takt"
+    },
+    {
+      "name": "main.takt-ui",
+      "kind": "layout"
+    }
+  ]
+}

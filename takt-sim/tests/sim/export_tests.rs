@@ -8,6 +8,9 @@ use std::process::{Command, Output};
 
 const DATA: &str = "tests/data/export";
 
+#[path = "export_shared_tests.rs"]
+mod shared;
+
 /// Каталог теста: уникален по процессу и потоку, пустой.
 fn dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir()
@@ -341,4 +344,49 @@ fn the_project_is_described_for_scripts() {
         s(&examples.join("elevator.takt")),
     ]);
     assert!(!none.status.success(), "ничей сценарий - код 1");
+}
+
+#[test]
+fn one_ui_covers_repeated_imported_instances_and_archive_roundtrip() {
+    let source = Path::new("tests/data/export/shared");
+    let project = takt_project::load(source).expect("общий проект");
+    assert_eq!(project.of_kind(takt_project::Kind::Layout).count(), 1);
+    let zip = takt_project::pack(&takt_project::Export {
+        actions: None,
+        action_files: Vec::new(),
+        resources: Vec::new(),
+        manifest: project.manifest.clone(),
+        sources: project.files.clone(),
+        generated: Vec::new(),
+        refusal: None,
+    })
+    .expect("архив");
+    let work = dir("shared");
+    let archive = work.join("shared.zip");
+    std::fs::write(&archive, zip).expect("архив записан");
+    for (input, output) in [(source, "directory"), (archive.as_path(), "archive")] {
+        ok(&export(&[
+            s(input),
+            "-o",
+            s(&work.join(output)),
+            "--format",
+            "svg",
+        ]));
+    }
+    let pictures = names(&work.join("directory"));
+    assert_eq!(
+        pictures.len(),
+        6,
+        "корень, композиция и четыре отдельных экземпляра"
+    );
+    assert!(
+        pictures.iter().all(|name| !name.contains(':')),
+        "имена экспортов пригодны для Windows"
+    );
+    for name in pictures {
+        let directory =
+            std::fs::read(work.join("directory").join(&name)).expect("рисунок каталога");
+        let archived = std::fs::read(work.join("archive").join(&name)).expect("рисунок архива");
+        assert_eq!(directory, archived, "{name}");
+    }
 }

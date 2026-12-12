@@ -153,13 +153,12 @@ pub(super) fn construct_model_stage0(
     files: &mut FileTable,
     specialize: bool,
 ) -> Result<Rc<RefCell<ModelNode>>, Diagnostic> {
-    let name = model.name.clone();
-
     let model_node = ModelNode {
         upper: upper.as_ref().map(Rc::downgrade),
         loc: model.loc,
+        name_loc: model.name.as_ref().map(|name| name.loc),
         external_obligations: formula::external::collect(model),
-        name: name.map(|i| i.name.clone()),
+        name: model.name.as_ref().map(|name| name.name.clone()),
         implements: model
             .implements
             .clone()

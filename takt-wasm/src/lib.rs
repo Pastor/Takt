@@ -142,6 +142,18 @@ struct SourceRequest {
     source: String,
 }
 
+/// Запрос графа: прежний текст либо именованный состав проекта.
+#[derive(Debug, Deserialize)]
+struct GraphRequest {
+    source: String,
+    #[serde(default)]
+    instances: bool,
+    #[serde(default)]
+    file: Option<String>,
+    #[serde(default)]
+    files: std::collections::BTreeMap<String, String>,
+}
+
 /// Запрос диагностик: текст документа и состав проекта для `import`.
 #[derive(Debug, Deserialize)]
 struct DiagnosticsRequest {
@@ -251,7 +263,10 @@ pub extern "C" fn takt_completion(len: u32) -> u32 {
 /// Граф модели для схемы: листы, узлы, рёбра, ярусы.
 #[unsafe(no_mangle)]
 pub extern "C" fn takt_graph(len: u32) -> u32 {
-    call(len, |r: SourceRequest| graph::graph(&r.source))
+    call(len, |r: GraphRequest| match r.file {
+        Some(file) => graph::project_graph(&r.source, &file, r.files, r.instances),
+        None => graph::graph(&r.source),
+    })
 }
 
 /// Полный отчёт проверки свойств в области текущего файла.

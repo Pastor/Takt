@@ -130,16 +130,16 @@ export class Bridge {
   }
 
   /** Граф модели для схемы: листы, узлы, рёбра, ярусы - всё считает модуль. */
-  graph(source) {
-    return this.call("takt_graph", { source });
+  graph(source, file = null, files = {}, instances = false) {
+    return this.call("takt_graph", { source, file, files, instances });
   }
 
   /**
    * Рисунок всех листов в числах - тот, что возьмёт чертёж; для сверки с холстом.
    * Операция модуля экспорта, а не ядра.
    */
-  schemeGeometry(source, layout, tick = null) {
-    return this.call("takt_scheme_geometry", { source, layout, tick });
+  schemeGeometry(source, layout, tick = null, file = null, files = {}) {
+    return this.call("takt_scheme_geometry", { source, layout, tick, file, files });
   }
 
   /**

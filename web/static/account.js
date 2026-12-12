@@ -1750,9 +1750,22 @@ async function openFile(id, name) {
     if (!current()) return;
     const kept = loadDraft(id, name);
     // Раскладка схемы читается парой к модели: файла нет - лист пуст.
-    const layoutPair = layoutName(name);
-    const hasLayout = Boolean(layoutPair) && state.project?.files?.some((file) => file.name === layoutPair && file.kind === "layout");
-    const layoutRead = hasLayout ? ((await api.file(id, layoutPair)).text ?? "") : "";
+    let layoutPair = layoutName(name);
+    let hasLayout = Boolean(layoutPair) && state.project?.files?.some((file) => file.name === layoutPair && file.kind === "layout");
+    let layoutRead = hasLayout ? ((await api.file(id, layoutPair)).text ?? "") : "";
+    // Единственный UI явно называет входной файл. Старые per-file раскладки
+    // остаются первыми: отсутствие пары само по себе не меняет старый контракт.
+    const mainFile = state.project?.main_file;
+    const mainLayout = layoutName(mainFile);
+    if (!hasLayout && kindOf(name) === "takt" && mainLayout
+        && state.project.files.some(file => file.name === mainLayout && file.kind === "layout")) {
+      const shared = (await api.file(id, mainLayout)).text ?? "";
+      if (layoutFile.parse(shared).layout.project === mainFile) {
+        layoutPair = mainLayout;
+        hasLayout = true;
+        layoutRead = shared;
+      }
+    }
     if (!current()) return;
     state.file = name;
     state.revision = body.revision;
@@ -1782,7 +1795,7 @@ async function openFile(id, name) {
         kind: kindOf(name),
         target: kept.target || build().target,
         args: kept.args ?? build().args,
-        layout: kept.layout ?? state.layoutRead,
+        layout: layoutFile.preferDraft(kept.layout, state.layoutRead).text,
         layoutFile: state.layoutFile,
       });
     } else {
@@ -1879,7 +1892,7 @@ function scenarioConflict(actual, message, local = host.scenario()) {
  * каждом сохранении, кроме первого, заводящего файл.
  */
 async function keepLayout() {
-  const pair = layoutName(state.file);
+  const pair = state.layoutFile ?? layoutName(state.file);
   if (!pair) return;
   const current = host.layout();
   if (current === state.layoutRead) return;

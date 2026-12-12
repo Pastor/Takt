@@ -1,0 +1,79 @@
+{
+  "corners": "square",
+  "format": 1,
+  "sheets": {
+    "/": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Run": {
+          "x": 72,
+          "y": 120
+        }
+      }
+    },
+    "/#Run": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Left#1": {
+          "x": 168,
+          "y": 168
+        },
+        "Right#1": {
+          "x": 168,
+          "y": 360
+        }
+      }
+    },
+    "@lib.takt/Machine~Run:1:Right": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Work": {
+          "x": 72,
+          "y": 120
+        }
+      }
+    },
+    "@lib.takt/Machine~Run:2:Right": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Work": {
+          "x": 72,
+          "y": 120
+        }
+      }
+    },
+    "@lib.takt/Motor~Run:1:Right/Work:1:Motor": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Idle": {
+          "x": 120,
+          "y": 180
+        },
+        "Moving": {
+          "x": 72,
+          "y": 192
+        }
+      }
+    },
+    "@lib.takt/Motor~Run:2:Right/Work:1:Motor": {
+      "edges": {},
+      "names": {},
+      "nodes": {
+        "Idle": {
+          "x": 420,
+          "y": 300
+        },
+        "Moving": {
+          "x": 72,
+          "y": 192
+        }
+      }
+    }
+  },
+  "project": "main.takt"
+}

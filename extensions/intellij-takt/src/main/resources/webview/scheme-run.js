@@ -27,7 +27,7 @@ export function placeOf(sheet, graph) {
   const path = sheet.path ?? sheet.ownerPath;
   return {
     root: path === "/",
-    model: graph?.sheets?.find((s) => s.path === path)?.name ?? null,
+    model: sheet.instancePath?.at(-1)?.model ?? graph?.sheets?.find((s) => s.path === path)?.name ?? null,
     owner: sheet.path === null ? sheet.owner : null,
     ...(sheet.instancePath ? { instancePath: sheet.instancePath } : {}),
   };

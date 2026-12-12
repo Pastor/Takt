@@ -284,8 +284,9 @@ export class Scheme {
   }
 
   /** Подсвечивает узел активного листа по позиции курсора в тексте. */
-  highlight(line, character) {
+  highlight(line, character, sourceFile = null) {
     const sheet = this.current();
+    if (sourceFile && sheet.sourceFile && sourceFile !== sheet.sourceFile) return;
     if (!sheet.editable) return;
     const hit = sheet.nodes.find((n) => {
       const r = n.range;
@@ -422,7 +423,10 @@ export class Scheme {
     }
     // Адрес экземпляра берётся из пути входа. Ключ раскладки общий у всех
     // экземпляров этого листа.
-    sheet.instancePath = level.instancePath;
+    if (this.graph.project_preview) sheet.editable = false;
+    sheet.instancePath = this.graphSheet(level.path ?? level.sheetPath)?.runtime_path ?? level.instancePath;
+    const sourceFile = this.graphSheet(level.path ?? level.sheetPath)?.source_file;
+    if (sourceFile) sheet.sourceFile = sourceFile;
     return sheet;
   }
 
@@ -434,7 +438,7 @@ export class Scheme {
 
   /** Лист модели: узлы по раскладке либо по ярусам, рёбра с изломами. */
   modelSheet(found) {
-    const stored = this.layout.sheets?.[found.path] ?? {};
+    const stored = layoutFile.recordOf(this.layout, found.path) ?? {};
     const auto = geo.autoPlace(found.nodes);
     const ordered = [...found.nodes].sort((a, b) => a.rank - b.rank || a.order - b.order);
     const nodes = ordered.map((n, i) => {
@@ -447,6 +451,7 @@ export class Scheme {
         y: kept?.y ?? auto[n.name].y,
         unplaced: !kept,
         alias: stored.names?.[n.name] ?? "",
+        sourceFile: found.source_file,
         range: n.range,
         nameRange: n.name_range,
         implements: n.implements,
@@ -516,7 +521,7 @@ export class Scheme {
   compositionSheet(node, sheetPath) {
     const composed = geo.composeSheet(node.implements);
     const key = layoutFile.compositionKey(sheetPath, node.name);
-    const stored = this.layout.sheets?.[key] ?? {};
+    const stored = layoutFile.recordOf(this.layout, key) ?? {};
     const nodes = composed.nodes.map((n, i) => {
       const kept = stored.nodes?.[n.name];
       return {
@@ -584,7 +589,7 @@ export class Scheme {
       // Эталон нумерует все листья выражения слева направо, независимо от модели.
       const step = onComposition ? sheet.nodes.indexOf(node) + 1 : 1;
       const instancePath = [...prefix, { owner, step, model: impl.model.name }];
-      return { kind: "model", path: impl.model.path, via: node.name, instancePath };
+      return { kind: "model", path: impl.model.path, via: node.name, instancePath: this.graphSheet(impl.model.path)?.runtime_path ?? instancePath };
     }
     if (sheet.path === null) return null;
     return { kind: "composition", sheetPath: sheet.path, node: node.name, via: node.name, instancePath: prefix };
@@ -637,6 +642,7 @@ export class Scheme {
 
   /** Запоминает прежнее состояние, перерисовывает и сообщает вызывающему. */
   commit(before) {
+    if (this.graph?.project_preview) { this.layout = layoutFile.parse(before).layout; return; }
     if (before === this.text()) return;
     // Кто и когда правил - часть файла раскладки, и отмечается это здесь: одна
     // точка фиксации правки на весь холст. Отмечай в местах правки - и первая же
@@ -1919,7 +1925,7 @@ export class Scheme {
   /** Уведомление о расхождении: лишние записи названы, действие - снять. */
   checkStale() {
     const { notice, noticeText } = this.dom;
-    if (!this.graph) {
+    if (!this.graph || this.graph.project_preview) {
       notice.hidden = true;
       return;
     }

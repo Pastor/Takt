@@ -348,7 +348,9 @@ export async function main() {
       // раскладки запишет гостя). Спрашивается на каждую правку.
       who: () => api.who()?.login ?? "",
       // Щелчок по узлу ставит курсор на имя состояния: выбор синхронен с текстом.
-      onSelect: (node) => jump(node.nameRange.start_line, node.nameRange.start_character),
+      onSelect: (node) => {
+        if (!node.sourceFile || node.sourceFile === state.file) jump(node.nameRange.start_line, node.nameRange.start_character);
+      },
       // Настройки страницы окно показывает, но держит их страница: язык живёт в
       // памяти читателя, перенос строк - в своей кнопке. Спрашиваются они у тех
       // же носителей, что и правит читатель руками.
@@ -1331,7 +1333,12 @@ function drawScheme(opened = false) {
     state.scheme.setGraph(null);
     return;
   }
-  state.scheme.setGraph(state.bridge.graph(state.editor.value()));
+  const files = projectFiles();
+  const root = state.scheme.layout.project ?? state.file;
+  const source = root === state.file ? state.editor.value() : files[root];
+  state.scheme.setGraph(root
+    ? state.bridge.graph(source ?? "", root, files, Boolean(state.scheme.layout.project))
+    : state.bridge.graph(state.editor.value()));
   if (opened) state.scheme.ensureVisible();
 }
 
@@ -1339,7 +1346,7 @@ function drawScheme(opened = false) {
 const syncCursor = draft.debounce(() => {
   if (state.shown !== "scheme" || !state.scheme || !dom.editor.contains(document.activeElement)) return;
   const at = state.editor.position();
-  if (at) state.scheme.highlight(at.line, at.character);
+  if (at) state.scheme.highlight(at.line, at.character, state.file);
 }, 120);
 
 /** Показывает разметку пояснения: узлы строит `md.js`, а не `innerHTML`. */
@@ -1953,16 +1960,15 @@ async function keepForExport() {
  */
 async function exportContext() {
   const snap = await account.snapshot();
-  const model = snap?.model ?? (state.kind === "takt" && state.file ? state.file : PLAYGROUND);
-  const stem = model.replace(/\.takt$/, "");
-  const files = { ...(snap?.files ?? {}) };
-  if (state.kind === "takt" || !snap) files[model] = state.editor.value();
-  files[`${stem}.takt-ui`] = state.scheme.text();
-  let scenario = snap?.scenario ?? null;
-  if (state.scenario.trim()) {
-    scenario ??= `${stem}.json`;
-    files[scenario] = state.scenario;
-  }
+  const { model, stem, files, scenario } = project.schemeExport(snap, {
+    file: state.file || null,
+    kind: state.kind,
+    source: state.editor.value(),
+    layout: state.scheme.text(),
+    layoutFile: state.layoutFile,
+    projectRoot: state.scheme.layout.project,
+    scenario: state.scenario,
+  });
   return {
     files,
     main_file: snap?.main_file ?? model,
