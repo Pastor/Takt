@@ -62,7 +62,7 @@ impl SimulationRunner {
             (inout, PortDirectionKind::InOut, "inout"),
         ] {
             let named = PortValues::Named(values.clone());
-            let resolved = self.resolve_values(&named, direction, next_tick)?;
+            let resolved = self.resolve_values(&named, direction, next_tick, true)?;
             if resolved.len() != values.len() {
                 // `json_to_value` пропускает значение, которого не понимает; у
                 // сценария это молчание, а у поля ввода - потерянный ввод.

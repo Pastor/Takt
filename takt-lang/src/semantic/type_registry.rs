@@ -25,9 +25,11 @@
 use crate::diagnostics::lang::keys;
 use crate::diagnostics::{Diagnostic, Location};
 use crate::msg;
+use crate::parser::ast::{self, ModelElement};
 use crate::semantic::ModelNode;
 use crate::semantic::type_node::builtin_type_by_name;
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// Занимает имя типа за объявлением в позиции `loc`.
@@ -212,7 +214,7 @@ fn resolve_alias_value(
     Ok(())
 }
 
-/// Готовит типы модели: цикл структур, занятие имён, разрешение псевдонимов.
+/// Занимает имена типов до импорта; значения псевдонимов разрешаются после него.
 ///
 /// Порядок шагов значим и держится на нём **две** гарантии:
 ///
@@ -220,13 +222,30 @@ fn resolve_alias_value(
 ///    бесконечного размера не должен доехать до потребителей;
 /// 2. [`resolve_aliases`] завершается потому, что циклы среди псевдонимов
 ///    отсекает `SE-039` - она проверяется раньше, в вызывающем.
-pub(crate) fn prepare_types(
+pub(crate) fn predeclare_types(
     model: &Rc<RefCell<ModelNode>>,
     elements: &[crate::parser::ast::ModelElement],
 ) -> Result<(), Diagnostic> {
+    {
+        let mut raw_defs: BTreeMap<String, ast::Type> = BTreeMap::new();
+        let mut type_locs_pre: BTreeMap<String, Location> = BTreeMap::new();
+        for element in elements.iter() {
+            if let ModelElement::Type(def) = element {
+                raw_defs.insert(def.name.name.clone(), def.ty.clone());
+                type_locs_pre.insert(def.name.name.clone(), def.name.loc);
+            }
+        }
+        if !raw_defs.is_empty() {
+            let cycle_diags =
+                crate::semantic::validate::check_type_alias_cycles_ast(&raw_defs, &type_locs_pre);
+            if let Some(first) = cycle_diags.into_iter().next() {
+                return Err(first);
+            }
+        }
+    }
+
     if let Some(diag) = crate::semantic::validate::struct_cycle::check_struct_cycles(elements) {
         return Err(diag);
     }
-    predeclare_named_types(model, elements)?;
-    resolve_aliases(model, elements)
+    predeclare_named_types(model, elements)
 }

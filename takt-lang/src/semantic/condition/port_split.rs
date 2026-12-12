@@ -47,6 +47,7 @@ pub(super) enum Step {
 }
 
 /// Лист в карте разворота: путь, позиции пути и ячейка порта.
+#[derive(Clone)]
 pub(super) struct LeafRef {
     pub(super) path: Vec<Step>,
     /// Позиции шагов в позиционном агрегате - ими значение агрегата раздаётся листьям.
@@ -55,6 +56,7 @@ pub(super) struct LeafRef {
 }
 
 /// Разворот одного порта: листья и типы всех узлов пути.
+#[derive(Clone)]
 pub(super) struct Split {
     /// Листья порта.
     pub(super) leaves: Vec<LeafRef>,
@@ -123,7 +125,7 @@ pub(crate) fn split_composite_ports(
     // общий - `semantic::fresh`.
     let taken = crate::semantic::fresh::taken_names(root);
     let mut lift = port_subtree::Lift::new(&taken, root);
-    split_model(root, what, &mut visited, &mut lift)
+    split_model(root, what, &mut visited, &mut lift, &LeafCells::new())
 }
 
 fn split_model(
@@ -131,14 +133,15 @@ fn split_model(
     what: PortSplit,
     visited: &mut HashSet<*const RefCell<ModelNode>>,
     lift: &mut port_subtree::Lift<'_>,
+    inherited: &LeafCells,
 ) -> Result<(), Diagnostic> {
     if !visited.insert(Rc::as_ptr(model)) {
         return Ok(());
     }
     let nested: Vec<Rc<RefCell<ModelNode>>> = model.borrow().models.values().cloned().collect();
-    split_here(model, what, lift)?;
+    let cells = split_here(model, what, lift, inherited)?;
     for child in &nested {
-        split_model(child, what, visited, lift)?;
+        split_model(child, what, visited, lift, &cells)?;
     }
     Ok(())
 }
@@ -148,7 +151,8 @@ fn split_here(
     model: &Rc<RefCell<ModelNode>>,
     what: PortSplit,
     lift: &mut port_subtree::Lift<'_>,
-) -> Result<(), Diagnostic> {
+    inherited: &LeafCells,
+) -> Result<LeafCells, Diagnostic> {
     // Какие порты разворачивать - решается до правки: обход тел спрашивает готовую
     // карту, а не ищет объявление заново.
     let targets: Vec<(String, VariableNode)> = model
@@ -158,11 +162,13 @@ fn split_here(
         .filter(|(_, var)| matches!(var, VariableNode::Port { ty, .. } if is_composite(ty, what)))
         .map(|(name, var)| (name.clone(), var.clone()))
         .collect();
-    if targets.is_empty() {
-        return Ok(());
+    let mut cells = inherited.clone();
+    for name in model.borrow().variables.keys() {
+        cells.remove(name);
     }
-
-    let mut cells: LeafCells = BTreeMap::new();
+    if targets.is_empty() && cells.is_empty() {
+        return Ok(cells);
+    }
     for (name, var) in &targets {
         let VariableNode::Port {
             ty,
@@ -219,7 +225,8 @@ fn split_here(
 
     // Владелец временных - та модель, чьи тела переписываются.
     lift.set_owner(model);
-    rewrite_bodies(model, &cells, lift)
+    rewrite_bodies(model, &cells, lift)?;
+    Ok(cells)
 }
 
 /// Составной ли тип порта: структура или массив.
@@ -756,18 +763,18 @@ fn leaf_cell(cells: &LeafCells, name: &str, path: &[Step]) -> Option<Rc<RefCell<
 /// прежним путём - к отказу цели, а не к молчаливо неверному обращению.
 fn expr_path(expr: &ExpressionNode) -> Option<(String, Vec<Step>)> {
     match expr {
-        ExpressionNode::Variable(var) => Some((var.borrow().name().to_string(), Vec::new())),
+        ExpressionNode::Variable(var) if matches!(&*var.borrow(), VariableNode::Port { .. }) => {
+            Some((var.borrow().name().to_string(), Vec::new()))
+        }
         ExpressionNode::BitAccess(base, Member::Identifier(field)) => {
             let (name, mut path) = expr_path(base)?;
             path.push(Step::Field(field.name.clone()));
             Some((name, path))
         }
         ExpressionNode::ArraySubscript(base, index) => {
-            let ExpressionNode::Number(value) = &**index else {
-                return None;
-            };
+            let value = super::port_index::expression(index)?;
             let (name, mut path) = expr_path(base)?;
-            path.push(Step::Index(*value));
+            path.push(Step::Index(value));
             Some((name, path))
         }
         _ => None,
@@ -781,7 +788,9 @@ fn expr_path(expr: &ExpressionNode) -> Option<(String, Vec<Step>)> {
 /// использования нет, а терять её нельзя - по ней индекс LSP находит узел под курсором.
 fn cond_path(cond: &ConditionNode) -> Option<(String, Vec<Step>, Location)> {
     match cond {
-        ConditionNode::Variable(var, loc) => {
+        ConditionNode::Variable(var, loc)
+            if matches!(&*var.borrow(), VariableNode::Port { .. }) =>
+        {
             Some((var.borrow().name().to_string(), Vec::new(), *loc))
         }
         ConditionNode::BitAccess(base, Member::Identifier(field)) => {
@@ -790,11 +799,13 @@ fn cond_path(cond: &ConditionNode) -> Option<(String, Vec<Step>, Location)> {
             Some((name, path, loc))
         }
         ConditionNode::ArraySubscript(base, index) => {
-            let ConditionNode::Number(value) = &**index else {
-                return None;
+            let value = match index.as_ref() {
+                ConditionNode::Number(value) => *value,
+                ConditionNode::Variable(var, loc) => super::port_index::variable(var, *loc)?,
+                _ => return None,
             };
             let (name, mut path, loc) = cond_path(base)?;
-            path.push(Step::Index(*value));
+            path.push(Step::Index(value));
             Some((name, path, loc))
         }
         _ => None,
@@ -893,6 +904,15 @@ fn rewrite_expr(
         | ExpressionNode::UnaryPlus(inner)
         | ExpressionNode::Cast(inner, _) => {
             rewrite_expr(inner, cells, lift, prelude.as_deref_mut(), loc)?;
+        }
+        ExpressionNode::ArraySubscript(l, r) => {
+            if let Some((name, path)) = expr_path(l)
+                && cells.contains_key(&name)
+            {
+                return Err(port_subtree::refuse(&name, &path, loc));
+            }
+            rewrite_expr(l, cells, lift, prelude.as_deref_mut(), loc)?;
+            rewrite_expr(r, cells, lift, prelude.as_deref_mut(), loc)?;
         }
         ExpressionNode::Add(l, r)
         | ExpressionNode::Subtract(l, r)

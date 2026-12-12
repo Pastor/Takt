@@ -32,6 +32,21 @@ pub(super) fn construct_declaration(
     variables: &mut BTreeMap<String, VariableNode>,
     parameters: &mut Vec<ParameterNode>,
 ) -> Result<(), Diagnostic> {
+    let (name, loc) = match def {
+        VariableDefine::Variable { name, loc, .. }
+        | VariableDefine::Port { name, loc, .. }
+        | VariableDefine::Constant { name, loc, .. }
+        | VariableDefine::Parameter { name, loc, .. } => (name, *loc),
+    };
+    if let Some(name) = name
+        && variables.contains_key(&name.name)
+    {
+        return Err(Diagnostic::declaration_error(
+            loc,
+            msg!(keys::SE_005_VARIABLE_ALREADY_DECLARED, name = name.name),
+        )
+        .with_code("SE-005"));
+    }
     // Пока тип определяется только из явной аннотации.
     match def.clone() {
         VariableDefine::Variable {
@@ -730,5 +745,9 @@ pub(crate) fn prepare_variables(
 
     let inferred =
         crate::semantic::type_inference::type_inference(&mut resolved, Rc::clone(model))?;
-    fold_variable_initializers(&inferred, &raw, model, &untyped)
+    let mut folded = fold_variable_initializers(&inferred, &raw, model, &untyped)?;
+    for var in folded.values_mut() {
+        super::packed_init::normalize(var, model)?;
+    }
+    Ok(folded)
 }

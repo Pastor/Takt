@@ -16,6 +16,7 @@ pub use anon_collect::{
     collect_anon_ports, collect_anon_ports_local, collect_anon_ports_local_node,
 };
 pub use anon_port::AnonPortAccess;
+mod array_size;
 pub mod bit_vector;
 mod builtin;
 pub(crate) mod callgraph;
@@ -43,6 +44,7 @@ pub mod minimap;
 mod named_block;
 pub(crate) mod named_blocks;
 mod named_code_block;
+mod packed_init;
 pub mod terminal;
 pub use match_node::{MatchArmNode, MatchPatternNode};
 pub use {named_code_block::NamedCodeBlockDefinitionNode, reference::ReferenceNode};
@@ -132,6 +134,9 @@ pub struct ModelNode {
     /// Используется `check_recursive_type_aliases` в `validate.rs` для обнаружения
     /// циклических ссылок между псевдонимами (Ce16).
     pub raw_type_defs: BTreeMap<String, ast::Type>,
+    /// Ошибки сырого размера, не представимого в u16; копятся до общей проверки типов.
+    /// Ошибочный тип получает безопасную заглушку и до генерации не доходит.
+    pub type_diagnostics: Vec<crate::diagnostics::Diagnostic>,
     /// Сырые АСД-операторы именованных блоков: `(имя_блока, оригинальный_оператор)`.
     ///
     /// Используется `SemanticIndex` (I8) для индексации объявлений локальных переменных

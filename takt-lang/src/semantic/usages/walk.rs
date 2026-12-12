@@ -705,6 +705,14 @@ fn walk_type(ty: &ast::Type, scopes: &mut Scopes, table: &mut UsageTable) {
             reference(name, &[Namespace::Type], scopes, table);
         }
         ast::Type::Array { element_type, .. } => walk_type(element_type, scopes, table),
+        ast::Type::ArraySized {
+            element_type,
+            element_count,
+            ..
+        } => {
+            walk_type(element_type, scopes, table);
+            walk_expression(element_count, scopes, table);
+        }
         ast::Type::Function { params, returns } => {
             for (_, param) in params.iter().chain(returns.iter().flatten()) {
                 if let Some(param) = param {

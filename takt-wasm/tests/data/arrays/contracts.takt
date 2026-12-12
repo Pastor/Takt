@@ -1,0 +1,17 @@
+const DEVICE_COUNT: u8 := 2;
+const FIRST_DEVICE: u8 := 0;
+const SECOND_DEVICE: u8 := 1;
+in samples: [u8; DEVICE_COUNT] at 0x100;
+var flags: [bool; DEVICE_COUNT];
+out values: [u8; DEVICE_COUNT] at 0x110;
+out feedback_mask: [bool; DEVICE_COUNT] at 0x120;
+start Running {
+    always {
+        flags[FIRST_DEVICE] := samples[FIRST_DEVICE] > 0;
+        flags[SECOND_DEVICE] := samples[SECOND_DEVICE] > 0;
+        values[FIRST_DEVICE] := samples[SECOND_DEVICE];
+        values[SECOND_DEVICE] := samples[FIRST_DEVICE];
+        feedback_mask := flags;
+    }
+    ref Running;
+}

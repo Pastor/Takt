@@ -18,7 +18,7 @@ use crate::msg;
 /// статический C-массив из 65535 `float` занимает ~256 кб и может переполнить стек или
 /// BSS-сегмент на микроконтроллере. Значение 1024 (2^10) - разумный предел для
 /// Takt-целевых платформ.
-pub(super) const MAX_ARRAY_SIZE: u16 = 1024;
+pub(super) use crate::semantic::array_size::MAX_ARRAY_SIZE;
 
 /// Ce15: рекурсивно проверяет тип на допустимый размер массива.
 ///
@@ -46,7 +46,7 @@ pub(super) fn check_type_array_size(ty: &TypeNode, loc: Location) -> Result<(), 
 pub(super) fn check_array_sizes(model: Rc<RefCell<ModelNode>>) -> Vec<Diagnostic> {
     let borrowed = model.borrow();
     // Накопление по объявлениям.
-    let mut out = Vec::new();
+    let mut out = borrowed.type_diagnostics.clone();
     for var in borrowed.variables.values() {
         match var {
             VariableNode::Simple { ty, .. }
@@ -70,7 +70,9 @@ fn collect_type_deps(ty: &ast::Type) -> Vec<String> {
             "bit" | "bool" | "float" | "unit" => vec![],
             name => vec![name.to_string()],
         },
-        ast::Type::Array { element_type, .. } => collect_type_deps(element_type),
+        ast::Type::Array { element_type, .. } | ast::Type::ArraySized { element_type, .. } => {
+            collect_type_deps(element_type)
+        }
         _ => vec![],
     }
 }

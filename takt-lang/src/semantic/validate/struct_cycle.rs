@@ -13,7 +13,9 @@ use std::collections::{BTreeMap, BTreeSet};
 fn deps_of(ty: &ast::Type) -> Vec<String> {
     match ty {
         ast::Type::Alias(id) => vec![id.name.clone()],
-        ast::Type::Array { element_type, .. } => deps_of(element_type),
+        ast::Type::Array { element_type, .. } | ast::Type::ArraySized { element_type, .. } => {
+            deps_of(element_type)
+        }
         ast::Type::Struct(name) | ast::Type::Enum(name) => vec![name.clone()],
         _ => vec![],
     }

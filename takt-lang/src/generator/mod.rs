@@ -11,6 +11,8 @@ pub(crate) mod header;
 mod indent;
 pub mod keywords;
 pub(crate) mod local_stub;
+pub(crate) mod port_usage;
+pub use port_usage::PortUsage;
 pub(crate) mod mixed_sign;
 mod rust;
 mod shift_width;
@@ -305,6 +307,9 @@ pub struct Output {
     pub files: Vec<GeneratedFile>,
     /// Предупреждения цели - см.
     pub warnings: Vec<Diagnostic>,
+    /// Использование пониженных портов того же конвейера. Служебная метаинформация
+    /// для драйверов: в пользовательские файлы и протокол WASM не печатается.
+    pub port_usage: Vec<PortUsage>,
 }
 
 /// Интерфейс генератора кода для языка Takt.

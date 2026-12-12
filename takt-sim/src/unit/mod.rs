@@ -335,7 +335,8 @@ impl Context for Unit {
         // первую нашедшуюся: сценарии, состояния и тесты на голых именах работают
         // по-прежнему.
         if let Some((model, port)) = split_qualified(name) {
-            return self.get_qualified(model, port);
+            return crate::signals::source_value(self, name)
+                .or_else(|| self.get_qualified(model, port));
         }
         match &self.0 {
             UnitKind::None => None,
@@ -376,7 +377,9 @@ impl Context for Unit {
         // Квалифицированная запись идёт ровно в одну ветвь - иначе задать вход
         // отдельной под-модели композиции нечем: голое имя рассылается всем ветвям.
         if let Some((model, port)) = split_qualified(name) {
-            self.set_qualified(model, port, value);
+            if !crate::signals::set_source_value(self, name, value.clone()) {
+                self.set_qualified(model, port, value);
+            }
             return;
         }
         match &mut self.0 {

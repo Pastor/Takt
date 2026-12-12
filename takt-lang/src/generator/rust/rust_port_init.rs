@@ -97,6 +97,17 @@ fn collect_from(
             }
             _ => coerce_to(init, ty, scope)?,
         };
+        if let Some(n) = class.array_len() {
+            for index in 0..n {
+                out.push(format!(
+                    "{}({}::{}, {index}, ({value})[{index}]);",
+                    class.write_fn(),
+                    class.out_enum(),
+                    rust_type_name(name, *loc)?
+                ));
+            }
+            continue;
+        }
         out.push(format!(
             "{}({}::{}, {});",
             class.write_fn(),

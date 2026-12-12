@@ -134,6 +134,41 @@ pub(crate) fn set_value(unit: &Unit, address: &str, value: Value) -> bool {
     written
 }
 
+/// Квалифицированный порт принадлежит контексту объявления, даже если композиция
+/// свёрнута и отдельного Unit::Node у этого контекста нет.
+pub(crate) fn source_value(unit: &Unit, source: &str) -> Option<Value> {
+    let mut result = None;
+    visit(unit, &mut HashSet::new(), &mut |id, context| {
+        if result.is_none() {
+            for signal in context.signals(id) {
+                if signal.source_name.as_deref() == Some(source)
+                    && let Some((_, name)) = signal.id.split_once(':')
+                {
+                    result = context.get_value(name);
+                    break;
+                }
+            }
+        }
+    });
+    result
+}
+
+/// Адресует собственный вход владельца; локальная переменная с тем же именем
+/// остаётся нетронутой. Повторные экземпляры с прежним общим именем пишутся все.
+pub(crate) fn set_source_value(unit: &Unit, source: &str, value: Value) -> bool {
+    let mut written = false;
+    visit(unit, &mut HashSet::new(), &mut |id, context| {
+        for signal in context.signals(id) {
+            if signal.source_name.as_deref() == Some(source)
+                && let Some((_, name)) = signal.id.split_once(':')
+            {
+                written |= context.set_signal(name, value.clone());
+            }
+        }
+    });
+    written
+}
+
 fn visit(unit: &Unit, seen: &mut HashSet<usize>, visitor: &mut dyn FnMut(usize, &dyn Context)) {
     match unit.kind() {
         UnitKind::None => {}

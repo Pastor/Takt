@@ -606,7 +606,8 @@ fn print_bit_write(
     let clear = format!("{}({base}) AND 16#{clear_mask:0width$X}", bs.to_fn);
     let body = match rhs {
         ExpressionNode::Number(n) if n & 1 == 1 => set,
-        ExpressionNode::Number(_) => clear,
+        ExpressionNode::Bool(true) => set,
+        ExpressionNode::Number(_) | ExpressionNode::Bool(false) => clear,
         // `SEL(G, IN0, IN1)`: при `G = FALSE` берётся `IN0`. Значит "сбросить" идёт
         // вторым аргументом, "установить" - третьим.
         other => format!("SEL({}, {clear}, {set})", low_bit_as_bool(other, model)?),

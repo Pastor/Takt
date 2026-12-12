@@ -44,6 +44,16 @@ pub(crate) fn inner_expr_type_in(expr: &ExpressionNode, model: &ModelNode) -> Op
 /// вернуть `ST-011`, а не догадываться.
 pub(crate) fn inner_expr_type(expr: &ExpressionNode) -> Option<TypeNode> {
     match expr {
+        ExpressionNode::Bool(_)
+        | ExpressionNode::Less(..)
+        | ExpressionNode::More(..)
+        | ExpressionNode::LessEqual(..)
+        | ExpressionNode::MoreEqual(..)
+        | ExpressionNode::Equal(..)
+        | ExpressionNode::NotEqual(..)
+        | ExpressionNode::And(..)
+        | ExpressionNode::Or(..)
+        | ExpressionNode::Not(_) => Some(TypeNode::Bool),
         ExpressionNode::Variable(var) => variable_type(&var.borrow()),
         ExpressionNode::Parenthesis(inner) => inner_expr_type(inner),
         ExpressionNode::Cast(_, ty) => Some(ty.clone()),

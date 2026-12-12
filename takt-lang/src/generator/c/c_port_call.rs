@@ -123,6 +123,44 @@ pub(in crate::generator::c) fn read_bit(ptr: &str, variant: &str, bit: &str) -> 
     )
 }
 
+/// Полный снимок packed-порта через прежний поразрядный HAL.
+pub(in crate::generator::c) fn read_packed(ptr: &str, variant: &str, n: u16) -> String {
+    format!(
+        "({})",
+        (0..n)
+            .map(|i| format!(
+                "((uint64_t){} << {i})",
+                read_bit(ptr, variant, &i.to_string())
+            ))
+            .collect::<Vec<_>>()
+            .join(" | ")
+    )
+}
+
+/// Полная запись вычисляет значение один раз и сохраняет контракт каждого разряда.
+pub(in crate::generator::c) fn write_packed(
+    ptr: &str,
+    variant: &str,
+    n: u16,
+    value: &str,
+) -> String {
+    let writes = (0..n)
+        .map(|i| {
+            format!(
+                "{};",
+                write_bit(
+                    ptr,
+                    variant,
+                    &i.to_string(),
+                    &format!("((takt_value >> {i}) & 1u)")
+                )
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    format!("{{ uint64_t takt_value = (uint64_t)({value}); {writes} }}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

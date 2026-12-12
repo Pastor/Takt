@@ -107,7 +107,11 @@ impl AsGenerator for Generator {
                 text,
             });
         }
-        Ok(Output { files, warnings })
+        Ok(Output {
+            files,
+            warnings,
+            port_usage: Vec::new(),
+        })
     }
 
     fn write_failure(&self, error: &std::io::Error) -> Diagnostic {

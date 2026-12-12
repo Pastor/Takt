@@ -66,6 +66,32 @@ pub(crate) fn assign(
             );
         }
     }
+    if let ExpressionNode::ArraySubscript(base, index) = target
+        && let ExpressionNode::Variable(var) = base.as_ref()
+        && let VariableNode::Port {
+            name,
+            ty,
+            direction,
+            loc,
+            ..
+        } = &*var.borrow()
+        && let TypeNode::Array(n, elem) = ty
+        && crate::semantic::bit_vector::is_bit_vector(ty).is_none()
+    {
+        if *direction == crate::semantic::PortDirection::In {
+            return write_port(name, ty, *direction, "", scope, *loc);
+        }
+        let class = crate::generator::rust::rust_port::port_class(ty, name, *loc, scope.model)?;
+        let rhs = coerce_to(value, elem, scope)?;
+        let index = super::rust_array_port::index_text(index, scope)?;
+        return Ok(format!(
+            "{{ let takt_index = {index}; assert!(takt_index < {n}); let takt_value = {rhs}; {}.{}({}::{}, takt_index, takt_value) }}",
+            scope.hal_receiver(&msg!(keys::RS_WHAT_ARRAY_WRITE))?,
+            class.write_fn(),
+            class.out_enum(),
+            crate::generator::rust::rust_name::rust_type_name(name, *loc)?
+        ));
+    }
     // Запись одного разряда.
     if let ExpressionNode::BitAccess(inner, Member::Number(bit)) = target {
         return crate::generator::rust::rust_bit::assign_bit(inner, *bit, value, scope);

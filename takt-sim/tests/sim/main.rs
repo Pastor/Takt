@@ -44,3 +44,5 @@ mod single_writer_tests;
 mod example_policy;
 
 mod port_operator_tests;
+
+mod array_contract_tests;

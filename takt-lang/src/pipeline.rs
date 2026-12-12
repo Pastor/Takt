@@ -159,6 +159,7 @@ impl Compilation {
         options.comments = Some(self.comments.clone());
         let mut output = crate::generator::generate_texts(language, &self.model.borrow(), &options)
             .map_err(|d| stamp_file(d, &self.files))?;
+        output.port_usage = crate::generator::port_usage::collect(&self.model);
         output
             .warnings
             .extend(self.warnings.iter().cloned().map(|d| self.stamp(d)));

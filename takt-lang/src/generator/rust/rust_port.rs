@@ -46,9 +46,34 @@ pub(crate) struct PortClass {
     tag: String,
     /// Тип значения порта в Rust (`bool`, `u8`, `f64`).
     value_type: String,
+    array_len: Option<u16>,
 }
 
 impl PortClass {
+    pub(crate) fn element_class(&self) -> Option<Self> {
+        self.array_len.map(|_| Self {
+            tag: self
+                .tag
+                .split("Array")
+                .next()
+                .expect("array class")
+                .to_owned(),
+            value_type: self.value_type.clone(),
+            array_len: None,
+        })
+    }
+
+    pub(crate) fn array_len(&self) -> Option<u16> {
+        self.array_len
+    }
+    pub(crate) fn index_arg(&self) -> &'static str {
+        if self.array_len.is_some() {
+            ", index: usize"
+        } else {
+            ""
+        }
+    }
+
     /// Имя перечисления входных портов этой категории.
     pub(crate) fn in_enum(&self) -> String {
         format!("In{}Port", self.tag)
@@ -119,21 +144,33 @@ pub(crate) fn port_class(
         }
         _ => ty,
     };
+    if let TypeNode::Array(n, elem) = ty
+        && *n > 0
+        && matches!(elem.as_ref(), TypeNode::Integer { .. } | TypeNode::Rational)
+    {
+        let mut class = port_class(elem, port, loc, model)?;
+        class.tag = format!("{}Array{}", class.tag, n);
+        class.array_len = Some(*n);
+        return Ok(class);
+    }
     match ty {
         // `bit` и `bool` - одна категория: оба дают `bool`.
         TypeNode::Bit | TypeNode::Bool => Ok(PortClass {
             tag: "Bit".to_string(),
             value_type: "bool".to_string(),
+            array_len: None,
         }),
         TypeNode::Rational => Ok(PortClass {
             tag: "F64".to_string(),
             value_type: "f64".to_string(),
+            array_len: None,
         }),
         TypeNode::Integer { bits, signed } => {
             let value_type = rust_type(ty, &msg!(keys::RS_WHAT_PORT, name = port))?;
             Ok(PortClass {
                 tag: format!("{}{}", if *signed { "I" } else { "U" }, bits),
                 value_type,
+                array_len: None,
             })
         }
         other => Err(Diagnostic::error(
@@ -229,13 +266,7 @@ mod tests {
     /// (`[bit;128]` -> `[u64;2]`) HAL-числом быть не могут.
     #[test]
     fn composite_port_type_is_rs016() {
-        let real_array = TypeNode::Array(
-            4,
-            Box::new(TypeNode::Integer {
-                bits: 8,
-                signed: false,
-            }),
-        );
+        let real_array = TypeNode::Array(4, Box::new(TypeNode::Struct("Record".to_owned())));
         let err = port_class(&real_array, "DATA", loc(), &model()).unwrap_err();
         assert_eq!(err.code.as_deref(), Some("RS-016"));
         assert!(

@@ -144,8 +144,9 @@ impl PortClass {
 
     /// Ложится ли тип порта на протокол HAL.
     ///
-    /// Колбэки HAL принимают **скаляр** (`bool`, `int64_t`, `double`), поэтому
-    /// структура и массив (кроме упакованного `[bit;N]`) в него не ложатся.
+    /// Колбэки HAL принимают скаляр (`bool`, `int64_t`, `double`) и индекс u8.
+    /// Numeric-массив сохраняет поэлементный доступ до 256 элементов; структура
+    /// и широкий packed-вектор не имеют подходящего скалярного носителя.
     pub(super) fn fits_hal(ty: &TypeNode) -> bool {
         match ty {
             TypeNode::Struct(_) => false,
@@ -153,12 +154,12 @@ impl PortClass {
             // принимает скаляр - элемент, а не массив целиком. Не ложится массив, чей
             // Элемент не ложится (массив структур, массив массивов), и широкий
             // бит-вектор: у него носитель - набор слов, а не одно значение.
-            TypeNode::Array(_, elem) => match crate::semantic::bit_vector::is_bit_vector(ty) {
+            TypeNode::Array(size, elem) => match crate::semantic::bit_vector::is_bit_vector(ty) {
                 Some(bits) => matches!(
                     crate::semantic::bit_vector::layout(bits),
                     crate::semantic::bit_vector::BitVectorLayout::Scalar { .. }
                 ),
-                None => PortClass::fits_hal(elem),
+                None => *size <= 256 && PortClass::fits_hal(elem),
             },
             _ => true,
         }
@@ -192,6 +193,10 @@ impl AsGenerator for Generator {
         .with_time_profile(profile)
         .with_fsm(options.fsm)
         .with_hal(options.hal);
+        let simintech_ports = options
+            .simintech
+            .then(|| c_simintech::prepare(&map))
+            .transpose()?;
         let header = generate_header(map.get_filename(), &map, options)?;
         let source = generate_source(map.get_filename(), &map)?;
         let filename = map.get_filename();
@@ -213,11 +218,12 @@ impl AsGenerator for Generator {
             // Забирать надо после печати обоих файлов: заголовок и исходник печатаются
             // разными проходами, и вызов, выброшенный во втором, иначе потерялся бы.
             warnings: map.take_warnings(),
+            port_usage: Vec::new(),
         };
-        if options.simintech {
+        if let Some(ports) = simintech_ports {
             output
                 .files
-                .extend(c_simintech::generate(&map, &output.files[1].text)?);
+                .extend(c_simintech::generate(&map, &output.files[1].text, ports)?);
         }
         Ok(output)
     }

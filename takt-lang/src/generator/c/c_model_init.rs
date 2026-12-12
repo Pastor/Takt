@@ -180,6 +180,14 @@ fn generate_port_initial_values(
             let mut tmp = Printer::new(0, &mut value);
             generate_expr(&mut tmp, map, model, vec![], init, 0, true)?;
         }
+        if let Some(n) = crate::semantic::bit_vector::is_bit_vector(ty) {
+            printer
+                .ident(&crate::generator::c::c_port_call::write_packed(
+                    hal_ptr, &variant, n, &value,
+                ))
+                .nl();
+            continue;
+        }
         printer
             .ident(&format!(
                 "{};",
@@ -312,7 +320,7 @@ fn generate_start_state_init(
 /// `[bit;N]` при N ∈ {8,16,32,64} - **скаляр** `uint{N}_t` (доминирующая идиома
 /// корпуса), и присваивание ему законно. Прочие массивы - агрегаты.
 fn is_real_array(ty: &TypeNode) -> bool {
-    matches!(ty, TypeNode::Array(_, elem) if !matches!(**elem, TypeNode::Bit))
+    matches!(ty, TypeNode::Array(..)) && crate::semantic::bit_vector::is_bit_vector(ty).is_none()
 }
 
 /// Инициализирует настоящий массив в `_init` - поэлементно.

@@ -196,7 +196,7 @@ impl Scope<'_> {
 }
 
 /// Печатает чтение порта: `hal.read_bit(InBitPort::Name)`.
-fn read_port(
+pub(super) fn read_port(
     name: &str,
     ty: &TypeNode,
     direction: PortDirection,
@@ -217,6 +217,16 @@ fn read_port(
         class.in_enum(),
         rust_type_name(name, loc)?
     );
+    if let Some(n) = class.array_len() {
+        return Ok(format!(
+            "core::array::from_fn::<{}, {n}, _>(|takt_index| {}.{}({}::{}, takt_index))",
+            class.value_type(),
+            scope.hal_receiver(&msg!(keys::RS_WHAT_ARRAY_READ))?,
+            class.read_fn(),
+            class.in_enum(),
+            rust_type_name(name, loc)?
+        ));
+    }
     // Порт перечислимого типа приходит с HAL целым, а приёмник - вариант: значение
     // восстанавливается функцией перечисления. Она печатается по нужде - только при
     // наличии входного порта этого типа.
@@ -254,6 +264,14 @@ pub(crate) fn write_port(
         _ => value.to_string(),
     };
     let receiver = scope.hal_receiver(&msg!(keys::RS_WHAT_PORT_WRITE, name = name))?;
+    if class.array_len().is_some() {
+        return Ok(format!(
+            "{{ let takt_values = {value}; for (takt_index, takt_value) in takt_values.into_iter().enumerate() {{ {receiver}.{}({}::{}, takt_index, takt_value); }} }}",
+            class.write_fn(),
+            class.out_enum(),
+            rust_type_name(name, loc)?
+        ));
+    }
     let call = format!(
         "{}.{}({}::{}, {})",
         receiver,
@@ -578,11 +596,16 @@ pub(crate) fn print_expression(expr: &ExpressionNode, scope: &Scope) -> Result<S
         }
 
         // База - выражение: печатается тем же печатником.
-        ExpressionNode::ArraySubscript(base, index) => Ok(subscript(
-            &print_expression(base, scope)?,
-            &print_expression(index, scope)?,
-            matches!(index.as_ref(), ExpressionNode::Number(_)),
-        )),
+        ExpressionNode::ArraySubscript(base, index) => {
+            if let Some(value) = super::rust_array_port::read_element(base, index, scope)? {
+                return Ok(value);
+            }
+            Ok(subscript(
+                &print_expression(base, scope)?,
+                &print_expression(index, scope)?,
+                matches!(index.as_ref(), ExpressionNode::Number(_)),
+            ))
+        }
 
         ExpressionNode::Function(def, args) => call(def, args, scope),
 

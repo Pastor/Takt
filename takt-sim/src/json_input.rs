@@ -128,6 +128,13 @@ pub fn json_to_value(v: &serde_json::Value) -> Option<Value> {
             let items: Option<Vec<Value>> = arr.iter().map(json_to_value).collect();
             Some(Value::Array(items?))
         }
+        serde_json::Value::Object(fields) => Some(Value::Struct {
+            name: String::new(),
+            fields: fields
+                .iter()
+                .map(|(key, value)| Some((key.clone(), json_to_value(value)?)))
+                .collect::<Option<Vec<_>>>()?,
+        }),
         serde_json::Value::Null => None,
         _ => None,
     }

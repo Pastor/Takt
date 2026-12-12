@@ -89,3 +89,5 @@ mod wider_integer_tests;
 mod single_writer_tests;
 
 mod port_operator_tests;
+
+mod array_size_tests;

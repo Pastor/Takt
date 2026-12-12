@@ -1,0 +1,12 @@
+// Размер и индексы задаются смысловыми константами.
+const SAMPLE_COUNT: u8 := 2;
+const FIRST_SAMPLE: u8 := 0;
+const SECOND_SAMPLE: u8 := 1;
+var samples: [u8; SAMPLE_COUNT] := {3, 9};
+out result: u8;
+start Running {
+    always {
+        result := samples[FIRST_SAMPLE] + samples[SECOND_SAMPLE];
+    }
+    ref Running;
+}

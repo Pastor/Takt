@@ -135,6 +135,17 @@ pub(crate) fn construct_type(
             element_count,
             Box::new(construct_type(Some(*element_type), model)?),
         )),
+        Type::ArraySized {
+            element_type,
+            element_count,
+            loc,
+        } => {
+            let count = super::array_size::resolve(&element_count, loc, &model)?;
+            Ok(TypeNode::Array(
+                count,
+                Box::new(construct_type(Some(*element_type), model)?),
+            ))
+        }
         Type::Function { .. } => Ok(TypeNode::Unsupported),
         Type::Unit => Ok(TypeNode::Unit),
         // Type::Enum используется только в парсере как узел грамматики; в качестве типа

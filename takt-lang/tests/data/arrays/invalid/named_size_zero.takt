@@ -1,0 +1,4 @@
+// Именованный нулевой размер должен дать SE-137 у объявления массива.
+const EMPTY_COUNT: u8 := 0;
+var values: [u8; EMPTY_COUNT];
+start Ready;

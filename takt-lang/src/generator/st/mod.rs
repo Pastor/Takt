@@ -99,6 +99,7 @@ impl AsGenerator for Generator {
                 text: program,
             }],
             warnings,
+            port_usage: Vec::new(),
         })
     }
 

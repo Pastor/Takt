@@ -1,0 +1,5 @@
+[
+  {"in_ports":{"samples":[3,0]},"guard":{"out":{"values":[0,3],"feedback_mask":1}}},
+  {"in_ports":{"samples":[0,9]},"guard":{"out":{"values":[9,0],"feedback_mask":2}}},
+  {"in_ports":{"samples":[7,5]},"guard":{"out":{"values":[5,7],"feedback_mask":3}}}
+]

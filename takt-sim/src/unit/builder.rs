@@ -103,6 +103,10 @@ pub(crate) fn default_field(ty: &TypeNode, model: &ModelNode) -> Value {
             n: *n,
             sat: *sat,
         },
+        TypeNode::Array(..) if takt_lang::semantic::bit_vector::is_bit_vector(ty).is_some() => {
+            crate::eval::coerce_to_type(Value::Number(0), ty)
+                .expect("нулевой бит-вектор представим для любой ширины")
+        }
         TypeNode::Array(size, elem) => {
             Value::Array((0..*size).map(|_| default_field(elem, model)).collect())
         }

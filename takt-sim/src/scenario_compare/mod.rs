@@ -141,10 +141,7 @@ fn reference(request: &Request, output: &Path) -> Result<Run, String> {
                 crate::json_input::PortValues::Named(values) => values.values().collect(),
                 crate::json_input::PortValues::Positional(values) => values.iter().collect(),
             };
-            if values
-                .iter()
-                .any(|value| (!value.is_i64() && !value.is_u64()) && !value.is_boolean())
-            {
+            if values.iter().any(|value| !integer_input(value)) {
                 return Err(msg!(keys::SCENARIO_COMPARE_INPUT_VALUE, tick = index + 1));
             }
         }
@@ -303,21 +300,22 @@ fn backend(run: &Run, target: &str, dir: &Path) -> Result<Vec<Frame>, String> {
     let out = dir
         .to_str()
         .ok_or(msg!(keys::SCENARIO_COMPARE_OUTPUT_UTF8))?;
-    let compile = match target {
-        "c" => takt_lang::compile_to_c,
-        "rust" => takt_lang::compile_to_rust,
-        "st" => takt_lang::compile_to_st,
-        "sv" => takt_lang::compile_to_sv,
-        _ => return Err(msg!(keys::SCENARIO_COMPARE_UNKNOWN_TARGET, target = target)),
-    };
-    let warnings = compile(
+    let target_kind = takt_lang::compile::Target::parse(target)
+        .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_UNKNOWN_TARGET, target = target))?;
+    let input = takt_lang::compile::CompileInput::new(
         "scenario.takt",
         &run.source,
-        out,
         &run.includes,
         &run.options,
-    )
-    .map_err(|e| format!("{e:?}"))?;
+    );
+    let output =
+        takt_lang::compile::compile_texts(target_kind, &input).map_err(|e| format!("{e:?}"))?;
+    takt_lang::generator::write_files(target_kind.language(), &output.files, out)
+        .map_err(|e| format!("{e:?}"))?;
+    let warnings = &output.warnings;
+    write_json(&dir.join("port-usage.json"), &output.port_usage.iter().map(|port| {
+        serde_json::json!({"owner":port.owner,"name":port.name,"direction":format!("{:?}",port.direction),"used":port.used})
+    }).collect::<Vec<_>>())?;
     write_json(
         &dir.join("warnings.json"),
         &warnings
@@ -335,11 +333,23 @@ fn backend(run: &Run, target: &str, dir: &Path) -> Result<Vec<Frame>, String> {
     let stdout = match target {
         "c" => native::c(run, dir)?,
         "rust" => native::rust(run, dir)?,
-        "st" => plc_rtl::st(run, dir)?,
-        "sv" => plc_rtl::sv(run, dir)?,
+        "st" => plc_rtl::st(run, dir, &output.port_usage)?,
+        "sv" => plc_rtl::sv(run, dir, &output.port_usage)?,
         _ => unreachable!(),
     };
     parse_trace(run, &stdout)
+}
+
+fn integer_input(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::Array(items) => {
+            !items.is_empty()
+                && items
+                    .iter()
+                    .all(|value| !value.is_array() && integer_input(value))
+        }
+        _ => value.is_i64() || value.is_u64() || value.is_boolean(),
+    }
 }
 
 fn validate_ports(run: &Run, target: &str) -> Result<(), String> {
@@ -349,19 +359,18 @@ fn validate_ports(run: &Run, target: &str) -> Result<(), String> {
             if !seen.insert(cell.port.clone()) {
                 return Err(msg!(keys::SCENARIO_COMPARE_REPEATED_PORT, port = cell.port));
             }
-            if !cell.value.is_number()
-                && !cell.value.is_boolean()
-                && !(matches!(target, "st" | "sv") && output && cell.value.is_object())
-            {
+            if cell.ty == "float" || cell.ty.starts_with('q') || cell.ty == "duration" {
                 return Err(msg!(
-                    keys::SCENARIO_COMPARE_COMPOUND_PORT,
+                    keys::SCENARIO_COMPARE_PORT_TYPE,
                     port = cell.port,
                     ty = cell.ty
                 ));
             }
-            if cell.ty == "float" || cell.ty.starts_with('q') || cell.ty == "duration" {
+            if !integer_input(&cell.value)
+                && !(matches!(target, "st" | "sv") && output && cell.value.is_object())
+            {
                 return Err(msg!(
-                    keys::SCENARIO_COMPARE_PORT_TYPE,
+                    keys::SCENARIO_COMPARE_COMPOUND_PORT,
                     port = cell.port,
                     ty = cell.ty
                 ));

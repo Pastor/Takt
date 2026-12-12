@@ -20,7 +20,8 @@ var direction: Direction := Idle;
 var current: Floor := 1; // (5) псевдоним `Floor` — то же целое
 var target: u8 := 5;
 var speed: q(4, 4) := 0.0; // (6) фикс-точка: доля номинала
-var trail: [u8; 3] := {1, 1, 1}; // (7) массив последних этажей
+const TRAIL_COUNT: u8 := 3;
+var trail: [u8; TRAIL_COUNT] := {1, 1, 1}; // (7) массив последних этажей
 var last: Trip := {1, 1};
 
 start Waiting {

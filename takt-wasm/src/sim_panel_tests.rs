@@ -507,3 +507,19 @@ start Main = Meter | Meter;
     assert_eq!(outputs[1]["value"], "0");
     close(id);
 }
+
+#[test]
+fn named_array_dimensions_and_recursive_guards_survive_the_sim_bridge() {
+    let source = include_str!("../tests/data/arrays/contracts.takt");
+    let scenario = include_str!("../tests/data/arrays/contracts.json");
+    let opened = json_of(&open(source, scenario, 0, 0, Default::default(), None));
+    assert_eq!(opened["ok"], true, "{opened}");
+    let id = opened["id"].as_u64().unwrap() as u32;
+    let result = json_of(&tick(id, 3, true, None));
+    assert_eq!(result["ok"], true, "{result}");
+    assert!(result["failure"].is_null(), "{result}");
+    assert_eq!(result["values"]["feedback_mask"], "3", "{result}");
+    assert_eq!(result["values"]["values"], "[5,7]", "{result}");
+    assert_eq!(result["recorded"].as_array().unwrap().len(), 3);
+    close(id);
+}

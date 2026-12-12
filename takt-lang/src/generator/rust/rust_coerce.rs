@@ -85,6 +85,13 @@ pub(crate) fn coerce_to(
             }
             Ok(format!("[{}]", parts.join(", ")))
         }
+        (TypeNode::Array(n,elem), ExpressionNode::Variable(_))
+            if matches!(elem.as_ref(),TypeNode::Integer { .. }) && crate::generator::rust::rust_fixed::expression_type(value).is_some_and(|source|
+                matches!(source,TypeNode::Array(size,ref from) if size==*n && matches!(from.as_ref(),TypeNode::Integer { .. }) && from.as_ref()!=elem.as_ref())) =>
+        {
+            let element=crate::generator::rust::rust_type::rust_type(elem,&msg!(keys::RS_WHAT_VALUE_RECEIVER))?;
+            Ok(format!("({}).map(|takt_value| takt_value as {element})",print_expression(value,scope)?))
+        }
         // Бит-вектор шире 64 бит - массив слов `[u64; K]`, и целый литерал ему не тип:
         // `w: 0` давало `E0308`. Значение достаётся младшему слову - литерал шире 64
         // бит язык не принимает (`LE-009`).
@@ -141,9 +148,11 @@ pub(crate) fn coerce_to(
         // Именованное значение иного целого типа приводится к приёмнику: `rr := r;` при
         // `r: i16` и `rr: u16` давало `E0308` - вывод не компилировался, тогда как
         // эталон и цель `c` (неявное преобразование) запись исполняют.
-        (TypeNode::Integer { .. }, ExpressionNode::Variable(_))
-            if crate::generator::mixed_sign::operand_type_expr(value)
-                .is_some_and(|ty| matches!(ty, TypeNode::Integer { .. }) && ty != *target) =>
+        (
+            TypeNode::Integer { .. },
+            ExpressionNode::Variable(_) | ExpressionNode::ArraySubscript(..),
+        ) if crate::generator::rust::rust_fixed::expression_type(value)
+            .is_some_and(|ty| matches!(ty, TypeNode::Integer { .. }) && ty != *target) =>
         {
             let name = crate::generator::rust::rust_type::rust_type(
                 target,

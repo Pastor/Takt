@@ -45,7 +45,7 @@ pub(in crate::generator::c) fn emit_write(
         ));
     };
     let variant = crate::generator::c::c_names::port_enum_variant(
-        &Name::from(model_rc),
+        &Name::from(std::rc::Rc::clone(&model_rc)),
         name,
         *direction,
         crate::parser::ast::PortDirection::Out,
@@ -59,6 +59,19 @@ pub(in crate::generator::c) fn emit_write(
     {
         let mut tmp = Printer::new(4, &mut value_str);
         generate_expr(&mut tmp, map, owner, params, value, 0, has_model)?;
+    }
+    if let TypeNode::Array(_, elem) = ty
+        && matches!(elem.as_ref(), TypeNode::Integer { .. })
+    {
+        value_str = format!(
+            "({})({value_str})",
+            c_type_or_diagnostic(
+                elem,
+                &model_rc.borrow(),
+                map.float_width(),
+                &msg!(keys::CC_WHAT_ELEMENT_WRITE)
+            )?
+        );
     }
     let ptr = if has_model && !owner.name().eq(&map.root_name()) {
         "main"

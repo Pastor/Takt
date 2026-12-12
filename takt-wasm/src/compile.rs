@@ -289,6 +289,22 @@ start Main = A | B;\n";
     }
 
     #[test]
+    fn repeated_named_sizes_recover_after_invalid_cast_cycle() {
+        let invalid = "const COUNT := {1,2} as [u8;COUNT]; var data:[u8;COUNT]; start Run;";
+        let valid = "const COUNT:u8:=2; in samples:[u8;COUNT]; out values:[u8;COUNT]; start Run { always { values:=samples; } ref Run; }";
+        for _ in 0..64 {
+            let refused = json(&compile("c", "", invalid, "probe.takt", BTreeMap::new()));
+            assert_eq!(refused["ok"], false, "{refused}");
+            let accepted = json(&compile("c", "", valid, "probe.takt", BTreeMap::new()));
+            assert_eq!(accepted["ok"], true, "{accepted}");
+            assert!(
+                accepted.get("port_usage").is_none(),
+                "internal metadata must not enter FFI JSON"
+            );
+        }
+    }
+
+    #[test]
     fn simintech_uses_common_flags_and_returns_the_complete_bundle() {
         let reply = json(&compile(
             "c",

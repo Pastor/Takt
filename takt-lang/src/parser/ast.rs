@@ -180,6 +180,15 @@ pub enum Type {
         /// Тип элемента.
         element_type: Box<Type>,
     },
+    /// Размер массива, вычисляемый в области модели (имя const либо сырой литерал).
+    ArraySized {
+        /// Место типа.
+        loc: Location,
+        /// Compile-time размер; семантика проверяет вид и диапазон.
+        element_count: Box<Expression>,
+        /// Тип элемента.
+        element_type: Box<Type>,
+    },
     /// Перечисление типов.
     Enum(String),
     /// Структурный тип (ссылка по имени).

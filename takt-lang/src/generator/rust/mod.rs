@@ -25,6 +25,7 @@
 //! (операторы) · `rust_decl` (объявления) · `rust_func` (функции) · `rust_model`
 //! (автомат) · `rust_map` (снимок карты).
 
+mod rust_array_port;
 mod rust_assign;
 mod rust_assigned;
 mod rust_bit;
@@ -112,6 +113,7 @@ impl AsGenerator for Generator {
                 text: program,
             }],
             warnings,
+            port_usage: Vec::new(),
         })
     }
 

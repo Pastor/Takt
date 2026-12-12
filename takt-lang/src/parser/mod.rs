@@ -78,3 +78,6 @@ pub fn parse_address_literal(s: &str) -> (i64, i64) {
         (0, 0)
     }
 }
+
+mod array_type;
+pub(crate) use array_type::array_type;

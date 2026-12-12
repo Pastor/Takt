@@ -356,6 +356,10 @@ pub(crate) fn ast_type_to_node(ty: &Type) -> TypeNode {
 /// | `Type::Enum("X")` | `TypeNode::Unsupported` если X не найден |
 /// | `Type::Alias(local)` | из `types` или `TypeNode::Unsupported` |
 pub(crate) fn ast_type_to_node_ctx(ty: &Type, model: Rc<RefCell<ModelNode>>) -> TypeNode {
+    if matches!(ty, Type::ArraySized { .. }) {
+        return super::type_node::construct_type(Some(ty.clone()), model)
+            .unwrap_or(TypeNode::Unsupported);
+    }
     match ty {
         Type::Bit => TypeNode::Bit,
         Type::Bool => TypeNode::Bool,

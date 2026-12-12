@@ -116,6 +116,7 @@ fn reachable(all: &BTreeSet<String>) -> BTreeSet<String> {
         "lexer_time.rs",
         "time_literal.rs",
         "port_operator.rs",
+        "array_type.rs",
     ] {
         builders.push_str(&without_comments(&read(&format!(
             "takt-lang/src/parser/{file}"

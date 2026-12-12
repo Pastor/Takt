@@ -32,6 +32,7 @@ impl ModelNode {
             types: self.types.clone(),
             type_locs: self.type_locs.clone(),
             raw_type_defs: self.raw_type_defs.clone(),
+            type_diagnostics: self.type_diagnostics.clone(),
             named_block_raw: self.named_block_raw.clone(),
             conditions: self.conditions.clone(),
             enums: self.enums.clone(),

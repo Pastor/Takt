@@ -1,6 +1,6 @@
 //! TAKT-815: адаптация обычного C API к сохранённому DLL-контракту SimInTech.
 //! Метаданные и callback строятся из той же карты портов, что заголовок модели.
-use super::{PortClass, c_map::CMap, c_port_enums::collect_ports_by_class};
+use super::{PortClass, c_map::CMap, c_port_enums::collect_declared_ports_by_class};
 use crate::diagnostics::lang::keys;
 use crate::diagnostics::{Diagnostic, Location};
 use crate::generator::{FloatWidth, GeneratedFile};
@@ -21,6 +21,9 @@ struct Port {
     type_id: u8,
     valid: Option<Vec<i128>>,
 }
+
+/// Проверенные порты DLL-контракта, подготовленные до печати обычной пары C.
+pub(super) struct Ports(Vec<Port>);
 
 fn integer_literal(value: i128) -> String {
     if value == i128::from(i64::MIN) {
@@ -48,7 +51,7 @@ fn unsupported(loc: Location, port: &str, ty: &TypeNode, float: bool) -> Diagnos
 }
 
 fn ports(map: &CMap) -> Result<Vec<Port>, Diagnostic> {
-    let by_class = collect_ports_by_class(map)?;
+    let by_class = collect_declared_ports_by_class(map)?;
     let mut ports = Vec::new();
     let mut offset = 0;
     for direction in [PortDirection::In, PortDirection::Out] {
@@ -124,9 +127,18 @@ fn ports(map: &CMap) -> Result<Vec<Port>, Diagnostic> {
     Ok(ports)
 }
 
+/// Проверяет порты раньше общих ограничений C HAL, сохраняя позицию отказа DLL.
+pub(super) fn prepare(map: &CMap) -> Result<Ports, Diagnostic> {
+    ports(map).map(Ports)
+}
+
 /// Дополнительные файлы. Обычная пара .c/.h остаётся побайтно прежней.
-pub(super) fn generate(map: &CMap, source: &str) -> Result<Vec<GeneratedFile>, Diagnostic> {
-    let ports = ports(map)?;
+pub(super) fn generate(
+    map: &CMap,
+    source: &str,
+    ports: Ports,
+) -> Result<Vec<GeneratedFile>, Diagnostic> {
+    let Ports(ports) = ports;
     let name = map.get_filename();
     let root = map.root_name().unique_camelcase();
     let count = ports.iter().map(|p| usize::from(p.count)).sum::<usize>();

@@ -4,7 +4,48 @@ use super::*;
 fn cells(run: &Run) -> BTreeMap<String, Cell> {
     let mut cells = run.initial.clone();
     cells.extend(run.inputs[0].ports.clone());
+    flatten(&cells)
+}
+
+pub(super) fn flatten(ports: &BTreeMap<String, Cell>) -> BTreeMap<String, Cell> {
+    let mut result = BTreeMap::new();
+    for (key, cell) in ports {
+        if let serde_json::Value::Array(items) = &cell.value {
+            let ty = cell
+                .ty
+                .trim_start_matches('[')
+                .split(';')
+                .next()
+                .unwrap_or("")
+                .trim();
+            for (index, value) in items.iter().enumerate() {
+                let mut leaf = cell.clone();
+                leaf.value = value.clone();
+                leaf.ty = ty.to_owned();
+                leaf.signed = ty.starts_with('i');
+                result.insert(format!("{key}[{index:05}]"), leaf);
+            }
+        } else {
+            result.insert(key.clone(), cell.clone());
+        }
+    }
+    result
+}
+
+fn packed_len(ty: &str) -> Option<usize> {
+    let (elem, n) = ty.strip_prefix('[')?.strip_suffix(']')?.split_once(';')?;
+    matches!(elem, "bool" | "bit")
+        .then(|| n.parse().ok())
+        .flatten()
+}
+
+fn span(cells: &BTreeMap<String, Cell>, index: usize) -> usize {
+    let port = &cells.values().nth(index).expect("HAL slot exists").port;
     cells
+        .values()
+        .skip(index)
+        .take_while(|cell| &cell.port == port)
+        .count()
 }
 
 fn enums(source: &str, rust: bool) -> BTreeMap<String, Vec<String>> {
@@ -59,11 +100,17 @@ fn slot(variant: &str, cells: &BTreeMap<String, Cell>, rust: bool) -> Result<usi
             .unwrap_or(bare)
     };
     let found = cells
-        .values()
+        .iter()
         .enumerate()
-        .filter(|(_, cell)| {
+        .filter(|(_, (key, cell))| {
             if rust {
                 camel(&cell.port) == variant
+                    || key.rsplit_once('[').is_some_and(|(_, suffix)| {
+                        suffix
+                            .trim_end_matches(']')
+                            .parse::<usize>()
+                            .is_ok_and(|index| camel(&format!("{}_{index}", cell.port)) == variant)
+                    })
             } else {
                 snake(&cell.port).to_uppercase() == bare
             }
@@ -71,7 +118,7 @@ fn slot(variant: &str, cells: &BTreeMap<String, Cell>, rust: bool) -> Result<usi
         .map(|(index, _)| index)
         .collect::<Vec<_>>();
     match found.as_slice() {
-        [index] => Ok(*index),
+        [index, ..] if found.iter().copied().eq(*index..*index + found.len()) => Ok(*index),
         _ => Err(msg!(
             keys::SCENARIO_COMPARE_HAL_MAPPING,
             variant = variant,
@@ -84,7 +131,7 @@ fn assignments(run: &Run, cells: &BTreeMap<String, Cell>, rust: bool) -> String 
     let mut result = String::new();
     for frame in &run.inputs {
         let mut body = String::new();
-        for (key, cell) in &frame.ports {
+        for (key, cell) in &flatten(&frame.ports) {
             if let Some(index) = cells.keys().position(|id| id == key) {
                 let value = bits(cell);
                 body.push_str(&if rust {
@@ -113,7 +160,7 @@ fn assignments(run: &Run, cells: &BTreeMap<String, Cell>, rust: bool) -> String 
 
 fn print_values(run: &Run, cells: &BTreeMap<String, Cell>, rust: bool) -> Result<String, String> {
     let mut result = String::new();
-    for (key, cell) in &run.initial {
+    for (key, cell) in &flatten(&run.initial) {
         let index = cells
             .keys()
             .position(|id| id == key)
@@ -158,12 +205,31 @@ pub(super) fn c(run: &Run, dir: &Path) -> Result<String, String> {
             callbacks.push_str(&format!("static {} {name}({ename} port, uint8_t index, {args}void *ud) {{ (void)index; (void)ud; switch(port) {{\n",if side=="Out"{"void"}else{ctype}));
             for variant in variants {
                 let index = slot(variant, &cells, false)?;
+                let cell = cells.values().nth(index).expect("mapped port");
+                let packed = if category == "Bit" {
+                    packed_len(&cell.ty)
+                } else {
+                    None
+                };
+                let length = packed.unwrap_or_else(|| span(&cells, index));
+                let write = if packed.is_some() {
+                    format!(
+                        "reg[{index}] = (reg[{index}] & ~(UINT64_C(1) << index)) | ((uint64_t)val << index); return;"
+                    )
+                } else {
+                    format!("reg[{index} + index] = (uint64_t)val; return;")
+                };
+                let read = if packed.is_some() {
+                    format!("return (bool)((reg[{index}] >> index) & 1);")
+                } else {
+                    format!("return ({ctype})reg[{index} + index];")
+                };
                 callbacks.push_str(&format!(
                     "case {variant}: {}\n",
                     if side == "Out" {
-                        format!("reg[{index}] = (uint64_t)val; return;")
+                        format!("if(index >= {length}) abort(); {write}")
                     } else {
-                        format!("return ({ctype})reg[{index}];")
+                        format!("if(index >= {length}) abort(); {read}")
                     }
                 ));
             }
@@ -260,6 +326,9 @@ pub(super) fn rust(run: &Run, dir: &Path) -> Result<String, String> {
                 .map(|(en, ty)| (en, ty.trim_end_matches(';')))
                 .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_HAL_SIGNATURE))?
         };
+        let (enum_name, indexed) = enum_name
+            .strip_suffix(", index: usize")
+            .map_or((enum_name, false), |name| (name, true));
         let variants = groups
             .get(enum_name)
             .ok_or_else(|| msg!(keys::SCENARIO_COMPARE_HAL_ENUM))?;
@@ -268,7 +337,18 @@ pub(super) fn rust(run: &Run, dir: &Path) -> Result<String, String> {
             line.trim_end_matches(';')
         ));
         for variant in variants {
-            let index = slot(variant, &cells, true)?;
+            let base = slot(variant, &cells, true)?;
+            let length = span(&cells, base);
+            let index = if indexed {
+                format!("{base} + index")
+            } else {
+                base.to_string()
+            };
+            let check = if indexed {
+                format!("assert!(index < {length});")
+            } else {
+                String::new()
+            };
             let value = if write {
                 format!("{{self.regs.borrow_mut()[{index}] = value as u64;}}")
             } else if ty == "bool" {
@@ -276,7 +356,9 @@ pub(super) fn rust(run: &Run, dir: &Path) -> Result<String, String> {
             } else {
                 format!("self.regs.borrow()[{index}] as {ty}")
             };
-            methods.push_str(&format!("{enum_name}::{variant} => {value},\n"));
+            methods.push_str(&format!(
+                "{enum_name}::{variant} => {{ {check} {value} }},\n"
+            ));
         }
         methods.push_str("} }\n");
     }
@@ -310,5 +392,5 @@ fn bits(cell: &Cell) -> String {
         .to_string()
         .parse::<i128>()
         .map(|value| (value as u64).to_string())
-        .unwrap_or_default()
+        .expect("validated integer leaf in native register")
 }

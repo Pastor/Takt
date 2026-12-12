@@ -613,7 +613,7 @@ cc-001.bit-access-on-float-port-write = BitAccess on a float port is not support
 cc-024.builtin-dropped = call '{name}' does not reach the generated C: printing from firmware is not implied, and this function has no code. The target used to drop it silently, whereas 'st' and 'rust' refuse on the same input
 cc-015.hal-port-type-unrepresentable = port '{port}' of model '{model}': the type is not representable in C — register access width is unknown
 cc-016.hal-port-width-unknown = port '{port}' of model '{model}': register access width is unknown for C type '{ty}'
-cc-015.composite-hal-port = port '{name}' of model '{model}' has composite type '{ty}': HAL callbacks take a scalar (bit/integer/real), and a struct or array cannot be passed to them. Split the port into scalar ones or work with a model variable
+cc-015.composite-hal-port = port '{name}' of model '{model}' has type '{ty}', which is not representable in HAL: scalars, packed vectors up to 64 bits, and scalar arrays of up to 256 elements are supported
 cc-015.type-unrepresentable = {what}: the type is not representable in C
 cc-004.model-not-found = Model '{name}' not found
 cc-005.state-not-found = State '{name}' not found
@@ -646,7 +646,7 @@ rs-014.default-not-built = Default value for type '{ty}' cannot be built
 rs-014.type-unrepresentable = {what}: type '{ty}' is not representable in Rust
 rs-015.float-width-32 = --float-width=32 is incompatible with target 'rust': the Takt real type maps to f64 — the same as the simulator computes (ADR 0050). Remove the flag or use --float-width=64
 rs-016.enum-without-variants = enumeration without variants
-rs-016.port-type-not-hal = Port '{name}' has type '{ty}', which is not representable in the HAL trait: a port must be a bit or a number. Change the port type or move the value into a model variable
+rs-016.port-type-not-hal = Port '{name}' has type '{ty}', which is not representable in the HAL trait: scalars, packed vectors up to 64 bits, and one-dimensional integer/float arrays are supported
 rs-019.assign-to-const = Assignment to constant '{name}' is not allowed
 rs-020.conditional-edge = conditional transition to state '{target}' is not translated to Rust: {message}
 rs-021.nested-chain = State '{name}': a sequential composition is nested in a step of another sequential composition — this is not translated to Rust. Split the steps into separate states
@@ -1420,8 +1420,6 @@ scenario-compare.sv-interface = Unsupported SV interface: {declaration}
 scenario-compare.sv-required = Unsupported SV interface: missing {required}
 scenario-compare.sv-input = Unsupported SV input {port}
 scenario-compare.sv-output = Unsupported SV output {port}
-scenario-compare.st-array = Array inside a compound ST port is not supported
-scenario-compare.sv-array = Array inside a compound SV port is not supported
 
 sit.target = --simintech is only supported for target c.
 sit.port = SimInTech: port {port} of type {ty} is unsupported: {reason}.
@@ -1430,3 +1428,12 @@ sit.type = This type has no exact mapping to the adapter ABI.
 sit.adapter = SimInTech DLL adapter generation
 sit.channels-header = | SimInTech channel | Takt port | ABI type |\n| --- | --- | --- |\n
 sit.block-parameters = \nBlock parameters: nport={inputs}, outdims=[{outputs}], dllnames={name}.dll.\n
+
+array-size.integer = array length must be an integer constant
+se-137.array-size-range = array length {value} must be positive
+packed-init.what = bit vector
+se-138.packed-wide-aggregate = aggregate initializer of a bit vector wider than 64 is unsupported; use a numeric initial value
+se-138.packed-element = a bit-vector element must be false/true or 0/1
+rs.what.array-read = array read
+rs.what.array-element-read = array element read
+rs.what.array-write = array write

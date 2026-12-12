@@ -103,10 +103,20 @@ mod tests {
     #[test]
     fn header_carries_no_date() {
         let text = file_header("C", CommentStyle::Slashes).join("\n");
+        let version = format!("Takt language version {LANGUAGE_VERSION}.");
+        let has_unversioned_digits = |header: &str| {
+            header
+                .replace(&version, "")
+                .chars()
+                .any(|c| c.is_ascii_digit())
+        };
         assert!(
-            !text.chars().any(|c| c.is_ascii_digit()) || !text.contains("20"),
+            !has_unversioned_digits(&text),
             "в шапке не должно быть даты: {text}"
         );
+        assert!(has_unversioned_digits(&format!(
+            "{text}\n// Generated on 2026-12-12."
+        )));
     }
 
     /// Шапка целиком на латинице - требование 2026-09-06.

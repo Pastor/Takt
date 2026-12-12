@@ -66,6 +66,7 @@ state Next10 = (A | B) + (A + B) + (A | B) + (A + B) + (A | B) + (A + B) + (A + 
             parameters: Vec::new(),
             types: Default::default(),
             type_locs: Default::default(),
+            type_diagnostics: Vec::new(),
             raw_type_defs: Default::default(),
             named_block_raw: vec![],
             conditions: Default::default(),

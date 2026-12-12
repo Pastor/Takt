@@ -21,6 +21,12 @@ pub(in crate::generator::c) type PortEntry = (Name, String, PortDirection);
 pub(in crate::generator::c) type PortMap =
     std::collections::HashMap<(PortClass, PortDirection), Vec<PortEntry>>;
 
+#[derive(Clone, Copy)]
+enum PortPolicy {
+    Hal,
+    Adapter,
+}
+
 /// Собирает все порты из всех моделей, сгруппированные по [`PortClass`] и
 /// [`PortDirection`].
 ///
@@ -28,6 +34,18 @@ pub(in crate::generator::c) type PortMap =
 /// направление)>`; последнее нужно двунаправленному порту. Порты отсортированы для
 /// детерминированной генерации.
 pub(in crate::generator::c) fn collect_ports_by_class(map: &CMap) -> Result<PortMap, Diagnostic> {
+    collect_ports(map, PortPolicy::Hal)
+}
+
+/// Собирает объявления для адаптера, который проверяет собственный контракт.
+/// Ограничения C HAL здесь не подменяют более точный отказ адаптера.
+pub(in crate::generator::c) fn collect_declared_ports_by_class(
+    map: &CMap,
+) -> Result<PortMap, Diagnostic> {
+    collect_ports(map, PortPolicy::Adapter)
+}
+
+fn collect_ports(map: &CMap, policy: PortPolicy) -> Result<PortMap, Diagnostic> {
     use std::collections::HashMap;
     let mut all_models = map.using_models();
     all_models.insert(
@@ -43,7 +61,9 @@ pub(in crate::generator::c) fn collect_ports_by_class(map: &CMap) -> Result<Port
         let model_name = element.name();
         let model = map.raw_model_at(model_name.clone())?;
         let model_borrowed = model.borrow();
-        crate::generator::c::c_ports::check_port_types(&model_borrowed, &model_name)?;
+        if matches!(policy, PortPolicy::Hal) {
+            crate::generator::c::c_ports::check_port_types(&model_borrowed, &model_name)?;
+        }
         let mut ports: Vec<(Name, String, PortClass, PortDirection)> = model_borrowed
             .variables
             .values()

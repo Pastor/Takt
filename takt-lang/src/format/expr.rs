@@ -245,6 +245,11 @@ pub(crate) fn ty(t: &ast::Type) -> Result<String, FormatError> {
             element_type,
             ..
         } => format!("[{}; {element_count}]", ty(element_type)?),
+        T::ArraySized {
+            element_count,
+            element_type,
+            ..
+        } => format!("[{}; {}]", ty(element_type)?, expression(element_count)?),
         // Позиции у `Type::Function` в АСД нет, и взять её неоткуда: узел грамматикой
         // **не строится** (мёртвый узел, класс ). Появится правило - вместе с ним
         // появится и `loc`, который сюда протянут.

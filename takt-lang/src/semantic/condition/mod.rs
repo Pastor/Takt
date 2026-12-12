@@ -31,6 +31,7 @@ use base::{cond_base_is_array, cond_base_label};
 /// форму, цели - обе, и `ref X: E != End;` отвергался на записи, которую
 /// генератор переводит.
 pub(crate) mod observe;
+mod port_index;
 pub(crate) mod port_split;
 mod port_subtree;
 pub(crate) mod relink;

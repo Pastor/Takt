@@ -117,3 +117,5 @@ mod wide_literal_tests;
 mod single_writer_cli_tests;
 
 mod physical_address_overlap_tests;
+
+mod rust_array_hal_tests;

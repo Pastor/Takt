@@ -1,0 +1,4 @@
+// Число 2 не является логическим разрядом packed-вектора: SE-138.
+const CHANNEL_COUNT: u8 := 2;
+var feedback: [bool; CHANNEL_COUNT] := {false, 2};
+start Ready;

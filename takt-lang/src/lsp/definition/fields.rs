@@ -40,7 +40,9 @@ pub(super) fn expression_type(
         ast::Expression::Parenthesis(_, inner) => expression_type(doc, inner, files, seen),
         ast::Expression::ArraySubscript(_, base, _) => {
             let (owner, ty) = expression_type(doc, base, files, seen)?;
-            if let ast::Type::Array { element_type, .. } = ty {
+            if let ast::Type::Array { element_type, .. }
+            | ast::Type::ArraySized { element_type, .. } = ty
+            {
                 Some((owner, *element_type))
             } else {
                 None

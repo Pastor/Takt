@@ -201,6 +201,14 @@ fn push_parameter_list<'a>(params: &'a ast::ParameterList, out: &mut Vec<NodeRef
 fn push_type<'a>(ty: &'a ast::Type, out: &mut Vec<NodeRef<'a>>) {
     match ty {
         ast::Type::Array { element_type, .. } => out.push(NodeRef::Type(element_type)),
+        ast::Type::ArraySized {
+            element_type,
+            element_count,
+            ..
+        } => {
+            out.push(NodeRef::Type(element_type));
+            out.push(NodeRef::Expression(element_count));
+        }
         ast::Type::Function { params, returns } => {
             push_parameter_list(params, out);
             if let Some(returns) = returns {

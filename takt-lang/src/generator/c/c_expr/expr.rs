@@ -524,6 +524,12 @@ pub(in crate::generator::c) fn generate_expr(
                     } else {
                         "model"
                     };
+                    if let Some(n) = crate::semantic::bit_vector::is_bit_vector(ty) {
+                        printer.print(&crate::generator::c::c_port_call::write_packed(
+                            ptr, &variant, n, &rhs_str,
+                        ));
+                        return Ok(());
+                    }
                     // Порт целиком - элемент нулевой: контракт один на все порты, и
                     // "нет индекса" в нём не бывает. Порт целиком - первый (и у скаляра
                     // единственный) элемент; у bit-порта это разряд ноль.

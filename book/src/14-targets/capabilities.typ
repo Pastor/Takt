@@ -19,6 +19,9 @@ table.header([Конструкция / режим], [`c`], [`c-hal`], [`rust`], 
 [Корневой clock 1kHz, after 2t], [да], [да], [да], [да], [да], [да], [да], [эталон],
 [Вычисляемый after в профиле часы], [да], [да], [да], [нет], [нет], [условно], [условно], [да],
 [--bus=apb], [нет], [нет], [нет], [нет], [нет], [нет], [да], [н/п],
+[Размер массива именем const], [да], [да], [да], [да], [да], [да], [да], [да],
+[Ноль и init packed bit/bool, N≤64], [да], [да], [да], [да], [да], [да], [да], [да],
+[Одномерные numeric-array порты], [≤256; индекс], [≤256; индекс/адрес], [индексный HAL + legacy adapter], [scalar-листья], [scalar-листья/адрес], [scalar-листья], [scalar-листья/адрес], [типизированный массив],
 )
 ]
 
@@ -127,6 +130,26 @@ table.header([Конструкция / режим], [`c`], [`c-hal`], [`rust`], 
 - #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/src/compile_cli/target_flags.rs")[`target_flags.rs`]: `bus_is_refused_for_every_target_but_sv_mmio`.
 - #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/sv_apb_adapter_tests.rs")[`sv_apb_adapter_tests.rs`]: `the_flag_emits_the_adapter_next_to_the_core`.
 - #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/sv_apb_adapter_tests.rs")[`sv_apb_adapter_tests.rs`]: `bus_without_registers_is_refused`.
+
+=== Размер массива именем const
+Диагностика: `SE-038`, `SE-083`, `SE-085`, `SE-137`. Размер разрешается общим константным вычислителем в текущей или объемлющей модели, включая цепочки, константные функции и импортированные const/alias. Верхний предел 1024 сохранён; большое значение не усекается в u16. Неизвестное имя, переменная, цикл и неверный диапазон дают явный отказ.
+Проверка:
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs")[`array_size_tests.rs`]: `constant_size_supports_forward_chain_alias_nested_model_and_struct_field`.
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs")[`array_size_tests.rs`]: `invalid_dimensions_are_diagnostics_without_wrapping`.
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs")[`array_size_tests.rs`]: `imported_constant_and_alias_dimensions_keep_the_library_scope`.
+
+=== Ноль и init packed bit/bool, N≤64
+Диагностика: `SE-123`, `SE-138`. Packed-вектор хранится числовым значением. Без init все разряды нулевые; scalar init и агрегат из N логических разрядов имеют одно представление. Неверный элемент и агрегат шире 64 отвергаются. Вектор шире 64 с числовым init сохраняет существующий массив слов.
+Проверка:
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs")[`array_contract_tests.rs`]: `array_contract_packed_bool_defaults_explicit_and_aggregate`.
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs")[`array_contract_tests.rs`]: `array_contract_nonzero_aggregate_initializes_packed_bits`.
+
+=== Одномерные numeric-array порты
+Диагностика: `CC-015`, `RS-016`, `RS-005`, `SE-130`. Rust поддерживает индексный HAL одномерных массивов целых/float с рабочими defaults к прежним обязательным scalar-leaf методам. Packed ≤64 сохраняет прежний scalar HAL Rust. Остальные composite-формы проходят существующие понижения/отказы. Native compare поддерживает одномерные целые на C/Rust/ST/SV и сохраняет каждый индекс; float/структурные входы/многомерные массивы не обещаны. Для ST/SV индекс numeric-array порта вычисляется при компиляции; динамический индекс явно отвергается SE-130.
+Проверка:
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/rust_array_hal_tests.rs")[`rust_array_hal_tests.rs`]: `previous_scalar_leaf_hal_runs_without_source_changes`.
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs")[`array_contract_tests.rs`]: `array_contract_partial_and_full_snapshots_native`.
+- #link("https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs")[`array_contract_tests.rs`]: `array_contract_c_hal_index_boundary_is_explicit`.
 
 Таблица строится из `docs/target-capabilities.json`. Проверка
 `python3 scripts/check-target-capabilities.py` сверяет её с реестром,

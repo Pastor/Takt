@@ -164,7 +164,7 @@ fn emit_array_copy(
         return Ok(false);
     };
     let ty = match &*var.borrow() {
-        VariableNode::Simple { ty, .. } => ty.clone(),
+        VariableNode::Simple { ty, .. } | VariableNode::Port { ty, .. } => ty.clone(),
         _ => return Ok(false),
     };
     let TypeNode::Array(count, _) = &ty else {
@@ -174,6 +174,34 @@ fn emit_array_copy(
         return Ok(false);
     }
     let count = *count as usize;
+    let port_value = |value: &ExpressionNode| matches!(value, ExpressionNode::Variable(var) if matches!(&*var.borrow(),VariableNode::Port { .. }));
+    if port_value(target) || port_value(value) {
+        for index in 0..count {
+            let index = ExpressionNode::Number(index as i128);
+            let assignment = ExpressionNode::Assign(
+                Box::new(ExpressionNode::ArraySubscript(
+                    Box::new(target.clone()),
+                    Box::new(index.clone()),
+                )),
+                Box::new(ExpressionNode::ArraySubscript(
+                    Box::new(value.clone()),
+                    Box::new(index),
+                )),
+            );
+            printer.ident("");
+            generate_expr(
+                printer,
+                map,
+                owner,
+                params.clone(),
+                &assignment,
+                0,
+                has_model,
+            )?;
+            printer.print(";").nl();
+        }
+        return Ok(true);
+    }
     let mut base = String::new();
     {
         let mut tmp = Printer::new(4, &mut base);

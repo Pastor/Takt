@@ -110,6 +110,7 @@ pub struct Step {
 
 pub struct SimulationRunner {
     unit: Unit,
+    array_fields: std::collections::BTreeMap<String, crate::port_fields::PortField>,
     sim_steps: Vec<SimStep>,
     max_steps: Option<usize>,
     port_names: PortNames,
@@ -157,8 +158,27 @@ impl SimulationRunner {
         max_steps: Option<usize>,
         port_names: PortNames,
     ) -> Self {
+        let signals = crate::signals::values(&unit);
+        let mut array_fields = std::collections::BTreeMap::new();
+        for signal in signals.inputs.into_iter().chain(signals.outputs) {
+            let Some(field) = signal.field else {
+                continue;
+            };
+            if field.array_len.is_some()
+                && !(matches!(field.kind, crate::port_fields::FieldKind::Composite)
+                    && (field.ty.starts_with("[bit;") || field.ty.starts_with("[bool;")))
+            {
+                if let Some(source) = signal.source_name {
+                    array_fields.insert(source, field.clone());
+                }
+                if let Some((_, bare)) = signal.id.split_once(':') {
+                    array_fields.insert(bare.to_owned(), field);
+                }
+            }
+        }
         Self {
             unit,
+            array_fields,
             sim_steps,
             max_steps,
             port_names,
@@ -449,7 +469,7 @@ impl SimulationRunner {
             (&step.inout, PortDirectionKind::InOut),
         ] {
             let Some(values) = values else { continue };
-            for (name, value) in self.resolve_values(values, direction, step_no)? {
+            for (name, value) in self.resolve_values(values, direction, step_no, true)? {
                 self.unit.set_port(&name, value);
             }
         }
@@ -498,6 +518,7 @@ impl SimulationRunner {
         values: &PortValues,
         direction: PortDirectionKind,
         step_no: usize,
+        input: bool,
     ) -> Result<Vec<(String, Value)>, String> {
         let names = self.names_of(direction);
         let mut resolved = Vec::new();
@@ -521,9 +542,12 @@ impl SimulationRunner {
                     });
                 }
                 for (i, json_val) in list.iter().enumerate() {
-                    if let (Some(name), Some(value)) = (names.get(i), json_to_value(json_val)) {
-                        let value = self.as_port_value(name, value);
-                        resolved.push((name.clone(), value));
+                    if let Some(name) = names.get(i)
+                        && let Some(value) = self
+                            .array_input_value(name, json_val, step_no, input)?
+                            .or_else(|| json_to_value(json_val))
+                    {
+                        resolved.push((name.clone(), self.as_port_value(name, value)));
                     }
                 }
             }
@@ -563,7 +587,10 @@ impl SimulationRunner {
                         continue;
                     }
                     self.check_port_name(name, direction, step_no)?;
-                    if let Some(value) = json_to_value(json_val) {
+                    if let Some(value) = self
+                        .array_input_value(name, json_val, step_no, input)?
+                        .or_else(|| json_to_value(json_val))
+                    {
                         resolved.push((name.clone(), self.as_port_value(name, value)));
                     }
                 }
@@ -572,6 +599,28 @@ impl SimulationRunner {
         // Точный адрес сильнее общего имени независимо от порядка JSON-ключей.
         resolved.sort_by_key(|(name, _)| name.starts_with('@'));
         Ok(resolved)
+    }
+
+    fn array_input_value(
+        &self,
+        name: &str,
+        json: &serde_json::Value,
+        step: usize,
+        input: bool,
+    ) -> Result<Option<Value>, String> {
+        let Some(field) = self.array_fields.get(name).filter(|_| input) else {
+            return Ok(None);
+        };
+        crate::port_fields::input_value(field, json)
+            .map(Some)
+            .ok_or_else(|| {
+                msg!(
+                    keys::SIM_MANUAL_VALUE_UNREADABLE,
+                    tick = step,
+                    name = name,
+                    value = json.to_string()
+                )
+            })
     }
 
     /// Приводит значение сценария к типу значения модели.
@@ -673,7 +722,7 @@ impl SimulationRunner {
             (&guard.inout, PortDirectionKind::InOut),
         ] {
             let Some(values) = values else { continue };
-            for (name, expected) in self.resolve_values(values, direction, step_no)? {
+            for (name, expected) in self.resolve_values(values, direction, step_no, false)? {
                 let actual = self.unit.get_value(&name);
                 if !values_match(&actual, &expected) {
                     return Err(msg!(
@@ -711,16 +760,55 @@ impl SimulationRunner {
 // -- Вспомогательные функции ---------------------------------------------------
 
 fn values_match(actual: &Option<Value>, expected: &Value) -> bool {
-    match actual {
-        None => false,
-        Some(v) => match (v, expected) {
-            (Value::Number(a), Value::Number(b)) => a == b,
-            (Value::Real(a), Value::Real(b)) => (a - b).abs() < 1e-9,
-            (Value::Boolean(a), Value::Boolean(b)) => a == b,
-            (Value::Number(a), Value::Real(b)) => (*a as f64 - b).abs() < 1e-9,
-            (Value::Real(a), Value::Number(b)) => (a - *b as f64).abs() < 1e-9,
-            _ => false,
-        },
+    actual
+        .as_ref()
+        .is_some_and(|value| value_matches(value, expected))
+}
+
+fn value_matches(actual: &Value, expected: &Value) -> bool {
+    match (actual, expected) {
+        (Value::Number(a), Value::Number(b)) => a == b,
+        (Value::Real(a), Value::Real(b)) => (a - b).abs() < 1e-9,
+        (Value::Boolean(a), Value::Boolean(b)) => a == b,
+        (Value::Number(a), Value::Real(b)) => (*a as f64 - b).abs() < 1e-9,
+        (Value::Real(a), Value::Number(b)) => (a - *b as f64).abs() < 1e-9,
+        (Value::Array(a), Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| value_matches(a, b))
+        }
+        (
+            Value::Struct {
+                name: an,
+                fields: a,
+            },
+            Value::Struct {
+                name: bn,
+                fields: b,
+            },
+        ) => {
+            (an == bn || bn.is_empty())
+                && a.len() == b.len()
+                && a.iter().all(|(key, value)| {
+                    b.iter()
+                        .find(|(bk, _)| key == bk)
+                        .is_some_and(|(_, bv)| value_matches(value, bv))
+                })
+        }
+        (Value::Duration(a), Value::Duration(b)) => a == b,
+        (
+            Value::Fixed {
+                repr: a,
+                m: am,
+                n: an,
+                sat: sa,
+            },
+            Value::Fixed {
+                repr: b,
+                m: bm,
+                n: bn,
+                sat: sb,
+            },
+        ) => a == b && am == bm && an == bn && sa == sb,
+        _ => false,
     }
 }
 

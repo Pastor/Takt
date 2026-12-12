@@ -928,6 +928,9 @@ assembly исключены из этой сверки. Предупрежден
 | Корневой clock 1kHz, after 2t | да | да | да | да | да | да | да | эталон |
 | Вычисляемый after в профиле часы | да | да | да | нет | нет | условно | условно | да |
 | --bus=apb | нет | нет | нет | нет | нет | нет | да | н/п |
+| Размер массива именем const | да | да | да | да | да | да | да | да |
+| Ноль и init packed bit/bool, N≤64 | да | да | да | да | да | да | да | да |
+| Одномерные numeric-array порты | ≤256; индекс | ≤256; индекс/адрес | индексный HAL + legacy adapter | scalar-листья | scalar-листья/адрес | scalar-листья | scalar-листья/адрес | типизированный массив |
 
 Диагностики и границы гарантий:
 
@@ -945,6 +948,9 @@ assembly исключены из этой сверки. Предупрежден
 - **Корневой clock 1kHz, after 2t** (`SE-069`). С --tick-hz=1000 SV и SV-MMIO дают result=0,0,0,1 как эталон; без флага сохраняется SE-069. Reset предшествует первому рабочему фронту, en=1, период модели 1 мс. Дополнительная потактовая сверка охватывает 0/1/2/3/255/256t, корень и вложенную реализацию, case/table, reset/enable, повторный вход и every 1ms в профиле тактов. Это проверенные сочетания, а не гарантия всех моделей. Воспроизведение: python3 docs/measurements/takt-736-sync-reproducer/check.py. Контроль C/Rust/ST совпал на 0/1/2/3/255t в корне и реализации. На 256t C сохраняет слишком узкий счётчик, Rust отвергает литерал; ST и SV совпадают. Это отдельные ограничения C/Rust, подтверждённые на исходной базе. Проверка: [ticks.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs), [ticks.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs), [ticks.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/conformance/conformance_sv_time_tests/ticks.rs).
 - **Вычисляемый after в профиле часы** (`ST-016`, `SE-069`). ST требует профиль такты для вычисляемой выдержки. При пересчёте миллисекунд в такты частота должна быть кратна 1000; профиль и разрешение времени должны совпадать у сравниваемых прогонов. Проверка: [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/duration_targets_tests.rs), [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/duration_targets_tests.rs), [duration_targets_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/duration_targets_tests.rs).
 - **--bus=apb** (специальной диагностики нет). Адаптер применим только к sv-mmio с адресными регистрами. Проверка протокола и адресов не доказывает поведение физической шины. Проверка: [target_flags.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/src/compile_cli/target_flags.rs), [sv_apb_adapter_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/sv_apb_adapter_tests.rs), [sv_apb_adapter_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/sv_apb_adapter_tests.rs).
+- **Размер массива именем const** (`SE-038`, `SE-083`, `SE-085`, `SE-137`). Размер разрешается общим константным вычислителем в текущей или объемлющей модели, включая цепочки, константные функции и импортированные const/alias. Верхний предел 1024 сохранён; большое значение не усекается в u16. Неизвестное имя, переменная, цикл и неверный диапазон дают явный отказ. Проверка: [array_size_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs), [array_size_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs), [array_size_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/semantic/array_size_tests.rs).
+- **Ноль и init packed bit/bool, N≤64** (`SE-123`, `SE-138`). Packed-вектор хранится числовым значением. Без init все разряды нулевые; scalar init и агрегат из N логических разрядов имеют одно представление. Неверный элемент и агрегат шире 64 отвергаются. Вектор шире 64 с числовым init сохраняет существующий массив слов. Проверка: [array_contract_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs), [array_contract_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs).
+- **Одномерные numeric-array порты** (`CC-015`, `RS-016`, `RS-005`, `SE-130`). Rust поддерживает индексный HAL одномерных массивов целых/float с рабочими defaults к прежним обязательным scalar-leaf методам. Packed ≤64 сохраняет прежний scalar HAL Rust. Остальные composite-формы проходят существующие понижения/отказы. Native compare поддерживает одномерные целые на C/Rust/ST/SV и сохраняет каждый индекс; float/структурные входы/многомерные массивы не обещаны. Для ST/SV индекс numeric-array порта вычисляется при компиляции; динамический индекс явно отвергается SE-130. Проверка: [rust_array_hal_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-lang/tests/targets/rust_array_hal_tests.rs), [array_contract_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs), [array_contract_tests.rs](https://github.com/Pastor/Takt/blob/971f6630701159dcbd8b4f686a7b5cb6d1fbdaba/takt-sim/tests/sim/array_contract_tests.rs).
 
 Источник таблицы — [реестр возможностей](docs/target-capabilities.json). Проверка `python3 scripts/check-target-capabilities.py` сверяет обе публикации, полноту целей, коды диагностик и наличие свидетельств. Режим `--check-git` проверяет пути и символы в коммите `base` и обязателен в precheck; без него `--root` работает с архивом без Git. Она не заменяет запуск тестов и сравнение трасс.
 <!-- END TARGET CAPABILITIES -->
@@ -2397,13 +2403,13 @@ cargo test <подстрока>       # отбор по имени теста
 
 | Крейт | Цель | Что внутри | Наборов |
 |---|---|---|---|
-| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 86 |
-| `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 114 |
+| `takt-lang` | `semantic` | дерево, типы, диагностики, параметры, порты | 87 |
+| `takt-lang` | `targets` | цели `c`, `c-hal`, `st`, `rust`, `sv`, `sv-mmio`, адреса | 115 |
 | `takt-lang` | `syntax` | лексика, разбор, форматтер, канон стиля | 21 |
 | `takt-lang` | `lsp` | языковой сервер и редакторский слой | 18 |
 | `takt-lang` | `verify` | LTL и автоматы Бюхи | 7 |
 | `takt-sim` | `conformance` | сверки эталона с целями | 117 |
-| `takt-sim` | `sim` | остальные тесты симулятора | 36 |
+| `takt-sim` | `sim` | остальные тесты симулятора | 37 |
 
 ```sh
 cargo test --test targets                     # вся тема
@@ -2851,7 +2857,7 @@ float→q, канон формата, ссылки) проверяются вж�
 
 ### Версия
 
-**Версия языка: 0.19.0** (крейт `takt-lang`). Версия пакета задана в
+**Версия языка: 0.20.0** (крейт `takt-lang`). Версия пакета задана в
 [`takt-lang/Cargo.toml`](takt-lang/Cargo.toml), версия языка — в
 [`takt-lang/src/version.rs`](takt-lang/src/version.rs).
 Список изменений — в файле [`CHANGES.md`](CHANGES.md).

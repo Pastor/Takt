@@ -25,8 +25,8 @@ use crate::semantic::named_block::resolve_named_blocks;
 use crate::semantic::naming::normalize_camelcase_name;
 use crate::semantic::type_node::{TypeNode, construct_type};
 use crate::semantic::validate::{
-    check_implicit_bool_conditions, check_transition_completeness, check_type_alias_cycles_ast,
-    validate_model, warn_nested_model_ports,
+    check_implicit_bool_conditions, check_transition_completeness, validate_model,
+    warn_nested_model_ports,
 };
 use crate::semantic::{
     ConditionDefinitionNode, ConditionNode, ExpressionNode, Formula, FunctionDefinitionNode,
@@ -175,427 +175,427 @@ pub(super) fn construct_model_stage0(
     let mut named_blocks = Vec::new();
     let mut functions = BTreeMap::new();
 
-    // Ce16: предварительная проверка циклических псевдонимов до вызова construct_type.
-    // Собираем все AST-определения типов из текущего уровня модели.
-    {
-        let mut raw_defs: BTreeMap<String, ast::Type> = BTreeMap::new();
-        let mut type_locs_pre: BTreeMap<String, Location> = BTreeMap::new();
-        for element in model.elements.iter() {
-            if let ModelElement::Type(def) = element {
-                raw_defs.insert(def.name.name.clone(), def.ty.clone());
-                type_locs_pre.insert(def.name.name.clone(), def.name.loc);
-            }
-        }
-        if !raw_defs.is_empty() {
-            let cycle_diags = check_type_alias_cycles_ast(&raw_defs, &type_locs_pre);
-            if let Some(first) = cycle_diags.into_iter().next() {
-                return Err(first);
-            }
-        }
-    }
-
-    // Типы модели готовятся одним шагом: цикл структур, занятие имён и разрешение
-    // псевдонимов - см.
-    crate::semantic::type_registry::prepare_types(&model_node, &model.elements)?;
-
+    super::array_size::predeclare(&model_node, &model.elements);
+    super::type_registry::predeclare_types(&model_node, &model.elements)?;
     // Каталог импортирующего файла - неявный путь поиска.
     let import_paths = search_paths_with_importer_dir(search_paths, import_stack, files);
     let importer: Option<String> = importer_path(import_stack, files).map(str::to_string);
     let importer = importer.as_deref();
 
-    for element in model.elements.iter() {
-        if let ModelElement::Model(model) = element {
-            let model = construct_model_stage0(
-                model,
-                Some(Rc::clone(&model_node)),
-                search_paths,
-                import_stack,
-                files,
-                specialize,
-            )?;
-            let model_name = model.borrow().name.clone().unwrap();
-            if models.contains_key(&model_name) {
-                return Err(Diagnostic::declaration_error(
-                    model.borrow().loc,
-                    msg!(keys::SE_006_MODEL_ALREADY_DECLARED, name = model_name),
-                )
-                .with_code("SE-006"));
-            }
-            models.insert(model_name, model);
-        } else if let ModelElement::Import(def) = element {
-            match def {
-                ImportDefine::Plain(path, import_loc) => {
-                    let (content, filename) = read_import_file(&import_paths, path)?;
-                    // Проверяем цикл до рекурсивной обработки файла
-                    check_import_cycle(import_stack, &filename, *import_loc)?;
-                    // Извлекаем только имя файла (без директории и расширения), затем
-                    // нормализуем в CamelCase: "my_model.takt" -> "MyModel".
-                    let stem = std::path::Path::new(&filename)
-                        .file_stem()
-                        .ok_or_else(|| {
-                            Diagnostic::error(
-                                *import_loc,
-                                msg!(keys::SE_013_IMPORT_PATH_INVALID, file = filename),
-                            )
-                            .with_code("SE-013")
-                        })?
-                        .to_string_lossy();
-                    let model_name = normalize_camelcase_name(&stem);
-                    match parse(&content, files.add(&filename)) {
-                        Ok((model, _)) => {
-                            // Добавляем файл в стек, обрабатываем, убираем
-                            import_stack.push(filename.clone());
-                            let result = import_build::build_imported_file(
-                                &model,
-                                &model_node,
-                                search_paths,
-                                import_stack,
-                                files,
-                                specialize,
-                                *import_loc,
-                            );
-                            import_stack.pop();
-                            let node = result.map_err(|d| {
-                                note_imported_here(d, *import_loc, &filename, importer)
-                            })?;
-                            import_whole::apply(
-                                import_select::Target {
-                                    models: &mut models,
-                                    variables: &mut variables,
-                                    conditions: &mut conditions,
-                                    model_node: &model_node,
-                                },
-                                node,
-                                &model_name,
-                                *import_loc,
-                                mark_imported,
-                            )
-                            .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
-                        }
-                        Err(d) => {
-                            return Err(note_imported_here(
-                                d.first().unwrap().clone(),
-                                *import_loc,
-                                &filename,
-                                importer,
-                            ));
-                        }
-                    }
-                }
-                ImportDefine::GlobalSymbol(path, id, import_loc) => {
-                    let (content, filename) = read_import_file(&import_paths, path)?;
-                    // Проверяем цикл до рекурсивной обработки файла
-                    check_import_cycle(import_stack, &filename, *import_loc)?;
-                    let model_name = id.name.clone();
-                    match parse(&content, files.add(&filename)) {
-                        Ok((model, _)) => {
-                            // Добавляем файл в стек, обрабатываем, убираем
-                            import_stack.push(filename.clone());
-                            let result = import_build::build_imported_file(
-                                &model,
-                                &model_node,
-                                search_paths,
-                                import_stack,
-                                files,
-                                specialize,
-                                *import_loc,
-                            );
-                            import_stack.pop();
-                            let node = result.map_err(|d| {
-                                note_imported_here(d, *import_loc, &filename, importer)
-                            })?;
-                            import_whole::apply(
-                                import_select::Target {
-                                    models: &mut models,
-                                    variables: &mut variables,
-                                    conditions: &mut conditions,
-                                    model_node: &model_node,
-                                },
-                                node,
-                                &model_name,
-                                id.loc,
-                                mark_imported,
-                            )
-                            .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
-                        }
-                        Err(d) => {
-                            return Err(note_imported_here(
-                                d.first().unwrap().clone(),
-                                *import_loc,
-                                &filename,
-                                importer,
-                            ));
-                        }
-                    }
-                }
-                // `import { A, B as C } from "file.takt";`
-                //
-                // Загружает файл, строит его семантическую модель, затем выборочно
-                // экспортирует указанные имена в текущий контекст.
-                //
-                // Категории и перепривязка имён - в import/select.rs.
-                ImportDefine::Rename(path, symbols, import_loc) => {
-                    let (content, filename) = read_import_file(&import_paths, path)?;
-                    // Проверяем цикл до рекурсивной обработки файла
-                    check_import_cycle(import_stack, &filename, *import_loc)?;
-                    import_stack.push(filename.clone());
-                    let result = match parse(&content, files.add(&filename)) {
-                        Ok((ast_model, _)) => import_build::build_imported_file(
-                            &ast_model,
-                            &model_node,
-                            search_paths,
-                            import_stack,
-                            files,
-                            specialize,
-                            *import_loc,
-                        ),
-                        Err(d) => {
-                            import_stack.pop();
-                            return Err(note_imported_here(
-                                d.first().unwrap().clone(),
-                                *import_loc,
-                                &filename,
-                                importer,
-                            ));
-                        }
-                    };
-                    import_stack.pop();
-                    let imported = result
-                        .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
-                    import_select::apply(
-                        import_select::Target {
-                            models: &mut models,
-                            variables: &mut variables,
-                            conditions: &mut conditions,
-                            model_node: &model_node,
-                        },
-                        &imported,
-                        symbols,
-                        mark_imported,
+    for import_phase in [true, false] {
+        if !import_phase {
+            model_node.borrow_mut().variables.extend(variables.clone());
+            super::type_registry::resolve_aliases(&model_node, &model.elements)?;
+        }
+        for element in model
+            .elements
+            .iter()
+            .filter(|element| matches!(element, ModelElement::Import(_)) == import_phase)
+        {
+            if let ModelElement::Model(model) = element {
+                let model = construct_model_stage0(
+                    model,
+                    Some(Rc::clone(&model_node)),
+                    search_paths,
+                    import_stack,
+                    files,
+                    specialize,
+                )?;
+                let model_name = model.borrow().name.clone().unwrap();
+                if models.contains_key(&model_name) {
+                    return Err(Diagnostic::declaration_error(
+                        model.borrow().loc,
+                        msg!(keys::SE_006_MODEL_ALREADY_DECLARED, name = model_name),
                     )
-                    .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
+                    .with_code("SE-006"));
                 }
-            }
-        } else if let ModelElement::Variable(def) = element {
-            // Разбор объявления значения - модуль `declaration.rs`.
-            declaration::construct_declaration(
-                def,
-                Rc::clone(&model_node),
-                &mut variables,
-                &mut parameters,
-            )?;
-        } else if let ModelElement::Type(_) = element {
-            // Псевдоним занят и разрешён предпроходом: здесь делать нечего. Занятие
-            // имени по-прежнему живёт в одной воронке - она просто переехала выше по
-            // конвейеру.
-        } else if let ModelElement::Condition(def) = element {
-            let def_loc = def
-                .as_ref()
-                .name
-                .as_ref()
-                .map(|id| id.loc)
-                .unwrap_or(Location::Implicit);
-            let name = def
-                .clone()
-                .name
-                .ok_or_else(|| {
-                    Diagnostic::error(def_loc, msg!(keys::SE_019_CONDITION_NEEDS_NAME))
-                        .with_code("SE-019")
-                })?
-                .name
-                .clone();
-            conditions.insert(
-                name.clone(),
-                ConditionDefinitionNode {
-                    name: name.clone(),
-                    loc: def_loc,
-                    value: ConditionNode::Unresolved(def.value.clone()),
-                    upper: Some(Rc::downgrade(&model_node)),
-                },
-            );
-        } else if let ModelElement::Invariant(inv) = element {
-            // `invariant P = C;` в модели есть сахар над `cond P = C;` и `: [Guard] P;`.
-            // Имя `P` регистрируется как условие - оно годится атомом LTL `G(P)` и
-            // условием ребра `ref: P`, - а обязательство становится охранной формулой с
-            // именем инварианта и проверяется каждый такт до диспетчеризации состояния.
-            // АСД не переписывается: форматтер печатает `invariant`.
-            let inv_loc = inv
-                .name
-                .as_ref()
-                .map(|id| id.loc)
-                .unwrap_or(Location::Implicit);
-            let name = inv
-                .clone()
-                .name
-                .ok_or_else(|| {
-                    Diagnostic::error(inv_loc, msg!(keys::SE_019_INVARIANT_NEEDS_NAME))
-                        .with_code("SE-019")
-                })?
-                .name;
-            // SE-054: коллизия имени с уже объявленным условием или переменной. Тихая
-            // перезапись (HashMap::insert без проверки) недопустима в языке
-            // спецификации промышленных систем.
-            if conditions.contains_key(&name) || variables.contains_key(&name) {
-                return Err(Diagnostic::error(
-                    inv_loc,
-                    msg!(keys::SE_054_INVARIANT_NAME_TAKEN, name = name),
-                )
-                .with_code("SE-054"));
-            }
-            conditions.insert(
-                name.clone(),
-                ConditionDefinitionNode {
-                    name: name.clone(),
-                    loc: inv_loc,
-                    value: ConditionNode::Unresolved(inv.value.clone()),
-                    upper: Some(Rc::downgrade(&model_node)),
-                },
-            );
-            let guard = ConditionNode::Unresolved(inv.value.clone());
-            let formula = Formula::Guard(guard, Some(name), inv_loc);
-            model_node.borrow_mut().formulas.push(formula);
-        } else if let ModelElement::NamedBlockCode(def) = element {
-            let name = def
-                .clone()
-                .name
-                .ok_or_else(|| {
-                    Diagnostic::error(def.loc, msg!(keys::SE_018_BLOCK_NEEDS_NAME))
-                        .with_code("SE-018")
-                })?
-                .name
-                .clone();
-            // I8: сохраняем сырой АСД-оператор для последующей индексации локальных
-            // переменных
-            model_node
-                .borrow_mut()
-                .named_block_raw
-                .push((name.clone(), def.statement.clone()));
-            let block = match name.as_str() {
-                "enter" => NamedCodeBlockDefinitionNode::Enter {
-                    upper: Some(Rc::downgrade(&model_node)),
-                    body: StatementNode::Unresolved(def.statement.clone()),
-                },
-                "exit" => NamedCodeBlockDefinitionNode::Exit {
-                    upper: Some(Rc::downgrade(&model_node)),
-                    body: StatementNode::Unresolved(def.statement.clone()),
-                },
-                "always" => NamedCodeBlockDefinitionNode::Always {
-                    upper: Some(Rc::downgrade(&model_node)),
-                    body: StatementNode::Unresolved(def.statement.clone()),
-                },
-                name => NamedCodeBlockDefinitionNode::Unknown {
-                    upper: Some(Rc::downgrade(&model_node)),
-                    name: name.to_string(),
-                    body: StatementNode::Unresolved(def.statement.clone()),
-                },
-            };
-            named_blocks.push(block);
-        } else if let ModelElement::Assembly(block) = element {
-            // Вставка уровня модели разворачивается в блок `always` уровня модели, то
-            // есть исполняется каждый такт до диспетчеризации состояния. Сырой оператор
-            // сохраняется рядом - он нужен индексации локальных переменных (I8), как у
-            // обычного именованного блока.
-            model_node
-                .borrow_mut()
-                .named_block_raw
-                .push(("always".to_string(), (**block).clone()));
-            named_blocks.push(NamedCodeBlockDefinitionNode::Always {
-                upper: Some(Rc::downgrade(&model_node)),
-                body: StatementNode::Unresolved((**block).clone()),
-            });
-        } else if let ModelElement::Function(def) = element {
-            let name = def
-                .clone()
-                .name
-                .ok_or_else(|| {
-                    Diagnostic::error(def.loc, msg!(keys::SE_022_FUNCTION_NEEDS_NAME))
-                        .with_code("SE-022")
-                })?
-                .name
-                .clone();
-            // Дубликат имени функции - ошибка `SE-009`: без неё `HashMap::insert` молча
-            // перетирает объявление, и побеждает последнее. Проверка живёт здесь, а не в
-            // `construct_function`: карта на время разрешения тел непуста, и проверка в
-            // точке разрешения ловила бы каждую функцию как "уже определённую".
-            if functions.contains_key(&name) {
-                return Err(Diagnostic::error(
-                    def.loc,
-                    msg!(keys::SE_009_FUNCTION_ALREADY_DEFINED, name = name),
-                )
-                .with_code("SE-009"));
-            }
-            functions.insert(
-                name.clone(),
-                FunctionDefinitionNode::Unresolved(*def.clone()),
-            );
-        } else if let ModelElement::Enum(e) = element {
-            // Имя уже занято предпроходом `predeclare_named_types`: повторный
-            // `claim_type_name` дал бы ложную `SE-108`. Сам узел перечисления строит
-            // `enum_node::build_enum`.
-            crate::semantic::enum_node::build_enum(&model_node, e);
-        } else if let ModelElement::Struct(s) = element {
-            // NI3: Обработка структурных типов.
-            let struct_name = s
-                .name
-                .as_ref()
-                .map(|id| id.name.clone())
-                .unwrap_or_default();
-            let struct_loc = s.name.as_ref().map(|id| id.loc).unwrap_or(s.loc);
-            // имя занимается до разбора полей. Имя занято предпроходом
-            // `predeclare_named_types`.
-
-            // Типы полей разрешаются при полной карте имён, поэтому поле вправе
-            // сослаться на тип, объявленный ниже.
-            //
-            // Ошибка `construct_type` возвращается вызывающему, а не подменяется
-            // `TypeNode::Unsupported`: подмена глотала диагностику, и эталон исполнял
-            // модель с полем-структурой, ставшей числом, - молча.
-            let mut field_pairs: Vec<(String, TypeNode)> = Vec::new();
-            for field in &s.fields {
-                let field_ty = construct_type(Some(field.ty.clone()), Rc::clone(&model_node))?;
-                field_pairs.push((field.name.name.clone(), field_ty));
-            }
-
-            let mut struct_node = crate::semantic::StructDefinitionNode {
-                name: struct_name.clone(),
-                fields: field_pairs,
-                loc: struct_loc,
-            };
-            struct_node.loc = struct_loc;
-
-            model_node
-                .borrow_mut()
-                .structs
-                .insert(struct_name.clone(), struct_node);
-            // Регистрация в `types`/`type_locs` сделана предпроходом: второе место
-            // записи разъехалось бы с первым.
-        } else if let ModelElement::Address(def) = element {
-            // оператор `address Имя = <выражение>;`. Захватываем сырую привязку;
-            // проверка (существование порта, конфликт источников) -
-            // `check_port_addresses` в validate.rs (порты могут объявляться позже).
-            let port = extract_name(def.name.clone(), def.loc)?;
-            model_node
-                .borrow_mut()
-                .address_defs
-                .push(crate::semantic::AddressBindingNode {
-                    port,
-                    loc: def.loc,
-                    value: ExpressionNode::Unresolved(def.value.clone()),
-                });
-        } else if let ModelElement::InlineFormula(inline) = element {
-            match &**inline {
-                ast::InlineFormulaDefine::Guard { conditions, .. } => {
-                    let at = formula::inline_formula_loc(inline);
-                    for cond in conditions {
-                        let guard = ConditionNode::Unresolved(cond.clone());
-                        model_node
-                            .borrow_mut()
-                            .formulas
-                            .push(Formula::Guard(guard, None, at));
+                models.insert(model_name, model);
+            } else if let ModelElement::Import(def) = element {
+                match def {
+                    ImportDefine::Plain(path, import_loc) => {
+                        let (content, filename) = read_import_file(&import_paths, path)?;
+                        // Проверяем цикл до рекурсивной обработки файла
+                        check_import_cycle(import_stack, &filename, *import_loc)?;
+                        // Извлекаем только имя файла (без директории и расширения), затем
+                        // нормализуем в CamelCase: "my_model.takt" -> "MyModel".
+                        let stem = std::path::Path::new(&filename)
+                            .file_stem()
+                            .ok_or_else(|| {
+                                Diagnostic::error(
+                                    *import_loc,
+                                    msg!(keys::SE_013_IMPORT_PATH_INVALID, file = filename),
+                                )
+                                .with_code("SE-013")
+                            })?
+                            .to_string_lossy();
+                        let model_name = normalize_camelcase_name(&stem);
+                        match parse(&content, files.add(&filename)) {
+                            Ok((model, _)) => {
+                                // Добавляем файл в стек, обрабатываем, убираем
+                                import_stack.push(filename.clone());
+                                let result = import_build::build_imported_file(
+                                    &model,
+                                    &model_node,
+                                    search_paths,
+                                    import_stack,
+                                    files,
+                                    specialize,
+                                    *import_loc,
+                                );
+                                import_stack.pop();
+                                let node = result.map_err(|d| {
+                                    note_imported_here(d, *import_loc, &filename, importer)
+                                })?;
+                                import_whole::apply(
+                                    import_select::Target {
+                                        models: &mut models,
+                                        variables: &mut variables,
+                                        conditions: &mut conditions,
+                                        model_node: &model_node,
+                                    },
+                                    node,
+                                    &model_name,
+                                    *import_loc,
+                                    mark_imported,
+                                )
+                                .map_err(|d| {
+                                    note_imported_here(d, *import_loc, &filename, importer)
+                                })?;
+                            }
+                            Err(d) => {
+                                return Err(note_imported_here(
+                                    d.first().unwrap().clone(),
+                                    *import_loc,
+                                    &filename,
+                                    importer,
+                                ));
+                            }
+                        }
+                    }
+                    ImportDefine::GlobalSymbol(path, id, import_loc) => {
+                        let (content, filename) = read_import_file(&import_paths, path)?;
+                        // Проверяем цикл до рекурсивной обработки файла
+                        check_import_cycle(import_stack, &filename, *import_loc)?;
+                        let model_name = id.name.clone();
+                        match parse(&content, files.add(&filename)) {
+                            Ok((model, _)) => {
+                                // Добавляем файл в стек, обрабатываем, убираем
+                                import_stack.push(filename.clone());
+                                let result = import_build::build_imported_file(
+                                    &model,
+                                    &model_node,
+                                    search_paths,
+                                    import_stack,
+                                    files,
+                                    specialize,
+                                    *import_loc,
+                                );
+                                import_stack.pop();
+                                let node = result.map_err(|d| {
+                                    note_imported_here(d, *import_loc, &filename, importer)
+                                })?;
+                                import_whole::apply(
+                                    import_select::Target {
+                                        models: &mut models,
+                                        variables: &mut variables,
+                                        conditions: &mut conditions,
+                                        model_node: &model_node,
+                                    },
+                                    node,
+                                    &model_name,
+                                    id.loc,
+                                    mark_imported,
+                                )
+                                .map_err(|d| {
+                                    note_imported_here(d, *import_loc, &filename, importer)
+                                })?;
+                            }
+                            Err(d) => {
+                                return Err(note_imported_here(
+                                    d.first().unwrap().clone(),
+                                    *import_loc,
+                                    &filename,
+                                    importer,
+                                ));
+                            }
+                        }
+                    }
+                    // `import { A, B as C } from "file.takt";`
+                    //
+                    // Загружает файл, строит его семантическую модель, затем выборочно
+                    // экспортирует указанные имена в текущий контекст.
+                    //
+                    // Категории и перепривязка имён - в import/select.rs.
+                    ImportDefine::Rename(path, symbols, import_loc) => {
+                        let (content, filename) = read_import_file(&import_paths, path)?;
+                        // Проверяем цикл до рекурсивной обработки файла
+                        check_import_cycle(import_stack, &filename, *import_loc)?;
+                        import_stack.push(filename.clone());
+                        let result = match parse(&content, files.add(&filename)) {
+                            Ok((ast_model, _)) => import_build::build_imported_file(
+                                &ast_model,
+                                &model_node,
+                                search_paths,
+                                import_stack,
+                                files,
+                                specialize,
+                                *import_loc,
+                            ),
+                            Err(d) => {
+                                import_stack.pop();
+                                return Err(note_imported_here(
+                                    d.first().unwrap().clone(),
+                                    *import_loc,
+                                    &filename,
+                                    importer,
+                                ));
+                            }
+                        };
+                        import_stack.pop();
+                        let imported = result
+                            .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
+                        import_select::apply(
+                            import_select::Target {
+                                models: &mut models,
+                                variables: &mut variables,
+                                conditions: &mut conditions,
+                                model_node: &model_node,
+                            },
+                            &imported,
+                            symbols,
+                            mark_imported,
+                        )
+                        .map_err(|d| note_imported_here(d, *import_loc, &filename, importer))?;
                     }
                 }
-                ast::InlineFormulaDefine::Ltl { formulas, loc } => {
-                    formula::push_ltl(&mut model_node.borrow_mut().formulas, formulas, *loc);
+            } else if let ModelElement::Variable(def) = element {
+                // Разбор объявления значения - модуль `declaration.rs`.
+                declaration::construct_declaration(
+                    def,
+                    Rc::clone(&model_node),
+                    &mut variables,
+                    &mut parameters,
+                )?;
+            } else if let ModelElement::Type(_) = element {
+                // Псевдоним занят и разрешён предпроходом: здесь делать нечего. Занятие
+                // имени по-прежнему живёт в одной воронке - она просто переехала выше по
+                // конвейеру.
+            } else if let ModelElement::Condition(def) = element {
+                let def_loc = def
+                    .as_ref()
+                    .name
+                    .as_ref()
+                    .map(|id| id.loc)
+                    .unwrap_or(Location::Implicit);
+                let name = def
+                    .clone()
+                    .name
+                    .ok_or_else(|| {
+                        Diagnostic::error(def_loc, msg!(keys::SE_019_CONDITION_NEEDS_NAME))
+                            .with_code("SE-019")
+                    })?
+                    .name
+                    .clone();
+                if conditions.contains_key(&name) {
+                    return Err(Diagnostic::declaration_error(
+                        def_loc,
+                        msg!(keys::SE_008_CONDITION_ALREADY_DECLARED, name = name),
+                    )
+                    .with_code("SE-008"));
+                }
+                conditions.insert(
+                    name.clone(),
+                    ConditionDefinitionNode {
+                        name: name.clone(),
+                        loc: def_loc,
+                        value: ConditionNode::Unresolved(def.value.clone()),
+                        upper: Some(Rc::downgrade(&model_node)),
+                    },
+                );
+            } else if let ModelElement::Invariant(inv) = element {
+                // `invariant P = C;` в модели есть сахар над `cond P = C;` и `: [Guard] P;`.
+                // Имя `P` регистрируется как условие - оно годится атомом LTL `G(P)` и
+                // условием ребра `ref: P`, - а обязательство становится охранной формулой с
+                // именем инварианта и проверяется каждый такт до диспетчеризации состояния.
+                // АСД не переписывается: форматтер печатает `invariant`.
+                let inv_loc = inv
+                    .name
+                    .as_ref()
+                    .map(|id| id.loc)
+                    .unwrap_or(Location::Implicit);
+                let name = inv
+                    .clone()
+                    .name
+                    .ok_or_else(|| {
+                        Diagnostic::error(inv_loc, msg!(keys::SE_019_INVARIANT_NEEDS_NAME))
+                            .with_code("SE-019")
+                    })?
+                    .name;
+                // SE-054: коллизия имени с уже объявленным условием или переменной. Тихая
+                // перезапись (HashMap::insert без проверки) недопустима в языке
+                // спецификации промышленных систем.
+                if conditions.contains_key(&name) || variables.contains_key(&name) {
+                    return Err(Diagnostic::error(
+                        inv_loc,
+                        msg!(keys::SE_054_INVARIANT_NAME_TAKEN, name = name),
+                    )
+                    .with_code("SE-054"));
+                }
+                conditions.insert(
+                    name.clone(),
+                    ConditionDefinitionNode {
+                        name: name.clone(),
+                        loc: inv_loc,
+                        value: ConditionNode::Unresolved(inv.value.clone()),
+                        upper: Some(Rc::downgrade(&model_node)),
+                    },
+                );
+                let guard = ConditionNode::Unresolved(inv.value.clone());
+                let formula = Formula::Guard(guard, Some(name), inv_loc);
+                model_node.borrow_mut().formulas.push(formula);
+            } else if let ModelElement::NamedBlockCode(def) = element {
+                let name = def
+                    .clone()
+                    .name
+                    .ok_or_else(|| {
+                        Diagnostic::error(def.loc, msg!(keys::SE_018_BLOCK_NEEDS_NAME))
+                            .with_code("SE-018")
+                    })?
+                    .name
+                    .clone();
+                // I8: сохраняем сырой АСД-оператор для последующей индексации локальных
+                // переменных
+                model_node
+                    .borrow_mut()
+                    .named_block_raw
+                    .push((name.clone(), def.statement.clone()));
+                let block = match name.as_str() {
+                    "enter" => NamedCodeBlockDefinitionNode::Enter {
+                        upper: Some(Rc::downgrade(&model_node)),
+                        body: StatementNode::Unresolved(def.statement.clone()),
+                    },
+                    "exit" => NamedCodeBlockDefinitionNode::Exit {
+                        upper: Some(Rc::downgrade(&model_node)),
+                        body: StatementNode::Unresolved(def.statement.clone()),
+                    },
+                    "always" => NamedCodeBlockDefinitionNode::Always {
+                        upper: Some(Rc::downgrade(&model_node)),
+                        body: StatementNode::Unresolved(def.statement.clone()),
+                    },
+                    name => NamedCodeBlockDefinitionNode::Unknown {
+                        upper: Some(Rc::downgrade(&model_node)),
+                        name: name.to_string(),
+                        body: StatementNode::Unresolved(def.statement.clone()),
+                    },
+                };
+                named_blocks.push(block);
+            } else if let ModelElement::Assembly(block) = element {
+                // Вставка уровня модели разворачивается в блок `always` уровня модели, то
+                // есть исполняется каждый такт до диспетчеризации состояния. Сырой оператор
+                // сохраняется рядом - он нужен индексации локальных переменных (I8), как у
+                // обычного именованного блока.
+                model_node
+                    .borrow_mut()
+                    .named_block_raw
+                    .push(("always".to_string(), (**block).clone()));
+                named_blocks.push(NamedCodeBlockDefinitionNode::Always {
+                    upper: Some(Rc::downgrade(&model_node)),
+                    body: StatementNode::Unresolved((**block).clone()),
+                });
+            } else if let ModelElement::Function(def) = element {
+                let name = def
+                    .clone()
+                    .name
+                    .ok_or_else(|| {
+                        Diagnostic::error(def.loc, msg!(keys::SE_022_FUNCTION_NEEDS_NAME))
+                            .with_code("SE-022")
+                    })?
+                    .name
+                    .clone();
+                // Дубликат имени функции - ошибка `SE-009`: без неё `HashMap::insert` молча
+                // перетирает объявление, и побеждает последнее. Проверка живёт здесь, а не в
+                // `construct_function`: карта на время разрешения тел непуста, и проверка в
+                // точке разрешения ловила бы каждую функцию как "уже определённую".
+                if functions.contains_key(&name) {
+                    return Err(Diagnostic::error(
+                        def.loc,
+                        msg!(keys::SE_009_FUNCTION_ALREADY_DEFINED, name = name),
+                    )
+                    .with_code("SE-009"));
+                }
+                functions.insert(
+                    name.clone(),
+                    FunctionDefinitionNode::Unresolved(*def.clone()),
+                );
+            } else if let ModelElement::Enum(e) = element {
+                // Имя уже занято предпроходом `predeclare_named_types`: повторный
+                // `claim_type_name` дал бы ложную `SE-108`. Сам узел перечисления строит
+                // `enum_node::build_enum`.
+                crate::semantic::enum_node::build_enum(&model_node, e);
+            } else if let ModelElement::Struct(s) = element {
+                // NI3: Обработка структурных типов.
+                let struct_name = s
+                    .name
+                    .as_ref()
+                    .map(|id| id.name.clone())
+                    .unwrap_or_default();
+                let struct_loc = s.name.as_ref().map(|id| id.loc).unwrap_or(s.loc);
+                // имя занимается до разбора полей. Имя занято предпроходом
+                // `predeclare_named_types`.
+
+                // Типы полей разрешаются при полной карте имён, поэтому поле вправе
+                // сослаться на тип, объявленный ниже.
+                //
+                // Ошибка `construct_type` возвращается вызывающему, а не подменяется
+                // `TypeNode::Unsupported`: подмена глотала диагностику, и эталон исполнял
+                // модель с полем-структурой, ставшей числом, - молча.
+                let mut field_pairs: Vec<(String, TypeNode)> = Vec::new();
+                for field in &s.fields {
+                    let field_ty = construct_type(Some(field.ty.clone()), Rc::clone(&model_node))?;
+                    field_pairs.push((field.name.name.clone(), field_ty));
+                }
+
+                let mut struct_node = crate::semantic::StructDefinitionNode {
+                    name: struct_name.clone(),
+                    fields: field_pairs,
+                    loc: struct_loc,
+                };
+                struct_node.loc = struct_loc;
+
+                model_node
+                    .borrow_mut()
+                    .structs
+                    .insert(struct_name.clone(), struct_node);
+                // Регистрация в `types`/`type_locs` сделана предпроходом: второе место
+                // записи разъехалось бы с первым.
+            } else if let ModelElement::Address(def) = element {
+                // оператор `address Имя = <выражение>;`. Захватываем сырую привязку;
+                // проверка (существование порта, конфликт источников) -
+                // `check_port_addresses` в validate.rs (порты могут объявляться позже).
+                let port = extract_name(def.name.clone(), def.loc)?;
+                model_node
+                    .borrow_mut()
+                    .address_defs
+                    .push(crate::semantic::AddressBindingNode {
+                        port,
+                        loc: def.loc,
+                        value: ExpressionNode::Unresolved(def.value.clone()),
+                    });
+            } else if let ModelElement::InlineFormula(inline) = element {
+                match &**inline {
+                    ast::InlineFormulaDefine::Guard { conditions, .. } => {
+                        let at = formula::inline_formula_loc(inline);
+                        for cond in conditions {
+                            let guard = ConditionNode::Unresolved(cond.clone());
+                            model_node
+                                .borrow_mut()
+                                .formulas
+                                .push(Formula::Guard(guard, None, at));
+                        }
+                    }
+                    ast::InlineFormulaDefine::Ltl { formulas, loc } => {
+                        formula::push_ltl(&mut model_node.borrow_mut().formulas, formulas, *loc);
+                    }
                 }
             }
         }

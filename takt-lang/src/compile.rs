@@ -155,7 +155,7 @@ pub fn compile_texts(target: Target, input: &CompileInput<'_>) -> Result<Output,
         Target::CHal => with_addresses(input, PortSplit::StructsOnly, Language::C),
         Target::St => plain(input, PortSplit::ArraysOnly, true, true, Language::ST),
         Target::StAt => with_addresses(input, PortSplit::All, Language::ST),
-        Target::Rust => plain(input, PortSplit::All, true, true, Language::Rust),
+        Target::Rust => plain(input, PortSplit::StructsOnly, true, true, Language::Rust),
         Target::Sv => sv(input),
         Target::SvMmio => crate::compile_sv_mmio::compile_sv_mmio_texts(input),
     }
@@ -308,5 +308,24 @@ mod tests {
             .map(Target::name)
             .collect();
         assert_eq!(consuming, vec!["c-hal", "st-at", "sv-mmio"]);
+    }
+
+    #[test]
+    fn lowered_port_usage_proves_unused_array_leaf_per_target() {
+        let source = "const FIRST:u8:=0; in samples:[u8;2]; out result:u8; start Run { always { result:=samples[FIRST]; } ref Run; }";
+        let options = GenerateOptions::default();
+        let input = CompileInput::new("scenario.takt", source, &[], &options);
+        for target in [Target::St, Target::Sv] {
+            let output = compile_texts(target, &input).unwrap();
+            for (name, expected) in [("samples_0", true), ("samples_1", false), ("result", true)] {
+                let ports: Vec<_> = output
+                    .port_usage
+                    .iter()
+                    .filter(|port| port.owner.as_deref() == Some("scenario") && port.name == name)
+                    .collect();
+                assert_eq!(ports.len(), 1, "{target:?} {name}");
+                assert_eq!(ports[0].used, expected, "{target:?} {name}");
+            }
+        }
     }
 }

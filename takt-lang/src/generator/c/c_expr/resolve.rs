@@ -241,8 +241,12 @@ pub(in crate::generator::c) fn resolve_variable_c_expr(
             } else {
                 "model"
             };
-            // Порт целиком - элемент нулевой: контракт один на все порты, и "нет
-            // индекса" в нём не бывает.
+            if let Some(n) = crate::semantic::bit_vector::is_bit_vector(ty) {
+                return Ok(crate::generator::c::c_port_call::read_packed(
+                    ptr, &variant, n,
+                ));
+            }
+            // Скалярному порту соответствует элемент ноль.
             Ok(crate::generator::c::c_port_call::read(
                 cls,
                 ptr,

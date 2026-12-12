@@ -850,6 +850,166 @@
           "exit": 1
         }
       ]
+    },
+    {
+      "id": "named-array-size",
+      "title": "Размер массива именем const",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "да",
+        "sv-mmio": "да",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SE-038",
+        "SE-083",
+        "SE-085",
+        "SE-137"
+      ],
+      "guarantee": "Размер разрешается общим константным вычислителем в текущей или объемлющей модели, включая цепочки, константные функции и импортированные const/alias. Верхний предел 1024 сохранён; большое значение не усекается в u16. Неизвестное имя, переменная, цикл и неверный диапазон дают явный отказ.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/semantic/array_size_tests.rs",
+          "symbol": "constant_size_supports_forward_chain_alias_nested_model_and_struct_field"
+        },
+        {
+          "path": "takt-lang/tests/semantic/array_size_tests.rs",
+          "symbol": "invalid_dimensions_are_diagnostics_without_wrapping"
+        },
+        {
+          "path": "takt-lang/tests/semantic/array_size_tests.rs",
+          "symbol": "imported_constant_and_alias_dimensions_keep_the_library_scope"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "fixture": "examples/language/array_named_size.takt"
+        },
+        {
+          "target": "c",
+          "exit": 1,
+          "source": "var count:u8:=2; var samples:[u8;count]; start Run;",
+          "codes": [
+            "SE-083"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packed-bool-init",
+      "title": "Ноль и init packed bit/bool, N≤64",
+      "support": {
+        "c": "да",
+        "c-hal": "да",
+        "rust": "да",
+        "st": "да",
+        "st-at": "да",
+        "sv": "да",
+        "sv-mmio": "да",
+        "sim": "да"
+      },
+      "diagnostics": [
+        "SE-123",
+        "SE-138"
+      ],
+      "guarantee": "Packed-вектор хранится числовым значением. Без init все разряды нулевые; scalar init и агрегат из N логических разрядов имеют одно представление. Неверный элемент и агрегат шире 64 отвергаются. Вектор шире 64 с числовым init сохраняет существующий массив слов.",
+      "evidence": [
+        {
+          "path": "takt-sim/tests/sim/array_contract_tests.rs",
+          "symbol": "array_contract_packed_bool_defaults_explicit_and_aggregate"
+        },
+        {
+          "path": "takt-sim/tests/sim/array_contract_tests.rs",
+          "symbol": "array_contract_nonzero_aggregate_initializes_packed_bits"
+        }
+      ],
+      "examples": [
+        {
+          "target": "c",
+          "exit": 0,
+          "source": "var flags:[bool;2]:={true,false}; out ready:bool; start Run { always { ready:=flags[0]; } }"
+        },
+        {
+          "target": "rust",
+          "exit": 1,
+          "source": "var flags:[bool;2]:={false,2}; out ready:bool; start Run { always { ready:=flags[0]; } }",
+          "codes": [
+            "SE-138"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numeric-array-ports",
+      "title": "Одномерные numeric-array порты",
+      "support": {
+        "c": "≤256; индекс",
+        "c-hal": "≤256; индекс/адрес",
+        "rust": "индексный HAL + legacy adapter",
+        "st": "scalar-листья",
+        "st-at": "scalar-листья/адрес",
+        "sv": "scalar-листья",
+        "sv-mmio": "scalar-листья/адрес",
+        "sim": "типизированный массив"
+      },
+      "diagnostics": [
+        "CC-015",
+        "RS-016",
+        "RS-005",
+        "SE-130"
+      ],
+      "guarantee": "Rust поддерживает индексный HAL одномерных массивов целых/float с рабочими defaults к прежним обязательным scalar-leaf методам. Packed ≤64 сохраняет прежний scalar HAL Rust. Остальные composite-формы проходят существующие понижения/отказы. Native compare поддерживает одномерные целые на C/Rust/ST/SV и сохраняет каждый индекс; float/структурные входы/многомерные массивы не обещаны. Для ST/SV индекс numeric-array порта вычисляется при компиляции; динамический индекс явно отвергается SE-130.",
+      "evidence": [
+        {
+          "path": "takt-lang/tests/targets/rust_array_hal_tests.rs",
+          "symbol": "previous_scalar_leaf_hal_runs_without_source_changes"
+        },
+        {
+          "path": "takt-sim/tests/sim/array_contract_tests.rs",
+          "symbol": "array_contract_partial_and_full_snapshots_native"
+        },
+        {
+          "path": "takt-sim/tests/sim/array_contract_tests.rs",
+          "symbol": "array_contract_c_hal_index_boundary_is_explicit"
+        }
+      ],
+      "examples": [
+        {
+          "target": "rust",
+          "exit": 0,
+          "source": "in samples:[u8;2]; out values:[u8;2]; var index:u8:=1; start Run { always { values[index]:=samples[0]; } }"
+        },
+        {
+          "target": "c",
+          "exit": 1,
+          "source": "in samples:[u8;257]; out value:u8; start Run { always { value:=samples[0]; } }",
+          "codes": [
+            "CC-015"
+          ]
+        },
+        {
+          "target": "st",
+          "exit": 1,
+          "source": "in samples:[u8;2]; out value:u8; var index:u8:=1; start Run { always { value:=samples[index]; } }",
+          "codes": [
+            "SE-130"
+          ]
+        },
+        {
+          "target": "sv",
+          "exit": 1,
+          "source": "in samples:[u8;2]; out value:u8; var index:u8:=1; start Run { always { value:=samples[index]; } }",
+          "codes": [
+            "SE-130"
+          ]
+        }
+      ]
     }
   ]
 }

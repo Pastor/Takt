@@ -195,6 +195,7 @@ fn type_kind(ty: &ast::Type) -> &'static str {
         ast::Type::Fixed(..) => "Type::Fixed",
         ast::Type::Alias(_) => "Type::Alias",
         ast::Type::Array { .. } => "Type::Array",
+        ast::Type::ArraySized { .. } => "Type::ArraySized",
         ast::Type::Enum(_) => "Type::Enum",
         ast::Type::Struct(_) => "Type::Struct",
         ast::Type::Function { .. } => "Type::Function",

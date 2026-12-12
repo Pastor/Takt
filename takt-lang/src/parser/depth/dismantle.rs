@@ -229,6 +229,14 @@ fn take_parameter_list(params: ast::ParameterList, out: &mut Vec<Owned>) {
 fn take_type(ty: ast::Type, out: &mut Vec<Owned>) {
     match ty {
         ast::Type::Array { element_type, .. } => out.push(Owned::Type(*element_type)),
+        ast::Type::ArraySized {
+            element_type,
+            element_count,
+            ..
+        } => {
+            out.push(Owned::Type(*element_type));
+            out.push(Owned::Expression(*element_count));
+        }
         ast::Type::Function { params, returns } => {
             take_parameter_list(params, out);
             if let Some(returns) = returns {

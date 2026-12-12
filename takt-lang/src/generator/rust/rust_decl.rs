@@ -88,6 +88,9 @@ pub(crate) fn collect_ports(
                 continue;
             }
             let class = port_class(ty, name, *loc, &model)?;
+            crate::generator::rust::rust_array_port::add_legacy(
+                &mut set, &class, name, *direction, *loc,
+            )?;
             let port = Port {
                 raw: raw.clone(),
                 variant: rust_type_name(name, *loc)?,
@@ -185,10 +188,19 @@ pub(crate) fn emit_hal(p: &mut Printer, set: &PortSet) -> Result<(), Diagnostic>
     p.up();
     for enum_name in set.inputs.keys() {
         let class = &set.classes[enum_name];
+        if crate::generator::rust::rust_array_port::emit_adapter(
+            p,
+            class,
+            &set.inputs[enum_name],
+            false,
+        )? {
+            continue;
+        }
         p.ident(&format!(
-            "fn {}(&mut self, port: {}) -> {};",
+            "fn {}(&mut self, port: {}{}) -> {};",
             class.read_fn(),
             class.in_enum(),
+            class.index_arg(),
             class.value_type()
         ))
         .nl();
@@ -205,10 +217,19 @@ pub(crate) fn emit_hal(p: &mut Printer, set: &PortSet) -> Result<(), Diagnostic>
                 )
                 .with_code("RS-012")
             })?;
+        if crate::generator::rust::rust_array_port::emit_adapter(
+            p,
+            class,
+            &set.outputs[enum_name],
+            true,
+        )? {
+            continue;
+        }
         p.ident(&format!(
-            "fn {}(&mut self, port: {}, value: {});",
+            "fn {}(&mut self, port: {}{}, value: {});",
             class.write_fn(),
             class.out_enum(),
+            class.index_arg(),
             class.value_type()
         ))
         .nl();
@@ -522,6 +543,9 @@ pub(crate) fn default_value(ty: &TypeNode, model: &ModelNode) -> Result<String, 
             let count = crate::generator::rust::rust_bit::words_of_type(ty)
                 .expect("проверено охраной ветви");
             Ok(format!("[0u64; {count}]"))
+        }
+        TypeNode::Array(..) if crate::semantic::bit_vector::is_bit_vector(ty).is_some() => {
+            Ok("0".to_string())
         }
         TypeNode::Array(n, elem) => Ok(format!("[{}; {}]", default_value(elem, model)?, n)),
         // Длительность печатается как `u32` миллисекунд, формат `q(m, n)` - как `i{W}`:
