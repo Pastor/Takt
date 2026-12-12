@@ -1,6 +1,8 @@
 // The physical description is data, with bounded geometry and no executable code.
 import { PhysError, binding, inputBinding, inputPort, clone, fileName, identifier, keys, list, number, validateExpression } from "./values.js";
 
+import { color, validateDrawing, validatePresentation, validateText } from "./presentation.js";
+
 export const PHYS_LIMITS = Object.freeze({ bytes: 65536, bodies: 256, nodes: 1024, drives: 256, sensors: 256, events: 4096, steps: 100000, historyBytes: 128 * 1024 * 1024 });
 const AXES = ["x", "y", "angle"];
 const FAULTS = ["jam", "power_loss", "speed_factor", "stuck", "delay"];
@@ -17,12 +19,18 @@ function pose(value, path) {
   for (const axis of AXES) if (value[axis] !== undefined) number(value[axis], `${path}.${axis}`);
 }
 function shape(value, path) {
-  keys(value, ["kind", "width", "height", "radius", "text", "fill", "stroke"], path);
-  if (!["rect", "circle", "text"].includes(value.kind)) throw new PhysError("Unsupported shape", path);
+  keys(value, ["kind", "width", "height", "radius", "text", "fill", "stroke", "strokeWidth", "font", "align", "baseline", "direction", "x1", "y1", "x2", "y2"], path);
+  if (!["rect", "circle", "text", "line", "arrow"].includes(value.kind)) throw new PhysError("Unsupported shape", path);
+  if (value.kind === "arrow") {
+    number(value.width, path + ".width", 0.000001, 1e6); number(value.height, path + ".height", 0.000001, 1e6);
+    if (!["up", "down", "left", "right"].includes(value.direction)) throw new PhysError("Unknown arrow direction", path);
+  }
   if (value.kind === "rect") { number(value.width, path, 0.000001, 1e6); number(value.height, path, 0.000001, 1e6); }
   if (value.kind === "circle") number(value.radius, path, 0.000001, 1e6);
-  if (value.kind === "text") text(value.text, path);
-  for (const color of [value.fill, value.stroke]) if (color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(color)) throw new PhysError("Expected an RGB colour", path);
+  if (value.kind === "text" || value.text !== undefined) validateText(value, path);
+  if (value.kind === "line") for (const key of ["x1", "y1", "x2", "y2"]) scalarOrBinding(value[key] ?? 0, path + "." + key);
+  color(value.fill, path); color(value.stroke, path);
+  if (value.strokeWidth !== undefined) number(value.strokeWidth, path, 0, 8);
 }
 function unique(items, path) {
   const found = new Set();
@@ -37,7 +45,8 @@ function inputName(value, path) {
 export function readPhys(textBody) {
   if (typeof textBody !== "string" || new TextEncoder().encode(textBody).length > PHYS_LIMITS.bytes) throw new PhysError("Physical description size limit");
   const plan = clone(JSON.parse(textBody));
-  keys(plan, ["format", "version", "name", "model", "scenarios", "space", "bodies", "nodes", "drives", "sensors", "telemetry", "steps", "frequency", "modelTime"], "phys");
+  keys(plan, ["format", "version", "name", "model", "scenarios", "space", "bodies", "nodes", "drives", "sensors", "telemetry", "steps", "frequency", "modelTime", "presentation"], "phys");
+  validatePresentation(plan.presentation);
   if (plan.format !== "takt-phys" || plan.version !== 1) throw new PhysError("Unsupported physical description version");
   if (plan.modelTime !== undefined) { keys(plan.modelTime, ["source", "unit"], "phys.modelTime"); binding(plan.modelTime.source, "phys.modelTime.source"); text(plan.modelTime.unit, "phys.modelTime.unit", 16); }
   text(plan.name, "phys.name"); fileName(plan.model, ".takt", "phys.model");
@@ -51,9 +60,21 @@ export function readPhys(textBody) {
   plan.bodies ??= []; plan.nodes ??= []; plan.drives ??= []; plan.sensors ??= []; plan.telemetry ??= [];
   const bodies = unique(list(plan.bodies, "phys.bodies", PHYS_LIMITS.bodies), "bodies");
   const nodes = unique(list(plan.nodes, "phys.nodes", PHYS_LIMITS.nodes), "nodes");
+  const clips = unique(list(plan.presentation?.clips ?? [], "presentation.clips", 128), "clips");
+  for (const id of clips) if (bodies.has(id) || nodes.has(id)) throw new PhysError("Clipping identifier overlaps a scene item", id);
+  const clipTargets = new Set([...bodies, ...clips]);
+  for (const clip of plan.presentation?.clips ?? []) {
+    keys(clip, ["id", "parent", "pose", "shape"], "clip." + clip.id);
+    if (clip.parent && !bodies.has(clip.parent)) throw new PhysError("Unknown clipping parent", clip.id);
+    clip.pose ??= {}; pose(clip.pose, "clip." + clip.id); shape(clip.shape, "clip." + clip.id);
+    if (!["rect", "circle"].includes(clip.shape.kind)) throw new PhysError("Clipping needs a rectangle or circle", clip.id);
+  }
   for (const id of nodes) if (bodies.has(id)) throw new PhysError("Body and node identifiers overlap", id);
   for (const body of plan.bodies) {
-    keys(body, ["id", "name", "parent", "initial", "active", "observe", "shape"], `body.${body.id}`);
+    keys(body, ["id", "name", "parent", "initial", "active", "observe", "shape", "layer", "clip", "drawing", "description"], `body.${body.id}`);
+    validateDrawing(body, clipTargets, "body." + body.id);
+    if (body.description !== undefined) validateText({ text: body.description }, "body." + body.id + ".description");
+    if (body.drawing?.shape) shape(body.drawing.shape, "body." + body.id + ".drawing.shape");
     if (body.name !== undefined) text(body.name, "body.name");
     if (body.active !== undefined && typeof body.active !== "boolean") throw new PhysError("Body activity must be boolean", body.id);
     body.initial ??= {}; pose(body.initial, `body.${body.id}.initial`); shape(body.shape, `body.${body.id}.shape`);
@@ -63,18 +84,22 @@ export function readPhys(textBody) {
     while (parent) { if (chain.has(parent)) throw new PhysError("Cyclic body parents", body.id); chain.add(parent); parent = plan.bodies.find(item => item.id === parent)?.parent; }
   }
   for (const node of plan.nodes) {
-    keys(node, ["id", "parent", "pose", "shape", "repeat", "visible"], `node.${node.id}`);
+    keys(node, ["id", "parent", "pose", "shape", "repeat", "visible", "screen", "layer", "clip", "description"], `node.${node.id}`);
+    validateDrawing(node, clipTargets, "node." + node.id);
+    if (node.description !== undefined) validateText({ text: node.description }, "node." + node.id + ".description");
     node.pose ??= {}; pose(node.pose, `node.${node.id}.pose`); shape(node.shape, `node.${node.id}.shape`);
     if (node.parent && !bodies.has(node.parent)) throw new PhysError("Unknown parent body", node.id);
     if (node.visible !== undefined) validateExpression(node.visible, `node.${node.id}.visible`);
     if (node.repeat) {
-      keys(node.repeat, ["count", "limit", "columns", "dx", "dy"], `node.${node.id}.repeat`);
+      keys(node.repeat, ["count", "limit", "columns", "dx", "dy", "maxVisible"], `node.${node.id}.repeat`);
       scalarOrBinding(node.repeat.count, "repeat.count"); number(node.repeat.limit, "repeat.limit", 1, 4096);
       node.repeat.columns ??= node.repeat.limit; number(node.repeat.columns, "repeat.columns", 1, 4096);
+      if (node.repeat.maxVisible !== undefined) { number(node.repeat.maxVisible, "repeat.maxVisible", 0, node.repeat.limit); if (!Number.isInteger(node.repeat.maxVisible)) throw new PhysError("Visible repeat cap must be an integer", node.id); }
       number(node.repeat.dx ?? 0, "repeat.dx"); number(node.repeat.dy ?? 0, "repeat.dy");
       if (!Number.isInteger(node.repeat.limit) || !Number.isInteger(node.repeat.columns)) throw new PhysError("Repeat sizes must be integers", node.id);
     }
   }
+  for (const item of [...plan.bodies, ...plan.nodes]) if (item.clip && bodies.has(item.clip) && !["rect", "circle"].includes((plan.bodies.find(body => body.id === item.clip).drawing?.shape ?? plan.bodies.find(body => body.id === item.clip).shape).kind)) throw new PhysError("Clipping needs a rectangle or circle", item.id);
   if (plan.nodes.reduce((sum, node) => sum + (node.repeat?.limit ?? 1), plan.bodies.length) > 8192) throw new PhysError("Rendered node limit");
   unique(list(plan.drives, "phys.drives", PHYS_LIMITS.drives), "drives");
   const driven = new Set();

@@ -636,6 +636,7 @@ test("язык: порядок выбора — сохранённый, брау
  */
 const PAGE_SCRIPTS = [
   "phys-viewer.js", "phys-worker.js", "project-phys.js",
+  "phys/observations.js", "phys/presentation.js", "phys/templates.js",
   "phys/status.js", "phys/values.js", "phys/schema.js", "phys/world.js", "phys/scenario.js", "phys/history.js", "phys/session.js", "phys/renderer.js",
   "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
@@ -2797,3 +2798,6 @@ test("scenario step edits preserve large JSON numbers and untouched fields", asy
   });
   assert.throws(() => readSteps('[null]'));
 });
+
+await import("./phys-template-tests.mjs");
+await import("./phys-template-wasm-tests.mjs");

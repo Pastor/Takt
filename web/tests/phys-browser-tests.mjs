@@ -114,6 +114,93 @@ try {
   await scenario.selectOption("controller_run.json");
   await page.waitForFunction(() => demo.viewer.renderer !== null || demo.viewer.phase === "error");
   assert.notEqual(await page.evaluate(() => demo.viewer.phase), "error", await page.evaluate(() => demo.viewer.message.textContent));
+  const centering = await page.evaluate(async () => {
+    const { PhysRenderer } = await import('/static/phys/renderer.js');
+    const root = document.createElement('div'); document.body.append(root);
+    const plan = { name: 'Centered GOST symbols', space: { width: 10, height: 10 }, bodies: [], drives: [],
+      nodes: Array.from({ length: 5 }, (_, i) => ({ id: 'lamp_' + i, screen: true, pose: { x: 100 + i * 40, y: 100 }, shape: { kind: 'circle', radius: 13, text: String(i), font: 'small' } })) };
+    const frame = { ports: {}, observations: {}, world: { bodies: {}, faults: [] } };
+    const originalReady = Object.getOwnPropertyDescriptor(document.fonts, 'ready');
+    let release; const delayed = new Promise(resolve => { release = resolve; });
+    Object.defineProperty(document.fonts, 'ready', { configurable: true, get: () => delayed });
+    const first = new PhysRenderer(root, plan, []); first.draw(frame);
+    let staleCalls = 0; first.centerLabels = () => { staleCalls++; };
+    const next = new PhysRenderer(root, plan, []); next.draw(frame);
+    release(); await delayed; await Promise.resolve();
+    if (originalReady) Object.defineProperty(document.fonts, 'ready', originalReady); else delete document.fonts.ready;
+    await document.fonts.ready;
+    const results = [];
+    for (const width of [1008, 420]) {
+      root.style.width = width + 'px'; root.style.height = width * 713 / 1008 + 'px'; next.centerLabels();
+      for (const text of next.svg.querySelectorAll('text')) {
+        const style = getComputedStyle(text), context = document.createElement('canvas').getContext('2d');
+        context.font = [style.fontStyle, style.fontVariant, style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+        const ink = context.measureText(text.textContent);
+        results.push({ width, digit: text.textContent, x: Number(text.getAttribute('x')) + (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 2,
+          y: Number(text.getAttribute('y')) + (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent) / 2, font: style.fontFamily });
+      }
+    }
+    root.remove(); return { staleCalls, results, fontLoaded: [...document.fonts].some(font => font.family === 'GOST Type A' && font.status === 'loaded') };
+  });
+  assert.equal(centering.staleCalls, 0, 'a late font callback must never touch a detached renderer');
+  assert.equal(centering.fontLoaded, true);
+  for (const result of centering.results) { assert.match(result.font, /GOST Type A/); assert.ok(Math.abs(result.x) < 0.000001 && Math.abs(result.y) < 0.000001, JSON.stringify(result)); }
+  const projection = await page.evaluate(async () => {
+    const { PhysRenderer } = await import('/static/phys/renderer.js');
+    const { readPhys } = await import('/static/phys/schema.js');
+    const root = document.createElement('div'); document.body.append(root);
+    const plan = readPhys(JSON.stringify({ format: 'takt-phys', version: 1, name: 'Signed position projection', model: 'model.takt', scenarios: [{ name: 'Run', file: 'model_run.json' }], space: { width: 20, height: 20, unit: 'm' },
+      presentation: { camera: { scale: 20, origin: { x: 100, y: 613 } }, clips: [{ id: 'window', parent: 'child', shape: { kind: 'rect', width: 4, height: 4 } }] },
+      bodies: [
+        { id: 'parent', initial: { x: 2, y: 3 }, shape: { kind: 'rect', width: 2, height: 3 }, drawing: { scale: { x: -2, y: -3 }, offset: { x: 10, y: 10 } } },
+        { id: 'child', parent: 'parent', initial: { x: 1, y: 2 }, shape: { kind: 'circle', radius: 1 }, drawing: { scale: { x: -1, y: -1 } } },
+      ], nodes: [{ id: 'caption', parent: 'child', pose: { x: 0.5, y: 0.5 }, clip: 'window', shape: { kind: 'text', text: 'Координата', font: 'body' } }] }));
+    const frame = { ports: {}, observations: {}, world: { bodies: { parent: { x: 2, y: 3, angle: 0 }, child: { x: 1, y: 2, angle: 0 } }, faults: [] } };
+    const before = JSON.stringify(frame), renderer = new PhysRenderer(root, plan, []); renderer.draw(frame);
+    await document.fonts.ready;
+    const group = id => renderer.svg.querySelector('[data-id="' + id + '"]');
+    const matrix = id => { const m = group(id).transform.baseVal.consolidate().matrix; return { x: m.e, y: m.f, a: m.a, b: m.b || 0, c: m.c || 0, d: m.d }; };
+    const rectangle = group('parent').querySelector('rect'), clip = renderer.svg.querySelector('clipPath rect'), text = group('caption').querySelector('text');
+    const attributes = (node, names) => Object.fromEntries(names.map(name => [name, Number(node.getAttribute(name))]));
+    const result = { parent: matrix('parent'), child: matrix('child'), caption: matrix('caption'), rectangle: attributes(rectangle, ['width', 'height']),
+      clip: attributes(clip, ['x', 'y', 'width', 'height']), radius: Number(group('child').querySelector('circle').getAttribute('r')),
+      font: getComputedStyle(text).fontFamily, text: text.textContent, worldUnchanged: before === JSON.stringify(frame), images: renderer.svg.querySelectorAll('image').length };
+    root.remove(); return result;
+  });
+  assert.deepEqual(projection.parent, { x: 220, y: 593, a: 1, b: 0, c: 0, d: 1 });
+  assert.deepEqual(projection.child, { x: 200, y: 633, a: 1, b: 0, c: 0, d: 1 });
+  assert.deepEqual(projection.caption, { x: 210, y: 623, a: 1, b: 0, c: 0, d: 1 });
+  assert.deepEqual(projection.rectangle, { width: 40, height: 60 });
+  assert.deepEqual(projection.clip, { x: 160, y: 593, width: 80, height: 80 });
+  assert.equal(projection.radius, 20);
+  assert.match(projection.font, /GOST Type A/);
+  assert.equal(projection.text, 'Координата');
+  assert.equal(projection.worldUnchanged, true);
+  assert.equal(projection.images, 0);
+  console.log('PASS: signed XY position, parent inheritance, clip, upright GOST and unchanged world', JSON.stringify(projection));
+  const packed = await page.evaluate(async () => {
+    const { Bridge } = await import('/static/bridge.js');
+    const { readPhys } = await import('/static/phys/schema.js');
+    const { readPhysScenario } = await import('/static/phys/scenario.js');
+    const { BridgeModel, PhysSession } = await import('/static/phys/session.js');
+    const { PhysRenderer } = await import('/static/phys/renderer.js');
+    const source = 'in bits:[bool;2]; var flags:[bool;2]:=0; out published:[bool;2]; start Run {always {flags:=bits;published:=flags;}ref Run;}';
+    const plan = readPhys(JSON.stringify({ format: 'takt-phys', version: 1, name: 'Packed readonly captions', model: 'model.takt', scenarios: [{ name: 'Run', file: 'model_run.json' }], space: { width: 10, height: 10, unit: 'm' }, steps: 4,
+      nodes: [{ id: 'caption', shape: { kind: 'text', text: '${bits[0]} / ${flags[1]} / ${published[0]} / ${indexWhere(bits, true) + 1}' } }] }));
+    const scenario = readPhysScenario('{"format":"takt-phys-scenario","version":1,"events":[{"at":0,"inputs":{"bits":3}}]}');
+    const bridge = await Bridge.load('/wasm');
+    const model = new BridgeModel(bridge, { source, files: { 'model.takt': source }, scenario: '', frequency: plan.frequency, steps: plan.steps });
+    const session = new PhysSession(plan, scenario, model), root = document.createElement('div'); document.body.append(root);
+    try {
+      session.open(); const renderer = new PhysRenderer(root, plan, [...session.ports.fields.values()]);
+      const show = () => { renderer.draw(session.current()); return renderer.svg.querySelector('text').textContent; };
+      const initial = show(); session.forward(); const next = show(), expected = JSON.stringify(session.current());
+      await session.restore(0); const restored = show(); session.forward(); const replayed = show();
+      return { initial, next, restored, replayed, exact: expected === JSON.stringify(session.current()), images: renderer.svg.querySelectorAll('image').length };
+    } finally { session.close(); root.remove(); }
+  });
+  assert.deepEqual(packed, { initial: 'false / false / false / 0', next: 'true / true / true / 1', restored: 'false / false / false / 0', replayed: 'true / true / true / 1', exact: true, images: 0 });
+  console.log('PASS: actual WASM packed input/variable/output SVG captions and exact rewind');
   await page.evaluate(() => demo.setProject({ id: 'different', files: [] }));
   assert.equal(await page.evaluate(() => demo.viewer.worker === null && demo.panel.hidden), true);
   for (const size of [64, 65]) {

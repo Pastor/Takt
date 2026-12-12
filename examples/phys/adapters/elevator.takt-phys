@@ -1,7 +1,7 @@
 {
   "format": "takt-phys",
   "version": 1,
-  "name": "Лифт: положение из модели",
+  "name": "Лифт Кнута: приводы, механизмы и очереди",
   "model": "elevator.takt",
   "scenarios": [
     {
@@ -50,7 +50,20 @@
         "kind": "rect",
         "width": 2.4,
         "height": 2.2
-      }
+      },
+      "drawing": {
+        "shape": {
+          "kind": "rect",
+          "width": 5.075,
+          "height": 2.75625,
+          "fill": "#FFFFFF",
+          "stroke": "#176D9C"
+        },
+        "offset": {
+          "y": 0.37812500000000004
+        }
+      },
+      "layer": 20
     },
     {
       "id": "door_left",
@@ -70,7 +83,24 @@
         "kind": "rect",
         "width": 1.1,
         "height": 2
-      }
+      },
+      "drawing": {
+        "shape": {
+          "kind": "rect",
+          "width": 2.40625,
+          "height": 2.49375,
+          "fill": "#E5F2F7",
+          "stroke": "#176D9C"
+        },
+        "scale": {
+          "x": 2.3333333333333335
+        },
+        "offset": {
+          "x": 0.196875
+        }
+      },
+      "layer": 40,
+      "clip": "door_window"
     },
     {
       "id": "door_right",
@@ -90,196 +120,2960 @@
         "kind": "rect",
         "width": 1.1,
         "height": 2
-      }
+      },
+      "drawing": {
+        "shape": {
+          "kind": "rect",
+          "width": 2.40625,
+          "height": 2.49375,
+          "fill": "#E5F2F7",
+          "stroke": "#176D9C"
+        },
+        "scale": {
+          "x": 2.3333333333333335
+        },
+        "offset": {
+          "x": -0.196875
+        }
+      },
+      "layer": 40,
+      "clip": "door_window"
     }
   ],
   "nodes": [
     {
-      "id": "floor_0",
+      "id": "heading",
+      "screen": true,
       "pose": {
-        "x": 6.5,
-        "y": 0.0
+        "x": 36,
+        "y": 33
+      },
+      "shape": {
+        "kind": "text",
+        "text": "ФИЗИЧЕСКОЕ ПРЕДСТАВЛЕНИЕ · НАБЛЮДЕНИЕ",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "title",
+      "screen": true,
+      "pose": {
+        "x": 36,
+        "y": 65
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Лифт Кнута",
+        "font": "title",
+        "align": "start"
+      }
+    },
+    {
+      "id": "clock",
+      "screen": true,
+      "pose": {
+        "x": 970,
+        "y": 33
+      },
+      "shape": {
+        "kind": "text",
+        "text": "t = ${simulation_time_ticks / 10:fixed(1)} с",
+        "align": "end"
+      }
+    },
+    {
+      "id": "header_line",
+      "screen": true,
+      "pose": {
+        "x": 504,
+        "y": 96
       },
       "shape": {
         "kind": "rect",
-        "width": 12,
-        "height": 0.08
+        "width": 936,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      }
+    },
+    {
+      "id": "description",
+      "screen": true,
+      "pose": {
+        "x": 36,
+        "y": 122
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Четыре места · самостоятельные приводы и механизмы",
+        "align": "start"
+      }
+    },
+    {
+      "id": "shaft",
+      "screen": true,
+      "pose": {
+        "x": 476,
+        "y": 385
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 140,
+        "height": 410,
+        "fill": "#E5F2F7",
+        "stroke": "#667989"
+      }
+    },
+    {
+      "id": "rope_462",
+      "pose": {
+        "x": 9.387500000000001,
+        "y": 0
+      },
+      "layer": 5,
+      "shape": {
+        "kind": "line",
+        "x1": 0,
+        "y1": 17.45625,
+        "x2": 0,
+        "y2": {
+          "port": "cabin_step_position",
+          "scale": 0.0035,
+          "offset": 2.8
+        },
+        "stroke": "#667989"
+      }
+    },
+    {
+      "id": "rope_490",
+      "pose": {
+        "x": 10.6125,
+        "y": 0
+      },
+      "layer": 5,
+      "shape": {
+        "kind": "line",
+        "x1": 0,
+        "y1": 17.45625,
+        "x2": 0,
+        "y2": {
+          "port": "cabin_step_position",
+          "scale": 0.0035,
+          "offset": 2.8
+        },
+        "stroke": "#667989"
+      }
+    },
+    {
+      "id": "traction_motor",
+      "screen": true,
+      "pose": {
+        "x": 475,
+        "y": 155.5
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 122,
+        "height": 37,
+        "fill": "#FFFFFF",
+        "stroke": "#667989"
+      },
+      "layer": 10
+    },
+    {
+      "id": "traction_motor_label",
+      "screen": true,
+      "pose": {
+        "x": 422,
+        "y": 151
+      },
+      "shape": {
+        "kind": "text",
+        "text": "ДВИГАТЕЛЬ",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "traction_feedback",
+      "screen": true,
+      "pose": {
+        "x": 496,
+        "y": 163
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_motor_direction:label(cabinDirection)}",
+        "font": "small",
+        "align": "end",
+        "fill": "#176D9C"
+      }
+    },
+    {
+      "id": "traction_rotor_0",
+      "screen": true,
+      "pose": {
+        "x": 519,
+        "y": 154
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 10,
+        "fill": "#FFFFFF",
+        "stroke": "#667989"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "cabin_motor_running"
+          },
+          false
+        ]
+      },
+      "layer": 30
+    },
+    {
+      "id": "traction_rotor_1",
+      "screen": true,
+      "pose": {
+        "x": 519,
+        "y": 154
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 10,
+        "fill": "#E5F2F7",
+        "stroke": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "cabin_motor_running"
+          },
+          true
+        ]
+      },
+      "layer": 30
+    },
+    {
+      "id": "landing_0",
+      "screen": true,
+      "pose": {
+        "x": 306,
+        "y": 574
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 488,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      },
+      "layer": 6
+    },
+    {
+      "id": "floor_0",
+      "screen": true,
+      "pose": {
+        "x": 58,
+        "y": 554
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0",
+        "font": "metric",
+        "align": "start"
+      }
+    },
+    {
+      "id": "call_up_0",
+      "screen": true,
+      "pose": {
+        "x": 98,
+        "y": 554
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "up",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "up_call_mask",
+        "bit": 0
+      }
+    },
+    {
+      "id": "call_down_0",
+      "screen": true,
+      "pose": {
+        "x": 124,
+        "y": 554
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "down",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "down_call_mask",
+        "bit": 0
       }
     },
     {
       "id": "queue_0",
       "pose": {
-        "x": 1,
-        "y": 0.8
+        "x": -3.2124999999999995,
+        "y": 0.9625
       },
       "shape": {
         "kind": "rect",
-        "width": 0.36,
-        "height": 1.25
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "floor_zero_queue"
         },
         "limit": 128,
-        "columns": 16,
-        "dx": 0.43,
-        "dy": 0.1
+        "maxVisible": 7,
+        "columns": 7,
+        "dx": 1.35625
+      },
+      "layer": 15
+    },
+    {
+      "id": "queue_count_0",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${floor_zero_queue} · ${max(0, (simulation_time_ticks - minWhere(passenger_arrival_times, passenger_status, 1, passenger_origins, 0)) / 10):fixed(1)} с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          0
+        ]
       }
     },
     {
-      "id": "floor_1",
+      "id": "queue_empty_0",
+      "screen": true,
       "pose": {
-        "x": 6.5,
-        "y": 3.5
+        "x": 62,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0 · 0.0 с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "queue_overflow_0",
+      "screen": true,
+      "pose": {
+        "x": 378,
+        "y": 556
+      },
+      "shape": {
+        "kind": "text",
+        "text": "+${max(0, floor_zero_queue - 7)}",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          7
+        ]
+      }
+    },
+    {
+      "id": "destination_0_0",
+      "screen": true,
+      "pose": {
+        "x": 174,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 0, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "destination_0_1",
+      "screen": true,
+      "pose": {
+        "x": 205,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 1, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "id": "destination_0_2",
+      "screen": true,
+      "pose": {
+        "x": 236,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 2, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "destination_0_3",
+      "screen": true,
+      "pose": {
+        "x": 267,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 3, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "id": "destination_0_4",
+      "screen": true,
+      "pose": {
+        "x": 298,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 4, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          4
+        ]
+      }
+    },
+    {
+      "id": "destination_0_5",
+      "screen": true,
+      "pose": {
+        "x": 329,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 5, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          5
+        ]
+      }
+    },
+    {
+      "id": "destination_0_6",
+      "screen": true,
+      "pose": {
+        "x": 360,
+        "y": 519
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 0, 6, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_zero_queue"
+          },
+          6
+        ]
+      }
+    },
+    {
+      "id": "landing_sensor_0_0",
+      "screen": true,
+      "pose": {
+        "x": 561,
+        "y": 573
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 7,
+        "fill": {
+          "source": {
+            "port": "floor_zero_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#667989"
+      },
+      "layer": 50
+    },
+    {
+      "id": "landing_1",
+      "screen": true,
+      "pose": {
+        "x": 306,
+        "y": 494
       },
       "shape": {
         "kind": "rect",
-        "width": 12,
-        "height": 0.08
+        "width": 488,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      },
+      "layer": 6
+    },
+    {
+      "id": "floor_1",
+      "screen": true,
+      "pose": {
+        "x": 58,
+        "y": 474
+      },
+      "shape": {
+        "kind": "text",
+        "text": "1",
+        "font": "metric",
+        "align": "start"
+      }
+    },
+    {
+      "id": "call_up_1",
+      "screen": true,
+      "pose": {
+        "x": 98,
+        "y": 474
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "up",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "up_call_mask",
+        "bit": 1
+      }
+    },
+    {
+      "id": "call_down_1",
+      "screen": true,
+      "pose": {
+        "x": 124,
+        "y": 474
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "down",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "down_call_mask",
+        "bit": 1
       }
     },
     {
       "id": "queue_1",
       "pose": {
-        "x": 1,
-        "y": 4.3
+        "x": -3.2124999999999995,
+        "y": 4.4624999999999995
       },
       "shape": {
         "kind": "rect",
-        "width": 0.36,
-        "height": 1.25
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "floor_one_queue"
         },
         "limit": 128,
-        "columns": 16,
-        "dx": 0.43,
-        "dy": 0.1
+        "maxVisible": 7,
+        "columns": 7,
+        "dx": 1.35625
+      },
+      "layer": 15
+    },
+    {
+      "id": "queue_count_1",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${floor_one_queue} · ${max(0, (simulation_time_ticks - minWhere(passenger_arrival_times, passenger_status, 1, passenger_origins, 1)) / 10):fixed(1)} с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          0
+        ]
       }
     },
     {
-      "id": "floor_2",
+      "id": "queue_empty_1",
+      "screen": true,
       "pose": {
-        "x": 6.5,
-        "y": 7.0
+        "x": 62,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0 · 0.0 с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "queue_overflow_1",
+      "screen": true,
+      "pose": {
+        "x": 378,
+        "y": 476
+      },
+      "shape": {
+        "kind": "text",
+        "text": "+${max(0, floor_one_queue - 7)}",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          7
+        ]
+      }
+    },
+    {
+      "id": "destination_1_0",
+      "screen": true,
+      "pose": {
+        "x": 174,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 0, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "destination_1_1",
+      "screen": true,
+      "pose": {
+        "x": 205,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 1, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "id": "destination_1_2",
+      "screen": true,
+      "pose": {
+        "x": 236,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 2, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "destination_1_3",
+      "screen": true,
+      "pose": {
+        "x": 267,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 3, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "id": "destination_1_4",
+      "screen": true,
+      "pose": {
+        "x": 298,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 4, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          4
+        ]
+      }
+    },
+    {
+      "id": "destination_1_5",
+      "screen": true,
+      "pose": {
+        "x": 329,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 5, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          5
+        ]
+      }
+    },
+    {
+      "id": "destination_1_6",
+      "screen": true,
+      "pose": {
+        "x": 360,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 1, 6, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_one_queue"
+          },
+          6
+        ]
+      }
+    },
+    {
+      "id": "landing_sensor_1_0",
+      "screen": true,
+      "pose": {
+        "x": 561,
+        "y": 493
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 7,
+        "fill": {
+          "source": {
+            "port": "floor_one_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#667989"
+      },
+      "layer": 50
+    },
+    {
+      "id": "landing_2",
+      "screen": true,
+      "pose": {
+        "x": 306,
+        "y": 414
       },
       "shape": {
         "kind": "rect",
-        "width": 12,
-        "height": 0.08
+        "width": 488,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      },
+      "layer": 6
+    },
+    {
+      "id": "floor_2",
+      "screen": true,
+      "pose": {
+        "x": 58,
+        "y": 394
+      },
+      "shape": {
+        "kind": "text",
+        "text": "2",
+        "font": "metric",
+        "align": "start"
+      }
+    },
+    {
+      "id": "call_up_2",
+      "screen": true,
+      "pose": {
+        "x": 98,
+        "y": 394
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "up",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "up_call_mask",
+        "bit": 2
+      }
+    },
+    {
+      "id": "call_down_2",
+      "screen": true,
+      "pose": {
+        "x": 124,
+        "y": 394
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "down",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "down_call_mask",
+        "bit": 2
       }
     },
     {
       "id": "queue_2",
       "pose": {
-        "x": 1,
-        "y": 7.8
+        "x": -3.2124999999999995,
+        "y": 7.9624999999999995
       },
       "shape": {
         "kind": "rect",
-        "width": 0.36,
-        "height": 1.25
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "floor_two_queue"
         },
         "limit": 128,
-        "columns": 16,
-        "dx": 0.43,
-        "dy": 0.1
+        "maxVisible": 7,
+        "columns": 7,
+        "dx": 1.35625
+      },
+      "layer": 15
+    },
+    {
+      "id": "queue_count_2",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${floor_two_queue} · ${max(0, (simulation_time_ticks - minWhere(passenger_arrival_times, passenger_status, 1, passenger_origins, 2)) / 10):fixed(1)} с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          0
+        ]
       }
     },
     {
-      "id": "floor_3",
+      "id": "queue_empty_2",
+      "screen": true,
       "pose": {
-        "x": 6.5,
-        "y": 10.5
+        "x": 62,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0 · 0.0 с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "queue_overflow_2",
+      "screen": true,
+      "pose": {
+        "x": 378,
+        "y": 396
+      },
+      "shape": {
+        "kind": "text",
+        "text": "+${max(0, floor_two_queue - 7)}",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          7
+        ]
+      }
+    },
+    {
+      "id": "destination_2_0",
+      "screen": true,
+      "pose": {
+        "x": 174,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 0, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "destination_2_1",
+      "screen": true,
+      "pose": {
+        "x": 205,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 1, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "id": "destination_2_2",
+      "screen": true,
+      "pose": {
+        "x": 236,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 2, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "destination_2_3",
+      "screen": true,
+      "pose": {
+        "x": 267,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 3, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "id": "destination_2_4",
+      "screen": true,
+      "pose": {
+        "x": 298,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 4, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          4
+        ]
+      }
+    },
+    {
+      "id": "destination_2_5",
+      "screen": true,
+      "pose": {
+        "x": 329,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 5, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          5
+        ]
+      }
+    },
+    {
+      "id": "destination_2_6",
+      "screen": true,
+      "pose": {
+        "x": 360,
+        "y": 359
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 2, 6, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_two_queue"
+          },
+          6
+        ]
+      }
+    },
+    {
+      "id": "landing_sensor_2_0",
+      "screen": true,
+      "pose": {
+        "x": 561,
+        "y": 413
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 7,
+        "fill": {
+          "source": {
+            "port": "floor_two_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#667989"
+      },
+      "layer": 50
+    },
+    {
+      "id": "landing_3",
+      "screen": true,
+      "pose": {
+        "x": 306,
+        "y": 334
       },
       "shape": {
         "kind": "rect",
-        "width": 12,
-        "height": 0.08
+        "width": 488,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      },
+      "layer": 6
+    },
+    {
+      "id": "floor_3",
+      "screen": true,
+      "pose": {
+        "x": 58,
+        "y": 314
+      },
+      "shape": {
+        "kind": "text",
+        "text": "3",
+        "font": "metric",
+        "align": "start"
+      }
+    },
+    {
+      "id": "call_up_3",
+      "screen": true,
+      "pose": {
+        "x": 98,
+        "y": 314
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "up",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "up_call_mask",
+        "bit": 3
+      }
+    },
+    {
+      "id": "call_down_3",
+      "screen": true,
+      "pose": {
+        "x": 124,
+        "y": 314
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "down",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "down_call_mask",
+        "bit": 3
       }
     },
     {
       "id": "queue_3",
       "pose": {
-        "x": 1,
-        "y": 11.3
+        "x": -3.2124999999999995,
+        "y": 11.4625
       },
       "shape": {
         "kind": "rect",
-        "width": 0.36,
-        "height": 1.25
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "floor_three_queue"
         },
         "limit": 128,
-        "columns": 16,
-        "dx": 0.43,
-        "dy": 0.1
+        "maxVisible": 7,
+        "columns": 7,
+        "dx": 1.35625
+      },
+      "layer": 15
+    },
+    {
+      "id": "queue_count_3",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${floor_three_queue} · ${max(0, (simulation_time_ticks - minWhere(passenger_arrival_times, passenger_status, 1, passenger_origins, 3)) / 10):fixed(1)} с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          0
+        ]
       }
     },
     {
-      "id": "floor_4",
+      "id": "queue_empty_3",
+      "screen": true,
       "pose": {
-        "x": 6.5,
-        "y": 14.0
+        "x": 62,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0 · 0.0 с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "queue_overflow_3",
+      "screen": true,
+      "pose": {
+        "x": 378,
+        "y": 316
+      },
+      "shape": {
+        "kind": "text",
+        "text": "+${max(0, floor_three_queue - 7)}",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          7
+        ]
+      }
+    },
+    {
+      "id": "destination_3_0",
+      "screen": true,
+      "pose": {
+        "x": 174,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 0, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "destination_3_1",
+      "screen": true,
+      "pose": {
+        "x": 205,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 1, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "id": "destination_3_2",
+      "screen": true,
+      "pose": {
+        "x": 236,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 2, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "destination_3_3",
+      "screen": true,
+      "pose": {
+        "x": 267,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 3, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "id": "destination_3_4",
+      "screen": true,
+      "pose": {
+        "x": 298,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 4, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          4
+        ]
+      }
+    },
+    {
+      "id": "destination_3_5",
+      "screen": true,
+      "pose": {
+        "x": 329,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 5, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          5
+        ]
+      }
+    },
+    {
+      "id": "destination_3_6",
+      "screen": true,
+      "pose": {
+        "x": 360,
+        "y": 279
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 3, 6, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_three_queue"
+          },
+          6
+        ]
+      }
+    },
+    {
+      "id": "landing_sensor_3_0",
+      "screen": true,
+      "pose": {
+        "x": 561,
+        "y": 333
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 7,
+        "fill": {
+          "source": {
+            "port": "floor_three_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#667989"
+      },
+      "layer": 50
+    },
+    {
+      "id": "landing_4",
+      "screen": true,
+      "pose": {
+        "x": 306,
+        "y": 254
       },
       "shape": {
         "kind": "rect",
-        "width": 12,
-        "height": 0.08
+        "width": 488,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      },
+      "layer": 6
+    },
+    {
+      "id": "floor_4",
+      "screen": true,
+      "pose": {
+        "x": 58,
+        "y": 234
+      },
+      "shape": {
+        "kind": "text",
+        "text": "4",
+        "font": "metric",
+        "align": "start"
+      }
+    },
+    {
+      "id": "call_up_4",
+      "screen": true,
+      "pose": {
+        "x": 98,
+        "y": 234
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "up",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "up_call_mask",
+        "bit": 4
+      }
+    },
+    {
+      "id": "call_down_4",
+      "screen": true,
+      "pose": {
+        "x": 124,
+        "y": 234
+      },
+      "shape": {
+        "kind": "arrow",
+        "direction": "down",
+        "width": 8,
+        "height": 14,
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "port": "down_call_mask",
+        "bit": 4
       }
     },
     {
       "id": "queue_4",
       "pose": {
-        "x": 1,
-        "y": 14.8
+        "x": -3.2124999999999995,
+        "y": 14.9625
       },
       "shape": {
         "kind": "rect",
-        "width": 0.36,
-        "height": 1.25
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "floor_four_queue"
         },
         "limit": 128,
-        "columns": 16,
-        "dx": 0.43,
-        "dy": 0.1
+        "maxVisible": 7,
+        "columns": 7,
+        "dx": 1.35625
+      },
+      "layer": 15
+    },
+    {
+      "id": "queue_count_4",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${floor_four_queue} · ${max(0, (simulation_time_ticks - minWhere(passenger_arrival_times, passenger_status, 1, passenger_origins, 4)) / 10):fixed(1)} с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          0
+        ]
       }
+    },
+    {
+      "id": "queue_empty_4",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "0 · 0.0 с",
+        "font": "small",
+        "align": "start",
+        "fill": "#176D9C"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "queue_overflow_4",
+      "screen": true,
+      "pose": {
+        "x": 378,
+        "y": 236
+      },
+      "shape": {
+        "kind": "text",
+        "text": "+${max(0, floor_four_queue - 7)}",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          7
+        ]
+      }
+    },
+    {
+      "id": "destination_4_0",
+      "screen": true,
+      "pose": {
+        "x": 174,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 0, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          0
+        ]
+      }
+    },
+    {
+      "id": "destination_4_1",
+      "screen": true,
+      "pose": {
+        "x": 205,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 1, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          1
+        ]
+      }
+    },
+    {
+      "id": "destination_4_2",
+      "screen": true,
+      "pose": {
+        "x": 236,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 2, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          2
+        ]
+      }
+    },
+    {
+      "id": "destination_4_3",
+      "screen": true,
+      "pose": {
+        "x": 267,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 3, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          3
+        ]
+      }
+    },
+    {
+      "id": "destination_4_4",
+      "screen": true,
+      "pose": {
+        "x": 298,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 4, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          4
+        ]
+      }
+    },
+    {
+      "id": "destination_4_5",
+      "screen": true,
+      "pose": {
+        "x": 329,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 5, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          5
+        ]
+      }
+    },
+    {
+      "id": "destination_4_6",
+      "screen": true,
+      "pose": {
+        "x": 360,
+        "y": 199
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${passenger_destinations[indexWhere(passenger_status, 1, passenger_origins, 4, 6, passenger_queue_order)]}",
+        "font": "small",
+        "fill": "#667989"
+      },
+      "visible": {
+        "op": "gt",
+        "args": [
+          {
+            "port": "floor_four_queue"
+          },
+          6
+        ]
+      }
+    },
+    {
+      "id": "landing_sensor_4_0",
+      "screen": true,
+      "pose": {
+        "x": 561,
+        "y": 253
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 7,
+        "fill": {
+          "source": {
+            "port": "floor_four_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#667989"
+      },
+      "layer": 50
     },
     {
       "id": "cabin_passengers",
       "parent": "cabin",
       "pose": {
-        "x": -0.75,
-        "y": -0.2
+        "x": -1.6624999999999999,
+        "y": 0.284375
       },
       "shape": {
         "kind": "rect",
-        "width": 0.38,
-        "height": 1.4
+        "width": 0.7875,
+        "height": 1.8375,
+        "fill": "#C48B23",
+        "stroke": "none"
       },
       "repeat": {
         "count": {
           "port": "cabin_passengers"
         },
         "limit": 4,
-        "columns": 4,
-        "dx": 0.5,
-        "dy": 0
+        "dx": 1.09375
+      },
+      "layer": 30,
+      "clip": "door_window"
+    },
+    {
+      "id": "door_motor_0",
+      "parent": "cabin",
+      "pose": {
+        "x": 2.1,
+        "y": 1.728125
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.7875,
+        "height": 0.4375,
+        "fill": "#667989",
+        "stroke": "#667989"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "door_motor_running"
+          },
+          false
+        ]
+      },
+      "layer": 50
+    },
+    {
+      "id": "door_motor_1",
+      "parent": "cabin",
+      "pose": {
+        "x": 2.1,
+        "y": 1.728125
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 0.7875,
+        "height": 0.4375,
+        "fill": "#176D9C",
+        "stroke": "#667989"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "door_motor_running"
+          },
+          true
+        ]
+      },
+      "layer": 50
+    },
+    {
+      "id": "legend_people",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 622
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Прямоугольник — пассажир; над ним — этаж назначения",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "legend_devices",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 643
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Привод дверей — блок над кабиной; мотор — над шахтой",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "status_panel",
+      "screen": true,
+      "pose": {
+        "x": 790,
+        "y": 405
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 364,
+        "height": 494,
+        "fill": "#FFFFFF",
+        "stroke": "#DBE3E6"
+      }
+    },
+    {
+      "id": "state_line",
+      "screen": true,
+      "pose": {
+        "x": 789,
+        "y": 199
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 322,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      }
+    },
+    {
+      "id": "count_line",
+      "screen": true,
+      "pose": {
+        "x": 789,
+        "y": 480
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 322,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      }
+    },
+    {
+      "id": "footer_line",
+      "screen": true,
+      "pose": {
+        "x": 504,
+        "y": 670
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 936,
+        "height": 1,
+        "fill": "#DBE3E6",
+        "stroke": "none"
+      }
+    },
+    {
+      "id": "footer",
+      "screen": true,
+      "pose": {
+        "x": 36,
+        "y": 692
+      },
+      "shape": {
+        "kind": "text",
+        "text": "НАБЛЮДЕНИЕ · положение и состояния механизмов",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "event_number",
+      "screen": true,
+      "pose": {
+        "x": 972,
+        "y": 692
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Событие ${event_number}",
+        "font": "small",
+        "align": "end",
+        "fill": "#667989"
+      }
+    },
+    {
+      "id": "hud_floor_switch_0",
+      "screen": true,
+      "pose": {
+        "x": 804,
+        "y": 340
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 13,
+        "fill": {
+          "source": {
+            "port": "floor_zero_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#87988C",
+        "text": "0",
+        "font": "small"
+      },
+      "description": "Этаж 0: ${floor_zero_switch:label(switchState)}",
+      "layer": 65
+    },
+    {
+      "id": "hud_floor_switch_1",
+      "screen": true,
+      "pose": {
+        "x": 837,
+        "y": 340
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 13,
+        "fill": {
+          "source": {
+            "port": "floor_one_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#87988C",
+        "text": "1",
+        "font": "small"
+      },
+      "description": "Этаж 1: ${floor_one_switch:label(switchState)}",
+      "layer": 65
+    },
+    {
+      "id": "hud_floor_switch_2",
+      "screen": true,
+      "pose": {
+        "x": 870,
+        "y": 340
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 13,
+        "fill": {
+          "source": {
+            "port": "floor_two_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#87988C",
+        "text": "2",
+        "font": "small"
+      },
+      "description": "Этаж 2: ${floor_two_switch:label(switchState)}",
+      "layer": 65
+    },
+    {
+      "id": "hud_floor_switch_3",
+      "screen": true,
+      "pose": {
+        "x": 903,
+        "y": 340
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 13,
+        "fill": {
+          "source": {
+            "port": "floor_three_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#87988C",
+        "text": "3",
+        "font": "small"
+      },
+      "description": "Этаж 3: ${floor_three_switch:label(switchState)}",
+      "layer": 65
+    },
+    {
+      "id": "hud_floor_switch_4",
+      "screen": true,
+      "pose": {
+        "x": 936,
+        "y": 340
+      },
+      "shape": {
+        "kind": "circle",
+        "radius": 13,
+        "fill": {
+          "source": {
+            "port": "floor_four_switch"
+          },
+          "values": {
+            "false": "#E6E8E6",
+            "true": "#DCEADF"
+          }
+        },
+        "stroke": "#87988C",
+        "text": "4",
+        "font": "small"
+      },
+      "description": "Этаж 4: ${floor_four_switch:label(switchState)}",
+      "layer": 65
+    },
+    {
+      "id": "state_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 185
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Состояние",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "state_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 185
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${event_category * 100 + event_action:label(event)}",
+        "align": "end",
+        "baseline": "alphabetic"
+      },
+      "visible": {
+        "op": "eq",
+        "args": [
+          {
+            "port": "simulation_finished"
+          },
+          false
+        ]
+      }
+    },
+    {
+      "id": "complete",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 185
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Завершено",
+        "align": "end",
+        "baseline": "alphabetic"
+      },
+      "visible": {
+        "port": "simulation_finished"
+      }
+    },
+    {
+      "id": "cabin_drive_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 220
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Привод кабины",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "cabin_drive_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 220
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_drive_status:label(cabinDrive)}",
+        "align": "end",
+        "fill": "#176D9C",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "cabin_command_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 249
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Команда / работа",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "cabin_command_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 249
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_motor_command:label(cabinCommand)} / ${cabin_motor_running:label(running)}",
+        "align": "end",
+        "fill": "#176D9C",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "cabin_mechanism_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 280
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Кабина",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "cabin_mechanism_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 280
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_mechanism_status:label(cabinMechanism)}",
+        "align": "end",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "cabin_position_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 311
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Позиция кабины",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "cabin_position_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 311
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_step_position:int} / 4000",
+        "align": "end",
+        "baseline": "alphabetic",
+        "font": "metric"
+      }
+    },
+    {
+      "id": "landing_switches_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 344
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Этажные концевики",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_drive_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 377
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Привод дверей",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_drive_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 377
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${door_drive_status:label(doorDrive)}",
+        "align": "end",
+        "fill": "#176D9C",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "door_command_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 408
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Команда / работа",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_command_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 408
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${door_motor_command:label(doorCommand)} / ${door_motor_running:label(running)}",
+        "align": "end",
+        "fill": "#176D9C",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_mechanism_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Двери",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_mechanism_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 439
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${door_mechanism_status:label(doorMechanism)}",
+        "align": "end",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "door_position_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 470
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Ход / концевики",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "door_position_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 470
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${door_step_position:int}/100  З:${door_closed_switch:label(boolean)} О:${door_open_switch:label(boolean)}",
+        "align": "end",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "waiting_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 504
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Ожидают",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "waiting_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 504
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${waiting_passengers}",
+        "align": "end",
+        "baseline": "alphabetic",
+        "font": "metric"
+      }
+    },
+    {
+      "id": "onboard_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 535
+      },
+      "shape": {
+        "kind": "text",
+        "text": "В кабине",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "onboard_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 535
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${cabin_passengers}/4",
+        "align": "end",
+        "baseline": "alphabetic",
+        "font": "metric"
+      }
+    },
+    {
+      "id": "delivered_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 566
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Доставлены",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "delivered_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 566
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${delivered_passengers}",
+        "align": "end",
+        "baseline": "alphabetic",
+        "font": "metric"
+      }
+    },
+    {
+      "id": "walked_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 597
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Пешком",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "walked_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 597
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${departed_by_stairs}",
+        "align": "end",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "floor_current_label",
+      "screen": true,
+      "pose": {
+        "x": 628,
+        "y": 628
+      },
+      "shape": {
+        "kind": "text",
+        "text": "Этаж обслуживания",
+        "align": "start",
+        "fill": "#667989",
+        "baseline": "alphabetic",
+        "font": "small"
+      }
+    },
+    {
+      "id": "floor_current_value",
+      "screen": true,
+      "pose": {
+        "x": 950,
+        "y": 628
+      },
+      "shape": {
+        "kind": "text",
+        "text": "${service_floor_number}",
+        "align": "end",
+        "baseline": "alphabetic"
+      }
+    },
+    {
+      "id": "cabin_capacity",
+      "parent": "cabin",
+      "pose": {
+        "x": -0.48125,
+        "y": 2.253125
+      },
+      "shape": {
+        "kind": "rect",
+        "width": 4.375,
+        "height": 1.4,
+        "fill": "#FFFFFF",
+        "stroke": "#DBE3E6",
+        "text": "В КАБИНЕ ${cabin_passengers}/4"
+      },
+      "layer": 52
+    },
+    {
+      "id": "queue_columns",
+      "screen": true,
+      "pose": {
+        "x": 62,
+        "y": 180
+      },
+      "shape": {
+        "kind": "text",
+        "text": "ОЧЕРЕДЬ · МАКС. ОЖИДАНИЕ",
+        "font": "small",
+        "align": "start",
+        "fill": "#667989"
       }
     }
-  ]
+  ],
+  "presentation": {
+    "camera": {
+      "scale": 22.857142857142858,
+      "origin": {
+        "x": 247.42857142857142,
+        "y": 574
+      }
+    },
+    "background": "#F8FAF9",
+    "formats": {
+      "cabinCommand": {
+        "0": "СТОП",
+        "1": "ВВЕРХ",
+        "2": "ВНИЗ"
+      },
+      "doorCommand": {
+        "0": "СТОП",
+        "1": "ОТКРЫТЬ",
+        "2": "ЗАКРЫТЬ"
+      },
+      "running": {
+        "false": "ОСТАНОВЛЕН",
+        "true": "РАБОТАЕТ"
+      },
+      "cabinDirection": {
+        "0": "СТОП",
+        "1": "ВВЕРХ",
+        "2": "ВНИЗ"
+      },
+      "doorDirection": {
+        "0": "СТОП",
+        "1": "ОТКР.",
+        "2": "ЗАКР."
+      },
+      "boolean": {
+        "false": "0",
+        "true": "1"
+      },
+      "cabinDrive": {
+        "0": "СТОП",
+        "1": "ПОДЪЁМ",
+        "2": "СПУСК",
+        "3": "ОТКАЗ",
+        "4": "АВАРИЯ"
+      },
+      "doorDrive": {
+        "0": "СТОП",
+        "1": "ОТКРЫТИЕ",
+        "2": "ЗАКРЫТИЕ",
+        "3": "ОТКАЗ",
+        "4": "АВАРИЯ"
+      },
+      "cabinMechanism": {
+        "0": "У ЭТАЖА",
+        "1": "МЕЖДУ ЭТАЖАМИ",
+        "2": "УДЕРЖАНИЕ"
+      },
+      "doorMechanism": {
+        "0": "ЗАКРЫТ",
+        "1": "ОТКРЫВАЕТСЯ",
+        "2": "ОТКРЫТ",
+        "3": "ЗАКРЫВАЕТСЯ",
+        "4": "УДЕРЖАНИЕ"
+      },
+      "event": {
+        "0": "Подготовка",
+        "1": "Событие 0:1",
+        "2": "Событие 0:2",
+        "3": "Событие 0:3",
+        "4": "Событие 0:4",
+        "5": "Событие 0:5",
+        "6": "Событие 0:6",
+        "7": "Событие 0:7",
+        "8": "Событие 0:8",
+        "9": "Событие 0:9",
+        "71": "Событие 0:71",
+        "81": "Событие 0:81",
+        "100": "Событие 1:0",
+        "101": "Ожидание вызова",
+        "102": "Прибытие на этаж",
+        "103": "Повторное открытие",
+        "104": "Обмен пассажирами",
+        "105": "Ожидание закрытия",
+        "106": "Подготовка движения",
+        "107": "Подъём",
+        "108": "Спуск",
+        "109": "Завершение простоя",
+        "171": "Конец подъёма",
+        "181": "Конец спуска",
+        "200": "Событие 2:0",
+        "201": "Прибытие пассажира",
+        "202": "Событие 2:2",
+        "203": "Событие 2:3",
+        "204": "Истекло терпение",
+        "205": "Посадка",
+        "206": "Высадка",
+        "207": "Событие 2:7",
+        "208": "Событие 2:8",
+        "209": "Событие 2:9",
+        "271": "Событие 2:71",
+        "281": "Событие 2:81",
+        "300": "Событие 3:0",
+        "301": "Движение · шаг",
+        "302": "Событие 3:2",
+        "303": "Событие 3:3",
+        "304": "Событие 3:4",
+        "305": "Событие 3:5",
+        "306": "Событие 3:6",
+        "307": "Событие 3:7",
+        "308": "Событие 3:8",
+        "309": "Событие 3:9",
+        "371": "Событие 3:71",
+        "381": "Событие 3:81",
+        "400": "Событие 4:0",
+        "401": "Ход двери · шаг",
+        "402": "Событие 4:2",
+        "403": "Событие 4:3",
+        "404": "Событие 4:4",
+        "405": "Событие 4:5",
+        "406": "Событие 4:6",
+        "407": "Событие 4:7",
+        "408": "Событие 4:8",
+        "409": "Событие 4:9",
+        "471": "Событие 4:71",
+        "481": "Событие 4:81"
+      },
+      "switchState": {
+        "false": "выключен",
+        "true": "включён"
+      }
+    },
+    "clips": [
+      {
+        "id": "door_window",
+        "parent": "cabin",
+        "pose": {},
+        "shape": {
+          "kind": "rect",
+          "width": 4.8125,
+          "height": 2.49375
+        }
+      }
+    ],
+    "ink": "#263442",
+    "textLayer": 60
+  }
 }

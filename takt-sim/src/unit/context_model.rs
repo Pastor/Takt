@@ -130,7 +130,7 @@ impl Context for ModelNodeContext {
                     value: crate::trace::format_value(&value),
                     observation: crate::signals::observation(&value),
                     edit_value: crate::signals::edit_value(&value),
-                    source_name: direction.map(|_| {
+                    source_name: Some({
                         model
                             .name
                             .as_ref()

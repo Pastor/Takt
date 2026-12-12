@@ -3346,10 +3346,16 @@ body[data-document="none"], body[data-document="gif"] { --diag-track: 0px; }
 .phys-viewer { display: flex; flex-direction: column; }
 .phys-viewer > .gif-message { flex: none; margin: 0; padding: var(--gap); }
 .phys-scene { width: 100%; flex: 1; min-height: 0; background: var(--surface-sheet); color: var(--on-surface-sheet); }
-.phys-canvas { display: block; width: 100%; height: 100%; }
+.phys-canvas { font-family: var(--font-scheme); display: block; width: 100%; height: 100%; background: var(--phys-background, var(--surface-sheet)); }
 .phys-canvas .phys-node > rect, .phys-canvas .phys-node > circle { fill: var(--phys-fill, var(--surface-raised)); stroke: var(--phys-stroke, var(--border)); stroke-width: 1; }
 .phys-canvas .phys-body > rect, .phys-canvas .phys-body > circle { fill: var(--phys-fill, var(--run-fill)); stroke: var(--phys-stroke, var(--run)); stroke-width: 2; }
 .phys-canvas .phys-fault > rect, .phys-canvas .phys-fault > circle { fill: var(--surface-alarm); stroke: var(--on-surface-alarm); }
-.phys-canvas text { fill: var(--on-surface-sheet); font-size: var(--text-sm); }
+.phys-canvas line { stroke: var(--phys-stroke, var(--border)); stroke-width: 1; }
+.phys-canvas polygon { fill: var(--phys-fill, var(--phys-ink, var(--on-surface-sheet))); stroke: var(--phys-stroke, none); }
+.phys-canvas text { fill: var(--phys-fill, var(--phys-ink, var(--on-surface-sheet))); font-size: var(--text-sm); }
+.phys-canvas .phys-text-small { font-size: var(--text-xs); }
+.phys-canvas .phys-text-body { font-size: var(--text-lg); }
+.phys-canvas .phys-text-title { font-size: var(--text-xl); }
+.phys-canvas .phys-text-metric { font-size: var(--text-xl); font-weight: 700; }
 .phys-toolbar input { width: 5.5em; min-width: 0; }
 .phys-position { padding: 0 var(--gap-half); white-space: nowrap; }

@@ -221,6 +221,32 @@ fn signal_address_changes_only_its_instance_and_replays() {
     assert_eq!(totals, ["6", "6"]);
 }
 
+/// Наблюдаемое имя переменной не открывает ручную запись в её ячейку.
+#[test]
+fn variable_source_identity_is_typed_and_readonly() {
+    let mut run = runner("[]", Some(3));
+    let values = run.signal_values();
+    let variable = values
+        .variables
+        .iter()
+        .find(|value| value.name.ends_with("::total"))
+        .unwrap();
+    let encoded = serde_json::to_value(variable).unwrap();
+    assert_eq!(encoded["source_name"], "Adder::total");
+    assert_eq!(encoded["condition_field"]["kind"], "integer");
+    assert_eq!(encoded["condition_field"]["type"], "u16");
+    assert!(encoded.get("field").is_none());
+    let address = format!("@{}", variable.id);
+    assert!(
+        run.set_manual_inputs(&named(&[(&address, 99.into())]), &BTreeMap::new())
+            .is_err()
+    );
+    run.set_manual_inputs(&named(&[("step", 3.into())]), &BTreeMap::new())
+        .unwrap();
+    run.step().unwrap();
+    assert_eq!(total(&run), 3);
+}
+
 /// Общие и точные записи сохраняют порядок действий, даже рядом с массивом.
 #[test]
 fn mixed_signal_recording_keeps_last_manual_action_and_composites() {

@@ -21,7 +21,7 @@ pub struct Signal {
     pub field: Option<crate::port_fields::PortField>,
     /// Тип для чистого сравнения условия; не разрешает запись в переменную.
     pub condition_field: crate::port_fields::PortField,
-    /// Стабильное сценарное имя порта: нужно алиасам записи и физическим привязкам.
+    /// Стабильное имя объявления для привязки порта или наблюдения переменной.
     /// Подпись сигнала с номером экземпляра для этого не разбирается.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) source_name: Option<String>,
