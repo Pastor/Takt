@@ -3358,4 +3358,7 @@ body[data-document="none"], body[data-document="gif"] { --diag-track: 0px; }
 .phys-canvas .phys-text-title { font-size: var(--text-xl); }
 .phys-canvas .phys-text-metric { font-size: var(--text-xl); font-weight: 700; }
 .phys-toolbar input { width: 5.5em; min-width: 0; }
-.phys-position { padding: 0 var(--gap-half); white-space: nowrap; }
+.phys-position { display: inline-grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; padding: 0 var(--gap-half); font-variant-numeric: tabular-nums; }
+.phys-position > span { grid-area: 1 / 1; }
+/* The invisible bounded value keeps the toolbar steady, including wrapped rows. */
+.phys-position-reserve { visibility: hidden; }

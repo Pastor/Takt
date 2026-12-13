@@ -3,6 +3,11 @@ import { GIF_SPEEDS } from "./gif.js";
 import { Panels, DOCKS } from "./panels.js";
 import { PhysRenderer } from "./phys/renderer.js";
 import { physicalStatus } from "./phys/status.js";
+import { PHYS_LIMITS } from "./phys/schema.js";
+
+// The model clock uses scalar()'s finite ±1e9 range; reserve its longest label.
+const TIME_DISPLAY_BOUND = 1e9;
+const TIME_DECIMALS = 5;
 
 export class PhysViewer {
   constructor(parent, { t }) {
@@ -32,7 +37,10 @@ export class PhysViewer {
     for (const speed of GIF_SPEEDS) { const option = document.createElement("option"); option.value = String(speed); option.textContent = `${speed}×`; this.speed.append(option); }
     this.speed.value = String(savedSpeed());
     this.speed.addEventListener("change", () => { try { localStorage.setItem("takt:phys-speed:v1", this.speed.value); } catch { /* Preferences are optional. */ } this.command("speed"); });
-    this.position = document.createElement("output"); this.position.className = "phys-position"; this.position.setAttribute("aria-live", "off"); this.toolbar.append(this.speed, this.position);
+    this.position = document.createElement("output"); this.position.className = "phys-position"; this.position.setAttribute("aria-live", "off");
+    this.positionReserve = document.createElement("span"); this.positionReserve.className = "phys-position-reserve"; this.positionReserve.setAttribute("aria-hidden", "true");
+    this.positionValue = document.createElement("span"); this.positionValue.className = "phys-position-value";
+    this.position.append(this.positionReserve, this.positionValue); this.toolbar.append(this.speed, this.position);
     docks.bl.append(this.toolbar); parent.append(this.root);
     const store = { getItem: () => { try { return localStorage.getItem("takt:phys-panels:v1"); } catch { return null; } }, setItem: (_, value) => { try { localStorage.setItem("takt:phys-panels:v1", value); } catch { /* Preferences are optional. */ } } };
     this.panels = new Panels({ scheme: this.root, docks, panels: { phys: this.toolbar } }, { definitions: [{ id: "phys", home: "bl", when: "always" }], store });
@@ -64,8 +72,11 @@ export class PhysViewer {
   }
   show(data) {
     this.renderer.draw(data.frame); this.frame = data.frame;
-    this.position.textContent = this.t("phys.position", { step: data.frame.index, time: data.frame.time.toFixed(3) });
-    if (data.frame.modelTime) this.position.textContent += ` · ${this.t("phys.modelTime", { time: data.frame.modelTime.value, unit: data.frame.modelTime.unit })}`;
+    this.positionValue.textContent = positionLabel(this.t, data.frame);
+    this.positionReserve.textContent = positionLabel(this.t, {
+      index: PHYS_LIMITS.steps, time: TIME_DISPLAY_BOUND,
+      modelTime: data.frame.modelTime ? { value: -TIME_DISPLAY_BOUND, unit: data.frame.modelTime.unit } : null,
+    });
     this.message.textContent = physicalStatus(this.renderer.plan, this.renderer.fields, data.frame, this.t, { count: data.count, finished: data.phase === "finished" });
     this.controls(); this.onframe?.(data.frame);
   }
@@ -80,6 +91,11 @@ export class PhysViewer {
     this.play.dataset.i18nAttr = `aria-label:${key};data-tip:${key}`; this.play.setAttribute("aria-label", this.t(key)); this.play.dataset.tip = this.t(key); this.play.replaceChildren(icon(running ? "M6 6h12v12H6z" : "M8 5l11 7-11 7z"));
   }
   close() { this.epoch++; this.worker?.terminate(); this.worker = null; this.renderer = null; this.frame = null; this.phase = "closed"; this.root.hidden = true; this.controls(); }
+}
+function positionLabel(t, frame) {
+  let label = t("phys.position", { step: frame.index, time: frame.time.toFixed(TIME_DECIMALS) });
+  if (frame.modelTime) label += ` · ${t("phys.modelTime", { time: frame.modelTime.value.toFixed(TIME_DECIMALS), unit: frame.modelTime.unit })}`;
+  return label;
 }
 function savedSpeed() { try { const value = Number(localStorage.getItem("takt:phys-speed:v1")); return GIF_SPEEDS.includes(value) ? value : 1; } catch { return 1; } }
 function icon(path) {
