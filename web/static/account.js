@@ -25,9 +25,7 @@ import { layoutName, modelName } from "./layout.js";
 import * as shell from "./shell.js";
 import { SAMPLE } from "./sample.js";
 import { t } from "./i18n.js";
-import { ProjectMedia } from "./project-media.js";
 import { ProjectPhys } from "./project-phys.js";
-let projectMedia = null;
 let projectPhys = null;
 
 /**
@@ -112,7 +110,6 @@ let projectRead = 0;
 export function attach(nodes, callbacks) {
   dom = nodes;
   host = callbacks;
-  projectMedia = new ProjectMedia(dom.closeproject);
   projectPhys = new ProjectPhys(dom.closeproject, () => host.physRuntime());
   comparison = new RevisionComparison(dom["revision-comparison"], {
     read: api.file, t, download: host.download,
@@ -1412,7 +1409,6 @@ function row(text, kind) {
  * словарь.
  */
 function paintTree(files) {
-  projectMedia?.setProject(state.project, state.level);
   projectPhys?.setProject(state.project);
   // Роды перечислены ключами словаря, а не собраны строкой: собранный ключ
   // сверке невидим, и подпись рода пропала бы молча.
@@ -1465,7 +1461,7 @@ function paintTree(files) {
     const title = document.createElement("div"); title.className = "tree-kind"; title.textContent = "resources/"; group.append(title);
     for (const resource of state.project.resources) {
       const button = document.createElement("button"); button.type = "button"; button.className = "tree-file";
-      button.textContent = resource.name; button.dataset.tip = t("media.download");
+      button.textContent = resource.name; button.dataset.tip = t("resources.download");
       button.addEventListener("click", async () => {
         const id = state.project?.id;
         try {

@@ -322,12 +322,6 @@ export async function write(id, name, text, revision) {
   });
 }
 
-const mediaPath = (id, name) => `projects/${encodeURIComponent(id)}/media${name ? `/${encodeURIComponent(name)}` : ""}`;
-export const media = (id) => call(mediaPath(id));
-export const mediaBlob = (id, name) => call(mediaPath(id, name), { blob: true });
-export const writeMedia = (id, name, file, version = 0) => call(`${mediaPath(id, name)}?version=${version}`, { method: "PUT", raw: file, contentType: "image/gif" });
-export const removeMedia = (id, name, version) => call(`${mediaPath(id, name)}?version=${version}`, { method: "DELETE" });
-
 /** Вход: обе ручки отвечают парой. */
 async function enter(path, body) {
   const started = sessionEpoch;
@@ -502,9 +496,6 @@ function remember(value) {
     // лучше, чем отказ входа.
   }
 }
-
-export const actions = (id) => call(`projects/${encodeURIComponent(id)}/actions`);
-export const writeActions = (id, metadata, version = 0) => call(`projects/${encodeURIComponent(id)}/actions?version=${version}`, { method: "PUT", body: metadata });
 
 const resourcesPath = (id, name) => `projects/${encodeURIComponent(id)}/resources${name ? `/${encodeURIComponent(name)}` : ""}`;
 export const resources = id => call(resourcesPath(id));

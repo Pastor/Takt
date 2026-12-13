@@ -63,7 +63,7 @@ export class GifViewer {
       this.openBytes(Uint8Array.from(atob(body.text), c => c.charCodeAt(0)), body.name);
     } catch { this.close(); this.root.hidden = false; this.failed(); }
   }
-  /** Shared adapter for authenticated project-media responses, without base64 copies. */
+  /** Decode file bytes in the Worker; playback stays in the document viewer. */
   openBytes(bytes, name) {
     this.close(); this.root.hidden = false; this.toolbar.hidden = true; this.canvas.hidden = true;
     this.message.textContent = ""; delete this.message.dataset.i18n; this.speed.value = String(savedSpeed());

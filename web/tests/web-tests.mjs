@@ -641,7 +641,7 @@ const PAGE_SCRIPTS = [
   "gif.js", "gif-worker.js", "gif-viewer.js",
   "verify-panel.js", "verify-worker.js", "syntax-palette.js", "syntax-colors.js",
   "account.js", "revision-diff.js", "alerts.js", "api.js", "app.js", "boot.js", "bridge.js", "exact-json.js", "build.js", "build-settings.js",
-  "diagnostics.js", "doc-images.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project-media.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
+  "diagnostics.js", "doc-images.js", "draft.js", "page-drafts.js", "editor.js", "execution.js", "export.js", "file-kinds.js", "help.js", "i18n.js", "layout.js", "legend.js", "pick.js", "panels.js", "project.js", "sample.js", "scenario-panel.js", "scenario-steps.js", "scheme.js", "scheme-geometry.js", "scenario-values.js",
   "scheme-host.js", "scheme-run.js", "sim-panel.js", "debug-stop.js", "signal-panel.js", "signal-explorer.js", "run-history.js",
   "scheme-settings.js",
   "flags.js", "json.js",

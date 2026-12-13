@@ -17,13 +17,11 @@ const kinds = { "controller.takt": "takt", "controller.takt-phys": "phys", "cont
 const project = { id: "phys-browser-fixture", revision: 1, files: Object.keys(fixture).map(name => ({ name, kind: kinds[name] })) };
 const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="/static/app.css"><title>Phys integration</title><body><main class="work"><button id="anchor">Project</button></main><script type="module">
 import { ProjectPhys } from '/static/project-phys.js';
-import { ProjectMedia } from '/static/project-media.js';
 import { load } from '/static/i18n.js';
 await load('ru');
 window.demo = new ProjectPhys(document.querySelector('#anchor'), () => ({ wasmUrl: '/wasm', lang: 'ru', files: {}, frequency: 20 }));
-window.oldMedia = new ProjectMedia(document.querySelector('#anchor'));
 window.project = ${JSON.stringify(project)};
-demo.setProject(project); oldMedia.setProject(project, 'owner'); window.fixtureReady = true;
+demo.setProject(project); window.fixtureReady = true;
 </script></body></html>`;
 const server = createServer(async (request, response) => {
   try {
@@ -104,11 +102,9 @@ try {
   const narrowStatus = await page.locator('.phys-viewer [role="status"]').boundingBox();
   assert.ok(narrowStatus.height > 0 && narrowStatus.y >= 0 && narrowStatus.y + narrowStatus.height < 860);
   if (screenshot) await page.screenshot({ path: screenshot.replace(/\.png$/, '-narrow.png') });
-  await page.evaluate(() => oldMedia.open());
+  await page.evaluate(() => document.dispatchEvent(new Event('takt-resource-close')));
   await page.waitForFunction(() => demo.panel.hidden);
   assert.equal(await page.evaluate(() => demo.viewer.worker === null), true);
-  assert.equal(await page.evaluate(() => oldMedia.panel.hidden), false);
-  await page.evaluate(() => oldMedia.close());
   await page.evaluate(() => demo.open());
   await page.waitForFunction(() => !demo.scenario.disabled);
   await scenario.selectOption("controller_run.json");
@@ -232,7 +228,7 @@ try {
     await page.evaluate(() => { packedViewer.close(); packedViewer.root.remove(); });
   }
   assert.deepEqual(errors, []);
-  console.log("PASS: conditional button, scenario selection, actual Worker/WASM, controls, exact rewind, GIF coexistence, project cancellation, packed64/65 feedback and rewind");
+  console.log("PASS: conditional button, scenario selection, actual Worker/WASM, controls, exact rewind, resource cancellation, project cancellation, packed64/65 feedback and rewind");
 } finally {
   await browser?.close(); await new Promise(resolve => server.close(resolve));
 }
