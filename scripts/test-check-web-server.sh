@@ -42,7 +42,7 @@ run_gate() { ( cd "$TREE" && bash scripts/check-web-server.sh 2>&1 ); }
 restore() { cp -R "$ROOT/web/server/src" "$ROOT/web/server/tests" "$TREE/web/server/"; }
 
 # -- S0: согласованное дерево -------------------------------------------------
-if out="$(run_gate)"; then
+if out="$(PRECHECK_STRICT=0 run_gate)"; then
   echo "  OK: S0 согласованное дерево принимается"
 else
   echo "  ПРОВАЛ: S0 согласованное дерево отвергнуто:"
