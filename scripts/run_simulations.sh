@@ -47,9 +47,7 @@ for sim_file in "$SIM_DIR"/*.json; do
   step_arg=""
   [[ -n "$n_steps" ]] && step_arg="-n $n_steps"
 
-  # Запуск симуляции. Кадров скрипт не пишет: GIF прогона рисуется по файлу
-  # раскладки `.takt-ui`, а у примеров его в дереве нет (`takt-sim export`
-  # откажет без него).
+  # Запуск симуляции с текстовой трассой; изображения и видео скрипт не создаёт.
   # shellcheck disable=SC2086
   writer_flags="$(sh "$ROOT/scripts/example-flags.sh" "$takt_file" "$ROOT")"
   if output="$("$BINARY" "$takt_file" $writer_flags -s "$sim_file" $step_arg 2>&1)"; then

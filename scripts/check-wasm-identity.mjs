@@ -288,7 +288,7 @@ async function checkExport(projectDir, workDir) {
       args: ["--view", "run", "--format", "svg", "--format", "png", "--background", "none", "--legend", "off"],
       request: { view: "run", formats: ["svg", "png"], background: "none", legend: false },
     },
-    { args: ["--format", "gif", "--format", "mp4"], request: { formats: ["gif", "mp4"] } },
+    { args: ["--format", "mp4"], request: { formats: ["mp4"] } },
   ];
   let compared = 0;
   for (const [i, set] of sets.entries()) {
